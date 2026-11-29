@@ -1,37 +1,78 @@
 <% content_for :title, "Credit wallet" %>
-<%= browse_header "Credit wallet", eyebrow: "Feed" do %><%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %><% end %>
-<section class="round-panel" aria-labelledby="wallet-balance-title">
-  <h2 id="wallet-balance-title" class="profile-section-title">Your credit</h2>
-  <p class="wallet-available">Available: <%= number_to_currency @account.available_cents / 100.to_d %></p>
-  <p class="wallet-reserved">Reserved for review: <%= number_to_currency @account.reserved_cents / 100.to_d %></p>
-  <p class="round-caption">Every dollar you pay buys one dollar of credit. Processing fees do not reduce your balance. Rejected or removed shout-outs return their full bid here.</p>
-</section>
-<section class="round-panel" aria-labelledby="wallet-purchase-title">
-  <h2 id="wallet-purchase-title" class="profile-section-title">Buy credit</h2>
-  <%= form_with url: wallet_path, method: :post, class: "payment-form", data: { controller: "wallet-top-up", turbo: false } do |form| %>
-    <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
-    <%= tag.div do %>
-      <%= form.label :amount, "Credit to buy (USD)" %>
-      <%= form.number_field :amount, min: "0.50", max: "999999.99", step: "0.01", required: true, class: "account-input", data: { wallet_top_up_target: "amount" } %>
-      <%= tag.div class: "wallet-suggestions", hidden: true, data: { wallet_top_up_target: "suggestions" } do %>
-        <% @suggested_amounts.each do |amount| %>
-          <%= tag.button number_to_currency(amount, precision: 0), type: "button", class: "tool-button", value: amount, aria: { controls: "amount" }, data: { action: "wallet-top-up#choose" } %>
+<%= tag.div class: "payment-page" do %>
+  <%= browse_header "Credit wallet", eyebrow: "Feed" do %>
+    <%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %>
+  <% end %>
+
+  <%= tag.div class: "wallet-layout" do %>
+    <%= tag.section class: "wallet-balance", aria: { labelledby: "wallet-balance-title" } do %>
+      <%= tag.div class: "wallet-balance-heading" do %>
+        <%= tag.h2 "Your credit", id: "wallet-balance-title", class: "eyebrow" %>
+        <%= icon "bolt", size: 25 %>
+      <% end %>
+      <%= tag.dl do %>
+        <%= tag.div class: "wallet-available" do %>
+          <%= tag.dt t(".available") %>
+          <%= tag.dd number_to_currency(@account.available_cents / 100.to_d), class: "payment-amount" %>
+        <% end %>
+        <%= tag.div class: "wallet-reserved" do %>
+          <%= tag.dt t(".reserved") %>
+          <%= tag.dd number_to_currency(@account.reserved_cents / 100.to_d) %>
         <% end %>
       <% end %>
+      <%= tag.p "Every dollar you pay buys one dollar of credit. Processing fees do not reduce your balance. Rejected or removed shout-outs return their full bid here.", class: "wallet-balance-note" %>
     <% end %>
-    <p class="round-caption">Stripe charges must be at least $0.50. You can spend credit in smaller amounts.</p>
-    <%= form.submit "Buy credit with Stripe", class: "game-button", disabled: !StripeCheckout.configured? %>
-    <% unless StripeCheckout.configured? %><p class="round-caption">Stripe payments are not configured yet.</p><% end %>
-  <% end %>
-</section>
-<section class="round-panel" aria-labelledby="wallet-history-title">
-  <h2 id="wallet-history-title" class="profile-section-title">Credit history</h2>
-  <% if @entries.any? %>
-    <ul class="wallet-history">
-      <% @entries.each do |entry| %>
-        <li><strong><%= entry.kind.humanize %></strong><p>Available change: <%= number_to_currency entry.available_delta / 100.to_d %> · Reserved change: <%= number_to_currency entry.reserved_delta / 100.to_d %></p><p class="round-caption"><%= time_ago_in_words(entry.created_at) %> ago</p></li>
+
+    <%= tag.section class: "payment-panel", aria: { labelledby: "wallet-purchase-title" } do %>
+      <%= tag.h2 "Buy credit", id: "wallet-purchase-title", class: "payment-heading" %>
+      <%= form_with url: wallet_path, method: :post, class: "payment-fields", data: { controller: "wallet-top-up", turbo: false } do |form| %>
+        <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
+        <%= tag.div class: "payment-field" do %>
+          <%= form.label :amount, "Credit to buy (USD)" %>
+          <%= form.number_field :amount, min: "0.50", max: "999999.99", step: "0.01", required: true, placeholder: "0.00",
+            class: "account-input payment-amount-input", aria: { describedby: "wallet-minimum" },
+            data: { wallet_top_up_target: "amount", action: "input->wallet-top-up#syncSuggestions" } %>
+          <%= tag.div class: "wallet-suggestions", hidden: true, data: { wallet_top_up_target: "suggestions" } do %>
+            <% @suggested_amounts.each do |amount| %>
+              <%= tag.button number_to_currency(amount, precision: 0), type: "button", class: "tool-button", value: amount,
+                aria: { controls: "amount", pressed: false }, data: { action: "wallet-top-up#choose", wallet_top_up_target: "suggestion" } %>
+            <% end %>
+          <% end %>
+          <%= tag.p "Stripe charges must be at least $0.50. You can spend credit in smaller amounts.", id: "wallet-minimum", class: "payment-note" %>
+        <% end %>
+        <%= button_tag type: "submit", class: "game-button payment-submit", disabled: !StripeCheckout.configured? do %>
+          <%= icon "lock", size: 18 %>
+          <%= tag.span "Buy credit with Stripe" %>
+        <% end %>
+        <%= tag.p("Stripe payments are not configured yet.", class: "payment-note") unless StripeCheckout.configured? %>
       <% end %>
-    </ul>
-    <%== @pagy.series_nav if @pagy.pages > 1 %>
-  <% else %><p>No credit activity yet.</p><% end %>
-</section>
+    <% end %>
+
+    <%= tag.section class: "payment-panel wallet-activity", aria: { labelledby: "wallet-history-title" } do %>
+      <%= tag.h2 "Credit history", id: "wallet-history-title", class: "payment-heading" %>
+      <% if @entries.any? %>
+        <%= tag.ul class: "wallet-history" do %>
+          <% @entries.each do |entry| %>
+            <%= tag.li do %>
+              <%= tag.div do %>
+                <%= tag.strong entry.kind.humanize %>
+                <%= tag.time "#{time_ago_in_words(entry.created_at)} ago", datetime: entry.created_at.iso8601, class: "payment-note" %>
+              <% end %>
+              <%= tag.dl class: "wallet-changes" do %>
+                <% { available: entry.available_delta, reserved: entry.reserved_delta }.each do |balance, delta| %>
+                  <%= tag.div do %>
+                    <%= tag.dt t(".activity.#{balance}") %>
+                    <%= tag.dd number_to_currency(delta / 100.to_d, format: delta.positive? ? "+%u%n" : "%u%n"), data: { positive: delta.positive? } %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%== @pagy.series_nav if @pagy.pages > 1 %>
+      <% else %>
+        <%= tag.p "No credit activity yet.", class: "wallet-empty payment-note" %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

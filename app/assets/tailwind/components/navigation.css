@@ -146,7 +146,6 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .payment-form > div { @apply w-full; max-width: 28rem; }
 .payment-form label { @apply block mb-2 font-semibold; }
 .payment-form .account-input { @apply w-full; }
-.payment-form .wallet-suggestions:not([hidden]) { @apply mt-2 flex flex-wrap gap-2; }
 .shout-out-card { @apply relative mb-5 p-5 sm:p-6 rounded-card border border-line border-l-4 border-l-accent bg-surface shadow-card; }
 .shout-out-card-header { @apply flex items-start justify-between gap-4; }
 .shout-out-target { @apply flex items-center gap-3 min-w-0; }

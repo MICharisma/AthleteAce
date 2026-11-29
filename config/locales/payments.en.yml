@@ -1,0 +1,24 @@
+en:
+  wallets:
+    show:
+      available: Available
+      reserved: Reserved for review
+      activity:
+        available: Available change
+        reserved: Reserved change
+  shout_out_drafts:
+    submission:
+      wallet_balance: "%{amount} available in your wallet"
+      stripe_limits: "$0.50 to $999,999.99 in Stripe Checkout."
+  shout_outs:
+    show:
+      pending_shout_out: Awaiting payment
+      in_review: In review
+      reserved_explanation: Your bid is reserved. Only you and reviewers can see this submission.
+  stripe_purchases:
+    show:
+      paid: Payment received
+      pending: Awaiting payment confirmation
+      expired: Checkout expired
+      expired_wallet: Return to your credit wallet to start a new purchase.
+      expired_shout_out: Return to your shout-out to start a new checkout.

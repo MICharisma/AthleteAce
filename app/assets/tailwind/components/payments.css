@@ -1,0 +1,130 @@
+.payment-page {
+  @apply mx-auto max-w-5xl;
+
+  .browse-header { @apply mb-5 pb-4; }
+  .page-title { @apply text-4xl sm:text-5xl; }
+}
+
+.wallet-layout {
+  @apply grid items-start gap-4 md:grid-cols-2 md:gap-6;
+}
+
+.payment-panel {
+  @apply min-w-0 rounded-card border border-line bg-surface p-5 sm:p-7;
+}
+
+.payment-heading {
+  @apply font-display text-3xl font-extrabold uppercase leading-tight tracking-tight text-ink;
+}
+
+.payment-amount {
+  @apply font-display font-extrabold leading-none tracking-tight tabular-nums;
+  font-size: clamp(3rem, 8vw, 5rem);
+  overflow-wrap: anywhere;
+}
+
+.wallet-balance {
+  @apply min-w-0 self-stretch rounded-card border border-shell-line bg-shell-2 p-5 text-shell-ink sm:p-7;
+  background-image: radial-gradient(ellipse at top right, color-mix(in srgb, var(--color-accent) 24%, transparent), transparent 65%);
+
+  .eyebrow { @apply text-shell-ink; }
+  .wallet-balance-heading { @apply flex items-center justify-between gap-3; }
+  .ace-icon { @apply text-accent; }
+  dl { @apply mt-5; }
+  dt { @apply text-sm text-shell-ink-2; }
+  .wallet-available dd { @apply mt-2; }
+  .wallet-reserved { @apply mt-5 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-shell-line pt-4; }
+  .wallet-reserved dd { @apply font-mono font-semibold; overflow-wrap: anywhere; }
+  .wallet-balance-note { @apply mt-4 max-w-md text-sm leading-relaxed text-shell-ink-2; }
+}
+
+.payment-fields {
+  @apply mt-5 grid min-w-0 gap-4;
+
+  label, legend { @apply text-sm font-semibold text-ink; }
+  .payment-field { @apply grid min-w-0 gap-2; }
+  .payment-amount-input { @apply min-h-14 min-w-0 bg-surface-2 font-mono text-xl font-semibold; }
+}
+
+.payment-note { @apply text-sm leading-relaxed text-ink-3; }
+.payment-submit { @apply w-full; }
+.payment-fields .game-button:disabled, .payment-actions .game-button:disabled { @apply cursor-not-allowed opacity-50; }
+.payment-actions { @apply flex flex-wrap items-center gap-3; }
+
+.wallet-suggestions:not([hidden]) {
+  @apply grid grid-cols-2 gap-2 min-[360px]:grid-cols-4;
+
+  .tool-button { @apply min-w-0 px-1 font-mono text-base; }
+  .tool-button[aria-pressed="true"] { @apply border-accent-text bg-accent-tint text-accent-text; }
+}
+
+.wallet-activity { @apply md:col-span-2; }
+.wallet-empty { @apply mt-3 rounded-lg border border-dashed border-line-2 bg-surface-2 p-4; }
+.wallet-history {
+  @apply mt-3 divide-y divide-line;
+
+  li { @apply grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center; }
+  time { @apply block; }
+  .wallet-changes { @apply grid grid-cols-2 gap-3 sm:text-right; }
+  dt { @apply text-xs text-ink-3; }
+  dd { @apply font-mono font-semibold tabular-nums; overflow-wrap: anywhere; }
+  dd[data-positive="true"] { @apply text-ok-ink; }
+}
+
+.bid-panel {
+  @apply mb-6 grid items-start gap-6 border-t-4 border-t-accent md:grid-cols-2 md:gap-8;
+
+  .bid-details { @apply grid justify-items-start gap-3; }
+  .payment-fields { @apply mt-0; }
+  .payment-methods { @apply grid min-w-0 gap-2 lg:grid-cols-2; }
+  legend { @apply mb-2; }
+  .payment-method { @apply flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border border-line-2 p-3; }
+  .payment-method:has(:checked) { @apply border-accent-text bg-accent-tint; }
+  .payment-method:has(:focus-visible) { @apply outline-2 outline-offset-2 outline-accent-text; }
+  .payment-method input { @apply mt-1 shrink-0 accent-accent-text; }
+  .payment-method .payment-note { @apply block font-normal; }
+}
+
+.payment-receipt {
+  @apply mx-auto grid max-w-2xl gap-5 sm:gap-6;
+
+  .payment-receipt-summary { @apply grid justify-items-center gap-3 rounded-card bg-surface-2 px-4 py-7 text-center sm:py-9; }
+  .payment-receipt-details { @apply grid gap-4 text-ink-2; }
+  .payment-status-icon { @apply grid size-12 place-items-center rounded-full bg-warn-tint text-warn-ink; }
+  &[data-status="paid"] .payment-status-icon { @apply bg-ok-tint text-ok-ink; }
+}
+
+.shout-out-payment {
+  @apply mb-6 grid items-start gap-5 border-l-4 border-l-accent md:grid-cols-2 md:gap-8;
+
+  .shout-out-payment-post { @apply grid gap-3; }
+  .draft-message { @apply text-lg; }
+  .shout-out-payment-summary { @apply grid gap-3 rounded-card bg-surface-2 p-4 sm:p-5; }
+  .shout-out-payment-summary .payment-amount { font-size: clamp(2.5rem, 7vw, 4rem); }
+  .shout-out-payment-summary .game-button { @apply w-full; }
+  &[data-funding="reserved"] .shout-out-payment-summary { @apply bg-ok-tint text-ok-ink; }
+}
+
+[aria-labelledby="shout-out-boost-title"] {
+  @apply grid gap-3 border-t-4 border-t-accent;
+
+  > .game-button, > .tool-link { @apply justify-self-start; }
+  > .payment-form { @apply my-0 items-stretch; }
+  .payment-form > div { @apply max-w-none; }
+  .payment-form .account-input { @apply min-h-14 bg-surface-2 font-mono text-xl font-semibold; }
+  > p:has(+ .payment-form) { @apply justify-self-start rounded-lg bg-accent-tint px-3 py-2 text-sm font-semibold text-accent-text; }
+
+  @variant md {
+    &:has(> .payment-form) {
+      @apply items-start gap-x-8;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas: "title balance" "description form" "description wallet";
+
+      > h2 { grid-area: title; }
+      > p:not(.round-caption) { grid-area: description; }
+      > p:has(+ .payment-form) { grid-area: balance; }
+      > .payment-form { grid-area: form; }
+      > .tool-link { grid-area: wallet; }
+    }
+  }
+}

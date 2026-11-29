@@ -1,24 +1,39 @@
 <% content_for :title, "Your shout-out" %>
 <%= browse_header "Your shout-out", eyebrow: "Feed" do %><%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %><%= link_to "Credit wallet", wallet_path, class: "tool-button" %><% end %>
-<section class="round-panel shout-out-card">
-  <h2 class="profile-section-title"><%= @shout_out.target_name %></h2>
-  <p class="draft-message"><%= @shout_out.message %></p>
-  <p>Bid: <%= number_to_currency @shout_out.bid_cents / 100.to_d %></p>
-  <% if @shout_out.funding_status == "unfunded" %>
-    <p>Awaiting payment. This shout-out is not in the review queue yet.</p>
-    <p class="round-caption">Stripe charges your card now. Your full payment is reserved as credit during review. Rejection or removal returns the amount to your credit wallet.</p>
-    <%= button_to "Pay with Stripe", pay_shout_out_path(@shout_out), class: "game-button", disabled: !StripeCheckout.configured?, data: { turbo: false } %>
-    <% unless StripeCheckout.configured? %><p class="round-caption">Stripe payments are not configured yet.</p><% end %>
-  <% elsif @shout_out.funding_status == "refunded" %>
-    <p><%= @shout_out.moderation_status.humanize %>. The full bid has been returned to your credit wallet.</p>
-    <% decision = @shout_out.moderation_decisions.where(action: %w[rejected hidden]).order(id: :desc).first %>
-    <% if decision&.reason.present? %><p><%= decision.reason %></p><% end %>
-  <% elsif @shout_out.moderation_status == "pending" %>
-    <p>In review. Your bid is reserved. Only you and reviewers can see this submission.</p>
-  <% else %>
-    <p>Live. Your bid has been spent.</p><%= link_to "View Feed", feed_path, class: "tool-button" %>
+<% awaiting_payment = @shout_out.funding_status == "unfunded" %>
+<% if awaiting_payment || @shout_out.funding_status == "reserved" %>
+  <%= tag.section class: "payment-panel shout-out-payment", data: { funding: @shout_out.funding_status }, aria: { labelledby: "shout-out-payment-title" } do %>
+    <%= tag.div class: "shout-out-payment-post" do %>
+      <%= tag.h2 @shout_out.target_name, class: "payment-heading" %>
+      <%= tag.p @shout_out.message, class: "draft-message" %>
+    <% end %>
+    <%= tag.div class: "shout-out-payment-summary" do %>
+      <%= tag.h2 t(awaiting_payment ? ".pending_shout_out" : ".in_review"), id: "shout-out-payment-title", class: "payment-heading" %>
+      <%= tag.p number_to_currency(@shout_out.bid_cents / 100.to_d), class: "payment-amount" %>
+      <% if awaiting_payment %>
+        <%= tag.p "This shout-out is not in the review queue yet." %>
+        <%= tag.p "Stripe charges your card now. Your full payment is reserved as credit during review. Rejection or removal returns the amount to your credit wallet.", class: "payment-note" %>
+        <%= button_to "Pay with Stripe", pay_shout_out_path(@shout_out), class: "game-button", disabled: !StripeCheckout.configured?, data: { turbo: false } %>
+        <%= tag.p("Stripe payments are not configured yet.", class: "payment-note") unless StripeCheckout.configured? %>
+      <% else %>
+        <%= tag.p t(".reserved_explanation") %>
+      <% end %>
+    <% end %>
   <% end %>
-</section>
+<% else %>
+  <section class="round-panel shout-out-card">
+    <h2 class="profile-section-title"><%= @shout_out.target_name %></h2>
+    <p class="draft-message"><%= @shout_out.message %></p>
+    <p>Bid: <%= number_to_currency @shout_out.bid_cents / 100.to_d %></p>
+    <% if @shout_out.funding_status == "refunded" %>
+      <p><%= @shout_out.moderation_status.humanize %>. The full bid has been returned to your credit wallet.</p>
+      <% decision = @shout_out.moderation_decisions.where(action: %w[rejected hidden]).order(id: :desc).first %>
+      <% if decision&.reason.present? %><p><%= decision.reason %></p><% end %>
+    <% else %>
+      <p>Live. Your bid has been spent.</p><%= link_to "View Feed", feed_path, class: "tool-button" %>
+    <% end %>
+  </section>
+<% end %>
 <% if @shout_out.live? || @shout_out.views_count.positive? %>
   <%= tag.section class: "round-panel", aria: { labelledby: "shout-out-reach-title" } do %>
     <%= tag.h2(t(".reach"), id: "shout-out-reach-title", class: "profile-section-title") %>

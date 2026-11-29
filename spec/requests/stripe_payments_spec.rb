@@ -126,7 +126,9 @@ RSpec.describe "Stripe payments and credit wallet", type: :request do
     sign_in ace
     get wallet_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Available: $0.00", "Processing fees do not reduce")
+    expect(response.parsed_body.at_css(".wallet-available dt").text).to eq("Available")
+    expect(response.parsed_body.at_css(".wallet-available dd").text).to eq("$0.00")
+    expect(response.body).to include("Processing fees do not reduce")
     expect(response.headers["Cache-Control"]).to include("no-store")
   end
 
@@ -141,6 +143,6 @@ RSpec.describe "Stripe payments and credit wallet", type: :request do
     expect(response).to redirect_to(wallet_path)
     expect(CreditEntry.count).to eq(0)
     get wallet_path
-    expect(Nokogiri::HTML(response.body).at_css('input[type="submit"][value="Buy credit with Stripe"]')["disabled"]).to be_present
+    expect(Nokogiri::HTML(response.body).at_css('button[type="submit"].payment-submit')["disabled"]).to be_present
   end
 end

@@ -33,10 +33,11 @@ RSpec.describe "Shout-out payments and moderation" do
       expect(page).to have_content("Draft saved. Only you can see it.")
       within('[aria-labelledby="submit-shout-out-title"]') do
         fill_in "Your bid (USD)", with: "2.50"
-        select "Use credit", from: "Payment method"
+        choose "Use credit"
         click_button "Continue with bid"
       end
-      expect(page).to have_content("In review. Your bid is reserved.")
+      expect(page).to have_css("#shout-out-payment-title", text: "In review")
+      expect(page).to have_content("Your bid is reserved.")
       visit wallet_path
       expect(page).to have_css(".wallet-available", text: "$7.50")
       expect(page).to have_css(".wallet-reserved", text: "$2.50")
@@ -83,7 +84,7 @@ RSpec.describe "Shout-out payments and moderation" do
     sign_in ace
     visit edit_shout_out_draft_path(draft)
     fill_in "Your bid (USD)", with: "0.50"
-    select "Pay directly with Stripe", from: "Payment method"
+    choose "Pay directly with Stripe"
     click_button "Continue with bid"
     expect(page).to have_content("Awaiting payment")
     click_button "Pay with Stripe"

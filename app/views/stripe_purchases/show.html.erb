@@ -1,9 +1,39 @@
 <% content_for :title, "Payment status" %>
-<%= browse_header "Payment status", eyebrow: "Feed" do %><%= link_to "Credit wallet", wallet_path, class: "tool-button" %><% end %>
-<section class="round-panel">
-  <h2 class="profile-section-title"><%= @purchase.status == "paid" ? "Payment received" : (@purchase.status == "expired" ? "Checkout expired" : "Awaiting payment confirmation") %></h2>
-  <p><%= number_to_currency @purchase.amount_cents / 100.to_d %></p>
-  <% if @purchase.status == "paid" %><p>The full amount has been credited<%= " and reserved for your shout-out" if @purchase.shout_out %>.</p>
-  <% elsif @purchase.status == "pending" %><p>Credit appears after Stripe confirms payment. Returning here does not confirm a charge.</p><%= button_to "Resume Stripe checkout", pay_stripe_purchase_path(@purchase), class: "tool-button", disabled: !StripeCheckout.configured?, data: { turbo: false } %><%= link_to "Refresh status", stripe_purchase_path(@purchase), class: "tool-button" %><% end %>
-  <% if @purchase.shout_out %><%= link_to "Your shout-out", shout_out_path(@purchase.shout_out), class: "tool-button" %><% end %>
-</section>
+<% status = @purchase.status %>
+<%= tag.div class: "payment-page" do %>
+  <%= browse_header "Payment status", eyebrow: "Feed" do %>
+    <%= link_to "Credit wallet", wallet_path, class: "tool-button" if status == "pending" || @purchase.shout_out %>
+  <% end %>
+
+  <%= tag.section class: "payment-panel payment-receipt", data: { status: status }, aria: { labelledby: "payment-status-title" } do %>
+    <%= tag.div class: "payment-receipt-summary" do %>
+      <%= tag.span icon({ "paid" => "check", "pending" => "history", "expired" => "info-circle" }.fetch(status), size: 26),
+        class: "payment-status-icon" %>
+      <%= tag.h2 t(".#{status}"), id: "payment-status-title", class: "payment-heading" %>
+      <%= tag.p number_to_currency(@purchase.amount_cents / 100.to_d), class: "payment-amount" %>
+    <% end %>
+    <%= tag.div class: "payment-receipt-details" do %>
+      <% case status %>
+      <% when "paid" %>
+        <%= tag.p "The full amount has been credited#{' and reserved for your shout-out' if @purchase.shout_out}." %>
+      <% when "pending" %>
+        <%= tag.p "Credit appears after Stripe confirms payment. Returning here does not confirm a charge." %>
+      <% when "expired" %>
+        <%= tag.p t(@purchase.shout_out ? ".expired_shout_out" : ".expired_wallet") %>
+      <% end %>
+
+      <%= tag.div class: "payment-actions" do %>
+        <% if status == "pending" %>
+          <%= button_to "Resume Stripe checkout", pay_stripe_purchase_path(@purchase), class: "game-button",
+            disabled: !StripeCheckout.configured?, data: { turbo: false } %>
+          <%= link_to "Refresh status", stripe_purchase_path(@purchase), class: "tool-button" %>
+          <%= link_to "Your shout-out", shout_out_path(@purchase.shout_out), class: "tool-link" if @purchase.shout_out %>
+        <% elsif @purchase.shout_out %>
+          <%= link_to "Your shout-out", shout_out_path(@purchase.shout_out), class: "game-button" %>
+        <% else %>
+          <%= link_to "Credit wallet", wallet_path, class: "game-button" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

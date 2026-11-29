@@ -1,12 +1,35 @@
-<section class="round-panel" aria-labelledby="submit-shout-out-title">
-  <h2 id="submit-shout-out-title" class="profile-section-title">Submit your shout-out</h2>
-  <p>Choose any positive bid in dollars. Higher bids improve your chances of appearing near the top of the Feed. Your post has its best chance when it goes live. No placement is guaranteed.</p>
-  <p class="round-caption">Credit bids start at $0.01. Direct Stripe payments are $0.50–$999,999.99. Credit is reserved during review and returned to your wallet if the post is rejected or taken down.</p>
-  <%= form_with url: shout_outs_path, class: "payment-form" do |form| %>
-    <%= form.hidden_field :draft_id, value: @draft.id %><%= form.hidden_field :draft_revision, value: @draft.lock_version %>
-    <div><%= form.label :bid, "Your bid (USD)" %><%= form.number_field :bid, min: "0.01", step: "0.01", required: true, class: "account-input" %></div>
-    <div><%= form.label :payment_method, "Payment method" %><%= form.select :payment_method, [ [ "Use credit", "credit" ], [ "Pay directly with Stripe", "stripe" ] ], {}, class: "account-input" %></div>
-    <%= form.submit "Continue with bid", class: "game-button" %>
+<%= tag.section class: "payment-panel bid-panel", aria: { labelledby: "submit-shout-out-title" } do %>
+  <%= tag.div class: "bid-details" do %>
+    <%= tag.h2 "Submit your shout-out", id: "submit-shout-out-title", class: "payment-heading" %>
+    <%= tag.p "Higher bids improve your chances of appearing near the top of the Feed, especially when your post goes live. Placement is never guaranteed." %>
+    <%= tag.p "Credit bids start at $0.01. Your bid is reserved during review and returned to your wallet if the post is rejected or taken down.", class: "payment-note" %>
+    <%= link_to "View credit wallet", wallet_path, class: "tool-button" %>
   <% end %>
-  <%= link_to "View credit wallet", wallet_path, class: "tool-link" %>
-</section>
+  <%= form_with url: shout_outs_path, class: "payment-fields" do |form| %>
+    <%= form.hidden_field :draft_id, value: @draft.id %>
+    <%= form.hidden_field :draft_revision, value: @draft.lock_version %>
+    <%= tag.div class: "payment-field" do %>
+      <%= form.label :bid, "Your bid (USD)" %>
+      <%= form.number_field :bid, min: "0.01", step: "0.01", required: true, placeholder: "0.00", class: "account-input payment-amount-input" %>
+    <% end %>
+    <%= tag.fieldset class: "payment-methods" do %>
+      <%= tag.legend "Payment method" %>
+      <%= tag.label class: "payment-method" do %>
+        <%= form.radio_button :payment_method, "credit", checked: true, aria: { labelledby: "bid-credit-label", describedby: "bid-credit-balance" } %>
+        <%= tag.span do %>
+          <%= tag.strong "Use credit", id: "bid-credit-label" %>
+          <%= tag.span t(".wallet_balance", amount: number_to_currency(current_ace.credit_account&.available_cents.to_i / 100.to_d)),
+            id: "bid-credit-balance", class: "payment-note" %>
+        <% end %>
+      <% end %>
+      <%= tag.label class: "payment-method" do %>
+        <%= form.radio_button :payment_method, "stripe", aria: { labelledby: "bid-stripe-label", describedby: "bid-stripe-limits" } %>
+        <%= tag.span do %>
+          <%= tag.strong "Pay directly with Stripe", id: "bid-stripe-label" %>
+          <%= tag.span t(".stripe_limits"), id: "bid-stripe-limits", class: "payment-note" %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= form.submit "Continue with bid", class: "game-button payment-submit" %>
+  <% end %>
+<% end %>
