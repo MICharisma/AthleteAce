@@ -27,6 +27,7 @@ Rails.application.routes.draw do
     post :pay, on: :member
     post :copy_to_draft, on: :member
     resources :shout_out_reports, path: "reports", only: [ :new, :create ]
+    resources :shout_out_boosts, path: "boosts", only: :create
     resources :shout_out_reactions, path: "reactions", param: :kind, only: [ :update, :destroy ]
   end
   resources :shout_out_drafts, path: "feed/drafts", except: :show do

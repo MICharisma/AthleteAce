@@ -19,6 +19,44 @@
     <p>Live. Your bid has been spent.</p><%= link_to "View Feed", feed_path, class: "tool-button" %>
   <% end %>
 </section>
+<% if @shout_out.live? || @shout_out.views_count.positive? %>
+  <%= tag.section class: "round-panel", aria: { labelledby: "shout-out-reach-title" } do %>
+    <%= tag.h2(t(".reach"), id: "shout-out-reach-title", class: "profile-section-title") %>
+    <%= tag.dl class: "shout-out-bid-totals shout-out-reach" do %>
+      <%= tag.div(tag.dt(t(".views")) + tag.dd(number_with_delimiter(@shout_out.views_count), data: { reach: "views" })) %>
+      <%= tag.div(tag.dt(t(".bid")) + tag.dd(number_to_currency(@shout_out.bid_cents / 100.to_d), data: { reach: "bid" })) %>
+      <%= tag.div(tag.dt(t(".boosted")) + tag.dd(number_to_currency(@shout_out.boosted_cents / 100.to_d), data: { reach: "boosted" })) %>
+    <% end %>
+    <%= tag.p(t(".views_rule"), class: "round-caption") %>
+  <% end %>
+<% end %>
+<% if @shout_out.live? && !current_ace.active_posting_mute %>
+  <%= tag.section class: "round-panel", aria: { labelledby: "shout-out-boost-title" } do %>
+    <%= tag.h2(t(".boost_title"), id: "shout-out-boost-title", class: "profile-section-title") %>
+    <%= tag.p(t(".boost_explainer")) %>
+    <%= tag.p(t(".available_credit", amount: number_to_currency(@available_cents / 100.to_d)), class: "round-caption") %>
+    <%= form_with url: shout_out_shout_out_boosts_path(@shout_out), class: "payment-form" do |form| %>
+      <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
+      <%= tag.div(form.label(:amount, t(".boost_amount")) + form.number_field(:amount, min: "0.01", step: "0.01", required: true, class: "account-input")) %>
+      <%= form.submit t(".boost_submit"), class: "game-button" %>
+    <% end %>
+    <%= link_to t(".add_credit"), wallet_path, class: "tool-link" %>
+  <% end %>
+<% end %>
+<% if @boosts.any? %>
+  <%= tag.section class: "round-panel", aria: { labelledby: "shout-out-boosts-title" } do %>
+    <%= tag.h2(t(".boost_history"), id: "shout-out-boosts-title", class: "profile-section-title") %>
+    <%= tag.ol class: "shout-out-boost-history" do %>
+      <% @boosts.each do |boost| %>
+        <%= tag.li data: { boost: boost.status } do %>
+          <%= tag.strong(number_to_currency(boost.amount_cents / 100.to_d)) %>
+          <%= tag.time(l(boost.created_at, format: :long), datetime: boost.created_at.iso8601) %>
+          <%= tag.span(boost.status == "refunded" ? t(".boost_refunded") : t(".views_since", count: @views_since.fetch(boost.id))) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
 <% if @shout_out.target && !current_ace.active_posting_mute %>
   <section class="round-panel">
     <h2 class="profile-section-title">Start another submission</h2>

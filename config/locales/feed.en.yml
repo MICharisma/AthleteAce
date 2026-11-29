@@ -32,7 +32,64 @@ en:
       private_preview: Private preview
       choose_target: Choose a player or team
       message_placeholder: Your message will appear here.
+      blast: Blast
+      blast_hint: How your words look, in the team's colors.
+      boom: Boom
+      boom_hint: How the card moves around them.
+      blasts:
+        plain:
+          name: Plain
+          hint: Clean Feed type
+        varsity:
+          name: Varsity
+          hint: Raised block letters
+        chrome:
+          name: Chrome
+          hint: Polished metal with a glint
+        neon:
+          name: Neon
+          hint: A sign glowing after dark
+        jumbotron:
+          name: Jumbotron
+          hint: Lit up on the big board
+        comic:
+          name: Comic
+          hint: A panel that packs a punch
+      booms:
+        still:
+          name: Still
+          hint: The card stays put
+        sheen:
+          name: Sheen
+          hint: Light passes across
+        beam:
+          name: Beam
+          hint: A comet circles the edge
+        haze:
+          name: Haze
+          hint: A glow that breathes
   shout_outs:
+    show:
+      reach: Reach
+      views: Views
+      bid: Bid
+      boosted: Boosted
+      views_rule: A view counts once per visitor per day wherever the post appears. Your own visits don't count.
+      boost_title: Boost this shout-out
+      boost_explainer: A boost adds fresh weight to this post's chances of appearing near the top of the Feed, starting now. Like your bid, its pull fades over the next few days. Boosts are paid from your credit wallet, and are returned to it if the post is taken down.
+      available_credit: "Available credit: %{amount}"
+      boost_amount: Boost amount (USD)
+      boost_submit: Boost with credit
+      add_credit: Add credit
+      boost_history: Boosts
+      boost_refunded: Returned to your credit wallet
+      boosted_by: "boosted %{amount}"
+      views_since:
+        one: 1 view since
+        other: "%{count} views since"
+      views_count:
+        one: 1 view
+        other: "%{count} views"
     card:
       fallback: Shout-out
       in_review: In review

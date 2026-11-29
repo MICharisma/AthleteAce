@@ -171,6 +171,9 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .shout-out-more-menu a { @apply flex items-center min-h-10 px-3 rounded-lg text-sm font-semibold text-ink-2; }
 .shout-out-more-menu a:hover { @apply bg-surface-2 text-accent-text; }
 .shout-out-stream { @apply mt-5; }
+.shout-out-posts-page { @apply block; }
+.feed-next-page { @apply flex flex-col items-center gap-3 py-6 text-center; }
+.feed-next-page .round-caption { @apply m-0; }
 .shout-out-stream > .round-caption { @apply block mb-4 text-xs; }
 .shout-out-target-link:focus-visible, .shout-out-more-toggle:focus-visible, .shout-out-more-menu a:focus-visible { @apply outline-2 outline-offset-2 outline-accent-text; }
 .team-masthead .team-title { @apply flex items-center gap-4 mb-5; }

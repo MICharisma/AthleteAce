@@ -32,6 +32,18 @@
             <%= button_tag emoji, type: "button", class: "tool-button", aria: { label: "Add #{label.downcase} emoji" }, data: { action: "draft-composer#emoji", emoji: emoji } %>
           <% end %>
         </div>
+        <%= tag.div class: "draft-style-menu", style: shout_out_palette(shout_out_palette_team(@draft.target)), data: { draft_composer_target: "palette" } do %>
+          <%= tag.fieldset class: "draft-style-group" do %>
+            <%= tag.legend(t(".blast"), class: "eyebrow") %>
+            <%= tag.p(t(".blast_hint"), class: "round-caption") %>
+            <%= tag.div(safe_join(ShoutOutStyle::BLASTS.map { |blast| shout_out_blast_choice(form, blast) }), class: "draft-style-options") %>
+          <% end %>
+          <%= tag.fieldset class: "draft-style-group" do %>
+            <%= tag.legend(t(".boom"), class: "eyebrow") %>
+            <%= tag.p(t(".boom_hint"), class: "round-caption") %>
+            <%= tag.div(safe_join(ShoutOutStyle::BOOMS.map { |boom| shout_out_boom_choice(form, boom) }), class: "draft-style-options") %>
+          <% end %>
+        <% end %>
         <%= form.submit "Save draft", class: "game-button", data: { draft_composer_target: "save" } %>
       <% end %>
     </section>

@@ -29,6 +29,26 @@ RSpec.describe "Funded shout-out submission and Feed" do
     expect(ShoutOut.last.message.length).to eq(201)
   end
 
+  it "publishes the draft's blast and boom in the player's team colors and keeps them fixed" do
+    oilers = create(:team, territory: "Edmonton", mascot: "Oilers", primary_color: "#041E42", secondary_color: "#FF4C00")
+    buy_credit(ace)
+    draft = ace.shout_out_drafts.create!(target: create(:player, team: oilers), message: "A power play faster than the broadcast",
+      blast: "neon", boom: "haze")
+    sign_in ace
+    post shout_outs_path, params: { draft_id: draft.id, draft_revision: 0, bid: "1.00", payment_method: "credit" }
+    shout_out = ShoutOut.last
+    review_post(shout_out, action: "approve")
+
+    get feed_path
+    card = response.parsed_body.at_css("article#shout_out_#{shout_out.id}")
+    expect([ card["data-blast"], card["data-boom"] ]).to eq(%w[neon haze])
+    expect(card["style"]).to include("--team-color: #041E42", "--team-secondary: #FF4C00")
+    expect(card.at_css(".shout-out-message-text").text).to eq(shout_out.message)
+    expect(card.at_css(".shout-out-message-shine")["aria-hidden"]).to eq("true")
+    expect { shout_out.update!(blast: "comic") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+    expect(ace.shout_out_drafts.create(target: oilers, message: "Ready", blast: "glitter").errors[:blast]).to be_present
+  end
+
   it "shows live posts publicly and pending posts only to their owner, with hide refunds" do
     buy_credit(ace)
     post = submit_credit(ace: ace, target: target, message: "That was a spectacular finish")
@@ -83,6 +103,31 @@ RSpec.describe "Funded shout-out submission and Feed" do
         -Math.log(draw) / weight
       end
       expect(ShoutOutFeed.ranked(ShoutOut.live, seed: seed).pluck(:id)).to eq(expected.map { |post, _| post.id })
+    end
+  end
+
+  it "adds each spent boost's weight from when it was bought and leaves out refunded boosts" do
+    buy_credit(ace, amount: 20_000)
+    posts = [ [ 100, 6, [ [ 2500, 1 ], [ 400, 0 ] ] ], [ 100, 6, [] ], [ 900, 3, [ [ 100, 3 ] ] ], [ 2500, 0, [] ], [ 25, 8, [ [ 4000, 0 ] ] ] ]
+      .map do |bid, days_live, boosts|
+        post = travel_to(10.days.ago) { submit_credit(ace: ace, target: target, bid: bid) }
+        travel_to(days_live.days.ago) { review_post(post, action: "approve") }
+        boosts.each_with_index do |(amount, days_ago), index|
+          travel_to(days_ago.days.ago) { ShoutOutBoost.purchase!(post: post, ace: ace, amount_cents: amount, request_key: "boost-#{index}") }
+        end
+        [ post, days_live, boosts ]
+      end
+    refunded = posts.second.first
+    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: refunded, ace: ace, amount_cents: 9000, request_key: "refunded").refund! }
+
+    %w[visitor-a visitor-b visitor-c].each do |seed|
+      expected = posts.sort_by do |post, days_live, boosts|
+        draw = (Digest::MD5.hexdigest("#{seed}:#{post.id}").first(13).to_i(16) + 0.5) / 2**52
+        weight = (1 + Math.sqrt(post.bid_cents / 100.0)) * 2**(-days_live / 2.0) +
+          boosts.sum { |amount, days_ago| Math.sqrt(amount / 100.0) * 2**(-days_ago / 2.0) }
+        -Math.log(draw) / weight
+      end
+      expect(ShoutOutFeed.ranked(ShoutOut.live, seed: seed).pluck(:id)).to eq(expected.map { |post, *| post.id })
     end
   end
 end

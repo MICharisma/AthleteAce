@@ -40,8 +40,11 @@ RSpec.describe "Feed engagement" do
   it "keeps a reaction from a team wall on the weekly leaderboard" do
     sign_in fan
     visit team_path(team, side: "feed")
-    within("#shout_out_#{post.id}") { find('button[aria-label="Legend, 0"]').click }
-    expect(page).to have_css('button[aria-label="Legend, 1"][aria-pressed="true"]')
+    # The leaderboard's top post is a weighted draw between Nico's two posts.
+    [ post, second ].each do |nico_post|
+      within("#shout_out_#{nico_post.id}") { find('button[aria-label="Legend, 0"]').click }
+      expect(page).to have_css("#shout_out_#{nico_post.id} button[aria-label='Legend, 1'][aria-pressed='true']")
+    end
     click_link "Leaders", match: :first
     expect(page).to have_content(/Most shouted/i)
     expect(page).to have_content("Nico Hoerner")

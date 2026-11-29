@@ -1,5 +1,14 @@
 .shout-out-bid-totals { @apply grid grid-cols-2 gap-5 sm:grid-cols-4; }
 .shout-out-bid-totals dt { @apply text-sm text-ink-2; }
 .shout-out-bid-totals dd { @apply mt-2 font-mono text-xl font-bold; overflow-wrap: anywhere; }
+.shout-out-bid-totals.shout-out-reach { @apply mb-3 sm:grid-cols-3; }
 .shout-out-history-filters { @apply flex flex-wrap gap-2 mb-5; }
+.shout-out-boost-history {
+  @apply flex flex-col m-0 p-0 list-none divide-y divide-line;
+
+  li { @apply flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3; }
+  strong { @apply font-mono text-lg; }
+  time, span { @apply text-sm text-ink-2; }
+  li[data-boost="refunded"] { @apply text-ink-3; }
+}
 .shout-out-history-filters [aria-current="page"] { @apply border-accent-text text-accent-text bg-accent-tint; }

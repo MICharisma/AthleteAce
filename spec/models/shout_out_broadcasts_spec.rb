@@ -61,6 +61,9 @@ RSpec.describe "Public Feed broadcasts" do
       expect(broadcasts).to be_empty
       review_post(post, action: "hide")
       expect(broadcasts.size).to eq(1)
+      stream = Nokogiri::HTML.fragment(ActiveSupport::JSON.decode(broadcasts.sole)).at_css("turbo-stream")
+      expect(stream["action"]).to eq("remove")
+      expect(stream["target"]).to eq("shout_out_#{post.id}")
       expect(post.reload.funding_status).to eq("refunded")
       broadcasts.clear
       pending = submit_credit(ace: author, target: post.target)

@@ -7,6 +7,7 @@
     <% { "unfunded" => "Awaiting payment", "reserved" => "Reserved for review", "spent" => "Spent on live posts", "refunded" => "Returned as credit" }.each do |status, label| %>
       <div><dt><%= label %></dt><dd data-bid-total="<%= status %>"><%= number_to_currency(@bid_totals.fetch(status, 0) / 100.to_d) %></dd></div>
     <% end %>
+    <div><dt>Spent on boosts</dt><dd data-bid-total="boosts"><%= number_to_currency(@boost_total / 100.to_d) %></dd></div>
   </dl>
 </section>
 <nav class="page-actions shout-out-history-filters" aria-label="Filter your shout-outs">
@@ -16,7 +17,7 @@
 </nav>
 <% if @shout_outs.any? %>
   <% @shout_outs.each do |post| %>
-    <article class="round-panel"><h2 class="profile-section-title"><%= post.target_name %></h2><p class="draft-message"><%= post.message %></p><p><%= post.moderation_status.humanize %> · <%= post.funding_status.humanize %> · <%= number_to_currency(post.bid_cents / 100.to_d) %></p><%= link_to "Details", shout_out_path(post), class: "tool-button" %></article>
+    <article class="round-panel"><h2 class="profile-section-title"><%= post.target_name %></h2><p class="draft-message"><%= post.message %></p><%= tag.p(shout_out_history_summary(post)) %><%= link_to "Details", shout_out_path(post), class: "tool-button" %></article>
   <% end %>
   <%== @pagy.series_nav if @pagy.pages > 1 %>
 <% else %>

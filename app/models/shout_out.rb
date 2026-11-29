@@ -1,18 +1,22 @@
 class ShoutOut < ApplicationRecord
   include Moderatable
   include ShoutOutMessage
+  include ShoutOutStyle
   belongs_to :target, polymorphic: true, optional: true
+  belongs_to :team, optional: true
   belongs_to :shout_out_draft, optional: true
   has_many :stripe_purchases, dependent: :restrict_with_error
   has_many :shout_out_reports, dependent: :restrict_with_error
   has_many :shout_out_reactions, dependent: :delete_all
+  has_many :shout_out_boosts, dependent: :restrict_with_error
+  has_many :shout_out_views, dependent: :delete_all
   scope :live, -> { approved.where(funding_status: "spent") }
   after_update_commit :refresh_public_feed, if: -> { saved_change_to_moderation_status? && saved_change_to_moderation_status.include?("approved") }
   scope :matching_text, ->(query) {
     joins(:created_by).where("shout_outs.target_name ILIKE :term OR shout_outs.message ILIKE :term OR CONCAT_WS(' ', '@' || aces.username, aces.display_name) ILIKE :term",
       term: "%#{sanitize_sql_like(query)}%")
   }
-  attr_readonly :message, :bid_cents, :target_type, :target_id, :target_name, :created_by_id, :payment_method
+  attr_readonly :message, :blast, :boom, :bid_cents, :target_type, :target_id, :target_name, :created_by_id, :payment_method
   validates :bid_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :payment_method, inclusion: { in: %w[credit stripe] }
   validates :moderation_status, inclusion: { in: [ "pending" ] }, on: :create
@@ -20,6 +24,14 @@ class ShoutOut < ApplicationRecord
 
   def name
     "#{target_name} shout-out"
+  end
+
+  def live?
+    approved? && funding_status == "spent"
+  end
+
+  def boosted_cents
+    shout_out_boosts.sum { |boost| boost.status == "spent" ? boost.amount_cents : 0 }
   end
 
   def reserve_credit!
@@ -50,6 +62,7 @@ class ShoutOut < ApplicationRecord
       update!(funding_status: "refunded")
     when "hide"
       account.apply!(source: self, kind: "refund", available_delta: bid_cents)
+      shout_out_boosts.spent.each(&:refund!)
       update!(funding_status: "refunded")
     end
   end
@@ -61,7 +74,11 @@ class ShoutOut < ApplicationRecord
   private
 
   def refresh_public_feed
-    Turbo::StreamsChannel.broadcast_refresh_to "public_shout_outs", request_id: nil
+    if moderation_status == "hidden"
+      Turbo::StreamsChannel.broadcast_remove_to "public_shout_outs", target: "shout_out_#{id}"
+    else
+      Turbo::StreamsChannel.broadcast_refresh_to "public_shout_outs", request_id: nil
+    end
   end
 
   def record_submission

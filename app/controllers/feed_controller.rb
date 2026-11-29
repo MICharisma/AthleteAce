@@ -44,6 +44,7 @@ class FeedController < ApplicationController
     posts = posts.where(league_id: @league.id) if @league
     posts = posts.where(league_id: League.where(sport: @sport).select(:id)) if @sport
     seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-    @posts_pagy, @posts = pagy(ShoutOutFeed.ranked(posts.preload(:created_by, :target), seed: seed), page_key: "posts_page")
+    @posts_pagy, @posts = pagy(ShoutOutFeed.ranked(posts.preload(:created_by, :target, :team), seed: seed), page_key: "posts_page")
+    record_shout_out_views @posts
   end
 end

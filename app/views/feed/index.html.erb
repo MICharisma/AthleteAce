@@ -95,10 +95,8 @@
         <section aria-label="Shout-outs" class="shout-out-stream">
           <p class="round-caption">Newer posts and higher bids have a better chance of appearing first.</p>
           <% reactions = ShoutOutReactionSummary.new(posts: @posts, ace: current_ace) %>
-          <% @posts.each do |post| %>
-            <%= render "shout_outs/card", post: post, reactions: reactions %>
-          <% end %>
-          <%== @posts_pagy.series_nav if @posts_pagy.pages > 1 %>
+          <% next_path = feed_path(view: @view, q: @query.presence, sport_id: @sport&.id, league_id: @league&.id, posts_page: @posts_pagy.next) if @posts_pagy.next %>
+          <%= render "posts_page", posts: @posts, pagy: @posts_pagy, reactions: reactions, next_path: next_path %>
         </section>
       <% elsif @posts %>
         <% filtered = @query.present? || @sport || @league %>

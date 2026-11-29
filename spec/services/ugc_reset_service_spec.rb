@@ -9,8 +9,8 @@ RSpec.describe UgcResetService do
   KEPT = {
     accounts: %w[AccountAction AceRizzBinding SignInEvent RizzBackchannelLogoutEvent RizzClaimHandoff RizzClaimReceipt RizzFeedCursor RizzName RizzSync],
     credits: %w[CreditAccount CreditEntry CreditGrant StripePurchase],
-    analytics: %w[Ahoy::Event Ahoy::Visit],
-    posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutDraft ShoutOutReaction ShoutOutReport ModerationDecision ModerationEscalation ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
+    analytics: %w[Ahoy::Event Ahoy::Visit ShoutOutView],
+    posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ModerationDecision ModerationEscalation ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
     play: %w[GameRound GoalAchievement],
     catalog_outside_the_reset: %w[CatalogEdit EntityCode Nickname TeamNaming Tenancy Shot ShotUploadToken Capture]
   }.freeze

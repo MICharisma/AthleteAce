@@ -12,6 +12,24 @@ module ShoutOutsHelper
       data: data.merge(target ? { entity: target.model_name.singular } : {})
   end
 
+  def shout_out_history_summary(post)
+    parts = [ post.moderation_status.humanize, post.funding_status.humanize, number_to_currency(post.bid_cents / 100.to_d) ]
+    parts << t("shout_outs.show.boosted_by", amount: number_to_currency(post.boosted_cents / 100.to_d)) if post.boosted_cents.positive?
+    parts << tag.span(t("shout_outs.show.views_count", count: post.views_count), data: { views: true }) if post.live? || post.views_count.positive?
+    safe_join parts, " · "
+  end
+
+  def shout_out_palette(team)
+    team_palette_style(team.primary_color, team.text_color, team.secondary_color) if team
+  end
+
+  # Some blasts paint a glint or glow over the glyphs, so the words ride twice:
+  # once to read and once, hidden from assistive technology, to light.
+  def shout_out_lettering(text, data: {})
+    tag.span(text, class: "shout-out-message-text", data: data) +
+      tag.span(text, class: "shout-out-message-shine", aria: { hidden: true }, data: data)
+  end
+
   def shout_out_reaction_preview(kind)
     label = ShoutOutReaction::KINDS.fetch(kind)
     tag.button type: "button", class: "shout-out-reaction", disabled: true, aria: { label: "#{label}, 0" } do

@@ -72,6 +72,37 @@ RSpec.describe "Writing private shout-out drafts" do
       expect(page).to have_css("#draft-preview-card .shout-out-message", text: "This looks like the feed!")
     end
 
+    it "previews a blast and a boom in the target team's colors and saves them with the draft" do
+      chiefs = create(:team, territory: "Kansas City", mascot: "Chiefs", primary_color: "#E31837", secondary_color: "#FFB81C")
+      visit new_shout_out_draft_path(target_type: "Team", target_id: chiefs.id)
+      expect(page).to have_css('#draft-preview-card[data-blast="plain"][data-boom="still"]')
+      expect(find("#draft-preview-card")[:style]).to include("--team-color: #E31837", "--team-secondary: #FFB81C")
+
+      fill_in "Your message", with: "That two-minute drill is a bank shot."
+      find('label[data-blast="chrome"]').click
+      find("label.boom-option", text: "Beam").click
+      expect(page).to have_css('#draft-preview-card[data-blast="chrome"][data-boom="beam"]')
+      expect(page).to have_css("#draft-preview-card .shout-out-message-text", text: "That two-minute drill is a bank shot.")
+      click_button "Save draft"
+
+      expect(page).to have_content("Draft saved. Only you can see it.")
+      expect(ace.shout_out_drafts.reload.sole).to have_attributes(blast: "chrome", boom: "beam")
+      expect(page).to have_css('#draft-preview-card[data-blast="chrome"][data-boom="beam"]')
+      expect(page).to have_css('input[name="shout_out_draft[blast]"][value="chrome"][checked]', visible: :all)
+    end
+
+    it "repaints the preview and the style menu in a newly chosen player's team colors" do
+      bulls = create(:team, territory: "Chicago", mascot: "Bulls", primary_color: "#CE1141", secondary_color: "#000000")
+      dosunmu = create(:player, first_name: "Ayo", last_name: "Dosunmu", team: bulls)
+      ace.engagements.follow.create!(engageable: dosunmu)
+      visit new_shout_out_draft_path
+      expect(find("#draft-preview-card")[:style].to_s).not_to include("--team-color")
+
+      within(".draft-engaged-players") { click_button "Choose #{dosunmu.name}" }
+      expect(find("#draft-preview-card")[:style]).to include("--team-color: #CE1141")
+      expect(find(".draft-style-menu")[:style]).to include("--team-color: #CE1141")
+    end
+
     it "counts emoji as single characters without imposing a message limit" do
       edit_draft
       fill_in "Your message", with: "\u00A0#{'👏' * 200}\u00A0"

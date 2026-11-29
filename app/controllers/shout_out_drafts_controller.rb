@@ -69,7 +69,7 @@ class ShoutOutDraftsController < ApplicationController
   end
 
   def draft_attributes
-    attributes = params.require(:shout_out_draft).permit(:message, :target_type, :target_id, :lock_version)
-    attributes.slice(:message, :lock_version).merge(target: selected_target(attributes))
+    attributes = params.require(:shout_out_draft).permit(:message, :blast, :boom, :target_type, :target_id, :lock_version)
+    attributes.slice(:message, :blast, :boom, :lock_version).merge(target: selected_target(attributes))
   end
 end

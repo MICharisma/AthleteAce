@@ -3,6 +3,7 @@ class ShoutOutDraft < ApplicationRecord
   belongs_to :target, polymorphic: true, optional: true
 
   include ShoutOutMessage
+  include ShoutOutStyle
   has_many :shout_outs, dependent: :nullify
   validate :recorded_target
 

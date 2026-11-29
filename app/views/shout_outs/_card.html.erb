@@ -1,7 +1,8 @@
 <% preview = local_assigns.fetch(:preview, false) %>
-<% live = !preview && post.approved? && post.funding_status == "spent" %>
+<% live = !preview && post.live? %>
 <% reactions = local_assigns.fetch(:reactions) { ShoutOutReactionSummary.new(posts: [ post ], ace: current_ace) } if live %>
-<%= tag.article class: [ "shout-out-card", ("draft-preview-card" if preview) ].compact.join(" "), id: preview ? "draft-preview-card" : dom_id(post) do %>
+<%= tag.article class: [ "shout-out-card", ("draft-preview-card" if preview) ].compact.join(" "), id: preview ? "draft-preview-card" : dom_id(post),
+      style: shout_out_palette(post.team), data: { blast: post.blast, boom: post.boom }.merge(preview ? { draft_composer_target: "previewCard palette" } : {}) do %>
   <%= tag.header class: "shout-out-card-header" do %>
     <%= shout_out_target post, link: !preview, data: preview ? { draft_composer_target: "previewIdentity" } : {} %>
     <%= tag.div class: "shout-out-card-status" do %>
@@ -10,7 +11,7 @@
     <% end %>
   <% end %>
 
-  <%= tag.p(post.message, class: "shout-out-message", data: preview ? { draft_composer_target: "preview" } : {}) %>
+  <%= tag.p(shout_out_lettering(post.message, data: preview ? { draft_composer_target: "preview" } : {}), class: "shout-out-message") %>
 
   <%= tag.footer class: "shout-out-card-footer" do %>
     <%= tag.div class: "shout-out-byline" do %>

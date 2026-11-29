@@ -78,7 +78,8 @@ class TeamsController < ApplicationController
         .order(Arel.sql("COUNT(*) DESC"), :target_name, :target_id).limit(5).pluck(:target_name, Arel.sql("COUNT(*)"))
       posts = posts.where(target_type: @wall_filter == "team" ? "Team" : "Player") unless @wall_filter == "all"
       seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.includes(:created_by, :target), seed: seed), limit: 25)
+      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.includes(:created_by, :target, :team), seed: seed), limit: 25)
+      record_shout_out_views @posts
     elsif @tab == "roster"
       @pagy, @players = pagy(@team.players.by_name, limit: 25)
     elsif @tab == "staff"
