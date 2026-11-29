@@ -16,6 +16,9 @@
     <%= index_record(player, "player-record") do %>
       <%= record_info_section do %>
         <%= player_info_display(player) %>
+        <%= tag.div class: "entity-curation-bar entity-curation-bar--compact", data: { entity: player.model_name.singular } do %>
+          <%= engagements_radial_bar_for player, summary: @engagement_summary, actor: current_ace %>
+        <% end %>
       <% end %>
 
       <%= rating_slider_container(player, selected_spectrums) %>

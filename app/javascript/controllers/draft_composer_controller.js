@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["searchForm", "selected", "type", "id", "message", "count", "preview", "previewName", "save"]
+  static targets = ["searchForm", "selected", "type", "id", "message", "count", "preview", "previewIdentity", "save"]
 
   connect() {
     this.update()
@@ -21,7 +21,7 @@ export default class extends Controller {
     this.typeTarget.value = choice.targetType
     this.idTarget.value = choice.targetId
     this.selectedTarget.textContent = choice.targetName
-    this.previewNameTarget.textContent = choice.targetName
+    this.previewIdentityTarget.outerHTML = choice.targetIdentity
     this.messageTarget.focus()
     this.update()
   }
@@ -36,8 +36,8 @@ export default class extends Controller {
   update() {
     const message = this.messageTarget.value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
     const length = Array.from(message).length
-    this.countTarget.textContent = `${length} / 200 characters`
+    this.countTarget.textContent = `${length} ${length === 1 ? "character" : "characters"}`
     this.previewTarget.textContent = message || "Your message will appear here."
-    this.saveTarget.disabled = !this.idTarget.value || length === 0 || length > 200
+    this.saveTarget.disabled = !this.idTarget.value || length === 0
   }
 }

@@ -50,21 +50,21 @@ RSpec.describe "Private shout-out drafts", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "validates missing or unsupported targets, blank text, Unicode length and web addresses on the server" do
+  it "validates missing or unsupported targets, blank text and web addresses on the server" do
     sign_in ace
     invalid = [ attributes.merge(target_type: "Ace", target_id: ace.id), attributes.merge(target_id: -1),
-      attributes.merge(message: " "), attributes.merge(message: "👏" * 201), attributes.merge(message: "Watch https://example.com"),
+      attributes.merge(message: " "), attributes.merge(message: "Watch https://example.com"),
       attributes.merge(message: "Try www.example.com"), attributes.merge(message: "Visit example.org/highlights") ]
     invalid.each do |values|
       expect { post shout_out_drafts_path, params: { shout_out_draft: values } }.not_to change(ShoutOutDraft, :count)
       expect(response).to have_http_status(:unprocessable_content)
     end
-    post shout_out_drafts_path, params: { shout_out_draft: attributes.merge(message: "👏" * 200) }
+    post shout_out_drafts_path, params: { shout_out_draft: attributes.merge(message: "👏" * 201) }
     expect(response).to have_http_status(:see_other)
-    expect(ace.shout_out_drafts.reload.sole.message.length).to eq(200)
+    expect(ace.shout_out_drafts.reload.sole.message.length).to eq(201)
   end
 
-  it "trims Unicode whitespace before enforcing the server's character limit" do
+  it "trims Unicode whitespace from long messages" do
     sign_in ace
     text = "\u00A0#{'👏' * 200}\u00A0"
     post shout_out_drafts_path, params: { shout_out_draft: attributes.merge(message: text) }

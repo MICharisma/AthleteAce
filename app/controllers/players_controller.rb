@@ -36,6 +36,7 @@ class PlayersController < ApplicationController
     load_filter_options
     
     @pagy, @players = pagy(@players, limit: per_page(20))
+    @engagement_summary = Engagements::Summary.new(@players, current_ace)
   end
 
   # GET /players/1 or /players/1.json

@@ -1,0 +1,46 @@
+en:
+  feed:
+    index:
+      title: Feed
+      heading: Shout-outs
+      feed_views: Feed views
+      all: All
+      my_teams: My teams
+      search_label: Search live shout-outs
+      search_placeholder: Search shout-outs
+      search_submit: Search posts
+      filters: Filters
+      active: active
+      active_filters: Active filters
+      sport: Sport
+      all_sports: All sports
+      league: League
+      all_leagues: All leagues
+      search_chip: "Search: %{query}"
+      clear_search: Clear search
+      clear_named_filter: "Clear %{name} filter"
+      clear_filters: Clear filters
+      tools: Shout-out tools
+      write: Write a shout-out
+      your_tools: Your shout-out tools
+      my_drafts: My drafts
+      my_shout_outs: My shout-outs
+      credit_wallet: Credit wallet
+  shout_out_drafts:
+    form:
+      engaged_players: Engaged players
+      private_preview: Private preview
+      choose_target: Choose a player or team
+      message_placeholder: Your message will appear here.
+  shout_outs:
+    card:
+      fallback: Shout-out
+      in_review: In review
+      time_ago: "%{time} ago"
+      more_actions: More actions
+      more_actions_for: "More actions for %{target}"
+      permalink: Permalink
+      report: Report
+      report_for: "Report shout-out for %{target}"
+      reactions: Shout-out reactions
+      sign_in_to_react: "Sign in to react %{label}, %{count}"

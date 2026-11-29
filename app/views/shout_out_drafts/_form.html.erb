@@ -5,6 +5,14 @@
     <section class="round-panel">
       <h2 class="profile-section-title">Who's it for?</h2>
       <p class="draft-selected" data-draft-composer-target="selected"><%= (@draft.target && person_name(@draft.target)) || "Choose a player or team" %></p>
+      <% if @engaged_players.any? %>
+        <%= tag.section class: "draft-engaged-players", aria: { labelledby: "draft-engaged-players-title" } do %>
+          <%= tag.h3(t(".engaged_players"), id: "draft-engaged-players-title", class: "eyebrow") %>
+          <%= tag.div class: "draft-target-options" do %>
+            <%= safe_join(@engaged_players.map { |player| shout_out_target_choice(player) }) %>
+          <% end %>
+        <% end %>
+      <% end %>
       <%= form_with url: targets_shout_out_drafts_path, method: :get, data: { turbo_frame: "draft-target-results", draft_composer_target: "searchForm" } do |search| %>
         <%= search.label :q, "Search players and teams", class: "eyebrow" %>
         <%= search.search_field :q, maxlength: 80, class: "account-input", data: { action: "input->draft-composer#search" } %>
@@ -18,7 +26,7 @@
         <%= form.label :message, "Your message", class: "eyebrow" %>
         <%= form.text_area :message, rows: 5, required: true, class: "account-input", data: { draft_composer_target: "message", action: "input->draft-composer#update" } %>
         <p class="round-caption">Text and emoji. No links or web addresses.</p>
-        <p class="round-caption" data-draft-composer-target="count" aria-live="polite"><%= @draft.message.to_s.length %> / 200 characters</p>
+        <p class="round-caption" data-draft-composer-target="count" aria-live="polite"><%= pluralize @draft.message.to_s.length, "character" %></p>
         <div class="page-actions" aria-label="Add emoji">
           <% { "Applause" => "👏", "Celebration" => "🎉", "Strength" => "💪" }.each do |label, emoji| %>
             <%= button_tag emoji, type: "button", class: "tool-button", aria: { label: "Add #{label.downcase} emoji" }, data: { action: "draft-composer#emoji", emoji: emoji } %>
@@ -27,9 +35,9 @@
         <%= form.submit "Save draft", class: "game-button", data: { draft_composer_target: "save" } %>
       <% end %>
     </section>
-    <section class="round-panel draft-card" aria-labelledby="draft-preview-title">
-      <p class="eyebrow">Private preview</p><h2 id="draft-preview-title" class="profile-section-title" data-draft-composer-target="previewName"><%= (@draft.target && person_name(@draft.target)) || "Choose a player or team" %></h2>
-      <p class="draft-message" data-draft-composer-target="preview"><%= @draft.message.presence || "Your message will appear here." %></p>
-    </section>
+    <%= tag.section class: "draft-preview", aria: { labelledby: "draft-preview-title" } do %>
+      <%= tag.h2(t(".private_preview"), id: "draft-preview-title", class: "eyebrow") %>
+      <%= render "shout_outs/card", post: shout_out_draft_preview_post(@draft, current_ace), preview: true %>
+    <% end %>
   </div>
 </div>

@@ -20,6 +20,15 @@ RSpec.describe "Funded shout-out submission and Feed" do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "accepts messages beyond 200 characters" do
+    buy_credit(ace)
+    draft = ace.shout_out_drafts.create!(target: target, message: "👏" * 201)
+    sign_in ace
+    post shout_outs_path, params: { draft_id: draft.id, draft_revision: 0, bid: "1.00", payment_method: "credit" }
+    expect(response).to redirect_to(shout_out_path(ShoutOut.last))
+    expect(ShoutOut.last.message.length).to eq(201)
+  end
+
   it "shows live posts publicly and pending posts only to their owner, with hide refunds" do
     buy_credit(ace)
     post = submit_credit(ace: ace, target: target, message: "That was a spectacular finish")
@@ -27,7 +36,7 @@ RSpec.describe "Funded shout-out submission and Feed" do
     expect(response.body).not_to include(post.message)
     sign_in ace
     get feed_path
-    expect(response.body).to include(post.message, "in review")
+    expect(response.body).to include(post.message, "In review")
     sign_out ace
     review_post(post, action: "approve")
     get feed_path

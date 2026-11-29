@@ -3,7 +3,7 @@ module ShoutOutMessage
 
   included do
     normalizes :message, with: ->(value) { value.to_s.gsub(/\A\p{White_Space}+|\p{White_Space}+\z/, "") }
-    validates :message, presence: true, length: { maximum: 200 }
+    validates :message, presence: true
     validate :message_without_links
   end
 

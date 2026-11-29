@@ -34,6 +34,20 @@ RSpec.describe "Following from entity pages" do
     expect(ace.follows.where(followable: player)).to be_empty
   end
 
+  it "engages from a compact widget on a player index card" do
+    path = players_path
+    visit path
+    within("#player_#{player.id}") do
+      expect(page).to have_css(".entity-curation-bar--compact #action_bar_player_#{player.id}")
+      find("#action_bar_player_#{player.id} summary").click
+      within("#action_bar_player_#{player.id}") do
+        click_button "Follow"
+        expect(page).to have_button("Following")
+      end
+    end
+    expect(page).to have_current_path(path)
+  end
+
   it "lists follows on the profile and unfollows from there" do
     ace.follows.create!(followable: team)
     follow = ace.follows.create!(followable: player)

@@ -1,24 +1,42 @@
-<article class="round-panel shout-out-card" id="<%= dom_id(post) %>">
-  <p class="eyebrow"><%= post.moderation_status == "pending" ? "Your shout-out · in review" : "Shout-out" %></p>
-  <h2 class="profile-section-title"><%= post.target ? link_to(post.target_name, post.target) : post.target_name %></h2>
-  <%= render "aces/attribution", ace: post.created_by %>
-  <p class="draft-message"><%= post.message %></p>
-  <p class="round-caption"><%= time_ago_in_words(post.created_at) %> ago</p>
-  <% if post.approved? && post.funding_status == "spent" %>
-    <% reactions = local_assigns.fetch(:reactions) { ShoutOutReactionSummary.new(posts: [ post ], ace: current_ace) } %>
-    <div class="shout-out-reactions" role="group" aria-label="Shout-out reactions">
-      <% ShoutOutReaction::KINDS.each do |kind, label| %>
-        <% count = reactions.count(post, kind) %>
-        <% if current_ace %>
-          <% selected = reactions.selected?(post, kind) %>
-          <%= button_to "#{label} #{count}", shout_out_shout_out_reaction_path(post, kind), method: selected ? :delete : :put,
-            class: "tool-button", aria: { pressed: selected, label: "#{label}, #{count}" } %>
-        <% else %>
-          <%= link_to "#{label} #{count}", new_ace_session_path, class: "tool-button", aria: { label: "Sign in to react #{label}, #{count}" } %>
+<% preview = local_assigns.fetch(:preview, false) %>
+<% live = !preview && post.approved? && post.funding_status == "spent" %>
+<% reactions = local_assigns.fetch(:reactions) { ShoutOutReactionSummary.new(posts: [ post ], ace: current_ace) } if live %>
+<%= tag.article class: [ "shout-out-card", ("draft-preview-card" if preview) ].compact.join(" "), id: preview ? "draft-preview-card" : dom_id(post) do %>
+  <%= tag.header class: "shout-out-card-header" do %>
+    <%= shout_out_target post, link: !preview, data: preview ? { draft_composer_target: "previewIdentity" } : {} %>
+    <%= tag.div class: "shout-out-card-status" do %>
+      <%= tag.span(t(".in_review"), class: "shout-out-review-badge") if !preview && post.moderation_status == "pending" %>
+      <%= tag.time(t(".time_ago", time: time_ago_in_words(post.created_at)), datetime: post.created_at.iso8601, class: "shout-out-time") %>
+    <% end %>
+  <% end %>
+
+  <%= tag.p(post.message, class: "shout-out-message", data: preview ? { draft_composer_target: "preview" } : {}) %>
+
+  <%= tag.footer class: "shout-out-card-footer" do %>
+    <%= tag.div class: "shout-out-byline" do %>
+      <%= ace_identity(post.created_by) if post.created_by %>
+      <% if live %>
+        <%= tag.details class: "shout-out-more" do %>
+          <%= tag.summary(t(".more_actions"), class: "tool-link shout-out-more-toggle", aria: { label: t(".more_actions_for", target: post.target_name) }) %>
+          <%= tag.div class: "shout-out-more-menu" do %>
+            <%= link_to t(".permalink"), feed_post_path(post) %>
+            <%= link_to t(".report"), new_shout_out_shout_out_report_path(post), aria: { label: t(".report_for", target: post.target_name) } %>
+          <% end %>
         <% end %>
       <% end %>
-    </div>
-    <%= link_to "Permalink", feed_post_path(post), class: "tool-link" %>
-    <%= link_to "Report", new_shout_out_shout_out_report_path(post), class: "tool-link", aria: { label: "Report shout-out for #{post.target_name}" } %>
+    <% end %>
+    <% if live %>
+      <%= tag.div class: "shout-out-reactions", role: "group", aria: { label: t(".reactions") } do %>
+        <% ShoutOutReaction::KINDS.each_key do |kind| %>
+          <%= shout_out_reaction_control(post, kind, reactions) %>
+        <% end %>
+      <% end %>
+    <% elsif preview %>
+      <%= tag.div class: "shout-out-reactions", role: "group", aria: { label: t(".reactions") } do %>
+        <% ShoutOutReaction::KINDS.each_key do |kind| %>
+          <%= shout_out_reaction_preview kind %>
+        <% end %>
+      <% end %>
+    <% end %>
   <% end %>
-</article>
+<% end %>

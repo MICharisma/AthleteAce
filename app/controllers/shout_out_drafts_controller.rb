@@ -2,6 +2,7 @@ class ShoutOutDraftsController < ApplicationController
   before_action :remember_entry, only: :new
   before_action :authenticate_ace!
   before_action :require_posting_access!, only: %i[new edit create update]
+  before_action :load_engaged_players, only: %i[new edit create update]
   before_action :private_response
   before_action :set_draft, only: [ :edit, :update, :destroy ]
 
@@ -55,6 +56,11 @@ class ShoutOutDraftsController < ApplicationController
 
   def set_draft
     @draft = current_ace.shout_out_drafts.find(params[:id])
+  end
+
+  def load_engaged_players
+    engaged_player_ids = current_ace.engagements.where(engageable_type: "Player").where.not(kind: "hide").select(:engageable_id)
+    @engaged_players = Player.visible_to(current_ace).where(id: engaged_player_ids).by_name.limit(8)
   end
 
   def selected_target(attributes)

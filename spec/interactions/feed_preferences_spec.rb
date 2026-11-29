@@ -24,6 +24,7 @@ RSpec.describe "My teams on Feed" do
 
   it "filters my teams by league and keeps the filter through a refresh" do
     visit feed_path(view: "my_teams")
+    find("summary", text: "Filters").click
     select "NBA", from: "League"
     click_button "Search posts"
     expect(page).to have_css(".feed-team-card", count: 1)
@@ -43,6 +44,7 @@ RSpec.describe "My teams on Feed" do
     visit feed_path(view: "my_teams", league_id: league.id)
     click_link "Clear filters"
     expect(page).to have_css(".feed-team-card", count: 2)
+    find("summary", text: "Filters").click
     expect(page).to have_select("League", selected: "All leagues")
   end
 end

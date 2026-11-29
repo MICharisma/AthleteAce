@@ -27,7 +27,10 @@ RSpec.describe "Team wall, reports and revenue" do
     visit team_path(team, side: "feed")
     expect(page).to have_css("body[data-side='feed']")
     within('[aria-label="Wall filters"]') { click_link "Players" }
-    within("#shout_out_#{post.id}") { click_link "Report" }
+    within("#shout_out_#{post.id}") do
+      find("summary", text: "More actions").click
+      click_link "Report"
+    end
     select "Off-topic", from: "Reason"
     fill_in "Note (optional)", with: "Please check this against the team context"
     click_button "Send report"

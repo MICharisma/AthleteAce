@@ -24,6 +24,14 @@ RSpec.describe "Feed layout", type: :system do
   it "keeps the feed's search and sport filters wide enough to use" do
     visit feed_path
     expect(rect("#" + find_field("Search live shout-outs")[:id])["width"]).to be >= 200
+    find("summary", text: "Filters").click
     expect(rect("#" + find_field("Sport")[:id])["width"]).to be >= 200
+  end
+
+  it "places the writing tools beside the feed content on desktop" do
+    page.driver.browser.execute_cdp "Emulation.setDeviceMetricsOverride", width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false
+    sign_in author
+    visit feed_path
+    expect(rect(".feed-writing-rail")["x"]).to be > rect(".feed-primary")["x"]
   end
 end

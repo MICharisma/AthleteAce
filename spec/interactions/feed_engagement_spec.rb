@@ -20,9 +20,12 @@ RSpec.describe "Feed engagement" do
     click_button "Search posts"
     expect(page).to have_content(post.message)
     expect(page).to have_no_content(second.message)
-    within("#shout_out_#{post.id}") { click_link "Permalink" }
+    within("#shout_out_#{post.id}") do
+      find("summary", text: "More actions").click
+      click_link "Permalink"
+    end
     expect(page).to have_current_path(feed_post_path(post))
-    expect(page).to have_link("Fire 0", href: new_ace_session_path)
+    expect(page).to have_link("Sign in to react Fire, 0", href: new_ace_session_path)
   end
 
   it "toggles a fan's reaction on a post" do
