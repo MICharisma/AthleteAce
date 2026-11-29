@@ -5,7 +5,7 @@ export default class extends Controller {
 
   connect() {
     this.syncSuggestions()
-    this.suggestionsTarget.hidden = false
+    if (this.hasSuggestionsTarget) this.suggestionsTarget.hidden = false
   }
 
   choose(event) {

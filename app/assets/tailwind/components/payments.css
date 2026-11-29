@@ -51,7 +51,7 @@
 .payment-fields .game-button:disabled, .payment-actions .game-button:disabled { @apply cursor-not-allowed opacity-50; }
 .payment-actions { @apply flex flex-wrap items-center gap-3; }
 
-.wallet-suggestions:not([hidden]) {
+.payment-suggestions:not([hidden]) {
   @apply grid grid-cols-2 gap-2 min-[360px]:grid-cols-4;
 
   .tool-button { @apply min-w-0 px-1 font-mono text-base; }
@@ -111,6 +111,7 @@
   > .game-button, > .tool-link { @apply justify-self-start; }
   > .payment-form { @apply my-0 items-stretch; }
   .payment-form > div { @apply max-w-none; }
+  .payment-suggestions { @apply mt-2; }
   .payment-form .account-input { @apply min-h-14 bg-surface-2 font-mono text-xl font-semibold; }
   > p:has(+ .payment-form) { @apply justify-self-start rounded-lg bg-accent-tint px-3 py-2 text-sm font-semibold text-accent-text; }
 

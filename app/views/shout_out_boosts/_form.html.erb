@@ -1,0 +1,10 @@
+<%= form_with url: shout_out_shout_out_boosts_path(post), class: "payment-form" do |form| %>
+  <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
+  <%= tag.div data: { controller: "payment-amount" } do %>
+    <%= form.label :amount, amount_label %>
+    <%= form.number_field :amount, min: "0.01", step: "0.01", required: true, class: "account-input",
+      data: { payment_amount_target: "amount", action: "input->payment-amount#syncSuggestions" } %>
+    <%= render "shared/payment_suggestions", amounts_cents: suggested_boost_amounts(available_cents), field_id: form.field_id(:amount) %>
+  <% end %>
+  <%= form.submit submit_label, class: "game-button" %>
+<% end %>

@@ -19,6 +19,15 @@ module ShoutOutsHelper
     safe_join parts, " · "
   end
 
+  def suggested_boost_amounts(available_cents)
+    return [] unless available_cents.positive?
+    return [ available_cents ] if available_cents < 100
+
+    presets = [ 100, 200, 400 ].select { |amount| amount <= available_cents }
+    extra = (50..[ available_cents, 500 ].min).step(50).to_a - presets
+    presets + [ extra.sample ]
+  end
+
   def shout_out_palette(team)
     team_palette_style(team.primary_color, team.text_color, team.secondary_color) if team
   end

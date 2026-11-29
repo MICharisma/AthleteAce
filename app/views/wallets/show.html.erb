@@ -25,19 +25,14 @@
 
     <%= tag.section class: "payment-panel", aria: { labelledby: "wallet-purchase-title" } do %>
       <%= tag.h2 "Buy credit", id: "wallet-purchase-title", class: "payment-heading" %>
-      <%= form_with url: wallet_path, method: :post, class: "payment-fields", data: { controller: "wallet-top-up", turbo: false } do |form| %>
+      <%= form_with url: wallet_path, method: :post, class: "payment-fields", data: { turbo: false } do |form| %>
         <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
-        <%= tag.div class: "payment-field" do %>
+        <%= tag.div class: "payment-field", data: { controller: "payment-amount" } do %>
           <%= form.label :amount, "Credit to buy (USD)" %>
           <%= form.number_field :amount, min: "0.50", max: "999999.99", step: "0.01", required: true, placeholder: "0.00",
             class: "account-input payment-amount-input", aria: { describedby: "wallet-minimum" },
-            data: { wallet_top_up_target: "amount", action: "input->wallet-top-up#syncSuggestions" } %>
-          <%= tag.div class: "wallet-suggestions", hidden: true, data: { wallet_top_up_target: "suggestions" } do %>
-            <% @suggested_amounts.each do |amount| %>
-              <%= tag.button number_to_currency(amount, precision: 0), type: "button", class: "tool-button", value: amount,
-                aria: { controls: "amount", pressed: false }, data: { action: "wallet-top-up#choose", wallet_top_up_target: "suggestion" } %>
-            <% end %>
-          <% end %>
+            data: { payment_amount_target: "amount", action: "input->payment-amount#syncSuggestions" } %>
+          <%= render "shared/payment_suggestions", amounts_cents: @suggested_amounts_cents, field_id: form.field_id(:amount) %>
           <%= tag.p "Stripe charges must be at least $0.50. You can spend credit in smaller amounts.", id: "wallet-minimum", class: "payment-note" %>
         <% end %>
         <%= button_tag type: "submit", class: "game-button payment-submit", disabled: !StripeCheckout.configured? do %>

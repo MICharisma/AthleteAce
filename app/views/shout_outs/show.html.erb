@@ -50,11 +50,8 @@
     <%= tag.h2(t(".boost_title"), id: "shout-out-boost-title", class: "profile-section-title") %>
     <%= tag.p(t(".boost_explainer")) %>
     <%= tag.p(t(".available_credit", amount: number_to_currency(@available_cents / 100.to_d)), class: "round-caption") %>
-    <%= form_with url: shout_out_shout_out_boosts_path(@shout_out), class: "payment-form" do |form| %>
-      <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
-      <%= tag.div(form.label(:amount, t(".boost_amount")) + form.number_field(:amount, min: "0.01", step: "0.01", required: true, class: "account-input")) %>
-      <%= form.submit t(".boost_submit"), class: "game-button" %>
-    <% end %>
+    <%= render "shout_out_boosts/form", post: @shout_out, available_cents: @available_cents,
+      amount_label: t(".boost_amount"), submit_label: t(".boost_submit") %>
     <%= link_to t(".add_credit"), wallet_path, class: "tool-link" %>
   <% end %>
 <% end %>

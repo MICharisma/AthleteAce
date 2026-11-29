@@ -43,6 +43,23 @@ RSpec.describe "Shout-out payments and moderation" do
       expect(page).to have_css(".wallet-reserved", text: "$2.50")
     end
 
+    it "fills a suggested boost without spending credit" do
+      live_post = submit_with_credit
+      review_post(live_post, action: "approve")
+      sign_in ace
+      visit shout_out_path(live_post)
+
+      within('[aria-labelledby="shout-out-boost-title"]') do
+        expect(page).to have_field("Boost amount (USD)", with: "")
+        click_button "$2"
+        expect(BigDecimal(find_field("Boost amount (USD)").value)).to eq(2)
+        expect(page).to have_css('button[aria-pressed="true"]', text: "$2")
+        fill_in "Boost amount (USD)", with: "1.25"
+        expect(page).to have_no_css('button[aria-pressed="true"]')
+      end
+      expect(live_post.shout_out_boosts).to be_empty
+    end
+
     it "publishes the post to the feed once a reviewer approves it" do
       submit_with_credit
       using_session(:reviewer) do

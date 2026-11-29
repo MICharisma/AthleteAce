@@ -1,0 +1,11 @@
+<% if amounts_cents.any? %>
+  <%= tag.div class: "payment-suggestions", hidden: true, data: { payment_amount_target: "suggestions" } do %>
+    <% amounts_cents.each do |cents| %>
+      <% amount = cents / 100.to_d %>
+      <% precision = (cents % 100).zero? ? 0 : 2 %>
+      <%= tag.button number_to_currency(amount, precision: precision), type: "button", class: "tool-button",
+        value: format("%.#{precision}f", amount), aria: { controls: field_id, pressed: false },
+        data: { action: "payment-amount#choose", payment_amount_target: "suggestion" } %>
+    <% end %>
+  <% end %>
+<% end %>
