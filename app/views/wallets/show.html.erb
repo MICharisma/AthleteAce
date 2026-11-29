@@ -8,9 +8,17 @@
 </section>
 <section class="round-panel" aria-labelledby="wallet-purchase-title">
   <h2 id="wallet-purchase-title" class="profile-section-title">Buy credit</h2>
-  <%= form_with url: wallet_path, method: :post, class: "payment-form", data: { turbo: false } do |form| %>
+  <%= form_with url: wallet_path, method: :post, class: "payment-form", data: { controller: "wallet-top-up", turbo: false } do |form| %>
     <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
-    <div><%= form.label :amount, "Credit to buy (USD)" %><%= form.number_field :amount, min: "0.50", max: "999999.99", step: "0.01", required: true, class: "account-input" %></div>
+    <%= tag.div do %>
+      <%= form.label :amount, "Credit to buy (USD)" %>
+      <%= form.number_field :amount, min: "0.50", max: "999999.99", step: "0.01", required: true, class: "account-input", data: { wallet_top_up_target: "amount" } %>
+      <%= tag.div class: "wallet-suggestions", hidden: true, data: { wallet_top_up_target: "suggestions" } do %>
+        <% @suggested_amounts.each do |amount| %>
+          <%= tag.button number_to_currency(amount, precision: 0), type: "button", class: "tool-button", value: amount, aria: { controls: "amount" }, data: { action: "wallet-top-up#choose" } %>
+        <% end %>
+      <% end %>
+    <% end %>
     <p class="round-caption">Stripe charges must be at least $0.50. You can spend credit in smaller amounts.</p>
     <%= form.submit "Buy credit with Stripe", class: "game-button", disabled: !StripeCheckout.configured? %>
     <% unless StripeCheckout.configured? %><p class="round-caption">Stripe payments are not configured yet.</p><% end %>

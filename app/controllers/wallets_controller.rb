@@ -5,6 +5,8 @@ class WalletsController < ApplicationController
   def show
     @account = CreditAccount.for(current_ace)
     @pagy, @entries = pagy(@account.credit_entries.order(created_at: :desc, id: :desc))
+    @suggested_amounts = [ 4, 8, 12 ]
+    @suggested_amounts << ((5..15).to_a - @suggested_amounts).sample
   end
 
   def create
