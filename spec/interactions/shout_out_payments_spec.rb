@@ -32,6 +32,7 @@ RSpec.describe "Shout-out payments and moderation" do
       click_button "Save draft"
       expect(page).to have_content("Draft saved. Only you can see it.")
       within('[aria-labelledby="submit-shout-out-title"]') do
+        expect(page).to have_content("There isn't enough recent Feed traffic to estimate views yet.")
         fill_in "Your bid (USD)", with: "2.50"
         choose "Use credit"
         click_button "Continue with bid"
@@ -43,7 +44,24 @@ RSpec.describe "Shout-out payments and moderation" do
       expect(page).to have_css(".wallet-reserved", text: "$2.50")
     end
 
-    it "fills a suggested boost without spending credit" do
+    it "shows a bid estimate from recent Feed visitor-days" do
+      record_feed_traffic(20)
+      sign_in ace
+      visit edit_shout_out_draft_path(create(:shout_out_draft, ace: ace, target: player))
+      fill_in "Your bid (USD)", with: "2.50"
+      expect(page).to have_css(".payment-reach [role='status']", text: "About 5 Feed views in the first 7 days after approval")
+
+      fill_in "Your bid (USD)", with: "0"
+      expect(page).to have_css(".payment-reach [role='status']", text: "Enter an amount to see estimated Feed views.")
+    end
+
+    it "updates the extra views estimate for a suggested boost without spending credit" do
+      record_feed_traffic(80)
+      competitor = create(:ace)
+      buy_credit(competitor)
+      Pagy::OPTIONS.fetch(:limit).times do
+        review_post(submit_credit(ace: competitor, target: player), action: "approve", reviewer: reviewer)
+      end
       live_post = submit_with_credit
       review_post(live_post, action: "approve")
       sign_in ace
@@ -54,7 +72,10 @@ RSpec.describe "Shout-out payments and moderation" do
         click_button "$2"
         expect(BigDecimal(find_field("Boost amount (USD)").value)).to eq(2)
         expect(page).to have_css('button[aria-pressed="true"]', text: "$2")
-        fill_in "Boost amount (USD)", with: "1.25"
+        estimate = find(".payment-reach [role='status']", text: /About [1-9]\d* extra Feed views? over the next 7 days/).text
+        fill_in "Boost amount (USD)", with: "0.01"
+        expect(page).to have_css(".payment-reach [role='status']", text: /About \d+ extra Feed views? over the next 7 days/)
+        expect(find(".payment-reach [role='status']").text).not_to eq(estimate)
         expect(page).to have_no_css('button[aria-pressed="true"]')
       end
       expect(live_post.shout_out_boosts).to be_empty
@@ -92,6 +113,15 @@ RSpec.describe "Shout-out payments and moderation" do
       visit shout_out_path(post)
       expect(page).to have_content("full bid has been returned to your credit wallet")
     end
+  end
+
+  def record_feed_traffic(visitor_count)
+    time = 1.day.ago
+    visits = Ahoy::Visit.insert_all! Array.new(visitor_count) {
+      { visit_token: SecureRandom.uuid, visitor_token: SecureRandom.uuid, started_at: time }
+    }, returning: %w[id]
+    events = visits.rows.flatten.map { |id| { visit_id: id, name: "page_viewed", time: time, properties: { path: feed_path } } }
+    Ahoy::Event.insert_all!(events + events.first(1))
   end
 
   it "keeps a direct Stripe payment unfunded until confirmed and reserves its whole amount" do

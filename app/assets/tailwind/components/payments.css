@@ -47,6 +47,11 @@
 }
 
 .payment-note { @apply text-sm leading-relaxed text-ink-3; }
+.payment-reach {
+  @apply rounded-lg bg-surface-2 px-3 py-2 text-sm;
+
+  [role="status"] { @apply font-semibold text-ink; }
+}
 .payment-submit { @apply w-full; }
 .payment-fields .game-button:disabled, .payment-actions .game-button:disabled { @apply cursor-not-allowed opacity-50; }
 .payment-actions { @apply flex flex-wrap items-center gap-3; }
@@ -112,6 +117,7 @@
   > .payment-form { @apply my-0 items-stretch; }
   .payment-form > div { @apply max-w-none; }
   .payment-suggestions { @apply mt-2; }
+  .payment-reach { @apply mt-2; }
   .payment-form .account-input { @apply min-h-14 bg-surface-2 font-mono text-xl font-semibold; }
   > p:has(+ .payment-form) { @apply justify-self-start rounded-lg bg-accent-tint px-3 py-2 text-sm font-semibold text-accent-text; }
 

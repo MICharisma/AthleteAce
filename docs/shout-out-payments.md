@@ -14,6 +14,12 @@ Approval spends reserved credit and publishes the post. Rejection releases the r
 
 Each saved draft version can create one submitted post. Retrying the same submission reuses it; changing its bid requires editing and saving a new draft version. Wallet purchases carry a request key, Stripe requests use a persistent purchase-based idempotency key, and ledger operations are keyed by source and action. Purchases, posts, and credit accounts use database row locks so simultaneous requests cannot duplicate credit or spend the same balance twice. Application workflows only append ledger entries; persisted `CreditEntry` records are read-only. Accounts with financial records require a separate closure process rather than ordinary deletion.
 
+## Estimated Feed views
+
+Enter or select an amount to see the estimate before you pay. A bid shows expected Feed views in the first seven days after approval. A boost shows how many extra Feed views it might add over the next seven days.
+
+The traffic estimate uses distinct visitor-days across Feed visits over the last 28 complete days, including filtered and paginated visits. At least 20 visitor-days are required. The estimate excludes visits linked to the author's account. Placement uses the current weighted draw for the first page of All. Actual views vary as traffic and competing shout-outs change.
+
 ## My shout-outs
 
 **My shout-outs** is private to the signed-in ace. Filter by All, Awaiting payment, In review, Live, Rejected, or Hidden. Each filter shows its total count across that ace's history. Pagination preserves the selected status and sorts newest submissions first, with descending ID as the tie-breaker. Unknown status values return HTTP 400.
@@ -31,10 +37,10 @@ Both Feed views support sport/league filters and live approval/removal updates. 
 For each visitor, ranking uses:
 
 ```text
-weight = (1 + sqrt(bid_in_dollars)) * 2 ** (-days_since_publication / 2)
+bid_weight = (1 + sqrt(bid_in_dollars)) * 2 ** (-days_since_publication / 2)
 ```
 
-Each slot is drawn from the remaining posts in proportion to their weights. Age starts at first approval. Older records without an approval decision and private posts awaiting review use creation time. The draw uses the visitor’s session seed and the post ID, which keeps pagination stable while the eligible posts stay the same. Ties use descending post ID. This affects Feed, live-post search and featured-card display order only, never bid or ledger amounts. Free reactions do not change the score; the weekly leaderboard ranks by post count instead. No placement, number of views, tier, pin, or duration is guaranteed. Post pagination uses `posts_page`, independently of the My teams cards' `page` parameter.
+Each spent boost adds `sqrt(boost_in_dollars) * 2 ** (-days_since_boost / 2)` to the total weight. Each slot is drawn from the remaining posts in proportion to their weights. Age starts at first approval. Older records without an approval decision and private posts awaiting review use creation time. The draw uses the visitor’s session seed and the post ID, which keeps pagination stable while the eligible posts stay the same. Ties use descending post ID. This affects Feed, live-post search and featured-card display order only, never bid or ledger amounts. Free reactions do not change the score; the weekly leaderboard ranks by post count instead. No placement, number of views, tier, pin, or duration is guaranteed. Post pagination uses `posts_page`, independently of the My teams cards' `page` parameter.
 
 Posting mutes block new shout-out submissions. Already-submitted posts and in-flight payments keep their normal funding/review lifecycle. An optional hide during a mute returns the full bid as credit. See [posting moderation](posting-moderation.md).
 
@@ -68,9 +74,9 @@ mise exec -- ruby -S bundle exec rails tailwindcss:build
 A nonzero exit means migration or stylesheet generation failed.
 
 ```sh
-mise exec -- ruby -S bundle exec rspec spec/models/shout_out_payments_spec.rb spec/requests/stripe_payments_spec.rb spec/requests/shout_outs_spec.rb spec/system/shout_out_payments_spec.rb spec/models/credit_concurrency_spec.rb
+mise exec -- ruby -S bundle exec rspec spec/models/shout_out_payments_spec.rb spec/requests/stripe_payments_spec.rb spec/requests/shout_outs_spec.rb spec/interactions/shout_out_payments_spec.rb spec/models/credit_concurrency_spec.rb
 ```
 
-A nonzero RSpec exit, failed examples, or zero examples means verification failed. Tests use signed fixture events and stubbed Stripe Checkout calls; no real charges are made. The concurrency checks use committed fixtures in the test database and truncate that database after their group. PostgreSQL and Chrome are required for the full selection.
+A nonzero RSpec exit, failed examples, or zero examples means verification failed. Tests use signed fixture events and stubbed Stripe Checkout calls; no real charges are made. The concurrency checks use committed fixtures in the test database and truncate that database after their group. PostgreSQL and the Node packages for interaction specs are required for the full selection.
 
 Stripe references: [minimum charge amounts](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts), [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [webhook verification](https://docs.stripe.com/webhooks/signature), and [idempotent API requests](https://docs.stripe.com/api/idempotent_requests).

@@ -8,9 +8,11 @@
   <%= form_with url: shout_outs_path, class: "payment-fields" do |form| %>
     <%= form.hidden_field :draft_id, value: @draft.id %>
     <%= form.hidden_field :draft_revision, value: @draft.lock_version %>
-    <%= tag.div class: "payment-field" do %>
+    <%= tag.div class: "payment-field", data: { controller: "payment-amount" } do %>
       <%= form.label :bid, "Your bid (USD)" %>
-      <%= form.number_field :bid, min: "0.01", step: "0.01", required: true, placeholder: "0.00", class: "account-input payment-amount-input" %>
+      <%= form.number_field :bid, min: "0.01", step: "0.01", required: true, placeholder: "0.00", class: "account-input payment-amount-input",
+        data: { payment_amount_target: "amount", action: "input->payment-amount#syncSuggestions" } %>
+      <%= render "shared/shout_out_reach_estimate", post: nil %>
     <% end %>
     <%= tag.fieldset class: "payment-methods" do %>
       <%= tag.legend "Payment method" %>
