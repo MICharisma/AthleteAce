@@ -1,6 +1,6 @@
 en:
-  shared:
-    shout_out_reach_estimate:
+  shout_outs:
+    reach_estimate:
       prompt: Enter an amount to see estimated Feed views.
       basis: Based on recent Feed traffic and competition for the first page. Actual views vary.
       unavailable: There isn't enough recent Feed traffic to estimate views yet.

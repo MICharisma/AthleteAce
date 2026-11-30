@@ -1,4 +1,4 @@
-module ShoutOutMessage
+module ShoutOuts::Message
   extend ActiveSupport::Concern
 
   included do

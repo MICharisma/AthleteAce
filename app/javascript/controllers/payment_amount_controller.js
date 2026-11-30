@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { estimatedViews } from "shout-outs/reach-estimate"
 
 export default class extends Controller {
   static targets = ["amount", "suggestions", "suggestion", "reach"]
@@ -28,13 +29,7 @@ export default class extends Controller {
     const input = this.amountTarget
     let message = this.reachTarget.dataset.prompt
     if (input.validity.valid) {
-      const { audience, current_weight, base_weight, thresholds } = this.reachEstimate
-      const addedWeight = base_weight + Math.sqrt(input.valueAsNumber)
-      // The new weight wins a slot that the existing weight would have missed.
-      const fraction = thresholds.length
-        ? thresholds.reduce((sum, time) => sum + Math.exp(-current_weight * time) * -Math.expm1(-addedWeight * time), 0) / thresholds.length
-        : Number(base_weight > 0)
-      const count = Math.round(audience * fraction)
+      const count = estimatedViews(this.reachEstimate, input.valueAsNumber)
       const format = this.reachMessages[count === 1 ? "one" : "other"]
       message = format.replace("%{count}", count.toLocaleString(document.documentElement.lang || undefined))
     }

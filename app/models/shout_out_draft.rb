@@ -2,7 +2,7 @@ class ShoutOutDraft < ApplicationRecord
   belongs_to :ace
   belongs_to :target, polymorphic: true, optional: true
 
-  include ShoutOutMessage
+  include ShoutOuts::Message
   include ShoutOutStyle
   has_many :shout_outs, dependent: :nullify
   validate :recorded_target

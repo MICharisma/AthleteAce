@@ -1,6 +1,6 @@
 class ShoutOut < ApplicationRecord
   include Moderatable
-  include ShoutOutMessage
+  include ShoutOuts::Message
   include ShoutOutStyle
   belongs_to :target, polymorphic: true, optional: true
   belongs_to :team, optional: true

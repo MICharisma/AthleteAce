@@ -1,10 +1,2 @@
-<% estimate = ShoutOutReachEstimate.new(feed_path: feed_path, author_id: post ? post.created_by_id : current_ace.id, post_id: post&.id).inputs %>
-<% if estimate %>
-  <%= tag.div class: "payment-reach" do %>
-    <%= tag.p t(".prompt"), role: "status", data: { payment_amount_target: "reach", estimate: estimate,
-      messages: t(post ? ".boost" : ".bid"), prompt: t(".prompt") } %>
-    <%= tag.p t(".basis"), class: "payment-note" %>
-  <% end %>
-<% else %>
-  <%= tag.p t(".unavailable"), class: "payment-note payment-reach" %>
-<% end %>
+<% estimate = ShoutOutReachEstimate.new(feed_path: feed_path, author_id: post ? post.created_by_id : current_ace.id, post_id: post&.id) %>
+<%= render "shout_outs/reach_estimate", estimate: estimate.inputs, kind: post ? :boost : :bid %>
