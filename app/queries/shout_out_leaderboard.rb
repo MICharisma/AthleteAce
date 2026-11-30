@@ -19,10 +19,11 @@ class ShoutOutLeaderboard
   def posts(week = @week)
     start = Time.utc(week.year, week.month, week.day)
     approvals = ModerationDecision.where(subject_type: "ShoutOut", action: "approved", created_at: start...(start + 7.days)).select(:subject_id)
-    scope = ShoutOut.live.where(id: approvals, target_type: model.name, target_id: model.select(:id))
-    scope = scope.where(league_id: @league_id) if @league_id
-    scope = scope.where(league_id: League.where(sport_id: @sport_id).select(:id)) if @sport_id
-    scope
+    ShoutOut.live.where(id: approvals)
+  end
+
+  def posts_for(id)
+    posts.where(id: placements.where(recipient_column => id).select(:shout_out_id))
   end
 
   def rows
@@ -40,6 +41,19 @@ class ShoutOutLeaderboard
   private
 
   def counts(week)
-    posts(week).group(:target_id).order(Arel.sql("COUNT(*) DESC"), :target_id).count.to_a
+    placements.where(shout_out_id: posts(week).select(:id)).group(recipient_column)
+      .order(Arel.sql("COUNT(DISTINCT shout_out_id) DESC"), recipient_column).distinct.count(:shout_out_id).to_a
+  end
+
+  def recipient_column
+    model == Player ? :player_id : :team_id
+  end
+
+  def placements
+    scope = ShoutOutTarget.where(recipient_column => model.select(:id))
+    scope = scope.where(target_type: "Team") if model == Team
+    scope = scope.where(league_id: @league_id) if @league_id
+    scope = scope.where(league_id: League.where(sport_id: @sport_id).select(:id)) if @sport_id
+    scope
   end
 end

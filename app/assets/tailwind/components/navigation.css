@@ -136,7 +136,10 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .draft-composer form { @apply flex flex-col items-start gap-3 my-5; }
 .draft-composer form .account-input { @apply w-full; }
 .draft-target-options { @apply flex flex-wrap gap-2 my-3; }
-.draft-selected { @apply font-semibold; }
+.draft-selected { @apply font-semibold m-0; }
+.draft-selected:empty { @apply hidden; }
+.draft-target-option, .draft-target-chip { @apply min-w-0 max-w-full; }
+.draft-target-chip .tool-button { @apply inline-flex items-center gap-2 text-left; overflow-wrap: anywhere; }
 .draft-card, .draft-preview { @apply min-w-0; }
 .draft-preview > .eyebrow { @apply block mb-3; }
 .draft-preview .shout-out-card { @apply mb-0; }
@@ -148,6 +151,7 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .payment-form .account-input { @apply w-full; }
 .shout-out-card { @apply relative mb-5 p-5 sm:p-6 rounded-card border border-line border-l-4 border-l-accent bg-surface shadow-card; }
 .shout-out-card-header { @apply flex items-start justify-between gap-4; }
+.shout-out-card-targets { @apply grid gap-3 min-w-0; }
 .shout-out-target { @apply flex items-center gap-3 min-w-0; }
 .shout-out-target-copy { @apply min-w-0; }
 .shout-out-target-copy .eyebrow { @apply mb-1; }

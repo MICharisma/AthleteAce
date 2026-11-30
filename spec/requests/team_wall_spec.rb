@@ -28,6 +28,27 @@ RSpec.describe "Team wall", type: :request do
     expect(response.body).not_to include(player_post.message)
   end
 
+  it "shows a shared shout-out once on each matching wall and the activation's player page" do
+    buy_credit(ace)
+    current_team = create(:team, league: team.league)
+    player = create(:player, team: current_team)
+    campaign = Campaign.create!(team: team, season: create(:season, league: team.league))
+    activation = create(:activation, player: player, campaign: campaign)
+    draft = ace.shout_out_drafts.create!(targets: [team, current_team, activation], message: "Both teams played a brilliant game")
+    post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: 125, payment_method: "credit")
+    review_post(post, action: "approve")
+
+    [team_path(team), team_path(current_team), team_path(team, wall_filter: "players"), player_shout_outs_path(player)].each do |path|
+      get path
+      expect(response.parsed_body.css("#shout_out_#{post.id}").size).to eq(1)
+    end
+    get feed_post_path(post)
+    expect(response.parsed_body.css(".shout-out-target-link").map { |link| link["href"] }).to eq(
+      [team_path(team), team_path(current_team), activation_path(activation)]
+    )
+    expect(ShoutOutRevenue.new.top_targets).to eq([[post.target_name, 1, 125]])
+  end
+
   it "retains tabs, side, filtering and stable ranking across pagination with safe empty states" do
     get team_path(team, wall_filter: "bogus")
     expect(response).to have_http_status(:bad_request)

@@ -4,8 +4,6 @@ class Player < ApplicationRecord
   default_scope { preload :figure }
   belongs_to :figure, autosave: true, inverse_of: :players
   before_validation :attach_figure_identity, on: :create
-  has_many :shout_outs, as: :target, dependent: :nullify
-  has_many :shout_out_drafts, as: :target, dependent: :nullify
   include Engagements::Engageable
 
   include Ratable

@@ -2,9 +2,10 @@
 <% live = !preview && post.live? %>
 <% reactions = local_assigns.fetch(:reactions) { ShoutOutReactionSummary.new(posts: [ post ], ace: current_ace) } if live %>
 <%= tag.article class: [ "shout-out-card", ("draft-preview-card" if preview) ].compact.join(" "), id: preview ? "draft-preview-card" : dom_id(post),
-      style: shout_out_palette(post.team), data: { blast: post.blast, boom: post.boom }.merge(preview ? { draft_composer_target: "previewCard palette" } : {}) do %>
+      style: shout_out_palette(shout_out_card_team(post, preview: preview)), data: { blast: post.blast, boom: post.boom }.merge(preview ? { draft_composer_target: "previewCard palette" } : {}) do %>
   <%= tag.header class: "shout-out-card-header" do %>
-    <%= shout_out_target post, link: !preview, data: preview ? { draft_composer_target: "previewIdentity" } : {} %>
+    <%= tag.div shout_out_card_targets(post, preview: preview), class: "shout-out-card-targets",
+      data: preview ? { draft_composer_target: "previewIdentity" } : {} %>
     <%= tag.div class: "shout-out-card-status" do %>
       <%= tag.span(t(".in_review"), class: "shout-out-review-badge") if !preview && post.moderation_status == "pending" %>
       <%= tag.time(t(".time_ago", time: time_ago_in_words(post.created_at)), datetime: post.created_at.iso8601, class: "shout-out-time") %>

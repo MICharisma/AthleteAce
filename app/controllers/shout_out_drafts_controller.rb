@@ -7,7 +7,7 @@ class ShoutOutDraftsController < ApplicationController
   before_action :set_draft, only: [ :edit, :update, :destroy ]
 
   def index
-    @pagy, @drafts = pagy(current_ace.shout_out_drafts.includes(:target).order(updated_at: :desc, id: :desc))
+    @pagy, @drafts = pagy(current_ace.shout_out_drafts.includes(target_links: :target).order(updated_at: :desc, id: :desc))
   end
 
   def new
@@ -41,7 +41,14 @@ class ShoutOutDraftsController < ApplicationController
 
   def targets
     @search = ShellSearch.new(query: params[:q], side: "feed", ace: current_ace)
-    @groups = @search.groups
+    @groups = @search.groups.slice("Players", "Teams")
+    players = @groups.fetch("Players", []).select { |player| ShoutOuts::TargetHandler.for(player).selectable_by?(current_ace) }
+    @groups["Players"] = players
+    activations = Activation.where(player: players).joins(campaign: :season)
+      .includes(:player, campaign: [:team, { season: :year }])
+      .order("seasons.start_date DESC NULLS LAST", id: :asc).limit(ShellSearch::LIMIT)
+    @groups[t("shout_out_drafts.targets.player_seasons")] = activations.to_a
+    @groups.reject! { |_label, records| records.empty? }
   end
 
   private
@@ -64,12 +71,20 @@ class ShoutOutDraftsController < ApplicationController
   end
 
   def selected_target(attributes)
-    type = { "Player" => Player, "Team" => Team }[attributes[:target_type]]
-    type&.find_by(id: attributes[:target_id])
+    ShoutOuts::TargetHandler.resolve(attributes[:target_type], attributes[:target_id], viewer: current_ace)
   end
 
   def draft_attributes
-    attributes = params.require(:shout_out_draft).permit(:message, :blast, :boom, :target_type, :target_id, :lock_version)
-    attributes.slice(:message, :blast, :boom, :lock_version).merge(target: selected_target(attributes))
+    attributes = params.require(:shout_out_draft).permit(:message, :blast, :boom, :target_type, :target_id, :lock_version, target_keys: [])
+    keys = attributes[:target_keys]
+    targets = if keys
+      keys.reject(&:blank?).uniq.map do |key|
+        type, id = key.split(":", 2)
+        selected_target(target_type: type, target_id: id)
+      end
+    else
+      Array(selected_target(attributes))
+    end
+    attributes.slice(:message, :blast, :boom, :lock_version).merge(targets: targets)
   end
 end

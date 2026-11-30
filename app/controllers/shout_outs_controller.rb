@@ -33,7 +33,7 @@ class ShoutOutsController < ApplicationController
 
   def copy_to_draft
     post = current_ace.shout_outs.find(params[:id])
-    draft = current_ace.shout_out_drafts.create!(target: post.target, message: post.message)
+    draft = current_ace.shout_out_drafts.create!(targets: post.targets, message: post.message)
     redirect_to edit_shout_out_draft_path(draft), status: :see_other,
       notice: "Copied to a new private draft. The original submission and its credit are unchanged."
   rescue ActiveRecord::RecordInvalid => error

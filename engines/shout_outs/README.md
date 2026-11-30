@@ -9,3 +9,11 @@ Initialize `ShoutOuts::ReachEstimate` with the eligible live `posts:`, `ranking:
 Pass the result as `estimate:` and either `:bid` or `:boost` as `kind:` to the `shout_outs/reach_estimate` partial. AthleteAce pins the browser module as `shout-outs/reach-estimate`. Its payment controller imports `estimatedViews` and updates the partial when the amount changes.
 
 The host currently provides routes, persistence, the composer and card UI, analytics, and payment and review workflows. Each app will have its own feed and credit balance and use its own sign-in.
+
+## Target handlers
+
+Map each supported model class name to a handler class in `ShoutOuts::TargetHandler.registry`. Override `label` and `avatar` for display, `selectable_by?` for composer access, and `available?` for submission and approval. Override `placement` to supply attributes the host stores on the target row.
+
+AthleteAce registers Player, Team, and Activation. It saves each target's label and placement at submission. Feed queries select posts by matching target rows, so one post can appear on several walls and appears once per wall. One post has one bid, even when it has several recipients. The migration copies existing targets and placements into the new table. The migration is irreversible.
+
+To make a new type searchable in AthleteAce, add a result source in `ShoutOutDraftsController#targets`. The card uses the target's polymorphic show route.

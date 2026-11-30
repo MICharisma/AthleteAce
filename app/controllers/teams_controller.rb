@@ -71,14 +71,21 @@ class TeamsController < ApplicationController
     # Create a filtered breadcrumb for this team
     @filtered_breadcrumb = build_filtered_breadcrumb @team, @current_filters
     if @tab == "wall"
-      posts = ShoutOut.approved.where(funding_status: "spent", team_id: @team.id)
+      posts = ShoutOut.live.placed_in(team_id: @team.id)
       weekly = posts.where(id: ModerationDecision.where(subject_type: "ShoutOut", action: "approved", created_at: Time.current.beginning_of_week..).select(:subject_id))
       @weekly_count = weekly.count
-      @most_shouted = weekly.where(target_type: "Player").group(:target_id, :target_name)
-        .order(Arel.sql("COUNT(*) DESC"), :target_name, :target_id).limit(5).pluck(:target_name, Arel.sql("COUNT(*)"))
-      posts = posts.where(target_type: @wall_filter == "team" ? "Team" : "Player") unless @wall_filter == "all"
+      player_targets = ShoutOutTarget.where(team_id: @team.id, shout_out_id: weekly.select(:id)).where.not(player_id: nil)
+      player_name = Arel.sql("COALESCE(MIN(name) FILTER (WHERE target_type = 'Player'), MIN(name))")
+      @most_shouted = player_targets.group(:player_id)
+        .order(Arel.sql("COUNT(DISTINCT shout_out_id) DESC"), player_name, :player_id).limit(5)
+        .pluck(player_name, Arel.sql("COUNT(DISTINCT shout_out_id)"))
+      if @wall_filter == "team"
+        posts = posts.placed_in(team_id: @team.id, target_type: "Team")
+      elsif @wall_filter == "players"
+        posts = posts.where(id: ShoutOutTarget.where(team_id: @team.id).where.not(player_id: nil).select(:shout_out_id))
+      end
       seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.includes(:created_by, :target, :team), seed: seed), limit: 25)
+      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.includes(:created_by, target_links: [:target, :team]), seed: seed), limit: 25)
       record_shout_out_views @posts
     elsif @tab == "roster"
       @pagy, @players = pagy(@team.players.by_name, limit: 25)

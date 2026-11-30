@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["searchForm", "selected", "type", "id", "message", "count", "preview", "previewIdentity", "previewCard", "palette", "save"]
+  static targets = ["searchForm", "selected", "emptySelection", "emptyIdentity", "message", "count", "preview", "previewIdentity", "previewCard", "palette", "save"]
 
   connect() {
-    this.update()
+    this.updateSelection()
   }
 
   disconnect() {
@@ -18,12 +18,32 @@ export default class extends Controller {
 
   choose(event) {
     const choice = event.currentTarget.dataset
-    this.typeTarget.value = choice.targetType
-    this.idTarget.value = choice.targetId
-    this.selectedTarget.textContent = choice.targetName
-    this.previewIdentityTarget.outerHTML = choice.targetIdentity
-    this.paletteTargets.forEach(element => element.setAttribute("style", choice.targetPalette))
-    this.messageTarget.focus()
+    const key = `${choice.targetType}:${choice.targetId}`
+    const existing = Array.from(this.selectedTarget.querySelectorAll("input")).find(input => input.value === key)
+    if (existing) {
+      existing.nextElementSibling.focus()
+      return
+    }
+
+    this.selectedTarget.append(event.currentTarget.nextElementSibling.content.cloneNode(true))
+    this.updateSelection()
+  }
+
+  remove(event) {
+    const chip = event.currentTarget.closest(".draft-target-chip")
+    const nextChip = chip.nextElementSibling || chip.previousElementSibling
+    chip.remove()
+    const nextButton = nextChip?.querySelector("button") || this.searchFormTarget.querySelector("input[type=search]")
+    nextButton.focus()
+    this.updateSelection()
+  }
+
+  updateSelection() {
+    const chips = Array.from(this.selectedTarget.children)
+    this.emptySelectionTarget.hidden = chips.length > 0
+    const identities = chips.map(chip => chip.querySelector("template").content.cloneNode(true))
+    this.previewIdentityTarget.replaceChildren(...(identities.length ? identities : [this.emptyIdentityTarget.content.cloneNode(true)]))
+    this.paletteTargets.forEach(element => element.setAttribute("style", chips[0]?.dataset.palette || ""))
     this.update()
   }
 
@@ -43,6 +63,6 @@ export default class extends Controller {
     const length = Array.from(message).length
     this.countTarget.textContent = `${length} ${length === 1 ? "character" : "characters"}`
     this.previewTargets.forEach(preview => preview.textContent = message || "Your message will appear here.")
-    this.saveTarget.disabled = !this.idTarget.value || length === 0
+    this.saveTarget.disabled = !this.selectedTarget.childElementCount || length === 0
   }
 }

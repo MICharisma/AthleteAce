@@ -1,15 +1,29 @@
 module ShoutOutsHelper
   REACTION_ICONS = { "fire" => "flame", "love" => "heart", "legend" => "medal" }.freeze
 
-  def shout_out_target(post, link: true, data: {})
-    target = post.target
-    name = target && link ? link_to(post.target_name, target, class: "shout-out-target-link") : post.target_name
+  def shout_out_target(target, label, link: true)
+    avatar = ShoutOuts::TargetHandler.for(target).avatar if target
+    name = target && link ? link_to(label, target, class: "shout-out-target-link") : label
     copy = tag.div class: "shout-out-target-copy" do
       tag.p(target ? target.model_name.human : t("shout_outs.card.fallback"), class: "eyebrow entity-kind", data: target ? { entity: target.model_name.singular } : {}) +
         tag.h2(name, class: "shout-out-target-name")
     end
-    tag.div safe_join([ (entity_avatar(target) if target), copy ].compact), class: "shout-out-target",
-      data: data.merge(target ? { entity: target.model_name.singular } : {})
+    tag.div safe_join([ (entity_avatar(avatar) if avatar), copy ].compact), class: "shout-out-target",
+      data: target ? { entity: target.model_name.singular } : {}
+  end
+
+  def shout_out_card_targets(post, preview:)
+    return shout_out_target(nil, t("shout_out_drafts.form.choose_target")) if post.target_links.empty?
+
+    safe_join post.target_links.map { |link|
+      handler = link.handler
+      shout_out_target(handler&.target, link.name || handler&.label || post.target_name, link: !preview)
+    }
+  end
+
+  def shout_out_card_team(post, preview:)
+    link = post.target_links.first
+    preview ? link&.handler&.placement&.fetch(:team, nil) : link&.team
   end
 
   def shout_out_history_summary(post)

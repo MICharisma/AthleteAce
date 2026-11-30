@@ -78,7 +78,7 @@ RSpec.describe "Player shout-outs", type: :request do
     post = publish
     player.update! team: create(:team)
     other = publish(target: create(:player), message: "A different athlete")
-    get player_shout_outs_path(player, target_id: other.target_id, target_type: "Team")
+    get player_shout_outs_path(player, target_id: other.target.id, target_type: "Team")
     expect(response.body).to include(post.message)
     expect(response.body).not_to include(other.message)
   end

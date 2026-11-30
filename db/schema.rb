@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1441,20 +1441,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
   end
 
   create_table "shout_out_drafts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "target_type"
     t.text "message", null: false
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "ace_id", null: false
-    t.uuid "target_id"
     t.string "blast", default: "plain", null: false
     t.string "boom", default: "still", null: false
     t.index ["ace_id"], name: "index_shout_out_drafts_on_ace_id"
-    t.index ["target_type", "target_id"], name: "index_shout_out_drafts_on_target"
     t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_out_drafts_supported_blast"
     t.check_constraint "boom::text = ANY (ARRAY['still'::character varying, 'sheen'::character varying, 'beam'::character varying, 'haze'::character varying]::text[])", name: "shout_out_drafts_supported_boom"
-    t.check_constraint "target_type IS NULL OR (target_type::text = ANY (ARRAY['Team'::character varying::text, 'Player'::character varying::text]))", name: "drafts_supported_target"
   end
 
   create_table "shout_out_reactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1489,6 +1485,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
     t.check_constraint "resolution IS NULL AND resolved_at IS NULL OR resolution IS NOT NULL AND (resolution::text = ANY (ARRAY['kept_live'::character varying::text, 'hidden'::character varying::text])) AND resolved_at IS NOT NULL", name: "report_resolution"
   end
 
+  create_table "shout_out_targets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shout_out_id"
+    t.uuid "shout_out_draft_id"
+    t.string "target_type"
+    t.uuid "target_id"
+    t.uuid "player_id"
+    t.uuid "team_id"
+    t.uuid "league_id"
+    t.integer "position", null: false
+    t.string "name"
+    t.index ["league_id"], name: "index_shout_out_targets_on_league_id"
+    t.index ["player_id"], name: "index_shout_out_targets_on_player_id"
+    t.index ["shout_out_draft_id", "position"], name: "index_shout_out_targets_on_shout_out_draft_id_and_position", unique: true
+    t.index ["shout_out_id", "position"], name: "index_shout_out_targets_on_shout_out_id_and_position", unique: true
+    t.index ["target_type", "target_id"], name: "index_shout_out_targets_on_target"
+    t.index ["team_id"], name: "index_shout_out_targets_on_team_id"
+    t.check_constraint "num_nonnulls(shout_out_id, shout_out_draft_id) = 1", name: "shout_out_targets_have_one_owner"
+  end
+
   create_table "shout_out_views", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shout_out_id", null: false
     t.string "visitor_token", null: false
@@ -1499,7 +1514,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
   end
 
   create_table "shout_outs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "target_type"
     t.integer "draft_revision", null: false
     t.string "target_name", null: false
     t.text "message", null: false
@@ -1511,19 +1525,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "created_by_id", null: false
-    t.uuid "league_id"
     t.uuid "shout_out_draft_id"
-    t.uuid "team_id"
-    t.uuid "target_id"
     t.string "blast", default: "plain", null: false
     t.string "boom", default: "still", null: false
     t.integer "views_count", default: 0, null: false
     t.index ["created_by_id"], name: "index_shout_outs_on_created_by_id"
-    t.index ["league_id"], name: "index_shout_outs_on_league_id"
     t.index ["shout_out_draft_id", "draft_revision"], name: "index_shout_outs_on_shout_out_draft_id_and_draft_revision", unique: true
     t.index ["shout_out_draft_id"], name: "index_shout_outs_on_shout_out_draft_id"
-    t.index ["target_type", "target_id"], name: "index_shout_outs_on_target"
-    t.index ["team_id"], name: "index_shout_outs_on_team_id"
     t.check_constraint "(payment_method::text = ANY (ARRAY['credit'::character varying::text, 'stripe'::character varying::text])) AND (funding_status::text = ANY (ARRAY['unfunded'::character varying::text, 'reserved'::character varying::text, 'spent'::character varying::text, 'refunded'::character varying::text]))", name: "shout_out_funding_states"
     t.check_constraint "bid_cents > 0", name: "positive_shout_out_bid"
     t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_outs_supported_blast"
@@ -1999,11 +2007,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163000) do
   add_foreign_key "shout_out_reports", "aces", column: "reporter_id", on_delete: :nullify
   add_foreign_key "shout_out_reports", "aces", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "shout_out_reports", "shout_outs"
+  add_foreign_key "shout_out_targets", "leagues", on_delete: :nullify
+  add_foreign_key "shout_out_targets", "players", on_delete: :nullify
+  add_foreign_key "shout_out_targets", "shout_out_drafts", on_delete: :cascade
+  add_foreign_key "shout_out_targets", "shout_outs", on_delete: :cascade
+  add_foreign_key "shout_out_targets", "teams", on_delete: :nullify
   add_foreign_key "shout_out_views", "shout_outs"
   add_foreign_key "shout_outs", "aces", column: "created_by_id"
-  add_foreign_key "shout_outs", "leagues", on_delete: :nullify
   add_foreign_key "shout_outs", "shout_out_drafts", on_delete: :nullify
-  add_foreign_key "shout_outs", "teams", on_delete: :nullify
   add_foreign_key "sign_in_events", "aces", on_delete: :cascade
   add_foreign_key "spectrums", "aces", column: "created_by_id", on_delete: :nullify
   add_foreign_key "sports", "logos", column: "primary_logo_id", on_delete: :nullify

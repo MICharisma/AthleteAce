@@ -27,10 +27,14 @@ class ShoutOutRevenue
   end
 
   def top_targets
+    recipients = Arel.sql(<<~SQL.squish)
+      ARRAY(SELECT target_type || ':' || target_id::text FROM shout_out_targets
+            WHERE shout_out_id = shout_outs.id ORDER BY target_type, target_id)
+    SQL
     ShoutOut.joins("INNER JOIN credit_entries ON credit_entries.source_type = 'ShoutOut' AND credit_entries.source_id = shout_outs.id")
       .merge(@entries.where(kind: "capture"))
-      .group(:target_type, :target_id, :target_name)
-      .order(Arel.sql("SUM(-credit_entries.reserved_delta) DESC"), :target_type, :target_name, :target_id)
+      .group(recipients, :target_name)
+      .order(Arel.sql("SUM(-credit_entries.reserved_delta) DESC"), :target_name, recipients)
       .limit(10).pluck(:target_name, Arel.sql("COUNT(*)"), Arel.sql("SUM(-credit_entries.reserved_delta)"))
   end
 end

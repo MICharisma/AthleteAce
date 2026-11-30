@@ -115,6 +115,29 @@ RSpec.describe "Private shout-out drafts", type: :request do
     expect(response.body).to include("Enter at least 2 characters")
   end
 
+  it "searches player seasons and saves a changed recipient list as a new revision" do
+    sign_in ace
+    historical_team = create(:team, league: player.team.league)
+    campaign = Campaign.create!(team: historical_team, season: create(:season, league: historical_team.league))
+    activation = create(:activation, player: player, campaign: campaign)
+
+    get targets_shout_out_drafts_path, params: { q: "Brunson" }
+    expect(response.parsed_body.at_css("button[data-target-type='Activation'][data-target-id='#{activation.id}']").text)
+      .to include(player.name, historical_team.name)
+
+    draft = ace.shout_out_drafts.create!(targets: [player], message: "A memorable night")
+    update = { message: draft.message, lock_version: draft.lock_version,
+      target_keys: ["Team:#{historical_team.id}", "Activation:#{activation.id}", "Team:#{historical_team.id}"] }
+    patch shout_out_draft_path(draft), params: { shout_out_draft: update }
+    expect(response).to redirect_to(edit_shout_out_draft_path(draft))
+    expect(draft.reload.targets).to eq([historical_team, activation])
+    expect(draft.lock_version).to eq(1)
+
+    patch shout_out_draft_path(draft), params: { shout_out_draft: update.merge(target_keys: ["Player:#{player.id}"]) }
+    expect(response).to have_http_status(:conflict)
+    expect(draft.reload.targets).to eq([historical_team, activation])
+  end
+
   it "escapes draft text in preview and paginates only the owner's list" do
     sign_in ace
     6.times { |i| ace.shout_out_drafts.create!(target: player, message: "Great finish #{i}") }

@@ -27,6 +27,11 @@ en:
       my_shout_outs: My shout-outs
       credit_wallet: Credit wallet
   shout_out_drafts:
+    targets:
+      choose: "Choose %{name}"
+      remove: "Remove %{name}"
+      player_seasons: Player seasons
+      activation: "%{player} · %{campaign} · %{season}"
     form:
       engaged_players: Engaged players
       private_preview: Private preview

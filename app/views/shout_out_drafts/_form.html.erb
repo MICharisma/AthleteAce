@@ -4,7 +4,7 @@
   <div class="draft-grid">
     <section class="round-panel">
       <h2 class="profile-section-title">Who's it for?</h2>
-      <p class="draft-selected" data-draft-composer-target="selected"><%= (@draft.target && person_name(@draft.target)) || "Choose a player or team" %></p>
+
       <% if @engaged_players.any? %>
         <%= tag.section class: "draft-engaged-players", aria: { labelledby: "draft-engaged-players-title" } do %>
           <%= tag.h3(t(".engaged_players"), id: "draft-engaged-players-title", class: "eyebrow") %>
@@ -20,8 +20,12 @@
       <% end %>
       <%= turbo_frame_tag "draft-target-results", data: { analytics_frame: "draft_target_results" } %>
       <%= form_with model: @draft do |form| %>
-        <%= form.hidden_field :target_type, data: { draft_composer_target: "type" } %>
-        <%= form.hidden_field :target_id, data: { draft_composer_target: "id" } %>
+        <%= hidden_field_tag "shout_out_draft[target_keys][]", "", id: nil %>
+        <%= tag.div class: "draft-selected draft-target-options", data: { draft_composer_target: "selected" } do %>
+          <%= safe_join @draft.target_links.reject(&:marked_for_destruction?).filter_map { |link| shout_out_target_chip(link.handler) if link.handler&.available? } %>
+        <% end %>
+        <%= tag.p(t(".choose_target"), class: "round-caption", data: { draft_composer_target: "emptySelection" }) %>
+        <%= tag.template shout_out_target(nil, t(".choose_target")), data: { draft_composer_target: "emptyIdentity" } %>
         <%= form.hidden_field :lock_version %>
         <%= form.label :message, "Your message", class: "eyebrow" %>
         <%= form.text_area :message, rows: 5, required: true, class: "account-input", data: { draft_composer_target: "message", action: "input->draft-composer#update" } %>
@@ -32,7 +36,7 @@
             <%= button_tag emoji, type: "button", class: "tool-button", aria: { label: "Add #{label.downcase} emoji" }, data: { action: "draft-composer#emoji", emoji: emoji } %>
           <% end %>
         </div>
-        <%= tag.div class: "draft-style-menu", style: shout_out_palette(shout_out_palette_team(@draft.target)), data: { draft_composer_target: "palette" } do %>
+        <%= tag.div class: "draft-style-menu", style: shout_out_palette(@draft.target_links.reject(&:marked_for_destruction?).first&.handler&.placement&.fetch(:team, nil)), data: { draft_composer_target: "palette" } do %>
           <%= tag.fieldset class: "draft-style-group" do %>
             <%= tag.legend(t(".blast"), class: "eyebrow") %>
             <%= tag.p(t(".blast_hint"), class: "round-caption") %>

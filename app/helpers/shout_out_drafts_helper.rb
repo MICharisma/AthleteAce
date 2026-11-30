@@ -1,22 +1,35 @@
 module ShoutOutDraftsHelper
   def shout_out_draft_preview_post(draft, ace)
-    ShoutOut.new target: draft.target, team: shout_out_palette_team(draft.target),
-      target_name: draft.target ? person_name(draft.target) : t("shout_out_drafts.form.choose_target"),
+    ShoutOut.new targets: draft.targets.compact,
       message: draft.message.presence || t("shout_out_drafts.form.message_placeholder"),
       blast: draft.blast, boom: draft.boom,
       created_by: ace, created_at: Time.current, moderation_status: "approved", funding_status: "spent"
   end
 
-  def shout_out_palette_team(record)
-    record.is_a?(Player) ? record.team : record
+  def shout_out_draft_labels(draft)
+    draft.target_links.filter_map { |link| link.handler&.label }.to_sentence
   end
 
   def shout_out_target_choice(record)
-    name = person_name(record)
-    identity = shout_out_target(ShoutOut.new(target: record, target_name: name), link: false, data: { draft_composer_target: "previewIdentity" })
-    button_tag name, type: "button", class: "tool-button draft-target-choice", aria: { label: "Choose #{name}" },
-      data: { action: "draft-composer#choose", target_type: record.class.name, target_id: record.id, target_name: name,
-        target_identity: identity, target_palette: shout_out_palette(shout_out_palette_team(record)).to_s }
+    handler = ShoutOuts::TargetHandler.for(record)
+    tag.span class: "draft-target-option" do
+      button_tag(handler.label, type: "button", class: "tool-button draft-target-choice",
+        aria: { label: t("shout_out_drafts.targets.choose", name: handler.label) },
+        data: { action: "draft-composer#choose", target_type: record.class.name, target_id: record.id }) +
+        tag.template(shout_out_target_chip(handler))
+    end
+  end
+
+  def shout_out_target_chip(handler)
+    record = handler.target
+    tag.span class: "draft-target-chip", data: { palette: shout_out_palette(handler.placement[:team]).to_s } do
+      tag.input(type: "hidden", name: "shout_out_draft[target_keys][]", value: "#{record.class.name}:#{record.id}") +
+        button_tag(type: "button", class: "tool-button", aria: { label: t("shout_out_drafts.targets.remove", name: handler.label) },
+          data: { action: "draft-composer#remove" }) {
+          tag.span(handler.label) + tag.span("×", aria: { hidden: true })
+        } +
+        tag.template(shout_out_target(record, handler.label, link: false))
+    end
   end
 
   def shout_out_blast_choice(form, blast)

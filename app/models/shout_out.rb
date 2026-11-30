@@ -2,8 +2,8 @@ class ShoutOut < ApplicationRecord
   include Moderatable
   include ShoutOuts::Message
   include ShoutOutStyle
-  belongs_to :target, polymorphic: true, optional: true
-  belongs_to :team, optional: true
+  include ShoutOutTargeting
+  has_many :target_links, -> { order(:position) }, class_name: "ShoutOutTarget", autosave: true, dependent: :delete_all
   belongs_to :shout_out_draft, optional: true
   has_many :stripe_purchases, dependent: :restrict_with_error
   has_many :shout_out_reports, dependent: :restrict_with_error
@@ -16,11 +16,25 @@ class ShoutOut < ApplicationRecord
     joins(:created_by).where("shout_outs.target_name ILIKE :term OR shout_outs.message ILIKE :term OR CONCAT_WS(' ', '@' || aces.username, aces.display_name) ILIKE :term",
       term: "%#{sanitize_sql_like(query)}%")
   }
-  attr_readonly :message, :blast, :boom, :bid_cents, :target_type, :target_id, :target_name, :created_by_id, :payment_method
+  attr_readonly :message, :blast, :boom, :bid_cents, :target_name, :created_by_id, :payment_method
+  before_validation :snapshot_targets, on: :create
   validates :bid_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :payment_method, inclusion: { in: %w[credit stripe] }
   validates :moderation_status, inclusion: { in: [ "pending" ] }, on: :create
-  validate(on: :create) { errors.add(:target, "must be a recorded player or team") unless %w[Player Team].include?(target_type) && target }
+  validate(on: :create) { errors.add(:target, "must include an available player, team, or player season") unless targets_available? }
+
+  scope :placed_in, ->(conditions) { where(id: ShoutOutTarget.where(conditions).select(:shout_out_id)) }
+
+  def targets=(records)
+    raise ActiveRecord::ReadonlyAttributeError, :targets if persisted?
+
+    super
+  end
+
+  def moderation_snapshot
+    super.merge("target_type" => target_links.first&.target_type, "target_id" => target_links.first&.target_id,
+      "targets" => target_links.map { |link| link.slice(:target_type, :target_id, :name) })
+  end
 
   def name
     "#{target_name} shout-out"
@@ -51,7 +65,7 @@ class ShoutOut < ApplicationRecord
     if funding_status == "unfunded"
       raise Moderation::Review::Conflict, "Payment has not completed."
     end
-    raise Moderation::Review::Conflict, "The target no longer exists. Reject this submission to release its credit." if action == "approve" && !target
+    raise Moderation::Review::Conflict, "The target no longer exists. Reject this submission to release its credit." if action == "approve" && !targets_available?
     account = CreditAccount.for(created_by)
     case action
     when "approve"
@@ -68,10 +82,21 @@ class ShoutOut < ApplicationRecord
   end
 
   def funding_event_properties
-    { shout_out_id: id, target_type: target_type, payment_method: payment_method, bid_cents: bid_cents }
+    { shout_out_id: id, target_type: target_links.first.target_type, payment_method: payment_method, bid_cents: bid_cents }.tap do |properties|
+      properties[:target_types] = target_links.map(&:target_type) if target_links.size > 1
+    end
   end
 
   private
+
+  def snapshot_targets
+    target_links.each do |link|
+      next unless (handler = link.handler)&.available?
+
+      link.assign_attributes(name: handler.label, **handler.placement)
+    end
+    self.target_name ||= target_links.filter_map(&:name).to_sentence
+  end
 
   def refresh_public_feed
     if moderation_status == "hidden"

@@ -69,10 +69,10 @@
     <% end %>
   <% end %>
 <% end %>
-<% if @shout_out.target && !current_ace.active_posting_mute %>
+<% if @shout_out.targets_available? && !current_ace.active_posting_mute %>
   <section class="round-panel">
     <h2 class="profile-section-title">Start another submission</h2>
-    <p>Copy this message and target into a private draft. Choose and fund a new bid when you submit it.</p>
+    <p>Copy this message and its recipients into a private draft. Choose and fund a new bid when you submit it.</p>
     <%= button_to "Copy to new draft", copy_to_draft_shout_out_path(@shout_out), class: "tool-button" %>
   </section>
 <% end %>

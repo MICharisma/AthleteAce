@@ -1,6 +1,7 @@
 class ShoutOutDraft < ApplicationRecord
   belongs_to :ace
-  belongs_to :target, polymorphic: true, optional: true
+  include ShoutOutTargeting
+  has_many :target_links, -> { order(:position) }, class_name: "ShoutOutTarget", autosave: true, dependent: :delete_all
 
   include ShoutOuts::Message
   include ShoutOutStyle
@@ -10,6 +11,6 @@ class ShoutOutDraft < ApplicationRecord
   private
 
   def recorded_target
-    errors.add(:target, "must be a recorded player or team") unless %w[Player Team].include?(target_type) && target
+    errors.add(:target, "must include an available player, team, or player season") unless targets_available?
   end
 end

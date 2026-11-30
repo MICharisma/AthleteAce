@@ -85,7 +85,7 @@ namespace :shout_outs do
         examples.map do |mascot, bid_cents, funding, message|
           ace = funding == :credit ? rosa : julian
           target = teams.fetch(mascot)
-          draft = ace.shout_out_drafts.find_by(target: target, message: message) ||
+          draft = ace.shout_out_drafts.find_by(id: ShoutOutTarget.where(target: target).select(:shout_out_draft_id), message: message) ||
             FactoryBot.create(:shout_out_draft, ace: ace, target: target, message: message)
           post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: bid_cents,
             payment_method: funding == :credit ? "credit" : "stripe")
@@ -113,7 +113,7 @@ namespace :shout_outs do
       crowd.map.with_index do |(handle, target_key, bid_cents, message, days_ago), index|
         ace = aces.fetch handle
         target = target_key.is_a?(Array) ? Player.joins(:figure).find_by!(figures: { first_name: target_key.first, last_name: target_key.last }) : Team.find_by!(mascot: target_key)
-        draft = ace.shout_out_drafts.find_by(target: target, message: message) ||
+        draft = ace.shout_out_drafts.find_by(id: ShoutOutTarget.where(target: target).select(:shout_out_draft_id), message: message) ||
           FactoryBot.create(:shout_out_draft, ace: ace, target: target, message: message)
         post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: bid_cents, payment_method: "credit")
         if post.funding_status == "reserved" && post.moderation_status == "pending"

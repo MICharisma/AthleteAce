@@ -52,7 +52,7 @@ RSpec.describe "Writing private shout-out drafts" do
       expect(ace.shout_out_drafts.find_by!(message: "A quick pick for the win!").target).to eq(player)
     end
 
-    it "updates a feed-style preview when a target is chosen" do
+    it "adds and removes recipients in the feed-style preview" do
       other = create(:player, first_name: "Jalen", last_name: "Williams")
       ace.engagements.follow.create!(engageable: player)
       ace.engagements.follow.create!(engageable: other)
@@ -66,10 +66,17 @@ RSpec.describe "Writing private shout-out drafts" do
         expect(page).to have_css(".shout-out-reaction[disabled]", count: 3)
       end
       within(".draft-engaged-players") { click_button "Choose #{other.name}" }
-      expect(page).to have_css("#draft-preview-card .shout-out-target", count: 1)
+      expect(page).to have_css("#draft-preview-card .shout-out-target", count: 2)
       expect(page).to have_css("#draft-preview-card .shout-out-target-name", text: other.name)
+      within(".draft-engaged-players") { click_button "Choose #{other.name}" }
+      expect(page).to have_css("#draft-preview-card .shout-out-target", count: 2)
+      click_button "Remove #{player.name}"
+      expect(page).to have_css("#draft-preview-card .shout-out-target", count: 1)
       fill_in "Your message", with: "This looks like the feed!"
       expect(page).to have_css("#draft-preview-card .shout-out-message", text: "This looks like the feed!")
+      click_button "Save draft"
+      expect(page).to have_content("Draft saved. Only you can see it.")
+      expect(ace.shout_out_drafts.where(message: "This looks like the feed!").sole.targets).to eq([other])
     end
 
     it "previews a blast and a boom in the target team's colors and saves them with the draft" do
