@@ -23,7 +23,11 @@ class ShoutOut < ApplicationRecord
   validates :moderation_status, inclusion: { in: [ "pending" ] }, on: :create
   validate(on: :create) { errors.add(:target, "must include an available player, team, or player season") unless targets_available? }
 
-  scope :placed_in, ->(conditions) { where(id: ShoutOutTarget.where(conditions).select(:shout_out_id)) }
+  # Posts with a target that belongs now to any of the context ids, such as
+  # placed_in(:team, team.id). Each target type decides what it belongs to.
+  scope :placed_in, ->(kind, ids, types: nil) { where(id: ShoutOutTarget.in_context(kind, ids, types: types).select(:shout_out_id)) }
+  # Cards show each target's avatar and the first target's team colors.
+  scope :for_cards, -> { preload(:created_by, target_links: :target) }
 
   def targets=(records)
     raise ActiveRecord::ReadonlyAttributeError, :targets if persisted?
@@ -93,7 +97,7 @@ class ShoutOut < ApplicationRecord
     target_links.each do |link|
       next unless (handler = link.handler)&.available?
 
-      link.assign_attributes(name: handler.label, **handler.placement)
+      link.name = handler.label
     end
     self.target_name ||= target_links.filter_map(&:name).to_sentence
   end

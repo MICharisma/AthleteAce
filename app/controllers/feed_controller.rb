@@ -39,12 +39,12 @@ class FeedController < ApplicationController
     if @view == "my_teams"
       followed = current_ace.follows.where(followable_type: "Team").select(:followable_id)
       affinity = high_affinity_team_ratings.select(:rated_id)
-      posts = posts.placed_in(team_id: followed).or(posts.placed_in(team_id: affinity))
+      posts = posts.placed_in(:team, followed).or(posts.placed_in(:team, affinity))
     end
-    posts = posts.placed_in(league_id: @league.id) if @league
-    posts = posts.placed_in(league_id: League.where(sport: @sport).select(:id)) if @sport
+    posts = posts.placed_in(:league, @league.id) if @league
+    posts = posts.placed_in(:league, League.where(sport: @sport).select(:id)) if @sport
     seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-    @posts_pagy, @posts = pagy(ShoutOutFeed.ranked(posts.preload(:created_by, target_links: [:target, :team]), seed: seed), page_key: "posts_page")
+    @posts_pagy, @posts = pagy(ShoutOutFeed.ranked(posts.for_cards, seed: seed), page_key: "posts_page")
     record_shout_out_views @posts
   end
 end

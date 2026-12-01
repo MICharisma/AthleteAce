@@ -7,22 +7,23 @@ RSpec.describe "Feed sport and league filters", type: :request do
   let(:mlb) { create(:league, sport: baseball, name: "MLB") }
   let(:nba) { create(:league, sport: basketball, name: "NBA") }
 
-  it "intersects sport, league and search using recorded leagues, including after a transfer" do
+  it "intersects sport, league and search using current leagues, including after a transfer" do
     buy_credit(author)
     cubs = create(:team, league: mlb)
     player = create(:player, team: cubs)
     post = submit_credit(ace: author, target: player, message: "Unstoppable effort")
     other = submit_credit(ace: author, target: create(:team, league: nba), message: "Unstoppable defense")
     [ post, other ].each { |record| review_post(record, action: "approve") }
-    player.update!(team: other.target)
     get feed_path(sport_id: baseball.id, q: "Unstoppable")
     expect(response.body).to include(post.message)
     expect(response.body).not_to include(other.message)
     expect(response.headers["Cache-Control"]).to include("private", "no-store")
     expect(response.body).to include('name="turbo-refresh-method" content="morph"', "turbo-cable-stream-source")
+    player.update!(team: other.target)
+    get feed_path(sport_id: baseball.id, q: "Unstoppable")
+    expect(response.body).not_to include(post.message, other.message)
     get feed_path(league_id: nba.id)
-    expect(response.body).to include(other.message)
-    expect(response.body).not_to include(post.message)
+    expect(response.body).to include(other.message, post.message)
     get feed_path(sport_id: baseball.id, league_id: nba.id)
     expect(response.body).not_to include(post.message, other.message)
     doc = Nokogiri::HTML(response.body)

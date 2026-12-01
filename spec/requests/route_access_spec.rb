@@ -370,6 +370,7 @@ RSpec.describe "Route access", type: :request do
       POST /shout_outs/:id/copy_to_draft
       POST /shout_outs/:shout_out_id/reports
       POST /shout_outs/:shout_out_id/boosts
+      DELETE /shout_outs/:shout_out_id/boosts/:id
       GET /shout_outs/:shout_out_id/reports/new
       PATCH /shout_outs/:shout_out_id/reactions/:kind
       PUT /shout_outs/:shout_out_id/reactions/:kind

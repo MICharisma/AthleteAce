@@ -71,21 +71,17 @@ class TeamsController < ApplicationController
     # Create a filtered breadcrumb for this team
     @filtered_breadcrumb = build_filtered_breadcrumb @team, @current_filters
     if @tab == "wall"
-      posts = ShoutOut.live.placed_in(team_id: @team.id)
+      posts = ShoutOut.live.placed_in(:team, @team.id)
       weekly = posts.where(id: ModerationDecision.where(subject_type: "ShoutOut", action: "approved", created_at: Time.current.beginning_of_week..).select(:subject_id))
       @weekly_count = weekly.count
-      player_targets = ShoutOutTarget.where(team_id: @team.id, shout_out_id: weekly.select(:id)).where.not(player_id: nil)
-      player_name = Arel.sql("COALESCE(MIN(name) FILTER (WHERE target_type = 'Player'), MIN(name))")
-      @most_shouted = player_targets.group(:player_id)
-        .order(Arel.sql("COUNT(DISTINCT shout_out_id) DESC"), player_name, :player_id).limit(5)
-        .pluck(player_name, Arel.sql("COUNT(DISTINCT shout_out_id)"))
+      @most_shouted = most_shouted_players(weekly)
       if @wall_filter == "team"
-        posts = posts.placed_in(team_id: @team.id, target_type: "Team")
+        posts = posts.placed_in(:team, @team.id, types: %w[Team])
       elsif @wall_filter == "players"
-        posts = posts.where(id: ShoutOutTarget.where(team_id: @team.id).where.not(player_id: nil).select(:shout_out_id))
+        posts = posts.placed_in(:team, @team.id, types: %w[Player Activation])
       end
       seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.includes(:created_by, target_links: [:target, :team]), seed: seed), limit: 25)
+      @pagy, @posts = pagy(ShoutOutFeed.ranked(posts.for_cards, seed: seed), limit: 25)
       record_shout_out_views @posts
     elsif @tab == "roster"
       @pagy, @players = pagy(@team.players.by_name, limit: 25)
@@ -98,5 +94,17 @@ class TeamsController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_team
       @team = Team.find(params.expect(:id))
+    end
+
+    def most_shouted_players(weekly)
+      player_targets = ShoutOutTarget
+        .where(shout_out_id: weekly.select(:id))
+        .in_context(:team, @team.id, types: %w[Player Activation])
+        .with_context(:player, types: %w[Player Activation])
+      player_name = Arel.sql("COALESCE(MIN(shout_out_targets.name) FILTER (WHERE shout_out_targets.target_type = 'Player'), MIN(shout_out_targets.name))")
+      player_targets.group("contexts.context_id")
+        .order(Arel.sql("COUNT(DISTINCT shout_out_targets.shout_out_id) DESC"), player_name, Arel.sql("contexts.context_id"))
+        .limit(5)
+        .pluck(player_name, Arel.sql("COUNT(DISTINCT shout_out_targets.shout_out_id)"))
     end
 end

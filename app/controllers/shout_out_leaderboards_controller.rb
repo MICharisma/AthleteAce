@@ -9,7 +9,7 @@ class ShoutOutLeaderboardsController < ApplicationController
     @leagues = League.order(:name)
     if @rows.first
       seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-      @top_post = ShoutOutFeed.ranked(@leaderboard.posts_for(@rows.first.fetch(:id)), seed: seed).includes(:created_by, target_links: [:target, :team]).first
+      @top_post = ShoutOutFeed.ranked(@leaderboard.posts_for(@rows.first.fetch(:id)), seed: seed).for_cards.first
     end
     response.headers["Cache-Control"] = "private, no-store"
   rescue Date::Error, ArgumentError => error

@@ -46,7 +46,7 @@ class PlayersController < ApplicationController
     @seasons = Season.where(id: @player.campaigns.select(:season_id)).includes(:year, :league).recent
     @weekly_shout_out_count = ShoutOutLeaderboard.new.posts_for(@player.id).count
     seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
-    @shout_outs = ShoutOutFeed.ranked(ShoutOut.live.placed_in(player_id: @player.id), seed: seed).includes(:created_by, target_links: [:target, :team]).limit(3)
+    @shout_outs = ShoutOutFeed.ranked(ShoutOut.live.placed_in(:player, @player.id), seed: seed).for_cards.limit(3)
     record_shout_out_views @shout_outs
     response.headers["Cache-Control"] = "private, no-store"
 

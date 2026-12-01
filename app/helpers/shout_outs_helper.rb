@@ -21,9 +21,8 @@ module ShoutOutsHelper
     }
   end
 
-  def shout_out_card_team(post, preview:)
-    link = post.target_links.first
-    preview ? link&.handler&.placement&.fetch(:team, nil) : link&.team
+  def shout_out_card_team(post)
+    post.target_links.first&.handler&.context(:team)
   end
 
   def shout_out_history_summary(post)

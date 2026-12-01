@@ -22,7 +22,7 @@ module ShoutOutDraftsHelper
 
   def shout_out_target_chip(handler)
     record = handler.target
-    tag.span class: "draft-target-chip", data: { palette: shout_out_palette(handler.placement[:team]).to_s } do
+    tag.span class: "draft-target-chip", data: { palette: shout_out_palette(handler.context(:team)).to_s } do
       tag.input(type: "hidden", name: "shout_out_draft[target_keys][]", value: "#{record.class.name}:#{record.id}") +
         button_tag(type: "button", class: "tool-button", aria: { label: t("shout_out_drafts.targets.remove", name: handler.label) },
           data: { action: "draft-composer#remove" }) {

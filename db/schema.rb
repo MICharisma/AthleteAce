@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -44,7 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["ace_id"], name: "index_ace_rizz_bindings_on_ace_id_active", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["operation_id"], name: "index_ace_rizz_bindings_on_operation_id", unique: true
     t.index ["rizz_sub"], name: "index_ace_rizz_bindings_on_rizz_sub", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'disconnected'::character varying]::text[])", name: "ace_rizz_bindings_status"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'disconnected'::character varying::text])", name: "ace_rizz_bindings_status"
   end
 
   create_table "aces", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -593,7 +593,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["actor_type", "actor_id", "engageable_type", "engageable_id", "kind"], name: "index_engagements_once_per_actor_record_and_kind", unique: true
     t.index ["actor_type", "actor_id"], name: "index_engagements_on_actor"
     t.index ["engageable_type", "engageable_id", "kind"], name: "index_engagements_on_record_and_kind"
-    t.check_constraint "kind::text = ANY (ARRAY['bookmark'::character varying, 'favorite'::character varying, 'follow'::character varying, 'hide'::character varying]::text[])", name: "engagements_kind_is_known"
+    t.check_constraint "kind::text = ANY (ARRAY['bookmark'::character varying::text, 'favorite'::character varying::text, 'follow'::character varying::text, 'hide'::character varying::text])", name: "engagements_kind_is_known"
   end
 
   create_table "entity_codes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1278,7 +1278,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["handoff_jti"], name: "index_rizz_claim_handoffs_on_handoff_jti", unique: true
     t.index ["operation_id"], name: "index_rizz_claim_handoffs_on_operation_id"
     t.index ["verified_ace_id"], name: "index_rizz_claim_handoffs_on_verified_ace_id"
-    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying, 'create'::character varying]::text[])", name: "rizz_claim_handoffs_intent"
+    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying::text, 'create'::character varying::text])", name: "rizz_claim_handoffs_intent"
   end
 
   create_table "rizz_claim_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1434,10 +1434,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.string "request_key", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "returned_cents", default: 0, null: false
+    t.datetime "cancelled_at"
     t.index ["ace_id"], name: "index_shout_out_boosts_on_ace_id"
     t.index ["shout_out_id", "request_key"], name: "index_shout_out_boosts_on_shout_out_id_and_request_key", unique: true
     t.index ["shout_out_id"], name: "index_shout_out_boosts_on_shout_out_id"
-    t.check_constraint "amount_cents > 0 AND (status::text = ANY (ARRAY['spent'::character varying, 'refunded'::character varying]::text[]))", name: "shout_out_boost_amount_and_status"
+    t.check_constraint "amount_cents > 0 AND (status::text = ANY (ARRAY['spent'::character varying::text, 'refunded'::character varying::text, 'cancelled'::character varying::text]))", name: "shout_out_boost_amount_and_status"
+    t.check_constraint "returned_cents >= 0 AND returned_cents <= amount_cents", name: "shout_out_boost_returned_within_amount"
   end
 
   create_table "shout_out_drafts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1449,8 +1452,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.string "blast", default: "plain", null: false
     t.string "boom", default: "still", null: false
     t.index ["ace_id"], name: "index_shout_out_drafts_on_ace_id"
-    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_out_drafts_supported_blast"
-    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying, 'sheen'::character varying, 'beam'::character varying, 'haze'::character varying]::text[])", name: "shout_out_drafts_supported_boom"
+    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying::text, 'varsity'::character varying::text, 'chrome'::character varying::text, 'neon'::character varying::text, 'jumbotron'::character varying::text, 'comic'::character varying::text])", name: "shout_out_drafts_supported_blast"
+    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying::text, 'sheen'::character varying::text, 'beam'::character varying::text, 'haze'::character varying::text])", name: "shout_out_drafts_supported_boom"
   end
 
   create_table "shout_out_reactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1490,17 +1493,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.uuid "shout_out_draft_id"
     t.string "target_type"
     t.uuid "target_id"
-    t.uuid "player_id"
-    t.uuid "team_id"
-    t.uuid "league_id"
     t.integer "position", null: false
     t.string "name"
-    t.index ["league_id"], name: "index_shout_out_targets_on_league_id"
-    t.index ["player_id"], name: "index_shout_out_targets_on_player_id"
     t.index ["shout_out_draft_id", "position"], name: "index_shout_out_targets_on_shout_out_draft_id_and_position", unique: true
     t.index ["shout_out_id", "position"], name: "index_shout_out_targets_on_shout_out_id_and_position", unique: true
     t.index ["target_type", "target_id"], name: "index_shout_out_targets_on_target"
-    t.index ["team_id"], name: "index_shout_out_targets_on_team_id"
     t.check_constraint "num_nonnulls(shout_out_id, shout_out_draft_id) = 1", name: "shout_out_targets_have_one_owner"
   end
 
@@ -1534,8 +1531,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["shout_out_draft_id"], name: "index_shout_outs_on_shout_out_draft_id"
     t.check_constraint "(payment_method::text = ANY (ARRAY['credit'::character varying::text, 'stripe'::character varying::text])) AND (funding_status::text = ANY (ARRAY['unfunded'::character varying::text, 'reserved'::character varying::text, 'spent'::character varying::text, 'refunded'::character varying::text]))", name: "shout_out_funding_states"
     t.check_constraint "bid_cents > 0", name: "positive_shout_out_bid"
-    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_outs_supported_blast"
-    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying, 'sheen'::character varying, 'beam'::character varying, 'haze'::character varying]::text[])", name: "shout_outs_supported_boom"
+    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying::text, 'varsity'::character varying::text, 'chrome'::character varying::text, 'neon'::character varying::text, 'jumbotron'::character varying::text, 'comic'::character varying::text])", name: "shout_outs_supported_blast"
+    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying::text, 'sheen'::character varying::text, 'beam'::character varying::text, 'haze'::character varying::text])", name: "shout_outs_supported_boom"
   end
 
   create_table "sign_in_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1740,7 +1737,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["entity_code"], name: "index_tenancies_on_entity_code", unique: true
     t.index ["stadium_id"], name: "index_tenancies_on_stadium_id"
     t.index ["team_id"], name: "index_tenancies_on_team_id"
-    t.check_constraint "role::text = ANY (ARRAY['home'::character varying, 'temporary'::character varying, 'shared'::character varying]::text[])", name: "tenancies_have_known_roles"
+    t.check_constraint "role::text = ANY (ARRAY['home'::character varying::text, 'temporary'::character varying::text, 'shared'::character varying::text])", name: "tenancies_have_known_roles"
     t.check_constraint "start_date IS NULL OR end_date IS NULL OR end_date >= start_date", name: "tenancies_have_ordered_dates"
     t.exclusion_constraint "team_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&", where: "(role)::text = 'home'::text", using: :gist, name: "home_tenancies_do_not_overlap"
   end
@@ -2007,11 +2004,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   add_foreign_key "shout_out_reports", "aces", column: "reporter_id", on_delete: :nullify
   add_foreign_key "shout_out_reports", "aces", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "shout_out_reports", "shout_outs"
-  add_foreign_key "shout_out_targets", "leagues", on_delete: :nullify
-  add_foreign_key "shout_out_targets", "players", on_delete: :nullify
   add_foreign_key "shout_out_targets", "shout_out_drafts", on_delete: :cascade
   add_foreign_key "shout_out_targets", "shout_outs", on_delete: :cascade
-  add_foreign_key "shout_out_targets", "teams", on_delete: :nullify
   add_foreign_key "shout_out_views", "shout_outs"
   add_foreign_key "shout_outs", "aces", column: "created_by_id"
   add_foreign_key "shout_outs", "shout_out_drafts", on_delete: :nullify

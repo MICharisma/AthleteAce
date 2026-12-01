@@ -146,6 +146,20 @@ namespace :shout_outs do
         ShoutOutBoost.purchase!(post: post, ace: rosa, amount_cents: amount, request_key: "demo-boost-#{post.id}")
           .update_columns created_at: boosted_at, updated_at: boosted_at
       end
+
+      # Other fans boost Rosa's posts too: [ booster handle, message start, cents, how far through its time live ].
+      fan_boosts = [ [ "julian_box_score", "Wrigley on a Friday", 800, 0.55 ], [ "priya_bullpen", "Wrigley on a Friday", 350, 0.8 ],
+        [ "nina_ninth_inning", "Petco in the late innings", 600, 0.75 ] ]
+      fan_boosts.each do |handle, message, amount, through|
+        fan = aces.fetch handle
+        key = "demo-feed-fan-boosts"
+        FactoryBot.create(:stripe_purchase, :paid, ace: fan, amount_cents: 2500, request_key: key) unless fan.stripe_purchases.exists?(request_key: key)
+        post = crowd_posts.find { |crowd_post| crowd_post.message.start_with?(message) }
+        published = ModerationDecision.where(subject: post, action: "approved").minimum(:created_at)
+        boosted_at = published + through * (Time.current - published)
+        ShoutOutBoost.purchase!(post: post, ace: fan, amount_cents: amount, request_key: "demo-boost-#{post.id}-#{handle}")
+          .update_columns created_at: boosted_at, updated_at: boosted_at
+      end
     end
 
     # Simulated readers: bigger bids reach more of them, spread across the days each post has been live.

@@ -23,7 +23,7 @@ class ShoutOutLeaderboard
   end
 
   def posts_for(id)
-    posts.where(id: placements.where(recipient_column => id).select(:shout_out_id))
+    posts.where(id: placements.where(contexts: { context_id: id }).select(:shout_out_id))
   end
 
   def rows
@@ -41,19 +41,18 @@ class ShoutOutLeaderboard
   private
 
   def counts(week)
-    placements.where(shout_out_id: posts(week).select(:id)).group(recipient_column)
-      .order(Arel.sql("COUNT(DISTINCT shout_out_id) DESC"), recipient_column).distinct.count(:shout_out_id).to_a
-  end
-
-  def recipient_column
-    model == Player ? :player_id : :team_id
+    placements.where(shout_out_id: posts(week).select(:id))
+      .group("contexts.context_id")
+      .order(Arel.sql("COUNT(DISTINCT shout_out_targets.shout_out_id) DESC"), Arel.sql("contexts.context_id"))
+      .pluck(Arel.sql("contexts.context_id"), Arel.sql("COUNT(DISTINCT shout_out_targets.shout_out_id)"))
   end
 
   def placements
-    scope = ShoutOutTarget.where(recipient_column => model.select(:id))
-    scope = scope.where(target_type: "Team") if model == Team
-    scope = scope.where(league_id: @league_id) if @league_id
-    scope = scope.where(league_id: League.where(sport_id: @sport_id).select(:id)) if @sport_id
+    context_kind, types = model == Player ? [ :player, %w[Player Activation] ] : [ :team, %w[Team] ]
+    scope = ShoutOutTarget.with_context(context_kind, types: types)
+      .where(contexts: { context_id: model.select(:id) })
+    scope = scope.in_context(:league, @league_id, types: types) if @league_id
+    scope = scope.in_context(:league, League.where(sport_id: @sport_id).select(:id), types: types) if @sport_id
     scope
   end
 end

@@ -1,0 +1,17 @@
+<% own = current_ace && post.created_by_id == current_ace.id %>
+<% if post.live? %>
+  <%= tag.section id: "boost", class: "round-panel", aria: { labelledby: "shout-out-boost-title" } do %>
+    <%= tag.h2(t(".title"), id: "shout-out-boost-title", class: "profile-section-title") %>
+    <% if current_ace.nil? %>
+      <%= tag.p(t(".sign_in_explainer")) %>
+      <%= link_to t(".sign_in"), new_ace_session_path, class: "game-button" %>
+    <% elsif current_ace.active_posting_mute %>
+      <%= tag.p(t(".muted"), class: "round-caption") %>
+    <% else %>
+      <%= tag.p(t(own ? ".explainer_own" : ".explainer_other")) %>
+      <%= tag.p(t(".available_credit", amount: number_to_currency(available_cents / 100.to_d)), class: "round-caption") %>
+      <%= render "shout_out_boosts/form", post: post, available_cents: available_cents, amount_label: t(".amount"), submit_label: t(".submit") %>
+      <%= link_to t(".add_credit"), wallet_path, class: "tool-link" %>
+    <% end %>
+  <% end %>
+<% end %>

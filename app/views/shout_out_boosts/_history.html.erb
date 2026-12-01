@@ -1,0 +1,28 @@
+<% if boosts.any? %>
+  <%= tag.section class: "round-panel", aria: { labelledby: "shout-out-boosts-title" } do %>
+    <%= tag.h2(t(owner ? ".title_owner" : ".title_booster"), id: "shout-out-boosts-title", class: "profile-section-title") %>
+    <%= tag.ol class: "shout-out-boost-history" do %>
+      <% boosts.each do |boost| %>
+        <%= tag.li data: { boost: boost.status } do %>
+          <%= tag.strong(number_to_currency(boost.amount_cents / 100.to_d)) %>
+          <%= tag.span(boost.ace_id == current_ace.id ? t(".you") : boost.ace.public_name, class: "shout-out-booster") if owner %>
+          <%= tag.time(l(boost.created_at, format: :long), datetime: boost.created_at.iso8601) %>
+          <% case boost.status %>
+          <% when "refunded" %>
+            <%= tag.span(t(".refunded")) %>
+          <% when "cancelled" %>
+            <%= tag.span(t(".cancelled", amount: number_to_currency(boost.returned_cents / 100.to_d), count: boost.views_since)) %>
+          <% else %>
+            <%= tag.span(t(".views_since", count: boost.views_since)) %>
+            <% if owner %>
+              <% returned = number_to_currency(boost.remaining_cents / 100.to_d) %>
+              <%= button_to t(".cancel", amount: returned), shout_out_shout_out_boost_path(boost.shout_out, boost), method: :delete, class: "tool-button",
+                form: { data: { turbo_confirm: t(boost.remaining_cents < boost.amount_cents ? ".confirm_partly_used" : ".confirm_unused",
+                  boost: number_to_currency(boost.amount_cents / 100.to_d), amount: returned, name: boost.ace.public_name) } } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -41,7 +41,7 @@ RSpec.describe "Weekly shout-out leaderboard", type: :request do
     end
   end
 
-  it "uses approval time and recorded league when a player transfers" do
+  it "uses approval time and current league when a player transfers" do
     post = nil
     travel_to Time.utc(2026, 10, 18) do
       buy_credit(author)
@@ -50,7 +50,7 @@ RSpec.describe "Weekly shout-out leaderboard", type: :request do
     travel_to Time.utc(2026, 10, 22) do
       review_post(post, action: "approve", reviewer: reviewer)
       first.update!(team: create(:team, league: create(:nba)))
-      get shout_out_leaderboard_path(league_id: team.league_id, sport_id: team.sport.id)
+      get shout_out_leaderboard_path(league_id: first.team.league_id, sport_id: first.team.sport.id)
       expect(response.body).to include(first.name, "1 shout-out")
       get shout_out_leaderboard_path(league_id: team.league_id, sport_id: first.team.sport.id)
       expect(response.body).to include("No live shout-outs for this week.")

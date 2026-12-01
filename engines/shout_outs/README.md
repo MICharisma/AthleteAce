@@ -12,8 +12,8 @@ The host currently provides routes, persistence, the composer and card UI, analy
 
 ## Target handlers
 
-Map each supported model class name to a handler class in `ShoutOuts::TargetHandler.registry`. Override `label` and `avatar` for display, `selectable_by?` for composer access, and `available?` for submission and approval. Override `placement` to supply attributes the host stores on the target row.
+Map each supported model class name to a handler class in `ShoutOuts::TargetHandler.registry`. Override `label` and `avatar` for display, `selectable_by?` for composer access, and `available?` for submission and approval. Override `self.contexts(kind)` to return a relation selecting `target_id` and `context_id` for query-time filtering and grouping, and `context(kind)` to return the current context record for display.
 
-AthleteAce registers Player, Team, and Activation. It saves each target's label and placement at submission. Feed queries select posts by matching target rows, so one post can appear on several walls and appears once per wall. One post has one bid, even when it has several recipients. The migration copies existing targets and placements into the new table. The migration is irreversible.
+Include `ShoutOuts::TargetLink` in the host's target link model to gain `in_context(kind, ids, types:)` and `with_context(kind, types:)`. AthleteAce registers Player, Team, and Activation. It saves each target's label at submission and resolves team, player, and league placement from the targets at query time. Feed queries select posts by matching target rows, so one post can appear on several walls and appears once per wall. One post has one bid, even when it has several recipients.
 
 To make a new type searchable in AthleteAce, add a result source in `ShoutOutDraftsController#targets`. The card uses the target's polymorphic show route.

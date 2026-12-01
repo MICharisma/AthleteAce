@@ -106,7 +106,7 @@ RSpec.describe "Funded shout-out submission and Feed" do
     end
   end
 
-  it "adds each spent boost's weight from when it was bought and leaves out refunded boosts" do
+  it "adds each spent boost's weight from when it was bought and leaves out refunded and cancelled boosts" do
     buy_credit(ace, amount: 20_000)
     posts = [ [ 100, 6, [ [ 2500, 1 ], [ 400, 0 ] ] ], [ 100, 6, [] ], [ 900, 3, [ [ 100, 3 ] ] ], [ 2500, 0, [] ], [ 25, 8, [ [ 4000, 0 ] ] ] ]
       .map do |bid, days_live, boosts|
@@ -119,6 +119,8 @@ RSpec.describe "Funded shout-out submission and Feed" do
       end
     refunded = posts.second.first
     travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: refunded, ace: ace, amount_cents: 9000, request_key: "refunded").refund! }
+    cancelled = posts.last.first
+    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: cancelled, ace: create(:ace).tap { |fan| buy_credit(fan, amount: 20_000) }, amount_cents: 9000, request_key: "cancelled").cancel! }
 
     %w[visitor-a visitor-b visitor-c].each do |seed|
       expected = posts.sort_by do |post, days_live, boosts|

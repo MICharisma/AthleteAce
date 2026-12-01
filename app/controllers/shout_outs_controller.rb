@@ -20,14 +20,13 @@ class ShoutOutsController < ApplicationController
     @filters = HISTORY_FILTERS
     @counts = @filters.transform_values { |filter| posts.where(filter.fetch(:conditions)).count }
     @bid_totals = posts.group(:funding_status).sum(:bid_cents)
-    @boost_total = current_ace.shout_out_boosts.spent.sum(:amount_cents)
+    @boost_total = current_ace.shout_out_boosts.sum("amount_cents - returned_cents")
     @pagy, @shout_outs = pagy(posts.where(@filters.fetch(@status).fetch(:conditions)).includes(:shout_out_boosts).order(created_at: :desc, id: :desc))
   end
 
   def show
     @shout_out = current_ace.shout_outs.find(params[:id])
-    @boosts = @shout_out.shout_out_boosts.order(created_at: :desc)
-    @views_since = @boosts.to_h { |boost| [ boost.id, @shout_out.shout_out_views.where(created_at: boost.created_at..).count ] }
+    @boosts = @shout_out.shout_out_boosts.includes(:ace).order(created_at: :desc)
     @available_cents = CreditAccount.for(current_ace).available_cents
   end
 

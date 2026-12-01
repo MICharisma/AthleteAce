@@ -5,14 +5,13 @@ RSpec.describe "Team wall", type: :request do
   let(:ace) { create(:ace) }
   let(:team) { create(:team) }
 
-  it "filters public team and player posts by immutable team context, keeping pending posts private" do
+  it "filters public team and player posts by current team context, keeping pending posts private" do
     buy_credit(ace)
     player = create(:player, team: team)
     team_post = submit_credit(ace: ace, target: team, message: "The whole team showed up")
     player_post = submit_credit(ace: ace, target: player, message: "Brilliant final play")
     pending = submit_credit(ace: ace, target: team, message: "Private until reviewed")
     [ team_post, player_post ].each { |post| review_post(post, action: "approve") }
-    player.update!(team: create(:team))
     get team_path(team, side: "feed")
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(team_post.message, player_post.message, 'data-side="feed"')
@@ -23,8 +22,14 @@ RSpec.describe "Team wall", type: :request do
     get team_path(team, wall_filter: "players")
     expect(response.body).to include(player_post.message)
     expect(response.body).not_to include(team_post.message)
-    review_post(player_post.reload, action: "hide")
+    new_team = create(:team, league: team.league)
+    player.update!(team: new_team)
     get team_path(team, wall_filter: "players")
+    expect(response.body).not_to include(player_post.message)
+    get team_path(new_team, wall_filter: "players")
+    expect(response.body).to include(player_post.message)
+    review_post(player_post.reload, action: "hide")
+    get team_path(new_team, wall_filter: "players")
     expect(response.body).not_to include(player_post.message)
   end
 

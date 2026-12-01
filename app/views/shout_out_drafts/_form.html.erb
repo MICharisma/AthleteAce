@@ -36,7 +36,7 @@
             <%= button_tag emoji, type: "button", class: "tool-button", aria: { label: "Add #{label.downcase} emoji" }, data: { action: "draft-composer#emoji", emoji: emoji } %>
           <% end %>
         </div>
-        <%= tag.div class: "draft-style-menu", style: shout_out_palette(@draft.target_links.reject(&:marked_for_destruction?).first&.handler&.placement&.fetch(:team, nil)), data: { draft_composer_target: "palette" } do %>
+        <%= tag.div class: "draft-style-menu", style: shout_out_palette(@draft.target_links.reject(&:marked_for_destruction?).first&.handler&.context(:team)), data: { draft_composer_target: "palette" } do %>
           <%= tag.fieldset class: "draft-style-group" do %>
             <%= tag.legend(t(".blast"), class: "eyebrow") %>
             <%= tag.p(t(".blast_hint"), class: "round-caption") %>

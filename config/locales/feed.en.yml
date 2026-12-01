@@ -80,18 +80,6 @@ en:
       bid: Bid
       boosted: Boosted
       views_rule: A view counts once per visitor per day wherever the post appears. Your own visits don't count.
-      boost_title: Boost this shout-out
-      boost_explainer: A boost adds fresh weight to this post's chances of appearing near the top of the Feed, starting now. Like your bid, its pull fades over the next few days. Boosts are paid from your credit wallet, and are returned to it if the post is taken down.
-      available_credit: "Available credit: %{amount}"
-      boost_amount: Boost amount (USD)
-      boost_submit: Boost with credit
-      add_credit: Add credit
-      boost_history: Boosts
-      boost_refunded: Returned to your credit wallet
-      boosted_by: "boosted %{amount}"
-      views_since:
-        one: 1 view since
-        other: "%{count} views since"
       views_count:
         one: 1 view
         other: "%{count} views"
@@ -102,7 +90,34 @@ en:
       more_actions: More actions
       more_actions_for: "More actions for %{target}"
       permalink: Permalink
+      boost: Boost
       report: Report
       report_for: "Report shout-out for %{target}"
       reactions: Shout-out reactions
       sign_in_to_react: "Sign in to react %{label}, %{count}"
+  shout_out_boosts:
+    panel:
+      title: Boost this shout-out
+      explainer_own: A boost adds fresh weight to this post's chances of appearing near the top of the Feed, starting now. Like your bid, its pull fades over the next few days. Boosts are paid from your credit wallet, and are returned to it if the post is taken down.
+      explainer_other: A boost adds fresh weight to this shout-out's chances of appearing near the top of the Feed, starting now. Its pull fades over the next few days. Boosts are paid from your credit wallet. The person who wrote the shout-out can cancel your boost, and the part of it that hasn't faded goes back to your wallet. If the post is taken down, the full amount does.
+      sign_in_explainer: Sign in to spend credit on this shout-out. A boost helps it appear near the top of the Feed.
+      sign_in: Sign in to boost
+      muted: Boosting is paused for your account.
+      available_credit: "Available credit: %{amount}"
+      amount: Boost amount (USD)
+      submit: Boost with credit
+      add_credit: Add credit
+    history:
+      title_owner: Boosts
+      title_booster: Your boosts
+      you: You
+      refunded: Returned in full because the post was taken down.
+      cancelled:
+        one: "Cancelled. %{amount} went back to the wallet. 1 view while active."
+        other: "Cancelled. %{amount} went back to the wallet. %{count} views while active."
+      views_since:
+        one: 1 view since
+        other: "%{count} views since"
+      cancel: "Cancel and return %{amount}"
+      confirm_unused: "Cancel this %{boost} boost? Its weight stops now, and all of it goes back to %{name}'s credit wallet."
+      confirm_partly_used: "Cancel this %{boost} boost? Its weight stops now, and %{amount} goes back to %{name}'s credit wallet. The rest has already been used."

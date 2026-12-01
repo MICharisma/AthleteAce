@@ -2,7 +2,7 @@
 <% live = !preview && post.live? %>
 <% reactions = local_assigns.fetch(:reactions) { ShoutOutReactionSummary.new(posts: [ post ], ace: current_ace) } if live %>
 <%= tag.article class: [ "shout-out-card", ("draft-preview-card" if preview) ].compact.join(" "), id: preview ? "draft-preview-card" : dom_id(post),
-      style: shout_out_palette(shout_out_card_team(post, preview: preview)), data: { blast: post.blast, boom: post.boom }.merge(preview ? { draft_composer_target: "previewCard palette" } : {}) do %>
+      style: shout_out_palette(shout_out_card_team(post)), data: { blast: post.blast, boom: post.boom }.merge(preview ? { draft_composer_target: "previewCard palette" } : {}) do %>
   <%= tag.header class: "shout-out-card-header" do %>
     <%= tag.div shout_out_card_targets(post, preview: preview), class: "shout-out-card-targets",
       data: preview ? { draft_composer_target: "previewIdentity" } : {} %>
@@ -22,6 +22,7 @@
           <%= tag.summary(t(".more_actions"), class: "tool-link shout-out-more-toggle", aria: { label: t(".more_actions_for", target: post.target_name) }) %>
           <%= tag.div class: "shout-out-more-menu" do %>
             <%= link_to t(".permalink"), feed_post_path(post) %>
+            <%= link_to t(".boost"), feed_post_path(post, anchor: "boost") %>
             <%= link_to t(".report"), new_shout_out_shout_out_report_path(post), aria: { label: t(".report_for", target: post.target_name) } %>
           <% end %>
         <% end %>
