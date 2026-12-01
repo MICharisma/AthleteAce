@@ -1,8 +1,4 @@
-class ShoutOutsController < ApplicationController
-  before_action :authenticate_ace!
-  before_action :require_posting_access!, only: %i[create copy_to_draft]
-  before_action { response.headers["Cache-Control"] = "private, no-store" }
-
+class ShoutOutsController < ShoutOutSubmissionController
   HISTORY_FILTERS = {
     "all" => { label: "All", conditions: {} },
     "awaiting_payment" => { label: "Awaiting payment", conditions: { funding_status: "unfunded" } },
@@ -26,26 +22,8 @@ class ShoutOutsController < ApplicationController
 
   def show
     @shout_out = current_ace.shout_outs.find(params[:id])
-    @boosts = @shout_out.shout_out_boosts.includes(:ace).order(created_at: :desc)
+    @boosts = @shout_out.shout_out_boosts.includes(:booster).order(created_at: :desc)
     @available_cents = CreditAccount.for(current_ace).available_cents
-  end
-
-  def copy_to_draft
-    post = current_ace.shout_outs.find(params[:id])
-    draft = current_ace.shout_out_drafts.create!(targets: post.targets, message: post.message)
-    redirect_to edit_shout_out_draft_path(draft), status: :see_other,
-      notice: "Copied to a new private draft. The original submission and its credit are unchanged."
-  rescue ActiveRecord::RecordInvalid => error
-    redirect_to shout_out_path(post), status: :see_other, alert: error.record.errors.full_messages.to_sentence
-  end
-
-  def create
-    draft = current_ace.shout_out_drafts.find(params.expect(:draft_id))
-    post = ShoutOutSubmission.call(draft: draft, revision: Integer(params.expect(:draft_revision).to_s, 10),
-      bid_cents: UsdAmount.parse(params[:bid]), payment_method: params[:payment_method])
-    redirect_to shout_out_path(post), status: :see_other
-  rescue ArgumentError, ActiveRecord::RecordInvalid => error
-    redirect_to edit_shout_out_draft_path(draft), status: :see_other, alert: error.message
   end
 
   def pay

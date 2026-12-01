@@ -86,7 +86,7 @@ namespace :shout_outs do
           ace = funding == :credit ? rosa : julian
           target = teams.fetch(mascot)
           draft = ace.shout_out_drafts.find_by(id: ShoutOutTarget.where(target: target).select(:shout_out_draft_id), message: message) ||
-            FactoryBot.create(:shout_out_draft, ace: ace, target: target, message: message)
+            FactoryBot.create(:shout_out_draft, author: ace, target: target, message: message)
           post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: bid_cents,
             payment_method: funding == :credit ? "credit" : "stripe")
           unless funding == :credit || post.stripe_purchases.exists?
@@ -114,7 +114,7 @@ namespace :shout_outs do
         ace = aces.fetch handle
         target = target_key.is_a?(Array) ? Player.joins(:figure).find_by!(figures: { first_name: target_key.first, last_name: target_key.last }) : Team.find_by!(mascot: target_key)
         draft = ace.shout_out_drafts.find_by(id: ShoutOutTarget.where(target: target).select(:shout_out_draft_id), message: message) ||
-          FactoryBot.create(:shout_out_draft, ace: ace, target: target, message: message)
+          FactoryBot.create(:shout_out_draft, author: ace, target: target, message: message)
         post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: bid_cents, payment_method: "credit")
         if post.funding_status == "reserved" && post.moderation_status == "pending"
           Moderation::Review.call(record: post, actor: reviewer, action: "approve",
@@ -143,7 +143,7 @@ namespace :shout_outs do
         post = crowd_posts.find { |crowd_post| crowd_post.message.start_with?(message) }
         published = ModerationDecision.where(subject: post, action: "approved").minimum(:created_at)
         boosted_at = published + through * (Time.current - published)
-        ShoutOutBoost.purchase!(post: post, ace: rosa, amount_cents: amount, request_key: "demo-boost-#{post.id}")
+        ShoutOutBoost.purchase!(post: post, booster: rosa, amount_cents: amount, request_key: "demo-boost-#{post.id}")
           .update_columns created_at: boosted_at, updated_at: boosted_at
       end
 
@@ -157,7 +157,7 @@ namespace :shout_outs do
         post = crowd_posts.find { |crowd_post| crowd_post.message.start_with?(message) }
         published = ModerationDecision.where(subject: post, action: "approved").minimum(:created_at)
         boosted_at = published + through * (Time.current - published)
-        ShoutOutBoost.purchase!(post: post, ace: fan, amount_cents: amount, request_key: "demo-boost-#{post.id}-#{handle}")
+        ShoutOutBoost.purchase!(post: post, booster: fan, amount_cents: amount, request_key: "demo-boost-#{post.id}-#{handle}")
           .update_columns created_at: boosted_at, updated_at: boosted_at
       end
     end

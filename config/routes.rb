@@ -15,24 +15,13 @@ Rails.application.routes.draw do
   draw :games         # Strength training and games
   draw :design        # Design reference pages (not in production)
 
-  get "feed", to: "feed#index", as: :feed
+  ShoutOuts::Routes.draw(self, feed_controller: "feed", permalink_controller: "feed_posts", submissions_controller: "shout_outs", checkout: true)
   get "feed/leaders", to: "shout_out_leaderboards#index", as: :shout_out_leaderboard
-  resources :feed_posts, path: "feed/posts", only: :show
   resource :wallet, only: [ :show, :create ]
   resources :stripe_purchases, only: :show do
     post :pay, on: :member
   end
   post "stripe/webhook", to: "stripe_webhooks#create"
-  resources :shout_outs, only: [ :index, :show, :create ] do
-    post :pay, on: :member
-    post :copy_to_draft, on: :member
-    resources :shout_out_reports, path: "reports", only: [ :new, :create ]
-    resources :shout_out_boosts, path: "boosts", only: [ :create, :destroy ]
-    resources :shout_out_reactions, path: "reactions", param: :kind, only: [ :update, :destroy ]
-  end
-  resources :shout_out_drafts, path: "feed/drafts", except: :show do
-    collection { get :targets }
-  end
   resources :follows, only: [ :create, :destroy ]
   resources :player_groups
   mount Engagements::Engine => "/saved", as: :engagements

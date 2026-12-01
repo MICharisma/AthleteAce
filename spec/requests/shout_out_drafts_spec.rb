@@ -37,7 +37,7 @@ RSpec.describe "Private shout-out drafts", type: :request do
   it "does not expose or mutate another account's drafts" do
     foreign = create(:ace).shout_out_drafts.create!(target: player, message: "An unforgettable performance")
     sign_in ace
-    get shout_out_drafts_path, params: { ace_id: foreign.ace_id }
+    get shout_out_drafts_path, params: { ace_id: foreign.author_id }
     expect(response.body).not_to include(foreign.message)
     get edit_shout_out_draft_path(foreign)
     expect(response).to have_http_status(:not_found)

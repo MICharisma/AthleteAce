@@ -113,14 +113,14 @@ RSpec.describe "Funded shout-out submission and Feed" do
         post = travel_to(10.days.ago) { submit_credit(ace: ace, target: target, bid: bid) }
         travel_to(days_live.days.ago) { review_post(post, action: "approve") }
         boosts.each_with_index do |(amount, days_ago), index|
-          travel_to(days_ago.days.ago) { ShoutOutBoost.purchase!(post: post, ace: ace, amount_cents: amount, request_key: "boost-#{index}") }
+          travel_to(days_ago.days.ago) { ShoutOutBoost.purchase!(post: post, booster: ace, amount_cents: amount, request_key: "boost-#{index}") }
         end
         [ post, days_live, boosts ]
       end
     refunded = posts.second.first
-    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: refunded, ace: ace, amount_cents: 9000, request_key: "refunded").refund! }
+    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: refunded, booster: ace, amount_cents: 9000, request_key: "refunded").refund! }
     cancelled = posts.last.first
-    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: cancelled, ace: create(:ace).tap { |fan| buy_credit(fan, amount: 20_000) }, amount_cents: 9000, request_key: "cancelled").cancel! }
+    travel_to(1.day.ago) { ShoutOutBoost.purchase!(post: cancelled, booster: create(:ace).tap { |fan| buy_credit(fan, amount: 20_000) }, amount_cents: 9000, request_key: "cancelled").cancel! }
 
     %w[visitor-a visitor-b visitor-c].each do |seed|
       expected = posts.sort_by do |post, days_live, boosts|

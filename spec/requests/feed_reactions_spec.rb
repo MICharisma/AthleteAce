@@ -23,14 +23,14 @@ RSpec.describe "Live shout-out reactions", type: :request do
       put shout_out_shout_out_reaction_path(post, "fire"), params: { ace_id: author.id, kind: "love" }
       expect(response).to have_http_status(:see_other)
     end
-    expect(post.shout_out_reactions.pluck(:ace_id, :kind)).to eq([ [ fan.id, "fire" ] ])
-    post.shout_out_reactions.create!(ace: author, kind: "fire")
+    expect(post.shout_out_reactions.pluck(:reactor_id, :kind)).to eq([ [ fan.id, "fire" ] ])
+    post.shout_out_reactions.create!(reactor: author, kind: "fire")
     %w[love legend].each { |kind| put shout_out_shout_out_reaction_path(post, kind) }
     get feed_post_path(post)
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css('button[aria-label="Fire, 2"]')["aria-pressed"]).to eq("true")
     2.times { delete shout_out_shout_out_reaction_path(post, "fire") }
-    expect(post.shout_out_reactions.where(kind: "fire").pluck(:ace_id)).to eq([ author.id ])
+    expect(post.shout_out_reactions.where(kind: "fire").pluck(:reactor_id)).to eq([ author.id ])
     expect(CreditEntry.count).to eq(money)
     expect(post.reload.funding_status).to eq("spent")
   end
@@ -55,14 +55,14 @@ RSpec.describe "Live shout-out reactions", type: :request do
 
   it "summarizes counts and the viewer's selected kinds across a page" do
     post = live_post
-    post.shout_out_reactions.create!(ace: fan, kind: "legend")
-    post.shout_out_reactions.create!(ace: author, kind: "legend")
-    summary = ShoutOutReactionSummary.new(posts: [ post ], ace: fan)
+    post.shout_out_reactions.create!(reactor: fan, kind: "legend")
+    post.shout_out_reactions.create!(reactor: author, kind: "legend")
+    summary = ShoutOutReactionSummary.new(posts: [ post ], account: fan)
     expect(summary.count(post, "legend")).to eq(2)
     expect(summary.count(post, "love")).to eq(0)
     expect(summary.selected?(post, "legend")).to be(true)
-    expect(ShoutOutReactionSummary.new(posts: [ post ], ace: nil).selected?(post, "legend")).to be(false)
-    expect { post.shout_out_reactions.create!(ace: fan, kind: "legend") }.to raise_error(ActiveRecord::RecordNotUnique)
+    expect(ShoutOutReactionSummary.new(posts: [ post ], account: nil).selected?(post, "legend")).to be(false)
+    expect { post.shout_out_reactions.create!(reactor: fan, kind: "legend") }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
   it "keeps HTML redirects local and removes memberships when the reacting account is deleted" do

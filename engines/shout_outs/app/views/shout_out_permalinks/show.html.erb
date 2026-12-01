@@ -1,0 +1,4 @@
+<%= shout_out_web.header self, "Shout-out" do %>
+  <%= link_to "Back to Feed", feed_path %>
+<% end %>
+<%= render "shout_outs/card", post: @post %>

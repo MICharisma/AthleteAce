@@ -47,7 +47,7 @@ RSpec.describe "Shout-out payments and moderation" do
     it "shows a bid estimate from recent Feed visitor-days" do
       record_feed_traffic(20)
       sign_in ace
-      visit edit_shout_out_draft_path(create(:shout_out_draft, ace: ace, target: player))
+      visit edit_shout_out_draft_path(create(:shout_out_draft, author: ace, target: player))
       fill_in "Your bid (USD)", with: "2.50"
       expect(page).to have_css(".payment-reach [role='status']", text: "About 5 Feed views in the first 7 days after approval")
 

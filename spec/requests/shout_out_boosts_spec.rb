@@ -49,7 +49,7 @@ RSpec.describe "Boosting a live shout-out", type: :request do
 
     post shout_out_shout_out_boosts_path(post_record), params: { amount: "4.00", request_key: "from-a-fan" }
     expect(response).to redirect_to(feed_post_path(post_record, anchor: "boost"))
-    expect(post_record.shout_out_boosts.sole).to have_attributes(ace: fan, amount_cents: 400, status: "spent")
+    expect(post_record.shout_out_boosts.sole).to have_attributes(booster: fan, amount_cents: 400, status: "spent")
     expect(wallet(fan)).to eq(400)
     expect(wallet(ace)).to eq(1000 - 300)
 
@@ -101,7 +101,7 @@ RSpec.describe "Boosting a live shout-out", type: :request do
   it "returns the unused part of a boost to the ace who bought it when the post's creator cancels" do
     buy_credit(fan, amount: 1000)
     bought_at = Time.current.change(usec: 0)
-    boost = travel_to(bought_at) { ShoutOutBoost.purchase!(post: post_record, ace: fan, amount_cents: 400, request_key: "to-cancel") }
+    boost = travel_to(bought_at) { ShoutOutBoost.purchase!(post: post_record, booster: fan, amount_cents: 400, request_key: "to-cancel") }
     get feed_post_path(post_record)
     travel_to(bought_at + 1.day) { get feed_post_path(post_record) }
     expect(post_record.reload.views_count).to eq(2)
@@ -146,7 +146,7 @@ RSpec.describe "Boosting a live shout-out", type: :request do
 
   it "lets only the post's creator cancel a boost" do
     buy_credit(fan)
-    boost = ShoutOutBoost.purchase!(post: post_record, ace: fan, amount_cents: 400, request_key: "protected")
+    boost = ShoutOutBoost.purchase!(post: post_record, booster: fan, amount_cents: 400, request_key: "protected")
     [ fan, create(:ace) ].each do |outsider|
       sign_in outsider
       delete shout_out_shout_out_boost_path(post_record, boost)
@@ -161,8 +161,8 @@ RSpec.describe "Boosting a live shout-out", type: :request do
 
   it "refunds every ace's boosts in full when a moderator takes the post down" do
     buy_credit(fan, amount: 800)
-    ShoutOutBoost.purchase!(post: post_record, ace: fan, amount_cents: 500, request_key: "fan")
-    ShoutOutBoost.purchase!(post: post_record, ace: ace, amount_cents: 200, request_key: "author")
+    ShoutOutBoost.purchase!(post: post_record, booster: fan, amount_cents: 500, request_key: "fan")
+    ShoutOutBoost.purchase!(post: post_record, booster: ace, amount_cents: 200, request_key: "author")
     review_post(post_record.reload, action: "hide")
     expect(wallet(fan)).to eq(800)
     expect(wallet(ace)).to eq(1000)
@@ -206,7 +206,7 @@ RSpec.describe "Boosting a live shout-out", type: :request do
     post_record
     get feed_path
     travel 1.hour do
-      ShoutOutBoost.purchase!(post: post_record, ace: ace, amount_cents: 100, request_key: "after-one-view")
+      ShoutOutBoost.purchase!(post: post_record, booster: ace, amount_cents: 100, request_key: "after-one-view")
     end
     travel 2.hours do
       %w[a b].each { reset!; get feed_post_path(post_record) }

@@ -1,0 +1,8 @@
+<%= form_with url: shout_outs_path do |form| %>
+  <%= form.hidden_field :draft_id, value: @draft.id %>
+  <%= form.hidden_field :draft_revision, value: @draft.lock_version %>
+  <%= form.hidden_field :payment_method, value: "credit" %>
+  <%= form.label :bid_cents, "Bid (cents)" %>
+  <%= form.number_field :bid_cents, min: 1, step: 1, required: true %>
+  <%= form.submit "Submit shout-out" %>
+<% end %>

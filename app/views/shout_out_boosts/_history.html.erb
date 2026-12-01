@@ -5,7 +5,7 @@
       <% boosts.each do |boost| %>
         <%= tag.li data: { boost: boost.status } do %>
           <%= tag.strong(number_to_currency(boost.amount_cents / 100.to_d)) %>
-          <%= tag.span(boost.ace_id == current_ace.id ? t(".you") : boost.ace.public_name, class: "shout-out-booster") if owner %>
+          <%= tag.span(boost.booster_id == current_ace.id ? t(".you") : boost.booster.public_name, class: "shout-out-booster") if owner %>
           <%= tag.time(l(boost.created_at, format: :long), datetime: boost.created_at.iso8601) %>
           <% case boost.status %>
           <% when "refunded" %>
@@ -18,7 +18,7 @@
               <% returned = number_to_currency(boost.remaining_cents / 100.to_d) %>
               <%= button_to t(".cancel", amount: returned), shout_out_shout_out_boost_path(boost.shout_out, boost), method: :delete, class: "tool-button",
                 form: { data: { turbo_confirm: t(boost.remaining_cents < boost.amount_cents ? ".confirm_partly_used" : ".confirm_unused",
-                  boost: number_to_currency(boost.amount_cents / 100.to_d), amount: returned, name: boost.ace.public_name) } } %>
+                  boost: number_to_currency(boost.amount_cents / 100.to_d), amount: returned, name: boost.booster.public_name) } } %>
             <% end %>
           <% end %>
         <% end %>

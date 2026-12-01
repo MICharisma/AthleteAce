@@ -18,7 +18,7 @@ RSpec.describe "Live Feed" do
     buy_credit(author, amount: 2000)
     [ first, second, incoming, pending_post, other_league ] # Submitted in this order.
     [ first, second ].each { |post| review_post(post, action: "approve") }
-    second.shout_out_reactions.create!(ace: fan, kind: "fire")
+    second.shout_out_reactions.create!(reactor: fan, kind: "fire")
   end
 
   def visit_as_fan

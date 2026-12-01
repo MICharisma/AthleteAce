@@ -1,0 +1,16 @@
+<%= turbo_frame_tag "draft-target-results" do %>
+  <% if @query.length < 2 %>
+    <p class="round-caption">Enter at least 2 characters.</p>
+  <% elsif @groups.empty? %>
+    <p class="round-caption"><%= shout_out_web.empty_targets_message %></p>
+  <% else %>
+    <% @groups.each do |label, records| %>
+      <h3 class="eyebrow"><%= label %></h3>
+      <div class="draft-target-options">
+        <% records.each do |record| %>
+          <%= shout_out_target_choice record %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

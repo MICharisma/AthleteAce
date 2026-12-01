@@ -57,7 +57,7 @@ RSpec.describe "Public Feed broadcasts" do
       post = submit_credit(ace: author, target: create(:team))
       review_post(post, action: "approve")
       broadcasts.clear
-      post.shout_out_reactions.create!(ace: author, kind: "fire")
+      post.shout_out_reactions.create!(reactor: author, kind: "fire")
       expect(broadcasts).to be_empty
       review_post(post, action: "hide")
       expect(broadcasts.size).to eq(1)

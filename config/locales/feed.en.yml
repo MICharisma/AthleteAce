@@ -26,53 +26,6 @@ en:
       my_drafts: My drafts
       my_shout_outs: My shout-outs
       credit_wallet: Credit wallet
-  shout_out_drafts:
-    targets:
-      choose: "Choose %{name}"
-      remove: "Remove %{name}"
-      player_seasons: Player seasons
-      activation: "%{player} · %{campaign} · %{season}"
-    form:
-      engaged_players: Engaged players
-      private_preview: Private preview
-      choose_target: Choose a player or team
-      message_placeholder: Your message will appear here.
-      blast: Blast
-      blast_hint: How your words look, in the team's colors.
-      boom: Boom
-      boom_hint: How the card moves around them.
-      blasts:
-        plain:
-          name: Plain
-          hint: Clean Feed type
-        varsity:
-          name: Varsity
-          hint: Raised block letters
-        chrome:
-          name: Chrome
-          hint: Polished metal with a glint
-        neon:
-          name: Neon
-          hint: A sign glowing after dark
-        jumbotron:
-          name: Jumbotron
-          hint: Lit up on the big board
-        comic:
-          name: Comic
-          hint: A panel that packs a punch
-      booms:
-        still:
-          name: Still
-          hint: The card stays put
-        sheen:
-          name: Sheen
-          hint: Light passes across
-        beam:
-          name: Beam
-          hint: A comet circles the edge
-        haze:
-          name: Haze
-          hint: A glow that breathes
   shout_outs:
     show:
       reach: Reach
@@ -83,18 +36,6 @@ en:
       views_count:
         one: 1 view
         other: "%{count} views"
-    card:
-      fallback: Shout-out
-      in_review: In review
-      time_ago: "%{time} ago"
-      more_actions: More actions
-      more_actions_for: "More actions for %{target}"
-      permalink: Permalink
-      boost: Boost
-      report: Report
-      report_for: "Report shout-out for %{target}"
-      reactions: Shout-out reactions
-      sign_in_to_react: "Sign in to react %{label}, %{count}"
   shout_out_boosts:
     panel:
       title: Boost this shout-out

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_080001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1428,7 +1428,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
 
   create_table "shout_out_boosts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shout_out_id", null: false
-    t.uuid "ace_id", null: false
+    t.uuid "booster_id", null: false
     t.bigint "amount_cents", null: false
     t.string "status", default: "spent", null: false
     t.string "request_key", null: false
@@ -1436,10 +1436,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
     t.datetime "updated_at", null: false
     t.bigint "returned_cents", default: 0, null: false
     t.datetime "cancelled_at"
-    t.index ["ace_id"], name: "index_shout_out_boosts_on_ace_id"
+    t.index ["booster_id"], name: "index_shout_out_boosts_on_booster_id"
     t.index ["shout_out_id", "request_key"], name: "index_shout_out_boosts_on_shout_out_id_and_request_key", unique: true
     t.index ["shout_out_id"], name: "index_shout_out_boosts_on_shout_out_id"
-    t.check_constraint "amount_cents > 0 AND (status::text = ANY (ARRAY['spent'::character varying::text, 'refunded'::character varying::text, 'cancelled'::character varying::text]))", name: "shout_out_boost_amount_and_status"
+    t.check_constraint "amount_cents > 0 AND (status::text = ANY (ARRAY['spent'::character varying, 'refunded'::character varying, 'cancelled'::character varying]::text[]))", name: "shout_out_boost_amount_and_status"
     t.check_constraint "returned_cents >= 0 AND returned_cents <= amount_cents", name: "shout_out_boost_returned_within_amount"
   end
 
@@ -1448,22 +1448,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "ace_id", null: false
+    t.uuid "author_id", null: false
     t.string "blast", default: "plain", null: false
     t.string "boom", default: "still", null: false
-    t.index ["ace_id"], name: "index_shout_out_drafts_on_ace_id"
-    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying::text, 'varsity'::character varying::text, 'chrome'::character varying::text, 'neon'::character varying::text, 'jumbotron'::character varying::text, 'comic'::character varying::text])", name: "shout_out_drafts_supported_blast"
-    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying::text, 'sheen'::character varying::text, 'beam'::character varying::text, 'haze'::character varying::text])", name: "shout_out_drafts_supported_boom"
+    t.index ["author_id"], name: "index_shout_out_drafts_on_author_id"
+    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_out_drafts_supported_blast"
+    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying, 'sheen'::character varying, 'beam'::character varying, 'haze'::character varying]::text[])", name: "shout_out_drafts_supported_boom"
   end
 
   create_table "shout_out_reactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "kind", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "ace_id", null: false
+    t.uuid "reactor_id", null: false
     t.uuid "shout_out_id", null: false
-    t.index ["ace_id"], name: "index_shout_out_reactions_on_ace_id"
-    t.index ["shout_out_id", "ace_id", "kind"], name: "index_shout_out_reactions_on_shout_out_id_and_ace_id_and_kind", unique: true
+    t.index ["reactor_id"], name: "index_shout_out_reactions_on_reactor_id"
+    t.index ["shout_out_id", "reactor_id", "kind"], name: "idx_on_shout_out_id_reactor_id_kind_b93b3bfc00", unique: true
     t.index ["shout_out_id"], name: "index_shout_out_reactions_on_shout_out_id"
     t.check_constraint "kind::text = ANY (ARRAY['fire'::character varying::text, 'love'::character varying::text, 'legend'::character varying::text])", name: "supported_shout_out_reaction"
   end
@@ -1526,13 +1526,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
     t.string "blast", default: "plain", null: false
     t.string "boom", default: "still", null: false
     t.integer "views_count", default: 0, null: false
+    t.datetime "published_at"
     t.index ["created_by_id"], name: "index_shout_outs_on_created_by_id"
     t.index ["shout_out_draft_id", "draft_revision"], name: "index_shout_outs_on_shout_out_draft_id_and_draft_revision", unique: true
     t.index ["shout_out_draft_id"], name: "index_shout_outs_on_shout_out_draft_id"
-    t.check_constraint "(payment_method::text = ANY (ARRAY['credit'::character varying::text, 'stripe'::character varying::text])) AND (funding_status::text = ANY (ARRAY['unfunded'::character varying::text, 'reserved'::character varying::text, 'spent'::character varying::text, 'refunded'::character varying::text]))", name: "shout_out_funding_states"
     t.check_constraint "bid_cents > 0", name: "positive_shout_out_bid"
-    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying::text, 'varsity'::character varying::text, 'chrome'::character varying::text, 'neon'::character varying::text, 'jumbotron'::character varying::text, 'comic'::character varying::text])", name: "shout_outs_supported_blast"
-    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying::text, 'sheen'::character varying::text, 'beam'::character varying::text, 'haze'::character varying::text])", name: "shout_outs_supported_boom"
+    t.check_constraint "blast::text = ANY (ARRAY['plain'::character varying, 'varsity'::character varying, 'chrome'::character varying, 'neon'::character varying, 'jumbotron'::character varying, 'comic'::character varying]::text[])", name: "shout_outs_supported_blast"
+    t.check_constraint "boom::text = ANY (ARRAY['still'::character varying, 'sheen'::character varying, 'beam'::character varying, 'haze'::character varying]::text[])", name: "shout_outs_supported_boom"
+    t.check_constraint "funding_status::text = ANY (ARRAY['unfunded'::character varying, 'reserved'::character varying, 'spent'::character varying, 'refunded'::character varying]::text[])", name: "shout_out_funding_states"
   end
 
   create_table "sign_in_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1996,10 +1997,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_195500) do
   add_foreign_key "seasons", "teams", column: "champion_id"
   add_foreign_key "seasons", "years"
   add_foreign_key "shots", "shot_upload_tokens"
-  add_foreign_key "shout_out_boosts", "aces"
+  add_foreign_key "shout_out_boosts", "aces", column: "booster_id"
   add_foreign_key "shout_out_boosts", "shout_outs"
-  add_foreign_key "shout_out_drafts", "aces"
-  add_foreign_key "shout_out_reactions", "aces", on_delete: :cascade
+  add_foreign_key "shout_out_drafts", "aces", column: "author_id"
+  add_foreign_key "shout_out_reactions", "aces", column: "reactor_id", on_delete: :cascade
   add_foreign_key "shout_out_reactions", "shout_outs"
   add_foreign_key "shout_out_reports", "aces", column: "reporter_id", on_delete: :nullify
   add_foreign_key "shout_out_reports", "aces", column: "resolved_by_id", on_delete: :nullify

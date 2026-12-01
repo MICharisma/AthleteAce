@@ -2,12 +2,13 @@ class ApplicationController < ActionController::Base
   include Pagy::Method
   include ShellNavigation
   include AnalyticsTracking
-  include ShoutOutViewRecording
+  include ShoutOuts::ViewRecording
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
   include SpectrumsHelper
   helper Engagements::EngagementsHelper
+  helper ShoutOutsHelper
 
   # Configure permitted parameters for Devise
   before_action :configure_permitted_parameters, if: :devise_controller?

@@ -45,6 +45,8 @@ module Moderation
         end
       end
       record
+    rescue ShoutOuts::ReviewConflict => error
+      raise Conflict, error.message
     end
   end
 end

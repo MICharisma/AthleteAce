@@ -77,7 +77,7 @@ RSpec.describe "Shout-out credit accounting" do
   end
 
   it "records each funnel step once as a direct bid moves from unpaid to public" do
-    draft = create(:shout_out_draft, ace: ace, target: target)
+    draft = create(:shout_out_draft, author: ace, target: target)
     post = ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: 225, payment_method: "stripe")
     events = Ahoy::Event.where(user: ace).where("properties ->> 'shout_out_id' = ?", post.id)
     decline = create(:stripe_purchase, :declined, ace: ace, shout_out: post, amount_cents: 225)

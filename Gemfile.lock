@@ -54,7 +54,9 @@ PATH
   remote: engines/shout_outs
   specs:
     shout_outs (0.1.0)
+      pagy (>= 43, < 44)
       rails (>= 8.1, < 9)
+      turbo-rails
 
 GEM
   remote: https://rubygems.org/
