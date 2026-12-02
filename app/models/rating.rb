@@ -14,6 +14,7 @@ class Rating < ApplicationRecord
   before_destroy { RatingRevision.record! reload, operation: "remove" }
   
   # Validations
+  validates :notes, length: { maximum: 2000 }, allow_nil: true
   validates :value, presence: true, 
                    numericality: { 
                      only_integer: true, 

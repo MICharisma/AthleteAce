@@ -14,8 +14,12 @@ class ProfilesController < ApplicationController
 
   def update
     @ace = current_ace
+    permitted = profile_params
+    if permitted.key?(:display_name) && permitted[:display_name] != @ace.display_name && permitted[:display_name].present?
+      require_posting_access!
+    end
     saved = @ace.with_lock do
-      @ace.assign_attributes profile_params
+      @ace.assign_attributes permitted
       @ace.save context: :profile
     end
     if saved

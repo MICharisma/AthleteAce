@@ -14,6 +14,7 @@ end
 
 gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "ba0dd1a6476e16b4b20a923055ea998b2e1ab48a"
 gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH", "engines/shout_outs")
+gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH", "../../MixingBoard/mixing_board")
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")

@@ -127,6 +127,9 @@ module TierListsMainAppRouteFallback
 end
 
 Rails.application.config.to_prepare do
+  TierLists::ApplicationController.before_action do
+    require_posting_access! if !request.get? && !request.head?
+  end
   TierLists::ApplicationController.helper(TierListsMainAppRouteFallback)
   ApplicationController.helper(TierLists::ListsHelper)
 end

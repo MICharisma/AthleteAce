@@ -43,6 +43,7 @@ class RatingsController < ApplicationController
   # POST /teams/1/ratings
   def create
     # The rated always comes from the URL (e.g. /players/1/ratings), never from the form
+    require_posting_access! if rating_attributes[:notes].present?
     @rating = RatingService.replace(ace: current_ace, rated: @rated, **rating_attributes)
 
     respond_to do |format|
@@ -74,7 +75,9 @@ class RatingsController < ApplicationController
     original = @rating
     @rated = original.rated
     @rated_type = original.rated_type.underscore
-    @rating = RatingService.replace(ace: current_ace, rated: @rated, **rating_attributes.merge(spectrum_id: original.spectrum_id))
+    attrs = rating_attributes
+    require_posting_access! if attrs[:notes].present? && attrs[:notes] != original.notes
+    @rating = RatingService.replace(ace: current_ace, rated: @rated, **attrs.merge(spectrum_id: original.spectrum_id))
 
     redirect_to after_rating_path
   rescue ActiveRecord::RecordInvalid => e

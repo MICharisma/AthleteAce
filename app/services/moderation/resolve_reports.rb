@@ -19,8 +19,55 @@ module Moderation
         if action == "hide"
           Review.call(record: post, actor: actor, action: "hide", revision: revision, status: "approved", reason: reason)
         else
+          open_reports = reports.to_a
+          now = Time.current
           reports.update_all(resolution: "kept_live", decision_reason: reason, resolved_by_id: actor.id,
-            resolved_at: Time.current, updated_at: Time.current)
+            resolved_at: now, updated_at: now)
+          decision = post.moderation_decisions.create!(
+            actor: actor,
+            actor_type: "Ace",
+            actor_kind: "human",
+            decision_mode: "human",
+            action: "keep",
+            from_status: "approved",
+            to_status: "approved",
+            revision: revision,
+            disposition: "keep_report_good_faith",
+            severity: "none",
+            reason: reason,
+            internal_reason: reason,
+            snapshot: post.moderation_snapshot
+          )
+          open_reports.each do |report|
+            next unless report.reporter
+
+            MixingBoard::Signal.create!(
+              actor: report.reporter,
+              actor_kind: "human",
+              role: "reporter",
+              signal_kind: "reporter_good_faith_kept",
+              severity: "none",
+              subject: post,
+              subject_category: "short_post",
+              decision_id: decision.id,
+              idempotency_key: "#{decision.id}:reporter:#{report.id}",
+              occurred_at: now,
+              created_at: now
+            )
+          end
+          MixingBoard::Signal.create!(
+            actor: actor,
+            actor_kind: "human",
+            role: "reviewer",
+            signal_kind: "reviewer_decision_recorded",
+            severity: "none",
+            subject: post,
+            subject_category: "short_post",
+            decision_id: decision.id,
+            idempotency_key: "#{decision.id}:reviewer:Ace:#{actor.id}",
+            occurred_at: now,
+            created_at: now
+          )
         end
       end
     end

@@ -1,0 +1,24 @@
+<% content_for :title, "Content reports" %>
+<section class="round-panel">
+  <h1>Content reports</h1>
+  <% if @entries.any? %>
+    <ul class="moderation-list">
+      <% @entries.each do |entry| %>
+        <% revision = entry.subject.respond_to?(:moderation_revision) ? entry.subject.moderation_revision : 1 %>
+        <li>
+          <strong><%= entry.subject_type %></strong>:
+          <%= AthleteAceModerationAuthorizer.subject_label(entry.subject) %>
+          (<%= entry.open_count %> open report(s): <%= entry.reasons.join(", ") %>)
+          <%= button_to "Keep live", moderate_content_report_path(subject_type: entry.subject_type, id: entry.subject_id),
+            method: :patch,
+            params: { report_action: "keep", revision: revision, last_report_id: entry.latest_report_id, internal_reason: "Reviewed and kept live" } %>
+          <%= button_to "Hide", moderate_content_report_path(subject_type: entry.subject_type, id: entry.subject_id),
+            method: :patch,
+            params: { report_action: "hide", revision: revision, last_report_id: entry.latest_report_id, internal_reason: "Hidden after report review" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No open content reports.</p>
+  <% end %>
+</section>
