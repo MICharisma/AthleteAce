@@ -1,9 +1,0 @@
-<% if estimate %>
-  <%= tag.div class: "payment-reach" do %>
-    <%= tag.p t(".prompt"), role: "status", data: { payment_amount_target: "reach", estimate: estimate,
-      messages: t(".#{kind}"), prompt: t(".prompt") } %>
-    <%= tag.p t(".basis"), class: "payment-note" %>
-  <% end %>
-<% else %>
-  <%= tag.p t(".unavailable"), class: "payment-note payment-reach" %>
-<% end %>

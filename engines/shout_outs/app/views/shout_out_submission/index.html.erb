@@ -1,5 +1,0 @@
-<%= shout_out_web.header self, "My shout-outs" do %>
-  <%= link_to "Write a draft", new_shout_out_draft_path %>
-<% end %>
-<%= safe_join @shout_outs.map { |post| tag.p(link_to(post.target_name, shout_out_path(post))) } %>
-<%== @pagy.series_nav if @pagy.pages > 1 %>

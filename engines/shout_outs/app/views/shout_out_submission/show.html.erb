@@ -1,6 +1,0 @@
-<%= shout_out_web.header self, "Your shout-out" do %>
-  <%= link_to "My shout-outs", shout_outs_path %>
-<% end %>
-<%= render "shout_outs/card", post: @shout_out %>
-<%= tag.p(shout_out_history_summary(@shout_out)) %>
-<%= button_to "Copy to new draft", copy_to_draft_shout_out_path(@shout_out) if @shout_out.targets_available? %>
