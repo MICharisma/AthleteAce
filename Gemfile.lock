@@ -44,6 +44,16 @@ GIT
       net-http (~> 0.4)
 
 GIT
+  remote: https://github.com/MICharisma/shout_outs.git
+  revision: e610ede9b1bceef673c8b7aa9a8b946d9e24c1bb
+  ref: e610ede9b1bceef673c8b7aa9a8b946d9e24c1bb
+  specs:
+    shout_outs (0.1.0)
+      pagy (>= 43, < 44)
+      rails (>= 8.1, < 9)
+      turbo-rails
+
+GIT
   remote: https://github.com/MICharisma/tier_lists.git
   revision: a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c
   ref: a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c
@@ -57,14 +67,6 @@ GIT
   ref: 9c2c5f3585c196f663495b7e2adcd5b9341fdf55
   specs:
     postshiba (0.1.0)
-
-PATH
-  remote: engines/shout_outs
-  specs:
-    shout_outs (0.1.0)
-      pagy (>= 43, < 44)
-      rails (>= 8.1, < 9)
-      turbo-rails
 
 GEM
   remote: https://rubygems.org/

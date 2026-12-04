@@ -13,7 +13,6 @@ ARG RUBY_VERSION=4.0.10
 FROM scratch AS submodules
 ADD https://github.com/MICharisma/athlete_ace_data.git#773a23af2a964c8ab51eebce4e20523231fd6d35 /db/seeds/athlete_ace_data
 ADD https://github.com/MICharisma/micharisma_seeders.git#f1b4b5dd24c9aaed37866fb6b738c36dbbf40b80 /lib/micharisma_seeders
-ADD https://github.com/MICharisma/shout_outs.git#e610ede9b1bceef673c8b7aa9a8b946d9e24c1bb /engines/shout_outs
 
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
@@ -41,7 +40,6 @@ RUN apt-get update -qq && \
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
-COPY --from=submodules /engines/shout_outs /rails/engines/shout_outs
 ARG BUNDLE_GITHUB__COM
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
@@ -50,6 +48,7 @@ RUN bundle install && \
 # Copy application code
 COPY . .
 COPY --from=submodules / /rails/
+RUN rm -rf /rails/engines/shout_outs && mkdir -p /rails/engines && ln -sfn "$(bundle info --path shout_outs)" /rails/engines/shout_outs
 
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
