@@ -56,6 +56,21 @@ class Rating < ApplicationRecord
     (normalized_value * 100).round
   end
 
+  def admin_display
+    rated_label = rated.try(:name) || rated_type
+    {
+      type_label: "Rating",
+      title: "#{spectrum&.name || 'Spectrum'} rating on #{rated_label}",
+      subtitle: nil,
+      fields: {
+        "Rated" => "#{rated_type}: #{rated.try(:name) || rated_id}",
+        "Spectrum" => spectrum&.name,
+        "Value" => value,
+        "Notes" => notes
+      }.compact_blank
+    }
+  end
+
   private
 
   def record_revision

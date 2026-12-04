@@ -1,7 +1,17 @@
-<% content_for :title, "Review submission" %>
+<% display = admin_display_for(@item) %>
+<% content_for :title, "Review #{display[:type_label]}: #{display[:title]}" %>
 <div class="moderation-page" data-controller="moderation" data-action="keydown@window->moderation#keydown">
   <%= link_to "Back to queue", moderation_path(**queue_context), class: "tool-link" %>
-  <header class="browse-header"><div><p class="eyebrow"><%= @item.class.name %> · <%= @item.moderation_status %> · revision <%= @item.moderation_revision %></p><h1 class="page-title"><%= moderation_item_name(@item) %></h1></div></header>
+  <header class="browse-header">
+    <div>
+      <div class="moderation-header-meta">
+        <span class="moderation-type-badge"><%= display[:type_label] %></span>
+        <span class="eyebrow"><%= @item.moderation_status %> · revision <%= @item.moderation_revision %></span>
+      </div>
+      <h1 class="page-title"><%= display[:title] %></h1>
+      <% if display[:subtitle].present? %><p class="round-intro"><%= display[:subtitle] %></p><% end %>
+    </div>
+  </header>
   <nav class="moderation-pagination" aria-label="Review navigation">
     <p class="round-caption"><%= @position ? "#{@queue.offset + @position + 1} of #{@queue.total}" : "Outside this queue" %> · <%= @queue.type&.pluralize || "All submissions" %> · <%= @queue.status %></p>
     <div class="page-actions">
@@ -14,7 +24,25 @@
     </div>
   </nav>
   <%= render "shortcuts", review: true %>
-  <section class="round-panel"><h2 class="profile-section-title">Submission</h2><%= render "aces/attribution", ace: @item.created_by %><dl class="moderation-fields"><% @item.moderation_snapshot.except("id", "type").each do |key, value| %><dt><%= key.humanize %></dt><dd><%= value %></dd><% end %></dl></section>
+  <section class="round-panel">
+    <div class="moderation-panel-header">
+      <h2 class="profile-section-title"><%= display[:type_label] %> submission</h2>
+      <% if @item.moderation_status == "pending" && @escalation.nil? && @item.created_by_id != current_ace.id %>
+        <%= button_to "Approve", moderation_item_path(type: @item.class.name, id: @item.id, **queue_context),
+          method: :patch,
+          class: "game-button",
+          params: { decision: "approve", revision: @item.moderation_revision, status: @item.moderation_status, return_to: "next" },
+          aria: { label: "Approve and go to next submission" } %>
+      <% end %>
+    </div>
+    <%= render "aces/attribution", ace: @item.created_by %>
+    <% if @item.is_a?(ShoutOut) %>
+      <div class="moderation-shout-out-detail-preview">
+        <%= render "shout_outs/card", post: @item %>
+      </div>
+    <% end %>
+    <dl class="moderation-fields"><% display[:fields].each do |key, value| %><dt><%= key %></dt><dd><%= value %></dd><% end %></dl>
+  </section>
   <section class="round-panel"><h2 class="profile-section-title">Your decision</h2>
     <% if @escalation %>
       <p>An admin must resolve this case through Escalations.</p>

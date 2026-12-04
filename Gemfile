@@ -14,12 +14,16 @@ end
 
 gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "ba0dd1a6476e16b4b20a923055ea998b2e1ab48a"
 gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH", "engines/shout_outs")
-gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH", "../../MixingBoard/mixing_board")
+if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
+  gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
+else
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "dbe129a5a684649857496dd75ae0d8fc5f38b898"
+end
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "ab9494639d460d2c32db80a2cc621ad962ba9336"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c"
 end
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"

@@ -154,6 +154,19 @@ class Ace < ApplicationRecord
     display_name.presence || handle || "Ace"
   end
 
+  def admin_display
+    {
+      type_label: "Ace",
+      title: public_name,
+      subtitle: handle,
+      fields: {
+        "Display name" => display_name,
+        "Username" => handle,
+        "Email" => email
+      }.compact_blank
+    }
+  end
+
   def initials
     name = display_name.presence || username || "Ace"
     name.split.first(2).map { |part| part.first }.join.upcase

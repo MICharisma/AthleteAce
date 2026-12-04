@@ -1,5 +1,7 @@
 .moderation-page { @apply max-w-5xl mx-auto; }
 .moderation-page .page-title { overflow-wrap: anywhere; }
+.moderation-header-meta { @apply flex flex-wrap items-center gap-2 mb-2; }
+.moderation-type-badge { @apply inline-flex items-center rounded-tool border border-accent-text bg-accent-tint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-accent-text; }
 .moderation-tabs { @apply flex flex-wrap gap-2 mb-4; }
 .moderation-tabs [aria-current=page] { @apply border-accent-text bg-accent-tint; }
 .moderation-list { @apply grid gap-3 my-5; }
@@ -8,7 +10,37 @@
 .moderation-row h2 { @apply font-display text-2xl my-2; overflow-wrap: anywhere; }
 .moderation-row p { overflow-wrap: anywhere; }
 .moderation-row:focus-within { @apply outline-2 outline-accent-text outline-offset-2; }
-.moderation-row .tool-button, .moderation-pagination .tool-button { @apply min-h-11; }
+.moderation-row:has(a.moderation-card-link) {
+  @apply relative cursor-pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, translate 150ms ease;
+}
+.moderation-row a.moderation-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.moderation-row a.moderation-card-link:focus-visible { outline: none; }
+.moderation-row:has(a.moderation-card-link:focus-visible) { @apply outline-2 outline-accent-text outline-offset-2; }
+.moderation-row:has(a.moderation-card-link:hover) {
+  @apply border-accent-text bg-accent-tint/30;
+  translate: 0 -1px;
+}
+.moderation-row:has(a.moderation-card-link) :is(button, input[type="submit"]) {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moderation-row:has(a.moderation-card-link),
+  .moderation-row:has(a.moderation-card-link:hover) {
+    translate: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+}
+.moderation-shout-out-preview { @apply mt-3 pointer-events-none; }
+.moderation-shout-out-detail-preview { @apply my-4; }
+.moderation-panel-header { @apply flex flex-wrap items-center justify-between gap-3 mb-3; }
+.moderation-panel-header .profile-section-title { @apply mb-0; }
+.moderation-row .tool-button, .moderation-row .game-button, .moderation-pagination .tool-button { @apply min-h-11; }
 .moderation-pagination { @apply flex flex-wrap items-center justify-between gap-3 my-4; }
 .moderation-shortcuts { @apply text-sm text-ink-2 my-4; }
 .moderation-shortcuts summary { @apply cursor-pointer; }

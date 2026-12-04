@@ -24,6 +24,6 @@ class AthleteAceModerationAuthorizer
   end
 
   def self.subject_label(subject)
-    subject.try(:name) || subject.try(:public_name) || "#{subject.class.name}##{subject.id}"
+    subject.try(:name) || subject.try(:public_name) || subject.try(:notes)&.truncate(60) || "#{subject.class.name}##{subject.id}"
   end
 end

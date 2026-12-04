@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 Rails.application.config.to_prepare do
-  MixingBoard.configuration.authorize_adapter = AthleteAceModerationAuthorizer
+  MixingBoard.configuration.authorize_adapter = MixingBoard::TableAuthorizer.new(
+    fallback: AthleteAceModerationAuthorizer,
+    actor_eligible: ->(ace) { !ace.suspended? }
+  )
 end
 
 MixingBoard.configure do |config|

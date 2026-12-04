@@ -18,7 +18,7 @@ module ShellNavigation
       owned = case controller_name
       when "play", "play_previews", "strength", "game_rounds", "division_guessing_games", "game_attempts" then "play"
       when "feed", "feed_posts", "shout_out_leaderboards", "shout_out_reactions", "shout_out_drafts", "shout_outs", "wallets", "stripe_purchases", "shout_out_reports" then "feed"
-      when "moderation", "reports", "escalations" then "mod"
+      when "moderation", "reports", "escalations", "content_reports" then "mod"
       when "admin", "shout_out_revenues", "catalog_records", "catalog_edits", "competitions", "player_histories", "content_catalog", "moderation_oversight" then "admin"
       when "people" then "admin" if controller_path == "admin/people"
       when "games" then "admin" if controller_path == "admin/games"

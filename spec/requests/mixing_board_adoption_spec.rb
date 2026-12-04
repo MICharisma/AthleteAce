@@ -111,4 +111,61 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
     post tier_lists.lists_path, params: { list: { name: "Muted Playbook" } }
     expect(response).to have_http_status(:forbidden)
   end
+
+  it "renders prominent type badges and admin_display fields across moderation and content reports" do
+    quest = create(:quest, created_by: author, name: "Clutch Scorers", description: "Late-game closers")
+    player = create(:player)
+    buy_credit(author)
+    shout_out = submit_credit(ace: author, target: player, message: "Big bucket down the stretch", bid: 125)
+
+    sign_in moderator
+
+    get moderation_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("moderation-card-link", "Approve", "shout-out-card", "Big bucket down the stretch")
+    expect(response.body).not_to include(%(aria-label="Review ))
+
+    get moderation_item_path(type: "Quest", id: quest.id)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("moderation-type-badge", "Quest", "Quest submission", "Clutch Scorers", "moderation-panel-header", %(value="next"))
+
+    # Top-right Approve advances directly to the next submission, then to the queue when empty
+    patch moderation_item_path(type: "Quest", id: quest.id),
+      params: { decision: "approve", revision: quest.moderation_revision, status: "pending", return_to: "next" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    expect(response).to redirect_to(moderation_item_path(type: "ShoutOut", id: shout_out.id, queue_status: "pending", item_type: nil, page: 1))
+    expect(quest.reload.moderation_status).to eq("approved")
+
+    get moderation_item_path(type: "ShoutOut", id: shout_out.id)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("moderation-type-badge", "Shout-Out", "shout-out-card", "Player: #{player.name}", "$1.25")
+    expect(response.body).not_to include("target_id", "bid_cents")
+
+    patch moderation_item_path(type: "ShoutOut", id: shout_out.id),
+      params: { decision: "approve", revision: shout_out.moderation_revision, status: "pending", return_to: "next" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    expect(response).to redirect_to(moderation_path(queue_status: "pending", item_type: nil, page: 1))
+    expect(shout_out.reload.moderation_status).to eq("approved")
+
+    # Quick-approve from queue card via Turbo Stream removes row
+    second_quest = create(:quest, created_by: author, name: "Bench Mob Boost")
+    patch moderation_item_path(type: "Quest", id: second_quest.id),
+      params: { decision: "approve", revision: second_quest.moderation_revision, status: "pending", return_to: "queue" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include(%(action="remove" target="moderation_row_quest_#{second_quest.id}"))
+    expect(second_quest.reload.moderation_status).to eq("approved")
+
+    list = TierLists::List.create!(name: "Top Playmakers", owner: author, privacy: :published)
+    spectrum = create(:spectrum, created_by: admin, moderation_status: "approved", name: "Playmaking")
+    rating = Rating.create!(ace: author, rated: player, spectrum: spectrum, value: 300, notes: "Elite vision")
+    MixingBoard::Report.create!(subject: list, reporter: admin, reason: "spam")
+    MixingBoard::Report.create!(subject: rating, reporter: admin, reason: "spam")
+    MixingBoard::Report.create!(subject: author, reporter: admin, reason: "impersonation")
+
+    get moderate_content_reports_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Playbook", "Top Playmakers", "Rating", "Elite vision", "Ace", author.public_name)
+  end
 end

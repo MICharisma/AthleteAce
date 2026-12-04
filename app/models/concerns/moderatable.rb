@@ -30,6 +30,15 @@ module Moderatable
     attributes.slice(*CONTENT_FIELDS).merge("type" => self.class.name, "id" => id)
   end
 
+  def admin_display
+    {
+      type_label: self.class.name.titleize,
+      title: try(:name) || "#{self.class.name} ##{id}",
+      subtitle: nil,
+      fields: moderation_snapshot.except("id", "type").compact_blank.transform_keys(&:humanize)
+    }
+  end
+
   def approved?
     moderation_status == "approved"
   end
