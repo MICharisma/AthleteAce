@@ -12,6 +12,8 @@ The [Feed engagement guide](feed-engagement.md) covers free reactions, public po
 
 ## Report a live shout-out
 
+The public [content request process](athlete-identity-requests.md) also accepts takedown and opt-out requests by email.
+
 **Report** appears on live Feed and wall cards. Sign in, choose Harassment, Spam, Off-topic or Other, add an optional note, and select **Send report**. Notes are limited to 2000 Unicode code points. Each ace can report a post once; retries reuse the existing report, including a previously resolved report. Pending or hidden posts cannot receive new reports. A report alone does not hide a post or change anyone's credit.
 
 Reporter identities, original notes and keep-live decisions appear only in reviewer views. They are absent from public cards and the author's private post view. Hiding records a standard moderation reason, which the author can see with their refund in the private post view. An author who is also a reviewer cannot inspect reports on their own posts. Deleting a reporter/reviewer account clears that identity reference while preserving the report and resolution.

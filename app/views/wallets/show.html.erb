@@ -25,6 +25,7 @@
 
     <%= tag.section class: "payment-panel", aria: { labelledby: "wallet-purchase-title" } do %>
       <%= tag.h2 "Buy credit", id: "wallet-purchase-title", class: "payment-heading" %>
+      <%= tag.p t("public_pages.fan_credit"), class: "payment-note" %>
       <%= form_with url: wallet_path, method: :post, class: "payment-fields", data: { turbo: false } do |form| %>
         <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
         <%= tag.div class: "payment-field", data: { controller: "payment-amount" } do %>

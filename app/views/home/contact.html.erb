@@ -7,5 +7,18 @@
     <%= tag.p t("public_pages.contact.description") %>
     <%= tag.p mail_to("mike@micharisma.com", subject: "Athlete Ace", class: "tool-link") %>
   <% end %>
+  <%= tag.section id: "content-requests", class: "play-panel", aria: { labelledby: "content-requests-heading" } do %>
+    <%= tag.h2 t("public_pages.contact.requests.heading"), id: "content-requests-heading" %>
+    <%= tag.p t("public_pages.contact.requests.removal") %>
+    <%= tag.p t("public_pages.contact.requests.opt_out") %>
+    <%= tag.p t("public_pages.contact.requests.details") %>
+    <%= tag.p(mail_to("mike@micharisma.com", t("public_pages.contact.requests.email"),
+      subject: t("public_pages.contact.requests.subject"), class: "tool-link")) %>
+  <% end %>
+  <%= tag.section class: "play-panel", aria: { labelledby: "independence-heading" } do %>
+    <%= tag.h2 t("public_pages.contact.independence_heading"), id: "independence-heading" %>
+    <%= tag.p t("public_pages.independence") %>
+    <%= tag.p t("public_pages.fan_credit") %>
+  <% end %>
   <%= tag.footer link_to(t("public_pages.faq.heading"), faq_path, class: "tool-link") %>
 <% end %>

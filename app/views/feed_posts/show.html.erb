@@ -3,3 +3,4 @@
 <%= render "shout_outs/card", post: @post %>
 <%= render "shout_out_boosts/panel", post: @post, available_cents: @available_cents %>
 <%= render "shout_out_boosts/history", boosts: @boosts, owner: false %>
+<%= link_to t("public_pages.contact.requests.link"), contact_path(anchor: "content-requests"), class: "tool-link" %>

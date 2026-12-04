@@ -92,4 +92,5 @@
       <%= tag.div safe_join(@seasons.map { |season| entity_link season }), class: "profile-chips" %>
     <% end %>
   <% end %>
+  <%= tag.footer link_to(t("public_pages.contact.requests.link"), contact_path(anchor: "content-requests"), class: "tool-link") %>
 <% end %>
