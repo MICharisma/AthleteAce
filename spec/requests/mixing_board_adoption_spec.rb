@@ -167,5 +167,6 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
     get moderate_content_reports_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Playbook", "Top Playmakers", "Rating", "Elite vision", "Ace", author.public_name)
+    expect(response.body).not_to include(author.email) # Account email is admin-only (docs/admin-people.md)
   end
 end

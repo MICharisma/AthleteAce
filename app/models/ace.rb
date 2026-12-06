@@ -170,8 +170,7 @@ class Ace < ApplicationRecord
       subtitle: handle,
       fields: {
         "Display name" => display_name,
-        "Username" => handle,
-        "Email" => email
+        "Username" => handle
       }.compact_blank
     }
   end

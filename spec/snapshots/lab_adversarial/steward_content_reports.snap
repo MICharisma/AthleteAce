@@ -13,8 +13,6 @@ expression: String
 - text "OFFICIAL_LEAGUE_INSIDER_ADMIN"
 - text "Username"
 - text "@official_commish_mod"
-- text "Email"
-- text "lab.impersonator@example.test"
 - form:
   - button "Keep live"
 - form:
