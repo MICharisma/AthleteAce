@@ -10,6 +10,12 @@ module Moderatable
     include MixingBoard::Moderatable
     include MixingBoard::Visibility
 
+    # Engagements::Engageable defines visible_to as a named scope that only
+    # leaves out records the viewer hid. A named scope sits on the class itself,
+    # so it would shadow MixingBoard's moderation visibility and show pending
+    # work to everyone. Remove it; unhidden_for covers hidden records.
+    singleton_class.remove_method(:visible_to) if singleton_class.instance_methods(false).include?(:visible_to)
+
     around_create :check_posting_access
   end
 
