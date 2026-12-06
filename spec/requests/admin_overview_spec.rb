@@ -17,7 +17,10 @@ RSpec.describe "Admin overview", type: :request do
     expect(response.headers["Cache-Control"]).to include("private", "no-store")
     document = Nokogiri::HTML(response.body)
     expect(document.at_css('[data-overview="cash"]').text).to eq("$0.00")
+    expect(document.at_css('[data-overview="accounts-comparison"]').text).to eq("Yesterday 0 · 7d 3 vs prior 7d 0")
     expect(document.at_css('[data-overview="reviews"]').text).to eq("0")
+    expect(document.at_css('[data-overview="overturn-rate"]').text).to eq("Not recorded")
+    expect(document.at_css('[data-overview="overdue"]').text).to eq("0")
     expect(document.css("[data-cash-date]").length).to eq(14)
     expect(response.body).to include("No recorded review events today.", "No open escalations you can view.", "UTC")
     expect(response.body).not_to include("Last seed", "Median decision", "target 60m")
@@ -29,8 +32,10 @@ RSpec.describe "Admin overview", type: :request do
     author = create(:ace, created_at: today - 2.days)
     reviewer = create(:ace, moderator: true, display_name: "Rae Carter", created_at: today - 2.days)
     former = create(:ace, moderator: true, created_at: today - 2.days)
+    create(:ace, created_at: today - 8.days)
     travel_to today.beginning_of_day - 1.second do
       buy_credit(author, amount: 100)
+      create(:ace)
       quest = create(:quest, created_by: author)
       MixingBoard::Review.call(record: quest, actor: reviewer, action: "approve", revision: 1, status: "pending")
     end
@@ -60,6 +65,7 @@ RSpec.describe "Admin overview", type: :request do
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('[data-overview="cash"]').text).to eq("$5.00")
       expect(document.at_css('[data-overview="accounts"]').text).to eq("1")
+      expect(document.at_css('[data-overview="accounts-comparison"]').text).to eq("Yesterday 1 · 7d 5 vs prior 7d 1")
       expect(document.at_css('[data-overview="reviews"]').text).to eq("3")
       expect(document.at_css('[data-cash-date="2026-10-23"]').text).to include("$1.00")
       expect(document.at_css('[data-cash-date="2026-10-24"]').text).to include("$5.00", "today")
@@ -90,5 +96,42 @@ RSpec.describe "Admin overview", type: :request do
     expect(document.css(".admin-escalation-list h3").map(&:text)).to eq(5.times.map { |index| "Visible case #{index}" })
     expect(document.css(".admin-escalation-list a").map { |node| node["href"] }).to eq(cases.first(5).map { |record| escalation_path(record) })
     expect(response.body).not_to include("Own private submission", "Resolved handoff", "Private handoff context", "Visible case 5")
+  end
+
+  it "surfaces the 30-day cohort overturn rate and pending items past AA-166 internal review targets" do
+    now = Time.utc(2026, 10, 25, 12)
+    admin = create(:ace, :admin, created_at: now - 10.days)
+    author = create(:ace, created_at: now - 10.days)
+    reviewer = create(:ace, moderator: true, created_at: now - 10.days)
+    player = create(:player)
+
+    travel_to(now - 5.days) do
+      rejected_quest = create(:quest, created_by: author, name: "Needs clarity")
+      approved_quest = create(:quest, created_by: author, name: "Clean quest")
+      reject_decision = MixingBoard::Review.call(record: rejected_quest, actor: reviewer, action: "reject", revision: 1, status: "pending", internal_reason: "Vague")
+      MixingBoard::Review.call(record: approved_quest, actor: reviewer, action: "approve", revision: 1, status: "pending")
+      Moderation::Overturn.call(subject: rejected_quest, actor: admin, revision: 1, status: "rejected", target_decision_id: reject_decision.id, outcome: "approve", internal_reason: "Policy exception")
+    end
+
+    buy_credit(author)
+    travel_to(now - 25.hours) { submit_credit(ace: author, target: player, bid: 125, message: "Overdue paid shout-out") }
+    travel_to(now - 2.hours) { submit_credit(ace: author, target: player, bid: 125, message: "Fresh paid shout-out") }
+    author.shout_outs.create!(target: player, target_name: player.name, draft_revision: 0, message: "Unfunded shout-out", bid_cents: 100, payment_method: "credit", created_at: now - 72.hours)
+    travel_to(now - 49.hours) { create(:quest, created_by: author, name: "Overdue quest") }
+    escalated_quest = travel_to(now - 72.hours) { create(:quest, created_by: author, name: "Escalated old quest") }
+    MixingBoard::Escalate.call(subject: escalated_quest, actor: reviewer, reason: "Out of queue", request_key: "overview-esc-1", revision: 1, status: "pending")
+
+    travel_to(now) do
+      sign_in admin
+      get admin_path
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('[data-overview="overturn-rate"]').text).to eq("50.0%")
+      expect(document.css(".admin-moderation-health").text).to include("1 of 2 decisions overturned.", "1 overturn recorded in range.", "Internal review benchmarks only")
+      expect(document.at_css(".admin-moderation-health a[href*='decision_action=overturn']")).to be_present
+      expect(document.at_css('[data-overview="overdue"]').text).to eq("2")
+      expect(document.at_css('[data-target-type="ShoutOut"]').text).to include("24h target", "2 waiting · 1 past target")
+      expect(document.at_css('[data-target-type="Quest"]').text).to include("48h target", "1 waiting · 1 past target")
+    end
   end
 end

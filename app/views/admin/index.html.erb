@@ -2,7 +2,13 @@
 <header class="browse-header"><div><p class="eyebrow">Admin</p><h1 class="page-title">Overview</h1><p class="round-caption">As of <%= @overview.as_of.strftime("%B %-d, %Y · %H:%M:%S") %> UTC · today so far</p></div></header>
 <section class="shell-overview admin-today" aria-label="Today and open cases">
   <% [["Cash purchases today", number_to_currency(@overview.cash_today / 100.to_d), "cash"], ["New accounts today", number_with_delimiter(@overview.new_aces_today), "accounts"], ["Review events today", number_with_delimiter(@overview.review_total), "reviews"], ["Open escalations", number_with_delimiter(@overview.escalation_count), "escalations"]].each do |label, value, key| %>
-    <div class="round-panel"><p class="eyebrow"><%= label %></p><strong data-overview="<%= key %>"><%= value %></strong></div>
+    <div class="round-panel">
+      <p class="eyebrow"><%= label %></p>
+      <strong data-overview="<%= key %>"><%= value %></strong>
+      <% if key == "accounts" %>
+        <p class="round-caption" data-overview="accounts-comparison">Yesterday <%= number_with_delimiter(@overview.new_aces_yesterday) %> · 7d <%= number_with_delimiter(@overview.new_aces_last_7_days) %> vs prior 7d <%= number_with_delimiter(@overview.new_aces_prior_7_days) %></p>
+      <% end %>
+    </div>
   <% end %>
 </section>
 <section class="shell-overview" aria-label="Application totals">
@@ -24,11 +30,39 @@
 </section>
 <section class="round-panel" aria-labelledby="admin-review-title">
   <h2 id="admin-review-title" class="profile-section-title">Recorded review events today</h2>
-  <p class="round-caption">Approvals, rejections, hides and reopenings with a recorded prior state. Excludes submissions and trusted creation. These are events, not unique posts or a speed ranking.</p>
+  <p class="round-caption">Approvals, rejections, hides, reopenings and formal overturns with a recorded prior state. Excludes submissions and trusted creation. These are events, not unique posts or a speed ranking.</p>
   <% if @overview.review_counts.any? %>
     <ul class="admin-review-counts"><% @overview.review_counts.sort_by { |actor_id, count| [-count, actor_id || 0] }.each do |actor_id, count| %><li><span><%= @overview.reviewers[actor_id]&.public_name || "System or deleted account" %></span><strong><%= pluralize count, "event" %></strong></li><% end %></ul>
   <% else %><p>No recorded review events today.</p><% end %>
   <%= link_to "Decision log", moderation_log_path, class: "tool-button" %>
+</section>
+<% overturns = @overview.overturn_rate %>
+<section class="round-panel admin-moderation-health" aria-labelledby="admin-health-title">
+  <h2 id="admin-health-title" class="profile-section-title">Moderation health</h2>
+  <div class="admin-health-grid">
+    <div class="admin-health-metric">
+      <p class="eyebrow">Overturn rate · last 30 days</p>
+      <strong data-overview="overturn-rate"><%= overturns[:rate] ? number_to_percentage(overturns[:rate] * 100, precision: 1) : "Not recorded" %></strong>
+      <p class="round-caption">
+        <%= overturns[:overturned] %> of <%= overturns[:reviewed] %> decisions overturned.<% if overturns[:recorded_in_range].positive? %> <%= link_to pluralize(overturns[:recorded_in_range], "overturn"), moderation_log_path(**@overview.oversight_filters.merge(decision_action: "overturn")), class: "tool-link" %> recorded in range.<% end %>
+      </p>
+    </div>
+    <div class="admin-health-metric">
+      <p class="eyebrow">Past internal review target</p>
+      <strong data-overview="overdue"><%= number_with_delimiter(@overview.overdue_pending_total) %></strong>
+      <p class="round-caption"><%= number_with_delimiter(@overview.pending_queue_total) %> pending across queue types.</p>
+    </div>
+  </div>
+  <ul class="admin-target-list">
+    <% @overview.pending_targets.each do |row| %>
+      <li data-target-type="<%= row[:type] %>">
+        <span><%= row[:pending].positive? ? link_to(row[:type].pluralize, moderation_path(item_type: row[:type]), class: "tool-link") : row[:type].pluralize %> · <%= row[:target_hours] %>h target</span>
+        <span class="admin-target-counts"><%= row[:pending] %> waiting · <%= row[:overdue] %> past target</span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="round-caption">Internal review benchmarks only (24h funded shout-outs, 48h proposals); not public SLAs.</p>
+  <%= link_to "Full oversight report", admin_moderation_oversight_path, class: "tool-button" %>
 </section>
 <section class="round-panel" aria-labelledby="admin-escalation-title">
   <h2 id="admin-escalation-title" class="profile-section-title">Open escalations</h2>

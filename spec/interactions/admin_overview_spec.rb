@@ -15,8 +15,13 @@ RSpec.describe "Admin operational overview" do
     sign_in admin
     visit admin_path
     expect(page).to have_css('[data-overview="cash"]', text: "$12.34")
+    expect(page).to have_css('[data-overview="accounts-comparison"]', text: /Yesterday 0/)
     expect(page).to have_css('[data-overview="reviews"]', text: "1")
     expect(page).to have_css('[data-overview="escalations"]', text: "1")
+    expect(page).to have_css('[data-overview="overturn-rate"]', text: "0.0%")
+    expect(page).to have_css('[data-overview="overdue"]', text: "0")
+    expect(page).to have_content("Internal review benchmarks only")
+    expect(page).to have_link("Full oversight report", href: admin_moderation_oversight_path)
     expect(page).to have_css("[data-cash-date]", count: 14)
     expect(page).to have_link("View case", href: escalation_path(escalation))
     click_link "View case"

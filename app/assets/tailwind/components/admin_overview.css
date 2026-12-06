@@ -9,6 +9,12 @@
 .admin-escalation-list h3 { @apply font-semibold; overflow-wrap: anywhere; }
 
 .admin-review-counts span { overflow-wrap: anywhere; min-width: 0; }
+.admin-health-grid { @apply grid gap-4 my-4 sm:grid-cols-2; }
+.admin-health-metric { @apply rounded-tool border border-line bg-surface-2 p-4 min-w-0; }
+.admin-health-metric strong { @apply block font-display text-3xl my-2; overflow-wrap: anywhere; }
+.admin-target-list { @apply grid gap-3 my-4; list-style: none; padding-left: 0; }
+.admin-target-list li { @apply flex flex-wrap justify-between items-center gap-3 border-b border-line pb-2 text-sm; }
+.admin-target-counts { @apply font-mono text-ink-2; }
 
 @layer components {
   .moderation-oversight { @apply w-full; }
