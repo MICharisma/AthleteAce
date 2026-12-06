@@ -11,9 +11,9 @@ RSpec.describe "Moderation queue" do
     expect(page).to have_link("Moderate")
     expect(page).to have_content("Court vision")
     click_link "Know the starting lineup"
-    expect(page).to have_button("Approve")
+    expect(page).to have_css('button[data-moderation-target="approve"]')
     fill_in "Reason or note", with: "A clear learning quest."
-    click_button "Approve"
+    find('button[data-moderation-target="approve"]').click
     expect(page).to have_content("Decision recorded.")
     expect(page).to have_button("Hide")
     expect(quest.reload).to be_approved
@@ -45,9 +45,9 @@ RSpec.describe "Moderation queue" do
 
     it "moves through the list with J and K and opens an item with Enter" do
       send_keys("j")
-      expect(focused("aria-label")).to eq("Review First queue quest")
+      expect(evaluate_script("document.activeElement.textContent.trim()")).to eq("First queue quest")
       send_keys("j")
-      expect(focused("aria-label")).to eq("Review Second queue quest")
+      expect(evaluate_script("document.activeElement.textContent.trim()")).to eq("Second queue quest")
       send_keys("k", :enter)
       expect(page).to have_css("h1", text: /First queue quest/i)
     end

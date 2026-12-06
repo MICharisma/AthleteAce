@@ -393,6 +393,7 @@ RSpec.describe "Route access", type: :request do
       DELETE /follows/:id
       GET /account/posting
       POST /moderate/aces/:ace_profile_id/posting_actions
+      POST /reports
     ROUTES
     reviewer: <<~ROUTES,
       GET /moderate/aces/:id
@@ -407,6 +408,8 @@ RSpec.describe "Route access", type: :request do
       GET /moderate/reports/:id
       PATCH /moderate/reports/:id
       PUT /moderate/reports/:id
+      GET /moderate/content-reports
+      PATCH /moderate/content-reports/:subject_type/:id
       GET /moderate/:type/:id
       PATCH /moderate/:type/:id
       POST /moderate/:type/:id/compare
