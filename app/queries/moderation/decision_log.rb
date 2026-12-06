@@ -38,7 +38,7 @@ module Moderation
     end
 
     def records
-      @scope.includes(:actor).order(created_at: :desc, id: :desc)
+      @scope.includes(:actor, supersedes_decision: :actor).order(created_at: :desc, id: :desc)
     end
 
     def counts
@@ -65,7 +65,7 @@ module Moderation
       raise ArgumentError, "Export exceeds #{EXPORT_LIMIT} events. Narrow the dates or filters." if rows.size > EXPORT_LIMIT
 
       CSV.generate do |csv|
-        csv << %w[id recorded_at_utc subject_type subject_id action revision from_status to_status actor_id actor_handle recorded_name reason]
+        csv << %w[id recorded_at_utc subject_type subject_id action revision from_status to_status actor_id actor_handle recorded_name reason supersedes_decision_id]
         rows.each do |record|
           values = [
             record.id,
@@ -79,7 +79,8 @@ module Moderation
             record.actor_id,
             record.actor&.handle,
             record.snapshot["name"] || record.snapshot["target_name"],
-            record.internal_reason
+            record.internal_reason,
+            record.supersedes_decision_id
           ]
           csv << values.map { |value| value.is_a?(String) && value.match?(/\A(?:[\t\r\n]|[[:space:]\x00-\x1f]*[=+\-@])/) ? "'#{value}" : value }
         end

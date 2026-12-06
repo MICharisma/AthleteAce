@@ -38,6 +38,43 @@
   end %>
 <% extra_panels = capture do %>
   <%= render "escalations/entry", subject: @item, escalation: @escalation %>
+  <% if current_ace.admin? && @escalation.nil? && @overturn_target.present? && @overturn_outcomes.any? %>
+    <section class="mb-panel" aria-labelledby="formal-overturn-heading">
+      <h2 id="formal-overturn-heading" class="profile-section-title">Formal overturn</h2>
+      <p class="mb-caption">
+        Overturning <%= @overturn_target.action %> decision from <%= l(@overturn_target.created_at, format: :long) %>
+        by <%= @overturn_target.actor ? ace_identity(@overturn_target.actor) : "System or deleted account" %>.
+      </p>
+      <% if @overturn_blocker.present? %>
+        <p class="mb-caption"><%= @overturn_blocker %></p>
+      <% else %>
+        <%= form_with url: overturn_moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), method: :post do |form| %>
+          <%= form.hidden_field :revision, value: @item.moderation_revision %>
+          <%= form.hidden_field :status, value: @item.moderation_status %>
+          <%= form.hidden_field :target_decision_id, value: @overturn_target.id %>
+          <div style="display: grid; gap: 0.75rem;">
+            <div class="mb-field-group">
+              <%= label_tag :overturn_outcome, "Overturn outcome" %>
+              <%= select_tag :outcome, options_for_select(@overturn_outcomes.map { |key, opt| [ opt[:label], key ] }), id: "overturn_outcome", class: "mb-input" %>
+            </div>
+            <div class="mb-field-group">
+              <%= label_tag :overturn_reason, "Overturn reason" %>
+              <%= text_area_tag :reason, nil, id: "overturn_reason", required: true, maxlength: 2000, class: "mb-reason" %>
+            </div>
+            <p class="mb-caption">
+              Formal overturns link to the superseded decision in immutable history.
+              <% if @item.is_a?(ShoutOut) %>
+                Hiding a live paid shout-out refunds credit; refunded shout-outs stay offline so the author can copy to a new draft.
+              <% end %>
+            </p>
+            <div class="mb-actions">
+              <%= form.submit "Record formal overturn", class: "mb-button" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
   <section class="mb-panel">
     <h2 class="profile-section-title">AI comparison</h2>
     <p class="mb-subtitle">Jev and Luna offer recommendations. Your decision controls publication.</p>

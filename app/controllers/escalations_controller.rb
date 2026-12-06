@@ -6,7 +6,8 @@ class EscalationsController < ApplicationController
     "approve" => "Approve",
     "reject" => "Reject",
     "hide" => "Hide",
-    "reopen" => "Reopen for review"
+    "reopen" => "Reopen for review",
+    "overturn" => "Formal overturn"
   }.freeze
 
   before_action :authenticate_ace!
@@ -49,7 +50,9 @@ class EscalationsController < ApplicationController
   end
 
   def show
-    @escalation = MixingBoard::Escalation.visible_to(current_ace).includes(:requested_by, :resolved_by).find(params[:id])
+    @escalation = MixingBoard::Escalation.visible_to(current_ace)
+      .includes(:requested_by, :resolved_by, resolution_decision: { supersedes_decision: :actor })
+      .find(params[:id])
     @subject = @escalation.subject
     @own_report = @subject.is_a?(ShoutOut) && @subject.shout_out_reports.open.where(reporter_id: current_ace.id).exists?
     @can_resolve = current_ace.admin? && @escalation.requested_by_id != current_ace.id && !@own_report && !@escalation.resolved_at?
@@ -62,19 +65,48 @@ class EscalationsController < ApplicationController
       else @subject.is_a?(ShoutOut) && @subject.funding_status == "refunded" ? [] : %w[reopen]
       end
       @resolutions.merge!(RESOLUTION_LABELS.slice(*actions))
+      @overturn_target = Moderation::Overturn.target_decision_for(@subject, revision: @escalation.revision)
+      @overturn_outcomes = @overturn_target ? Moderation::Overturn.outcome_options_for(@subject, @overturn_target) : {}
+      if @overturn_target.present? && @overturn_outcomes.any? && @overturn_target.actor_id != current_ace.id
+        @resolutions.merge!(@overturn_outcomes.transform_keys { |key| "overturn:#{key}" }.transform_values { |opt| opt[:label] })
+      end
     end
   end
 
   def update
     escalation = MixingBoard::Escalation.visible_to(current_ace).find(params[:id])
+    raw_resolution = params[:resolution].to_s
+    lock_version = Integer(params.expect(:version).to_s, 10)
 
-    MixingBoard::ResolveEscalation.call(
-      escalation: escalation,
-      actor: current_ace,
-      resolution: params[:resolution],
-      internal_reason: params[:reason],
-      lock_version: Integer(params.expect(:version).to_s, 10)
-    )
+    if raw_resolution.start_with?("overturn:")
+      outcome = raw_resolution.delete_prefix("overturn:")
+      target = nil
+      spec = nil
+      if !escalation.resolved_at? && escalation.current_content?
+        target = Moderation::Overturn.target_decision_for(escalation.subject, revision: escalation.revision)
+        spec = target ? Moderation::Overturn.outcome_options_for(escalation.subject, target)[outcome] : nil
+        raise ArgumentError, "Choose a valid overturn outcome for this submission." if target && spec.nil?
+      end
+
+      MixingBoard::ResolveEscalation.call(
+        escalation: escalation,
+        actor: current_ace,
+        resolution: "overturn",
+        internal_reason: params[:reason],
+        lock_version: lock_version,
+        target_decision: target,
+        overturn_to_status: spec&.dig(:to_status),
+        preserve_status: spec&.dig(:preserve_status) || false
+      )
+    else
+      MixingBoard::ResolveEscalation.call(
+        escalation: escalation,
+        actor: current_ace,
+        resolution: raw_resolution,
+        internal_reason: params[:reason],
+        lock_version: lock_version
+      )
+    end
     redirect_to escalation_path(escalation), status: :see_other, notice: "Escalation resolved."
   rescue MixingBoard::Unauthorized => error
     render plain: error.message, status: :forbidden

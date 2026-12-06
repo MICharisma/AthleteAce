@@ -21,7 +21,7 @@ end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "6445122af70009f895643572702ce2480e54f96b"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "21cf59c0d17ce88eb941bbe6dec5d2016f729aed"
 end
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1000,6 +1000,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
     t.index ["actor_type", "actor_id", "request_key"], name: "idx_moderation_decisions_request_key", unique: true, where: "(request_key IS NOT NULL)"
     t.index ["created_at", "id"], name: "index_moderation_decisions_on_created_at_and_id"
     t.index ["subject_type", "subject_id"], name: "index_moderation_decisions_on_subject"
+    t.index ["supersedes_decision_id"], name: "idx_moderation_decisions_unique_overturn_per_target", unique: true, where: "(((action)::text = 'overturn'::text) AND (supersedes_decision_id IS NOT NULL))"
   end
 
   create_table "moderation_escalations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

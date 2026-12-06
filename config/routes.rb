@@ -89,6 +89,7 @@ Rails.application.routes.draw do
   get "moderate/:type/:id", to: "moderation#show", as: :moderation_item
   patch "moderate/:type/:id", to: "moderation#update"
   patch "moderate/:type/:id/edit_and_approve", to: "moderation#edit_and_approve", as: :edit_and_approve_moderation_item
+  post "moderate/:type/:id/overturn", to: "moderation#overturn", as: :overturn_moderation_item
   post "moderate/:type/:id/compare", to: "moderation#compare", as: :compare_moderation_item
 
   # Application health check

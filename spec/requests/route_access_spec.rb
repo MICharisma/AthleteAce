@@ -417,6 +417,7 @@ RSpec.describe "Route access", type: :request do
       POST /moderate/:type/:id/compare
     ROUTES
     admin: <<~ROUTES,
+      POST /moderate/:type/:id/overturn
       GET /spectrums/:id/edit
       PATCH /spectrums/:id
       PUT /spectrums/:id

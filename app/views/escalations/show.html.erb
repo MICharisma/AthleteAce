@@ -29,6 +29,12 @@
     <section class="round-panel">
       <h2 class="profile-section-title">Resolution</h2>
       <p><%= EscalationsController::RESOLUTION_LABELS.fetch(@escalation.resolution) %></p>
+      <% if (superseded = @escalation.resolution_decision&.supersedes_decision) %>
+        <p class="round-caption">
+          Overturns <%= superseded.action %> decision (<%= superseded.from_status || "new" %> → <%= superseded.to_status %><%= " · audit record" if @escalation.resolution_decision.from_status == @escalation.resolution_decision.to_status %>)
+          by <%= superseded.actor ? ace_identity(superseded.actor) : "System or deleted account" %> · <%= l superseded.created_at, format: :long %>
+        </p>
+      <% end %>
       <p><%= @escalation.resolution_reason %></p>
       <p class="round-caption"><%= @escalation.resolved_by ? ace_identity(@escalation.resolved_by) : "Deleted admin" %> · <%= l @escalation.resolved_at, format: :long %></p>
     </section>

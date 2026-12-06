@@ -1,8 +1,9 @@
 class ModerationController < ApplicationController
   before_action :authenticate_ace!
   before_action :require_reviewer
-  before_action :set_item, only: %i[show update compare edit_and_approve]
-  before_action :set_queue, only: %i[index show update compare bulk edit_and_approve]
+  before_action :require_admin, only: :overturn
+  before_action :set_item, only: %i[show update compare edit_and_approve overturn]
+  before_action :set_queue, only: %i[index show update compare bulk edit_and_approve overturn]
   helper_method :queue_context
 
   def index
@@ -105,6 +106,30 @@ class ModerationController < ApplicationController
     render :show, status: :unprocessable_content
   end
 
+  def overturn
+    decision = Moderation::Overturn.call(
+      subject: @item,
+      actor: current_ace,
+      revision: params.require(:revision).to_i,
+      status: params.require(:status),
+      target_decision_id: params.require(:target_decision_id),
+      outcome: params.require(:outcome),
+      internal_reason: params[:reason]
+    )
+    notice = if decision.from_status == decision.to_status
+      "Formal overturn recorded. Credit remains refunded; the author can copy to a new draft."
+    else
+      "Formal overturn recorded."
+    end
+    redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), status: :see_other, notice: notice
+  rescue MixingBoard::Unauthorized => error
+    render plain: error.message, status: :forbidden
+  rescue MixingBoard::Conflict => error
+    render plain: error.message, status: :conflict
+  rescue ArgumentError, ActionController::ParameterMissing => error
+    render plain: error.message, status: :unprocessable_content
+  end
+
   def compare
     DecisionModels::Compare.call(task: DecisionModels::Policies.content(state: @item.moderation_snapshot), subject: @item,
       comparison_key: params.require(:comparison_key))
@@ -151,8 +176,11 @@ class ModerationController < ApplicationController
     @position = @queue.items.index(@item)
     @providers = DecisionModels::Client::CONFIG.keys.map { |provider| DecisionModels::Client.new(provider) }
     @evaluations = @item.decision_evaluations.order(created_at: :desc).limit(20)
-    @decisions = @item.moderation_decisions.includes(:actor).order(created_at: :desc, id: :desc).limit(100)
+    @decisions = @item.moderation_decisions.includes(:actor, supersedes_decision: :actor).order(created_at: :desc, id: :desc).limit(100)
     @escalation = MixingBoard::Escalation.open.visible_to(current_ace).find_by(subject: @item)
+    @overturn_target = Moderation::Overturn.target_decision_for(@item)
+    @overturn_outcomes = @overturn_target ? Moderation::Overturn.outcome_options_for(@item, @overturn_target) : {}
+    @overturn_blocker = @overturn_target ? Moderation::Overturn.blocker_reason_for(subject: @item, target_decision: @overturn_target, actor: current_ace) : nil
   end
 
   def edit_and_approve_params
@@ -191,6 +219,11 @@ class ModerationController < ApplicationController
 
   def require_reviewer
     return if current_ace.can_moderate?
+    head :forbidden
+  end
+
+  def require_admin
+    return if current_ace.admin?
     head :forbidden
   end
 end
