@@ -18,6 +18,19 @@ module ModerationHelper
     admin_display_for(record)[:title]
   end
 
+  def moderation_selection_token(item)
+    "#{item.class.name}:#{item.id}:#{item.moderation_revision}:#{item.moderation_status}"
+  end
+
+  def turnaround_target_badge(item)
+    return unless item.moderation_status == "pending"
+
+    target = Moderation::Policy.turnaround_target_for(item.class.name)
+    return unless Time.current - item.created_at >= target
+
+    tag.span("Past #{(target / 1.hour).to_i}h target", class: "status-badge moderation-overdue-badge", data: { status: "pending" })
+  end
+
   def admin_display_for(record)
     return record.admin_display if record.respond_to?(:admin_display)
 

@@ -4,7 +4,7 @@ module Moderation
     class Forbidden < StandardError; end
     ACTIONS = { "approve" => "approved", "reject" => "rejected", "hide" => "hidden", "reopen" => "pending" }.freeze
 
-    def self.call(record:, actor:, action:, revision:, status:, reason: nil, escalation: nil)
+    def self.call(record:, actor:, action:, revision:, status:, reason: nil, escalation: nil, disposition: nil)
       raise Forbidden, "Review requires a moderator or admin." unless actor.can_moderate?
       raise Forbidden, "Another reviewer must decide your submission." if record.created_by_id == actor.id
       destination = ACTIONS.fetch(action) { raise ArgumentError, "Unknown review action" }
@@ -35,6 +35,7 @@ module Moderation
         previous = record.moderation_status
         record.update!(moderation_status: destination)
         decision_action = action == "reopen" ? "reopened" : destination
+        chosen_disposition = disposition || disposition_for(action)
         decision = record.moderation_decisions.create!(
           actor: actor,
           actor_type: "Ace",
@@ -44,7 +45,7 @@ module Moderation
           from_status: previous,
           to_status: destination,
           revision: revision,
-          disposition: disposition_for(action),
+          disposition: chosen_disposition,
           severity: severity_for(action),
           reason: reason,
           internal_reason: reason,
@@ -88,11 +89,15 @@ module Moderation
       category = MixingBoard.configuration.subject_for(subject.class)&.category || "other"
       now = decision.created_at || Time.current
       owner = subject.created_by
-      author_signal = {
-        "approved" => "author_approved_clean",
-        "rejected" => "author_rejected_policy",
-        "hidden" => "author_hidden_policy"
-      }[decision.to_status]
+      author_signal = if decision.disposition == "approve_after_edit"
+        "author_approved_after_edit"
+      else
+        {
+          "approved" => "author_approved_clean",
+          "rejected" => "author_rejected_policy",
+          "hidden" => "author_hidden_policy"
+        }[decision.to_status]
+      end
 
       if owner && author_signal
         MixingBoard::Signal.create!(

@@ -1,30 +1,16 @@
 class ModerationController < ApplicationController
   before_action :authenticate_ace!
   before_action :require_reviewer
-  before_action :set_item, only: %i[show update compare]
-  before_action :set_queue, only: %i[index show update compare]
+  before_action :set_item, only: %i[show update compare edit_and_approve]
+  before_action :set_queue, only: %i[index show update compare bulk edit_and_approve]
   helper_method :queue_context
 
   def index
-    @items = @queue.items
-    item_types = @items.map { |item| item.class.name }.uniq
-    @escalated_keys = if @items.any?
-      ModerationEscalation.open
-        .where(subject_type: item_types, subject_id: @items.map(&:id))
-        .pluck(:subject_type, :subject_id)
-        .to_set
-    else
-      Set.new
-    end
+    load_queue_items
   end
 
   def show
-    @previous_item, @next_item = @queue.neighbors(@item)
-    @position = @queue.items.index(@item)
-    @providers = DecisionModels::Client::CONFIG.keys.map { |provider| DecisionModels::Client.new(provider) }
-    @evaluations = @item.decision_evaluations.order(created_at: :desc).limit(20)
-    @decisions = @item.moderation_decisions.includes(:actor).order(created_at: :desc, id: :desc).limit(100)
-    @escalation = ModerationEscalation.open.visible_to(current_ace).find_by(subject: @item)
+    load_review_context
   end
 
   def update
@@ -71,6 +57,47 @@ class ModerationController < ApplicationController
     render plain: error.message, status: :unprocessable_content
   end
 
+  def bulk
+    action = params[:decision].to_s
+    result = Moderation::BulkReview.call(
+      tokens: Array(params[:selected_items]),
+      actor: current_ace,
+      action: action,
+      reason: params[:reason]
+    )
+    flash_key = result.applied.any? ? :notice : :alert
+    redirect_to moderation_path(**queue_context), status: :see_other, flash: { flash_key => bulk_result_message(action, result) }
+  rescue Moderation::Review::Forbidden => error
+    render plain: error.message, status: :forbidden
+  rescue ArgumentError => error
+    load_queue_items
+    flash.now[:alert] = error.message
+    render :index, status: :unprocessable_content
+  end
+
+  def edit_and_approve
+    Moderation::EditAndApprove.call(
+      record: @item,
+      actor: current_ace,
+      revision: params.require(:revision).to_i,
+      status: params.require(:status),
+      attributes: edit_and_approve_params,
+      reason: params[:reason]
+    )
+    redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context),
+      status: :see_other, notice: "Edits saved and submission approved."
+  rescue Moderation::Review::Forbidden => error
+    render plain: error.message, status: :forbidden
+  rescue Moderation::Review::Conflict => error
+    render plain: error.message, status: :conflict
+  rescue ArgumentError => error
+    render plain: error.message, status: :unprocessable_content
+  rescue ActiveRecord::RecordInvalid
+    @edit_panel_open = true
+    load_review_context
+    render :show, status: :unprocessable_content
+  end
+
   def compare
     DecisionModels::Compare.call(task: DecisionModels::Policies.content(state: @item.moderation_snapshot), subject: @item,
       comparison_key: params.require(:comparison_key))
@@ -98,6 +125,48 @@ class ModerationController < ApplicationController
   end
 
   private
+
+  def load_queue_items
+    @items = @queue.items
+    item_types = @items.map { |item| item.class.name }.uniq
+    @escalated_keys = if @items.any?
+      ModerationEscalation.open
+        .where(subject_type: item_types, subject_id: @items.map(&:id))
+        .pluck(:subject_type, :subject_id)
+        .to_set
+    else
+      Set.new
+    end
+  end
+
+  def load_review_context
+    @previous_item, @next_item = @queue.neighbors(@item)
+    @position = @queue.items.index(@item)
+    @providers = DecisionModels::Client::CONFIG.keys.map { |provider| DecisionModels::Client.new(provider) }
+    @evaluations = @item.decision_evaluations.order(created_at: :desc).limit(20)
+    @decisions = @item.moderation_decisions.includes(:actor).order(created_at: :desc, id: :desc).limit(100)
+    @escalation = ModerationEscalation.open.visible_to(current_ace).find_by(subject: @item)
+  end
+
+  def edit_and_approve_params
+    fields = Moderation::EditAndApprove.editable_fields_for(@item)
+    params.fetch(:proposal, ActionController::Parameters.new).permit(*fields).to_h
+  end
+
+  def bulk_result_message(action, result)
+    verb = action == "approve" ? "approved" : "rejected"
+    applied_count = result.applied.size
+    skipped_count = result.skipped.size
+    if applied_count.positive? && skipped_count.positive?
+      reasons = result.skipped.first(3).map { |entry| "#{entry[:label]}: #{entry[:error]}" }.join("; ")
+      "#{helpers.pluralize(applied_count, 'submission')} #{verb}; #{skipped_count} skipped (#{reasons})."
+    elsif applied_count.positive?
+      "#{helpers.pluralize(applied_count, 'submission')} #{verb}."
+    else
+      reasons = result.skipped.first(3).map { |entry| "#{entry[:label]}: #{entry[:error]}" }.join("; ")
+      "No submissions were #{verb} (#{reasons})."
+    end
+  end
 
   def set_item
     model = Moderation::Queue::TYPES[params[:type]] || raise(ActiveRecord::RecordNotFound)

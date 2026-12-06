@@ -7,6 +7,7 @@
       <div class="moderation-header-meta">
         <span class="moderation-type-badge"><%= display[:type_label] %></span>
         <span class="eyebrow"><%= @item.moderation_status %> · revision <%= @item.moderation_revision %></span>
+        <%= turnaround_target_badge(@item) %>
       </div>
       <h1 class="page-title"><%= display[:title] %></h1>
       <% if display[:subtitle].present? %><p class="round-intro"><%= display[:subtitle] %></p><% end %>
@@ -57,6 +58,52 @@
           <% actions = [] if @item.is_a?(ShoutOut) && @item.funding_status == "refunded" %>
           <% actions.each do |action| %><%= form.button action.titleize, name: :decision, value: action, class: action == "approve" ? "game-button" : "tool-button", data: { moderation_target: action }, aria: { keyshortcuts: { "approve" => "a", "reject" => "r" }[action] } %><% end %>
         </div>
+      <% end %>
+      <% if @item.moderation_status == "pending" %>
+        <% if Moderation::EditAndApprove.editable?(@item) %>
+          <%= inline_edit_panel("Edit and approve", open: @edit_panel_open) do %>
+            <%= form_with url: edit_and_approve_moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), method: :patch, scope: :proposal do |form| %>
+              <% if @item.errors.any? %>
+                <div class="account-errors">
+                  <h2><%= pluralize(@item.errors.count, "error") %> prohibited saving these edits:</h2>
+                  <ul><% @item.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+                </div>
+              <% end %>
+              <%= hidden_field_tag :revision, @item.moderation_revision %>
+              <%= hidden_field_tag :status, @item.moderation_status %>
+              <% Moderation::EditAndApprove.editable_fields_for(@item).each do |field| %>
+                <% if field == "required" %>
+                  <label class="field-group-checkbox">
+                    <%= form.check_box :required, { checked: @item.required? }, "1", "0" %>
+                    <span>Required achievement</span>
+                  </label>
+                <% elsif field == "description" %>
+                  <div class="field-group">
+                    <%= form.label :description %>
+                    <%= form.text_area :description, value: @item.description, rows: 3, class: "account-input" %>
+                  </div>
+                <% elsif field == "position" %>
+                  <div class="field-group">
+                    <%= form.label :position %>
+                    <%= form.number_field :position, value: @item.position, min: 0, class: "account-input" %>
+                  </div>
+                <% else %>
+                  <div class="field-group">
+                    <%= form.label field.to_sym %>
+                    <%= form.text_field field.to_sym, value: @item.public_send(field), class: "account-input" %>
+                  </div>
+                <% end %>
+              <% end %>
+              <div class="field-group">
+                <%= label_tag :edit_reason, "Edit note (optional)" %>
+                <%= text_area_tag :reason, params[:reason], id: "edit_reason", maxlength: 2000, class: "moderation-reason" %>
+              </div>
+              <div class="page-actions"><%= form.submit "Save edits and approve", class: "game-button" %></div>
+            <% end %>
+          <% end %>
+        <% elsif @item.is_a?(ShoutOut) %>
+          <p class="round-caption">Paid shout-out content is immutable during review.</p>
+        <% end %>
       <% end %>
     <% end %>
   </section>

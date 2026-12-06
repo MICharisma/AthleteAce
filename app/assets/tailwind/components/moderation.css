@@ -25,10 +25,14 @@
   @apply border-accent-text bg-accent-tint/30;
   translate: 0 -1px;
 }
-.moderation-row:has(a.moderation-card-link) :is(button, input[type="submit"]) {
+.moderation-row:has(a.moderation-card-link) :is(button, input[type="submit"], input[type="checkbox"], .moderation-select-control) {
   position: relative;
   z-index: 1;
 }
+.moderation-select-control { @apply inline-flex items-center justify-center min-w-11 min-h-11 shrink-0 cursor-pointer; }
+.moderation-select-control input { @apply w-4 h-4; accent-color: var(--color-accent-text); }
+.moderation-bulk-reason { @apply min-h-11 w-full sm:w-64 min-w-0; }
+.moderation-overdue-badge { @apply font-mono; }
 @media (prefers-reduced-motion: reduce) {
   .moderation-row:has(a.moderation-card-link),
   .moderation-row:has(a.moderation-card-link:hover) {

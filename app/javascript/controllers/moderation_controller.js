@@ -22,6 +22,14 @@ export default class extends Controller {
       } else if (key === "k" && this.hasPreviousTarget) {
         this.previousTarget.click()
       }
+    } else if (key === "x" && this.hasItemTarget) {
+      const row = document.activeElement?.closest(".moderation-row")
+      const checkbox = row?.querySelector('input[type="checkbox"][data-bulk-selection-target="item"]')
+      if (checkbox && !checkbox.disabled) {
+        event.preventDefault()
+        checkbox.checked = !checkbox.checked
+        checkbox.dispatchEvent(new Event("change", { bubbles: true }))
+      }
     } else if (key === "a" && this.hasApproveTarget) {
       event.preventDefault()
       this.approveTarget.click()

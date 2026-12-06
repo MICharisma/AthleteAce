@@ -20,7 +20,7 @@ RSpec.describe InterfaceHelper, type: :helper do
       end
       fragment = Nokogiri::HTML.fragment html
       expect(fragment.at_css(".selection-bar")).to be_present
-      expect(fragment.at_css('input[type="checkbox"][data-bulk-selection-target="all"][data-action="bulk-selection#toggleAll"]')).to be_present
+      expect(fragment.at_css('input[type="checkbox"][data-bulk-selection-target="all"][data-action="change->bulk-selection#toggleAll"]')).to be_present
       expect(fragment.at_css("label.selection-bar-toggle").text.strip).to eq("Select all rows")
       expect(fragment.at_css('[data-bulk-selection-target="count"][aria-live="polite"]').text).to eq("0 selected")
       expect(fragment.at_css('.selection-bar-actions button[data-bulk-selection-target="submit"]')).to be_present

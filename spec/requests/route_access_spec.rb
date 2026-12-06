@@ -410,8 +410,10 @@ RSpec.describe "Route access", type: :request do
       PUT /moderate/reports/:id
       GET /moderate/content-reports
       PATCH /moderate/content-reports/:subject_type/:id
+      POST /moderate/bulk
       GET /moderate/:type/:id
       PATCH /moderate/:type/:id
+      PATCH /moderate/:type/:id/edit_and_approve
       POST /moderate/:type/:id/compare
     ROUTES
     admin: <<~ROUTES,

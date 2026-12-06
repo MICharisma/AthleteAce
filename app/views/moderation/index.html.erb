@@ -1,5 +1,5 @@
 <% content_for :title, "Moderation queue" %>
-<div class="moderation-page" data-controller="moderation" data-action="keydown@window->moderation#keydown">
+<div class="moderation-page" data-controller="<%= @queue.status == "pending" ? "moderation bulk-selection" : "moderation" %>" data-action="keydown@window->moderation#keydown">
   <header class="browse-header"><div><p class="eyebrow">Moderate</p><h1 class="page-title">Review queue</h1><p id="moderation-queue-summary" class="round-intro"><%= pluralize(@queue.total, "submission") %> · <%= @queue.status %></p></div></header>
   <div class="page-actions"><%= link_to "Reports inbox", reports_path, class: "tool-button" %><%= link_to "Content reports", moderate_content_reports_path, class: "tool-button" %><%= link_to "Escalations", escalations_path, class: "tool-button" %></div>
   <nav class="moderation-tabs" aria-label="Submission status">
@@ -15,15 +15,30 @@
   </nav>
   <p class="round-caption">Oldest first. Your own submissions are excluded.</p>
   <%= render "shortcuts", review: false %>
+  <% if @queue.status == "pending" && @items.any? %>
+    <%= form_with url: bulk_moderation_path(**queue_context), method: :post, id: "bulk-moderation-form", class: "bulk-moderation-form" do |form| %>
+      <%= selection_bar do %>
+        <%= form.text_field :reason, placeholder: "Reason (required to reject)", maxlength: 2000, class: "account-input moderation-bulk-reason", aria: { label: "Bulk decision reason" } %>
+        <%= form.button "Approve selected", name: :decision, value: "approve", class: "game-button", data: { bulk_selection_target: "submit" } %>
+        <%= form.button "Reject selected", name: :decision, value: "reject", class: "tool-button", data: { bulk_selection_target: "submit" } %>
+      <% end %>
+    <% end %>
+  <% end %>
   <div id="moderation-queue-list" class="moderation-list">
     <% @items.each do |item| %>
       <% display = admin_display_for(item) %>
       <% escalated = @escalated_keys&.include?([ item.class.name, item.id ]) %>
       <article id="<%= dom_id(item, :moderation_row) %>" class="moderation-row">
+        <% if @queue.status == "pending" && !escalated %>
+          <label class="moderation-select-control">
+            <%= check_box_tag "selected_items[]", moderation_selection_token(item), false, id: dom_id(item, :bulk_select), form: "bulk-moderation-form", aria: { label: "Select #{display[:title]}" }, data: { bulk_selection_target: "item", action: "change->bulk-selection#update" } %>
+          </label>
+        <% end %>
         <div>
           <div class="moderation-header-meta">
             <span class="moderation-type-badge"><%= display[:type_label] %></span>
             <span class="eyebrow"><%= item.moderation_status %></span>
+            <%= turnaround_target_badge(item) %>
           </div>
           <h2><%= link_to display[:title], moderation_item_path(type: item.class.name, id: item.id, **queue_context), class: "moderation-card-link", data: { moderation_target: "item" } %></h2>
           <% if item.is_a?(ShoutOut) %>

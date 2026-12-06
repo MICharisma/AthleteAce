@@ -85,8 +85,10 @@ Rails.application.routes.draw do
   post "reports", to: "content_reports#create", as: :content_reports
   get "moderate/content-reports", to: "content_reports#index", as: :moderate_content_reports
   patch "moderate/content-reports/:subject_type/:id", to: "content_reports#update", as: :moderate_content_report
+  post "moderate/bulk", to: "moderation#bulk", as: :bulk_moderation
   get "moderate/:type/:id", to: "moderation#show", as: :moderation_item
   patch "moderate/:type/:id", to: "moderation#update"
+  patch "moderate/:type/:id/edit_and_approve", to: "moderation#edit_and_approve", as: :edit_and_approve_moderation_item
   post "moderate/:type/:id/compare", to: "moderation#compare", as: :compare_moderation_item
 
   # Application health check

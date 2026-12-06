@@ -11,7 +11,7 @@ module InterfaceHelper
   def selection_bar(label: "Select page", &block)
     tag.div class: "selection-bar" do
       toggle = tag.label class: "selection-bar-toggle" do
-        tag.input(type: "checkbox", data: { bulk_selection_target: "all", action: "bulk-selection#toggleAll" }) + " #{label}"
+        tag.input(type: "checkbox", data: { bulk_selection_target: "all", action: "change->bulk-selection#toggleAll" }) + " #{label}"
       end
       count = tag.span "0 selected", class: "selection-bar-count", data: { bulk_selection_target: "count" }, aria: { live: "polite" }
       actions = block ? tag.div(capture(&block), class: "selection-bar-actions") : "".html_safe
