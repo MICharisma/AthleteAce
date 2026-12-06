@@ -10,7 +10,7 @@
   <section class="round-panel">
     <h2 class="profile-section-title">Wallet credit</h2>
     <p><%= number_to_currency @ace.credit_account&.available_cents.to_i / 100.to_d %> available</p>
-    <%= form_with url: credit_grants_admin_person_path(@ace), class: "people-actions" do |form| %>
+    <%= form_with url: credit_grants_admin_person_path(@ace), namespace: "credit_grant", class: "people-actions" do |form| %>
       <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
       <div><%= form.label :amount, "Amount (USD)" %><%= form.number_field :amount, min: "0.01", step: "0.01", required: true, class: "account-input" %></div>
       <div><%= form.label :reason, "Grant reason" %><%= form.text_area :reason, required: true, maxlength: 2000, class: "moderation-reason" %></div>
@@ -28,7 +28,7 @@
   <% if @ace.id == current_ace.id %><section class="round-panel"><p>Another admin must change your role or account access.</p></section>
   <% else %>
     <section class="round-panel"><h2 class="profile-section-title">Manage account</h2>
-      <%= form_with url: admin_person_path(@ace), method: :patch, class: "people-actions" do |form| %>
+      <%= form_with url: admin_person_path(@ace), method: :patch, namespace: "account_action", class: "people-actions" do |form| %>
         <%= form.hidden_field :version, value: @ace.account_version %><%= form.hidden_field :request_key, value: SecureRandom.uuid %>
         <div><%= form.label :role, "Role" %><%= form.select :role, options_for_select([["Fan", "fan"], ["Moderator", "moderator"], ["Admin", "admin"]], @ace.role), {}, class: "account-input" %></div>
         <p class="round-caption">Moderators review submissions and manage fan posting. Admins also manage roles, sports data and money.</p>
