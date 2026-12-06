@@ -49,7 +49,7 @@ RSpec.describe "Play learning" do
       expect(page).to have_content("2 / 2")
       expect(page).to have_content("Names newly known")
       visit quest_path(quest)
-      expect(page).to have_content("Done")
+      expect(page).to have_css(".quest-roster-progress[data-complete='true']")
       expect(ace.goals.sole.reload.status).to eq("completed")
       visit strength_path
       expect(page).to have_content(/Names known/i)

@@ -99,11 +99,9 @@ RSpec.feature "Quest Management", type: :feature do
     expect(page).to have_content(quest.name)
     expect(page).to have_content(quest.description)
     
-    # Expect to see achievement sections
-    expect(page).to have_content("Achievements in this Quest")
-    expect(page).to have_content("Required Achievements")
-    
-    # Expect to see the correct number of achievements
-    expect(page).to have_content("3 achievements required")
+    # Expect the required and optional achievements in separate sections
+    expect(page).to have_content("Quest · 5 achievements")
+    expect(page).to have_css("section[aria-label='Required achievements'] .quest-achievement", count: 3)
+    expect(page).to have_css("section[aria-label='Optional achievements'] .quest-achievement", count: 2)
   end
 end

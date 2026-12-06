@@ -8,9 +8,9 @@ RSpec.describe UgcResetService do
   # Tables the reset leaves as they are, grouped by what they hold.
   KEPT = {
     accounts: %w[AccountAction AceRizzBinding SignInEvent RizzBackchannelLogoutEvent RizzClaimHandoff RizzClaimReceipt RizzFeedCursor RizzName RizzSync],
-    credits: %w[CreditAccount CreditEntry CreditGrant StripePurchase],
+    credits: %w[CreditAccount CreditEntry CreditGrant PaymentReceipt StripePurchase],
     analytics: %w[Ahoy::Event Ahoy::Visit ShoutOutView],
-    posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ModerationDecision ModerationEscalation ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
+    posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ShoutOutTarget ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
     play: %w[GameRound GoalAchievement],
     catalog_outside_the_reset: %w[CatalogEdit EntityCode Nickname TeamNaming Tenancy Shot ShotUploadToken Capture],
     operations: %w[BackupRun]
@@ -20,8 +20,8 @@ RSpec.describe UgcResetService do
   # at rows that no longer exist. Move a model into CORE_MODELS, or back it up
   # and restore it by identifier, then take it off this list.
   KEPT_POINTING_AT_CATALOG = %w[
-    Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement ModerationDecision ModerationEscalation
-    PostingWarning RizzName RizzSync ShoutOut ShoutOutDraft TeamNaming Tenancy
+    Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning RizzName RizzSync
+    ShoutOutTarget TeamNaming Tenancy
   ].freeze
 
   def models

@@ -10,7 +10,7 @@ RSpec.describe "Quick practice for followed players" do
 
   it "follows a retired player without a team" do
     visit player_path(tim)
-    within("#follow_player_#{tim.id}") do
+    within("#action_bar_player_#{tim.id}") do
       click_button "Follow"
       expect(page).to have_button("Following")
     end

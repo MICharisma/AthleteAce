@@ -1031,7 +1031,7 @@ RSpec.describe "Rizz create", type: :request do
     end
 
     it "is scheduled to run every few minutes in production" do
-      recurring = YAML.load_file(Rails.root.join("config/recurring.yml")).dig("production", "rizz_onboarding_digests")
+      recurring = YAML.load_file(Rails.root.join("config/recurring.yml"), aliases: true).dig("production", "rizz_onboarding_digests")
       expect(recurring).to include("command" => "RizzClaimHandoff.purge_spent_drafts!")
     end
   end

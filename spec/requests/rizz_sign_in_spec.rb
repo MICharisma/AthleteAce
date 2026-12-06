@@ -47,7 +47,7 @@ RSpec.describe "Sign in with Rizz", type: :request do
     expect(query).to include("client_id" => "athlete-ace-client", "response_type" => "code", "scope" => "openid", "code_challenge_method" => "S256",
       "redirect_uri" => rizz_auth_callback_url)
     expect(query.values_at("state", "nonce", "code_challenge")).to all(be_present)
-    cookie = response.headers["set-cookie"]
+    cookie = Array(response.headers["set-cookie"]).find { it.start_with?("rizz_auth_flow=") }
     expect(cookie).to match(/rizz_auth_flow=/i)
     expect(cookie).to match(/httponly/i)
     expect(cookie).not_to include(query["state"])

@@ -86,8 +86,8 @@ RSpec.describe "Shout-out payments and moderation" do
       using_session(:reviewer) do
         sign_in reviewer
         visit moderation_item_path(type: "ShoutOut", id: post.id)
-        click_button "Approve"
-        expect(page).to have_css(".browse-header .eyebrow", text: /approved/i)
+        find("button[data-mixing-board-queue-target='approve']").click
+        expect(page).to have_css(".mb-header .mb-eyebrow", text: /approved/i)
       end
       using_session(:visitor) do
         visit feed_path
@@ -104,7 +104,7 @@ RSpec.describe "Shout-out payments and moderation" do
         visit moderation_item_path(type: "ShoutOut", id: post.id)
         fill_in "Reason or note", with: "Not about the target"
         click_button "Hide"
-        expect(page).to have_css(".browse-header .eyebrow", text: /hidden/i)
+        expect(page).to have_css(".mb-header .mb-eyebrow", text: /hidden/i)
       end
       sign_in ace # Devise signs in on the next request, so wait until the reviewer is done.
       visit wallet_path

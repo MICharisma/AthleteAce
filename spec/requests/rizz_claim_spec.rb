@@ -40,7 +40,7 @@ RSpec.describe "Rizz claim", type: :request do
       expect(response).to redirect_to(rizz_claim_prove_path)
       handoff = RizzClaimHandoff.last
       expect(handoff).to have_attributes(operation_id: "op-1", speaker_label: "Marcus T. (Rizz)", callback_uri: callback_uri, verified_ace_id: nil, consumed_at: nil)
-      cookie = response.headers["set-cookie"]
+      cookie = Array(response.headers["set-cookie"]).find { it.start_with?("rizz_claim_local=") }
       expect(cookie).to match(/rizz_claim_local=/)
       expect(cookie).to match(/httponly/i)
       expect(cookie).not_to include(handoff.id)
@@ -50,7 +50,7 @@ RSpec.describe "Rizz claim", type: :request do
     it "uses a __Host- cookie under HTTPS" do
       https!
       start_claim
-      cookie = response.headers["set-cookie"]
+      cookie = Array(response.headers["set-cookie"]).find { it.start_with?("__Host-rizz_claim_local=") }
       expect(cookie).to match(/__Host-rizz_claim_local=/)
       expect(cookie).to match(/secure/i)
       expect(cookie).to match(/path=\//i)
@@ -371,7 +371,7 @@ RSpec.describe "Rizz claim", type: :request do
       expect(stored.expires_at).to be_within(5.seconds).of(60.seconds.from_now)
       expect(stored).to have_attributes(ace_id: ace.id, operation_id: "op-1", consumed_at: nil)
       expect(RizzClaimHandoff.last.consumed_at).to be_present
-      expect(response.headers["set-cookie"]).to match(/rizz_claim_local=;|rizz_claim_local=$/)
+      expect(Array(response.headers["set-cookie"]).join("\n")).to match(/rizz_claim_local=;|rizz_claim_local=$/)
     end
 
     it "does not let the handoff be confirmed twice" do

@@ -86,7 +86,7 @@ RSpec.describe "Moderation boundaries", type: :request do
     spectrum = create(:spectrum, created_by: author, name: "The next page", created_at: timestamp)
     sign_in reviewer
     get moderation_path
-    rows = Nokogiri::HTML(response.body).css(".moderation-row")
+    rows = Nokogiri::HTML(response.body).css("[data-mb-queue-row]")
     expect(rows.size).to eq(25)
     expect(rows.first.text).to include(quests.first.name)
     expect(rows.last.text).to include(quests.last.name)
@@ -94,18 +94,18 @@ RSpec.describe "Moderation boundaries", type: :request do
     expect(rows.text).not_to include(spectrum.name)
 
     get moderation_item_path(type: "Quest", id: quests.last.id), params: { queue_status: "pending", page: 1 }
-    following = Nokogiri::HTML(response.body).at_css('[data-moderation-target="next"]')
+    following = Nokogiri::HTML(response.body).at_css("[data-mb-next]")
     expect(following["href"]).to eq(moderation_item_path(type: "Spectrum", id: spectrum.id, queue_status: "pending", page: 2))
 
     get following["href"]
     expect(response.body).to include("26 of 26")
-    previous = Nokogiri::HTML(response.body).at_css('[data-moderation-target="previous"]')
+    previous = Nokogiri::HTML(response.body).at_css("[data-mb-previous]")
     expect(previous["href"]).to eq(moderation_item_path(type: "Quest", id: quests.last.id, queue_status: "pending", page: 1))
 
     get moderation_path, params: { page: 999 }
     expect(response.body).to include(spectrum.name, "Showing 26–26 of 26", "Previous page")
     get moderation_path, params: { page: -1 }
-    expect(Nokogiri::HTML(response.body).css(".moderation-row").size).to eq(25)
+    expect(Nokogiri::HTML(response.body).css("[data-mb-queue-row]").size).to eq(25)
   end
 
   it "includes achievements and highlights in the mixed queue and their type filters" do
@@ -116,12 +116,12 @@ RSpec.describe "Moderation boundaries", type: :request do
     get moderation_path
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css('[aria-label="Submission type"]').text).to include("All 2", "Achievements 1", "Highlights 1")
-    expect(doc.css(".moderation-row").text).to include(achievement.name, "#{achievement.name} in #{quest.name}")
+    expect(doc.css("[data-mb-queue-row]").text).to include(achievement.name, "#{achievement.name} in #{quest.name}")
     get moderation_path, params: { item_type: "Highlight" }
-    expect(Nokogiri::HTML(response.body).css(".moderation-row").size).to eq(1)
+    expect(Nokogiri::HTML(response.body).css("[data-mb-queue-row]").size).to eq(1)
     expect(response.body).to include(moderation_item_path(type: "Highlight", id: highlight.id, queue_status: "pending", item_type: "Highlight", page: 1).gsub("&", "&amp;"))
     get moderation_path, params: { item_type: "Achievement" }
-    expect(Nokogiri::HTML(response.body).css(".moderation-row").size).to eq(1)
+    expect(Nokogiri::HTML(response.body).css("[data-mb-queue-row]").size).to eq(1)
     expect(response.body).not_to include("#{achievement.name} in #{quest.name}")
   end
 
@@ -136,8 +136,8 @@ RSpec.describe "Moderation boundaries", type: :request do
     expect(response).to redirect_to(moderation_item_path(type: "Quest", id: quest.id, **context))
     follow_redirect!
     doc = Nokogiri::HTML(response.body)
-    expect(doc.at_css('[data-moderation-target="next"]')["href"]).to eq(moderation_item_path(type: "Quest", id: next_quest.id, **context))
-    expect(doc.at_css('[data-moderation-target="previous"]')).to be_nil
+    expect(doc.at_css("[data-mb-next]")["href"]).to eq(moderation_item_path(type: "Quest", id: next_quest.id, **context))
+    expect(doc.at_css("[data-mb-previous]")).to be_nil
     expect(response.body).to include("Outside this queue")
     expect(quest.reload).to be_approved
   end
