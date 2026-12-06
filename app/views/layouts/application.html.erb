@@ -65,7 +65,7 @@
           <span class="block sm:inline"><%= alert %></span>
         </div>
       <% end %>
-      <%= render "posting_statuses/banner" if current_ace %>
+      <%= render "posting_statuses/banner" if current_ace && !content_for?(:posting_status) %>
       <%= yield %>
     </main>
     </div>

@@ -1,3 +1,5 @@
+<%# The page states the posting status itself, so the layout leaves out its banner. %>
+<% content_for :posting_status, "shown" %>
 <% content_for :title, "Posting status" %>
 <div class="moderation-page">
   <header class="browse-header"><div><p class="eyebrow">Your account</p><h1 class="page-title">Posting status</h1><p class="round-intro"><%= @posting_mute ? "Posting is paused. You can still play and read." : "You can post." %></p></div></header>

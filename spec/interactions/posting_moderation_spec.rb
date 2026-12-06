@@ -72,12 +72,14 @@ RSpec.describe "Posting moderation workflow" do
       expect(page).to have_content("Please keep new posts about the players.")
       expect(page).to have_no_content("Private mute context.")
       expect(page).to have_no_content("Private review context for the team.")
+      expect(page).to have_no_link("View posting status")
     end
 
     it "pauses posting during a mute but keeps Play open" do
       mute
       visit new_shout_out_draft_path
       expect(page).to have_css("h1", text: /Posting paused/i)
+      expect(page).to have_link("View posting status", count: 1)
       click_link "Continue playing"
       expect(page).to have_current_path(strength_path)
       expect(page).to have_content("You can still play and read.")
