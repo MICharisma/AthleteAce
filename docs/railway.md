@@ -21,27 +21,28 @@ Set these web-service variables:
 | Variable | Value |
 |---|---|
 | `RAILS_ENV` | `staging` |
+| `DOPPLER_TOKEN` | Read-only Doppler service token (`athleteace/stg`); injects app secrets at runtime via `doppler run` in [docker-entrypoint](../bin/docker-entrypoint) (`--preserve-env` keeps Railway DB/port/env vars intact) |
 | `RAILWAY_RUN_UID` | `0` |
 | `PORT` | `3000` |
 | `HTTP_PORT` | `80` |
 | `SOLID_QUEUE_IN_PUMA` | `true` |
 | `SKIP_SEEDS` | `1` |
-| `SECRET_KEY_BASE` | A staging-only secret stored in Doppler `athleteace/stg` |
-| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only Rizz repository token>` from Doppler |
-| `RIZZ_ENDPOINT` | The Rizz staging HTTPS origin |
-| `RIZZ_SCOPE` | `athleteace.staging` |
-| `RIZZ_API_TOKEN` | The separate AthleteAce client credential provisioned in Rizz |
-| `POSTSHIBA_API_KEY` | Environment-specific PostShiba send key; omit in staging to save mail to files |
-| `POSTSHIBA_CLUSTER_ID` | Optional PostShiba transactional cluster ID |
-| `MAIL_FROM` | Verified sender, such as `AthleteAce <accounts@mail.athleteace.win>` |
+| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only Rizz repository token>` from Doppler (needed at Docker build time and on Railway) |
+| `SECRET_KEY_BASE` | Staging-only secret in Doppler `athleteace/stg` |
+| `RIZZ_ENDPOINT` | Injected from Doppler `athleteace/stg` (Rizz staging HTTPS origin) |
+| `RIZZ_SCOPE` | Injected from Doppler `athleteace/stg` (`athleteace.staging`) |
+| `RIZZ_API_TOKEN` | Injected from Doppler `athleteace/stg` (AthleteAce client credential in Rizz) |
+| `POSTSHIBA_API_KEY` | Injected from Doppler `athleteace/stg`; omit to save mail to files |
+| `POSTSHIBA_CLUSTER_ID` | Injected from Doppler `athleteace/stg` (optional PostShiba cluster ID) |
+| `MAIL_FROM` | Verified sender in Doppler, such as `AthleteAce <accounts@mail.athleteace.win>` |
 | `APP_HOST` | Public host used in email links; staging defaults to `begin.athleteace.win` |
-| `MAILER_TEST_RECIPIENT` | Required when enabling PostShiba in staging; all recipients are redirected here |
-| `STRIPE_SECRET_KEY` | Environment-specific Stripe secret key |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for the environment's Stripe webhook endpoint |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-| `CACHE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cache` |
-| `QUEUE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_queue` |
-| `CABLE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cable` |
+| `MAILER_TEST_RECIPIENT` | Injected from Doppler `athleteace/stg`; required when enabling PostShiba in staging |
+| `STRIPE_SECRET_KEY` | Injected from Doppler `athleteace/stg` |
+| `STRIPE_WEBHOOK_SECRET` | Injected from Doppler `athleteace/stg` |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (stays on Railway) |
+| `CACHE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cache` (stays on Railway) |
+| `QUEUE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_queue` (stays on Railway) |
+| `CABLE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cable` (stays on Railway) |
 
 Set the Postgres service's `POSTGRES_DB` to `athleteace_staging`. Use separate
 databases on the same server for the primary data, cache, queue, and cable schemas.
