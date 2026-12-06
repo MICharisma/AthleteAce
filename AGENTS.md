@@ -126,6 +126,7 @@ Use descriptive suffixes: `dom_id(team, :quiz_link_for)` rather than `dom_id(tea
 
 ## Development Guidance
 - Let's not add handling for various input types (hash, array, string) until we need it.
+- Cross-gem references between first-party MICharisma gems (`mixing_board`, `shout_outs`, `tier_lists`, `engagements`, `shared-ratings`, `rizz-auth`) are fine when a direct integration is cleaner than indirection—guard optional dependencies (e.g., `defined?(...)` or `respond_to?`) when a gem can still be used standalone.
 
 ## Seed data curation
 
