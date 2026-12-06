@@ -72,6 +72,15 @@ RSpec.describe "TierLists integration in AthleteAce", type: :request do
     expect(list.listed_items.reload.map(&:content)).to include(player)
   end
 
+  it "creates a playbook whose name has underscores" do
+    sign_in create(:ace)
+    post "/playbooks", params: { list: { name: "NL_Central closers", privacy: "unreviewed" } }
+
+    list = TierLists::List.find_by!(name: "NL_Central closers")
+    expect(list.slug).to eq("nl-central-closers")
+    expect(response).to redirect_to("/playbooks/#{list.slug}")
+  end
+
   it "supports Quests and Achievements as listed items and exposes curation affordances" do
     ace = create(:ace)
     team = create(:team, territory: "Boston", mascot: "Celtics", abbreviation: "BOS",
