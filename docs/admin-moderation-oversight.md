@@ -27,7 +27,7 @@ A pair qualifies when that predecessor records a submission into pending, or a r
 
 The page shows matched pairs out of all approval/rejection events. Unmatched events remain in counts but are excluded from the median. With no matched pairs, the median displays **Not recorded**. The displayed duration is rounded with Rails' normal time-distance formatter.
 
-Wait measures elapsed calendar time, including handoffs, rather than active reviewer work. Shout-outs record their submission when credit is reserved; unfunded creation supplies no pending-start event. No review-time target is inferred.
+Wait measures elapsed calendar time, including handoffs, rather than active reviewer work. Shout-outs record their submission when credit is reserved; unfunded creation supplies no pending-start event. Internal turnaround benchmarks (`24 hours` for funded shout-outs, `48 hours` for free proposals) are defined in [moderation policy](moderation-policy.md) and are not public SLAs.
 
 ## Later changes and appeal limits
 

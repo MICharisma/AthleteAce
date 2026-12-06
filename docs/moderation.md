@@ -1,6 +1,6 @@
 # Moderation decisions
 
-This implementation holds new fan-created quests, achievements, highlights, spectrums, and funded shout-outs for review. Existing records and trusted catalog imports stay approved. Admin-created records are approved on creation, except shout-outs, which always require funding and another reviewer. AI results remain recommendations until application-specific evaluations justify automatic clearance.
+This implementation holds new fan-created quests, achievements, highlights, spectrums, and funded shout-outs for review. Existing records and trusted catalog imports stay approved. Admin-created records are approved on creation, except shout-outs, which always require funding and another reviewer. AI results remain recommendations until application-specific evaluations justify automatic clearance. See [moderation policy](moderation-policy.md) for v1 rules on overturns, credit handling, escalation criteria, internal turnaround benchmarks, and disabled automation flags.
 
 ## Acceptance decisions
 

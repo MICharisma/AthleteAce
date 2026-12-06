@@ -1,6 +1,6 @@
 # Moderation escalations
 
-Moderators and admins can hand a submission or account case to an admin through **Escalate to admin** on its review page or moderator profile. The required reason is private to reviewers who can view the case. Escalation does not send a notification.
+Moderators and admins can hand a submission or account case to an admin through **Escalate to admin** on its review page or moderator profile. The required reason is private to reviewers who can view the case. Escalation does not send a notification. See [moderation policy](moderation-policy.md) for escalation criteria, overturn authority, and enforcement thresholds.
 
 ## Case access and resolution
 
