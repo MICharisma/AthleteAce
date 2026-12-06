@@ -6,6 +6,34 @@ module ApplicationHelper
     link_to record.name, record, **options rescue ''
   end
 
+  def lab_database_context
+    return nil unless Rails.env.development?
+
+    db_name = ActiveRecord::Base.connection_db_config.database.to_s
+    return nil unless db_name.start_with?("athlete_ace_lab_")
+
+    @lab_database_context ||= {}
+    @lab_database_context[db_name] ||= begin
+      sql = ActiveRecord::Base.sanitize_sql_array([
+        "SELECT pg_catalog.shobj_description(oid, 'pg_database') FROM pg_catalog.pg_database WHERE datname = ?",
+        db_name
+      ])
+      raw = ActiveRecord::Base.connection.select_value(sql)
+      meta = raw.present? ? JSON.parse(raw) : {}
+      {
+        database: db_name,
+        profile: meta["profile"] || db_name.delete_prefix("athlete_ace_lab_"),
+        seed: meta["seed"]
+      }
+    rescue StandardError
+      {
+        database: db_name,
+        profile: db_name.delete_prefix("athlete_ace_lab_"),
+        seed: nil
+      }
+    end
+  end
+
   
   # UNUSED
   # Generic index page header with title and optional parent link

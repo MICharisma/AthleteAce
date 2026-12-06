@@ -37,6 +37,16 @@
   </head>
 
   <body data-side="<%= current_side %>" data-controller="theme" data-theme-preference-value="<%= current_theme %>">
+    <% if (lab_ctx = lab_database_context) %>
+      <div role="status" class="bg-amber-950/90 text-amber-100 border-b border-amber-500/40 px-4 py-1.5 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>LAB DB:</strong> <%= lab_ctx[:profile] %>
+          <% if lab_ctx[:seed].present? %> · seed <%= lab_ctx[:seed] %><% end %>
+          (<%= lab_ctx[:database] %>)
+        </span>
+        <span class="opacity-80">Switch back: <code>bin/lab use default</code></span>
+      </div>
+    <% end %>
     <%= link_to "Skip to content", "#main-content", class: "shell-skip-link" %>
     <%= render "layouts/navigation" %>
     <div class="shell-layout <%= 'shell-tool-layout' if %w[mod admin].include?(current_side) %>">

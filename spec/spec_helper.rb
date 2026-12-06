@@ -13,6 +13,7 @@ RSpec.configure do |config|
   # rather than code. Run them with `--tag seed_library` when the data or the
   # importer changes.
   config.filter_run_excluding :seed_library
+  config.filter_run_excluding :integration, :system if ENV["FAST_SPECS"] == "1"
   config.filter_run_when_matching :focus
   config.example_status_persistence_file_path = "spec/examples.txt"
   config.default_formatter = "doc" if config.files_to_run.one?

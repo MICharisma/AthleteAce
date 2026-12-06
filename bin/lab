@@ -1,0 +1,81 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+if RUBY_VERSION.to_f < 3.4 && system("command -v mise >/dev/null 2>&1")
+  exec("mise", "exec", "--", "ruby", $PROGRAM_NAME, *ARGV)
+end
+
+require "optparse"
+require_relative "../config/boot"
+require "rails"
+require_relative "../lib/athlete_ace/lab/corpus"
+require_relative "../lib/athlete_ace/lab/manager"
+
+module Rails
+  def self.root
+    @lab_root ||= Pathname.new(File.expand_path("..", __dir__))
+  end
+end unless Rails.respond_to?(:root) && Rails.root
+
+command = ARGV.shift || "help"
+options = {}
+
+parser = OptionParser.new do |opts|
+  opts.on("--seed SEED", Integer, "Deterministic SCENARIO_SEED integer") { |v| options[:seed] = v }
+  opts.on("--name NAME", String, "Custom database suffix under athlete_ace_lab_<name>") { |v| options[:name] = v }
+  opts.on("--from-zero", "Rebuild template DB cleanly from db/schema.rb + catalog seeds:import") { options[:from_zero] = true }
+end
+parser.parse!(ARGV)
+
+manager = AthleteAce::Lab::Manager.new(root: File.expand_path("..", __dir__))
+
+case command
+when "status"
+  manager.status
+when "template"
+  manager.build_template(from_zero: options.fetch(:from_zero, false))
+when "create"
+  profile = ARGV.shift || abort("Usage: bin/lab create <profile> [--seed N] [--name NAME]")
+  manager.create(profile, seed: options[:seed], name: options[:name])
+when "refresh"
+  profile = ARGV.shift || abort("Usage: bin/lab refresh <profile> [--seed N] [--name NAME]")
+  manager.refresh(profile, seed: options[:seed], name: options[:name])
+when "use"
+  target = ARGV.shift || abort("Usage: bin/lab use <profile|default>")
+  manager.use(target)
+when "drop"
+  target = ARGV.shift || abort("Usage: bin/lab drop <name>")
+  manager.drop(target)
+when "scorecard"
+  manager.scorecard(ARGV.shift)
+when "test"
+  tier = ARGV.shift || "fast"
+  case tier
+  when "fast"
+    exec({ "FAST_SPECS" => "1" }, "bundle", "exec", "rspec", *ARGV)
+  when "full"
+    exec("bundle", "exec", "rspec", *ARGV)
+  when "seeds"
+    exec("bundle", "exec", "rspec", "--tag", "seed_library", *ARGV)
+  else
+    abort "Unknown test tier #{tier.inspect}; use fast, full, or seeds"
+  end
+when "help", "-h", "--help"
+  puts <<~HELP
+    AthleteAce Local Lab — Oaken scenarios & instant PostgreSQL template clones
+
+    Usage:
+      bin/lab status                              Show default, template, and lab databases
+      bin/lab template [--from-zero]              Snapshot dev seed DB (or rebuild from schema + catalog)
+      bin/lab create <profile> [--seed N]         Clone template and seed Oaken scenario
+      bin/lab refresh <profile> [--seed N]        Recreate <profile> with fresh data corpus variance
+      bin/lab use <profile|default>               Switch puma-dev + CLI active database & restart
+      bin/lab drop <name>                         Drop an athlete_ace_lab_<name> database
+      bin/lab scorecard [profile]                 Print queue/threat/escaping scorecard JSON
+      bin/lab test [fast|full|seeds] [paths...]   Run fast (no integration/system) or full RSpec
+
+    Profiles: #{AthleteAce::Lab::Manager::PROFILES.join(', ')}
+  HELP
+else
+  abort "Unknown command #{command.inspect}. Run `bin/lab help`."
+end
