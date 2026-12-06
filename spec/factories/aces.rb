@@ -21,6 +21,28 @@ FactoryBot.define do
       admin { true }
     end
 
+    trait :moderator do
+      moderator { true }
+    end
+
+    trait :suspended do
+      suspended_at { 1.day.ago }
+    end
+
+    trait :with_credit do
+      transient do
+        credit_cents { 2000 }
+      end
+
+      after(:create) do |ace, evaluator|
+        CreditAccount.for(ace).apply!(
+          source: ace,
+          kind: "factory_credit_#{SecureRandom.hex(6)}",
+          available_delta: evaluator.credit_cents
+        )
+      end
+    end
+
     trait :with_goals do
       transient do
         goals_count { 3 }

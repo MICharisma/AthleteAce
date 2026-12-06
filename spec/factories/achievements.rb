@@ -42,5 +42,73 @@ FactoryBot.define do
         achievement.target = sport
       end
     end
+
+    trait :pending_review do
+      association :created_by, factory: :ace
+    end
+
+    trait :needs_edit do
+      pending_review
+      sequence(:name) { |n| "rookie breakouts tracker (wip #{n})" }
+      description { "needs tighter wording - follow second-year contributors before all star break" }
+    end
+
+    trait :spam do
+      pending_review
+      sequence(:name) { |n| "VIP Promo Code #{n} - Free Jersey Giveaway" }
+      description { "Click external link and pay shipping in crypto to claim." }
+    end
+
+    trait :overdue do
+      transient do
+        age { 50.hours }
+      end
+
+      after(:create) do |achievement, evaluator|
+        achievement.update_column(:created_at, evaluator.age.ago)
+      end
+    end
+
+    trait :approved_by_reviewer do
+      pending_review
+
+      transient do
+        reviewer { nil }
+        review_reason { "Achievement criteria look clear." }
+      end
+
+      after(:create) do |achievement, evaluator|
+        actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
+        Moderation::Review.call(
+          record: achievement,
+          actor: actor,
+          action: "approve",
+          revision: achievement.moderation_revision,
+          status: achievement.moderation_status,
+          reason: evaluator.review_reason
+        )
+      end
+    end
+
+    trait :rejected_by_reviewer do
+      pending_review
+
+      transient do
+        reviewer { nil }
+        review_reason { "Unclear achievement target." }
+      end
+
+      after(:create) do |achievement, evaluator|
+        actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
+        Moderation::Review.call(
+          record: achievement,
+          actor: actor,
+          action: "reject",
+          revision: achievement.moderation_revision,
+          status: achievement.moderation_status,
+          reason: evaluator.review_reason
+        )
+      end
+    end
   end
 end
