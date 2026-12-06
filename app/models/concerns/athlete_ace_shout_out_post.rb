@@ -24,6 +24,23 @@ module AthleteAceShoutOutPost
           )
         end
       end
+
+      notify_author_of_review(action, decision)
+    end
+
+    private
+
+    def notify_author_of_review(action, decision)
+      return unless %w[approve reject hide].include?(action) && created_by&.email.present?
+
+      reason = decision&.author_feedback.presence || decision&.internal_reason.presence
+      ActiveRecord.after_all_transactions_commit do
+        case action
+        when "approve" then ShoutOutMailer.approved(self).deliver_later
+        when "reject" then ShoutOutMailer.rejected(self, reason: reason).deliver_later
+        when "hide" then ShoutOutMailer.hidden(self, reason: reason).deliver_later
+        end
+      end
     end
   end
 

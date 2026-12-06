@@ -1,0 +1,8 @@
+<p>Your shout-out for <strong><%= @shout_out.target_name %></strong> was declined during review and will not appear on Feed.</p>
+<% if @reason %>
+  <p>Reviewer note: <%= @reason %></p>
+<% end %>
+<% if @paid %>
+  <p>Your full <%= @bid %> bid was returned to your AthleteAce credit wallet.</p>
+<% end %>
+<p><%= link_to "View your shout-out", shout_out_url(@shout_out) %><% if @paid %> · <%= link_to "Credit wallet", wallet_url %><% end %></p>

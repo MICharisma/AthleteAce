@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   resources :stripe_purchases, only: :show do
     post :pay, on: :member
   end
+  resources :payment_receipts, only: %i[index show], path: "receipts"
   post "stripe/webhook", to: "stripe_webhooks#create"
   resources :follows, only: [ :create, :destroy ]
   resources :player_groups
@@ -102,5 +103,6 @@ Rails.application.routes.draw do
   # Root route
   get "faq", to: "home#faq", as: :faq
   get "contact", to: "home#contact", as: :contact
+  get "terms/payments", to: "home#payment_terms", as: :payment_terms
   root "home#index"
 end

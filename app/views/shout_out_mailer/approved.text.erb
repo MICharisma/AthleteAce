@@ -1,0 +1,7 @@
+Your shout-out for <%= @shout_out.target_name %> passed review and is now live on Feed.
+<% if @paid %>
+
+Your <%= @bid %> bid has been spent.
+<% end %>
+
+View your shout-out: <%= shout_out_url(@shout_out) %>

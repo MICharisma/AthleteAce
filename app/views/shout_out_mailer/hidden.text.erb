@@ -1,0 +1,14 @@
+Your live shout-out for <%= @shout_out.target_name %> was removed from Feed.
+<% if @reason %>
+
+Reviewer note: <%= @reason %>
+<% end %>
+<% if @paid %>
+
+Your full <%= @bid %> bid, and any boosts on this post, were returned to your AthleteAce credit wallet.
+<% end %>
+
+View your shout-out: <%= shout_out_url(@shout_out) %>
+<% if @paid %>
+Credit wallet: <%= wallet_url %>
+<% end %>

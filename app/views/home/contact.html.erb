@@ -20,5 +20,8 @@
     <%= tag.p t("public_pages.independence") %>
     <%= tag.p t("public_pages.fan_credit") %>
   <% end %>
-  <%= tag.footer link_to(t("public_pages.faq.heading"), faq_path, class: "tool-link") %>
+  <%= tag.footer class: "ace-public-links" do %>
+    <%= link_to t("public_pages.faq.heading"), faq_path, class: "tool-link" %>
+    <%= link_to "Payment & refund terms", payment_terms_path, class: "tool-link" %>
+  <% end %>
 <% end %>

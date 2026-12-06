@@ -1,0 +1,31 @@
+<% content_for :title, "Payment receipts" %>
+<%= tag.div class: "payment-page" do %>
+  <%= browse_header "Payment receipts", eyebrow: "Feed" do %>
+    <%= link_to "Credit wallet", wallet_path, class: "tool-button" %>
+    <%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %>
+  <% end %>
+
+  <%= tag.section class: "payment-panel", aria: { labelledby: "payment-receipts-title" } do %>
+    <%= tag.h2 "Your receipts", id: "payment-receipts-title", class: "payment-heading" %>
+    <% if @receipts.any? %>
+      <%= tag.ul class: "wallet-history" do %>
+        <% @receipts.each do |receipt| %>
+          <%= tag.li id: dom_id(receipt, :listing_for) do %>
+            <%= tag.div do %>
+              <%= tag.strong link_to(receipt.receipt_number, payment_receipt_path(receipt)) %>
+              <%= tag.p receipt.snapshot["line_item_description"], class: "payment-note" %>
+              <%= tag.time l(receipt.issued_at.to_date, format: :long), datetime: receipt.issued_at.iso8601, class: "payment-note" %>
+            <% end %>
+            <%= tag.dl class: "wallet-changes" do %>
+              <%= tag.div tag.dt("Paid") + tag.dd(number_to_currency(receipt.amount)) %>
+              <%= tag.div tag.dt("Receipt") + tag.dd(link_to("Download PDF", payment_receipt_path(receipt, format: :pdf))) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%== @pagy.series_nav if @pagy.pages > 1 %>
+    <% else %>
+      <%= tag.p "No receipts yet. A receipt appears here after Stripe confirms each payment.", class: "wallet-empty payment-note" %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,10 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Stripe payments and credit wallet", type: :request do
+  include ActiveJob::TestHelper
+
   let(:ace) { create(:ace) }
   let(:secret) { "whsec_athleteace_fixture" }
 
   before do
+    ActiveJob::Base.queue_adapter = :test
     @stripe_env = %w[STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET].to_h { |key| [ key, ENV[key] ] }
     ENV["STRIPE_SECRET_KEY"] = "sk_test_athleteace_fixture"
     ENV["STRIPE_WEBHOOK_SECRET"] = secret
@@ -52,10 +55,19 @@ RSpec.describe "Stripe payments and credit wallet", type: :request do
     expect(CreditEntry.count).to eq(0)
     webhook(purchase, currency: "eur")
     expect(response).to have_http_status(:unprocessable_content)
-    2.times { webhook(purchase) }
+    expect {
+      2.times { webhook(purchase) }
+    }.to have_enqueued_mail(PaymentReceiptMailer, :receipt).exactly(:once)
     expect(response).to have_http_status(:ok)
     expect(CreditAccount.for(ace).available_cents).to eq(1234)
     expect(CreditEntry.count).to eq(1)
+    receipt = PaymentReceipt.find_by!(stripe_purchase: purchase)
+    expect(PaymentReceipt.count).to eq(1)
+
+    sign_in ace
+    get stripe_purchase_path(purchase)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(receipt.receipt_number, "View receipt", "Download PDF")
   end
 
   it "rejects forged signatures and mismatched purchasers without granting credit" do

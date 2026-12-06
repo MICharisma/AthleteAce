@@ -1,0 +1,5 @@
+<p>Your shout-out for <strong><%= @shout_out.target_name %></strong> passed review and is now live on Feed.</p>
+<% if @paid %>
+  <p>Your <%= @bid %> bid has been spent.</p>
+<% end %>
+<p><%= link_to "View your shout-out", shout_out_url(@shout_out) %></p>

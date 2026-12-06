@@ -16,6 +16,15 @@
       <% case status %>
       <% when "paid" %>
         <%= tag.p "The full amount has been credited#{' and reserved for your shout-out' if @purchase.shout_out}." %>
+        <% if (receipt = @purchase.payment_receipt) %>
+          <%= tag.p class: "payment-note" do %>
+            Receipt <%= tag.strong receipt.receipt_number %>
+          <% end %>
+          <%= tag.div class: "payment-actions" do %>
+            <%= link_to "View receipt", payment_receipt_path(receipt), class: "tool-button" %>
+            <%= link_to "Download PDF", payment_receipt_path(receipt, format: :pdf), class: "tool-button" %>
+          <% end %>
+        <% end %>
       <% when "pending" %>
         <%= tag.p "Credit appears after Stripe confirms payment. Returning here does not confirm a charge." %>
       <% when "expired" %>

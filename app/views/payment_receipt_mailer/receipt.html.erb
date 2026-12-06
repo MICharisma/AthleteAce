@@ -1,0 +1,14 @@
+<%= tag.h1 "Thanks for your payment" %>
+<%= tag.p do %>
+  We received <%= tag.strong number_to_currency(@receipt.amount) %> and added it to your AthleteAce credit wallet<%= " and reserved it for review on your shout-out to #{@receipt.shout_out.target_name}" if @receipt.shout_out %>.
+<% end %>
+<%= tag.table do %>
+  <%= tag.tr tag.th("Receipt number", align: "left") + tag.td(@receipt.receipt_number) %>
+  <%= tag.tr tag.th("Paid", align: "left") + tag.td("#{number_to_currency(@receipt.amount)} #{@receipt.currency.upcase}") %>
+  <%= tag.tr tag.th("Purchase", align: "left") + tag.td(@receipt.snapshot["line_item_description"]) %>
+  <%= tag.tr tag.th("Stripe payment", align: "left") + tag.td(@receipt.snapshot["stripe_payment_intent_id"]) %>
+<% end %>
+<%= tag.p safe_join([ "Your receipt is attached as a PDF. You can also ", link_to("view it online", payment_receipt_url(@receipt)), " any time." ]) %>
+<%= tag.p(@receipt.shout_out ? link_to("View your shout-out", shout_out_url(@receipt.shout_out)) : link_to("Open your credit wallet", wallet_url)) %>
+<%= tag.p @receipt.snapshot["tax_statement"] %>
+<%= tag.p "Questions? Write to #{@receipt.snapshot['billing_email']}." %>

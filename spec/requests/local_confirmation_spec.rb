@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Local account confirmation", type: :request do
+  include ActiveJob::TestHelper
+
   before do
     host! host
     allow(Rails.env).to receive(:development?).and_return(development)
@@ -20,7 +22,7 @@ RSpec.describe "Local account confirmation", type: :request do
 
   it "confirms registration without mail and signs in at the saved page" do
     get strength_path
-    expect { register }.not_to change(ActionMailer::Base.deliveries, :count)
+    expect { register }.not_to have_enqueued_mail(Devise::Mailer, :confirmation_instructions)
     expect(Ace.find_by!(email: email)).to be_confirmed
     expect(response).to redirect_to(strength_path)
     get strength_path
@@ -58,7 +60,7 @@ RSpec.describe "Local account confirmation", type: :request do
 
   shared_examples "email confirmation required" do
     it "keeps new registrations unconfirmed and sends confirmation mail" do
-      expect { register }.to change(ActionMailer::Base.deliveries, :count).by(1)
+      expect { perform_enqueued_jobs { register } }.to change(ActionMailer::Base.deliveries, :count).by(1)
       expect(Ace.find_by!(email: email)).not_to be_confirmed
       expect(response).to redirect_to(new_ace_session_path)
     end

@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Admin people", type: :request do
+  include ActiveJob::TestHelper
+
   let(:admin) { create(:ace, :admin) }
   let(:ace) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
 
@@ -205,7 +207,7 @@ RSpec.describe "Admin people", type: :request do
     record = AccountAction.sole
     expect(record.attributes.to_json).not_to include('password123')
     expect(ace.reload).to be_suspended
-    expect { AdminPasswordResetJob.perform_now(record.id) }.to change { ActionMailer::Base.deliveries.size }.by(1)
+    expect { perform_enqueued_jobs { AdminPasswordResetJob.perform_now(record.id) } }.to change { ActionMailer::Base.deliveries.size }.by(1)
     expect(ActionMailer::Base.deliveries.last.to).to eq([ ace.email ])
     expect(ace.reload.reset_password_token).to be_present
     expect(ace).to be_suspended

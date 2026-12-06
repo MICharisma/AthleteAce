@@ -2,6 +2,7 @@
 <%= tag.div class: "payment-page" do %>
   <%= browse_header "Credit wallet", eyebrow: "Feed" do %>
     <%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %>
+    <%= link_to "Payment receipts", payment_receipts_path, class: "tool-button" %>
   <% end %>
 
   <%= tag.div class: "wallet-layout" do %>
@@ -40,6 +41,7 @@
           <%= icon "lock", size: 18 %>
           <%= tag.span "Buy credit with Stripe" %>
         <% end %>
+        <%= tag.p class: "payment-note" do %>By paying with Stripe, you agree to the <%= link_to "Payment & refund terms", payment_terms_path, class: "tool-link" %>.<% end %>
         <%= tag.p("Stripe payments are not configured yet.", class: "payment-note") unless StripeCheckout.configured? %>
       <% end %>
     <% end %>

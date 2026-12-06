@@ -279,6 +279,7 @@ RSpec.describe "Route access", type: :request do
       GET /search
       GET /faq
       GET /contact
+      GET /terms/payments
       GET /
     ROUTES
     signed_in: <<~ROUTES,
@@ -366,6 +367,8 @@ RSpec.describe "Route access", type: :request do
       POST /wallet
       POST /stripe_purchases/:id/pay
       GET /stripe_purchases/:id
+      GET /receipts
+      GET /receipts/:id
       POST /shout_outs/:id/pay
       POST /shout_outs/:id/copy_to_draft
       POST /shout_outs/:shout_out_id/reports

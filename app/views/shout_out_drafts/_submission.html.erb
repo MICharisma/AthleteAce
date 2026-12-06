@@ -4,6 +4,7 @@
     <%= tag.p "Higher bids improve your chances of appearing near the top of the Feed, especially when your post goes live. Placement is never guaranteed." %>
     <%= tag.p "Credit bids start at $0.01. Your bid is reserved during review and returned to your wallet if the post is rejected or taken down.", class: "payment-note" %>
     <%= link_to "View credit wallet", wallet_path, class: "tool-button" %>
+    <%= tag.p link_to("Payment & refund terms", payment_terms_path, class: "tool-link"), class: "payment-note" %>
   <% end %>
   <%= form_with url: shout_outs_path, class: "payment-fields" do |form| %>
     <%= form.hidden_field :draft_id, value: @draft.id %>

@@ -1,6 +1,7 @@
 class StripePurchase < ApplicationRecord
   belongs_to :ace
   belongs_to :shout_out, optional: true
+  has_one :payment_receipt, dependent: :restrict_with_error
   validates :amount_cents, numericality: { only_integer: true, greater_than_or_equal_to: 50, less_than_or_equal_to: 99_999_999 }
   validates :request_key, presence: true
 
@@ -24,6 +25,10 @@ class StripePurchase < ApplicationRecord
         account.apply!(source: self, kind: "purchase", available_delta: amount_cents)
       end
       update!(status: "paid", stripe_session_id: session.fetch("id"), stripe_payment_intent_id: session.fetch("payment_intent"))
+      receipt = PaymentReceipt.issue_for!(self)
+      ActiveRecord.after_all_transactions_commit do
+        PaymentReceiptMailer.receipt(receipt).deliver_later if ace.email.present?
+      end
     end
   end
 end

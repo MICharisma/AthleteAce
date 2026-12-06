@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -44,7 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
     t.index ["ace_id"], name: "index_ace_rizz_bindings_on_ace_id_active", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["operation_id"], name: "index_ace_rizz_bindings_on_operation_id", unique: true
     t.index ["rizz_sub"], name: "index_ace_rizz_bindings_on_rizz_sub", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'disconnected'::character varying::text])", name: "ace_rizz_bindings_status"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'disconnected'::character varying]::text[])", name: "ace_rizz_bindings_status"
   end
 
   create_table "aces", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -593,7 +593,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
     t.index ["actor_type", "actor_id", "engageable_type", "engageable_id", "kind"], name: "index_engagements_once_per_actor_record_and_kind", unique: true
     t.index ["actor_type", "actor_id"], name: "index_engagements_on_actor"
     t.index ["engageable_type", "engageable_id", "kind"], name: "index_engagements_on_record_and_kind"
-    t.check_constraint "kind::text = ANY (ARRAY['bookmark'::character varying::text, 'favorite'::character varying::text, 'follow'::character varying::text, 'hide'::character varying::text])", name: "engagements_kind_is_known"
+    t.check_constraint "kind::text = ANY (ARRAY['bookmark'::character varying, 'favorite'::character varying, 'follow'::character varying, 'hide'::character varying]::text[])", name: "engagements_kind_is_known"
   end
 
   create_table "entity_codes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1184,6 +1184,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
     t.index ["owner_type", "owner_id"], name: "index_owner_lists_on_owner"
   end
 
+  create_table "payment_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "receipt_number", null: false
+    t.bigint "sequence_number", null: false
+    t.uuid "ace_id", null: false
+    t.uuid "stripe_purchase_id", null: false
+    t.integer "amount_cents", null: false
+    t.string "currency", default: "usd", null: false
+    t.datetime "issued_at", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ace_id"], name: "index_payment_receipts_on_ace_id"
+    t.index ["receipt_number"], name: "index_payment_receipts_on_receipt_number", unique: true
+    t.index ["sequence_number"], name: "index_payment_receipts_on_sequence_number", unique: true
+    t.index ["stripe_purchase_id"], name: "index_payment_receipts_on_stripe_purchase_id", unique: true
+  end
+
   create_table "player_group_memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "entity_code"
     t.jsonb "source", default: {}, null: false
@@ -1419,7 +1436,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
     t.index ["handoff_jti"], name: "index_rizz_claim_handoffs_on_handoff_jti", unique: true
     t.index ["operation_id"], name: "index_rizz_claim_handoffs_on_operation_id"
     t.index ["verified_ace_id"], name: "index_rizz_claim_handoffs_on_verified_ace_id"
-    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying::text, 'create'::character varying::text])", name: "rizz_claim_handoffs_intent"
+    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying, 'create'::character varying]::text[])", name: "rizz_claim_handoffs_intent"
   end
 
   create_table "rizz_claim_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1867,7 +1884,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
     t.index ["entity_code"], name: "index_tenancies_on_entity_code", unique: true
     t.index ["stadium_id"], name: "index_tenancies_on_stadium_id"
     t.index ["team_id"], name: "index_tenancies_on_team_id"
-    t.check_constraint "role::text = ANY (ARRAY['home'::character varying::text, 'temporary'::character varying::text, 'shared'::character varying::text])", name: "tenancies_have_known_roles"
+    t.check_constraint "role::text = ANY (ARRAY['home'::character varying, 'temporary'::character varying, 'shared'::character varying]::text[])", name: "tenancies_have_known_roles"
     t.check_constraint "start_date IS NULL OR end_date IS NULL OR end_date >= start_date", name: "tenancies_have_ordered_dates"
     t.exclusion_constraint "team_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&", where: "(role)::text = 'home'::text", using: :gist, name: "home_tenancies_do_not_overlap"
   end
@@ -2101,6 +2118,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
   add_foreign_key "organization_affiliations", "organizations"
   add_foreign_key "organization_affiliations", "teams"
   add_foreign_key "owner_lists", "lists"
+  add_foreign_key "payment_receipts", "aces"
+  add_foreign_key "payment_receipts", "stripe_purchases"
   add_foreign_key "player_group_memberships", "player_groups"
   add_foreign_key "player_group_memberships", "players"
   add_foreign_key "players", "cities", column: "birth_city_id"

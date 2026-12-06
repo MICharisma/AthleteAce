@@ -115,4 +115,49 @@ RSpec.describe "Shout-out credit accounting" do
     draft = ace.shout_out_drafts.create!(target: target, message: "Great finish")
     expect { ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: 49, payment_method: "stripe") }.to raise_error(ArgumentError)
   end
+
+  describe "author notifications" do
+    include ActiveJob::TestHelper
+
+    before { ActiveJob::Base.queue_adapter = :test }
+
+    it "enqueues a mailer for approval, rejection, and removal once the review commits" do
+      buy_credit(ace)
+      post = submit_credit(ace: ace, target: target, bid: 100)
+      expect { review_post(post, action: "approve") }.to have_enqueued_mail(ShoutOutMailer, :approved).with(post).once
+      expect { review_post(post, action: "hide") }.to have_enqueued_mail(ShoutOutMailer, :hidden)
+        .with(post, reason: "Not about the target").once
+      rejected = submit_credit(ace: ace, target: target, bid: 100)
+      expect { review_post(rejected, action: "reject") }.to have_enqueued_mail(ShoutOutMailer, :rejected)
+        .with(rejected, reason: "Not about the target").once
+    end
+
+    it "prefers author feedback over the internal reason" do
+      buy_credit(ace)
+      post = submit_credit(ace: ace, target: target, bid: 100)
+      expect {
+        MixingBoard::Review.call(record: post, actor: create(:ace, moderator: true), action: "reject", revision: post.moderation_revision,
+          status: post.moderation_status, internal_reason: "Internal note", author_feedback: "Please add context")
+      }.to have_enqueued_mail(ShoutOutMailer, :rejected).with(post, reason: "Please add context")
+    end
+
+    it "enqueues nothing when review conflicts and rolls back" do
+      post = ace.shout_out_drafts.create!(target: target, message: "Great finish").then do |draft|
+        ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: 75, payment_method: "stripe")
+      end
+      expect { review_post(post, action: "approve") }.to raise_error(MixingBoard::Conflict)
+      expect(enqueued_jobs).to be_empty
+    end
+
+    it "does not enqueue when the surrounding transaction rolls back" do
+      buy_credit(ace)
+      post = submit_credit(ace: ace, target: target, bid: 100)
+      expect {
+        ShoutOut.transaction do
+          review_post(post, action: "approve")
+          raise ActiveRecord::Rollback
+        end
+      }.not_to have_enqueued_mail(ShoutOutMailer, :approved)
+    end
+  end
 end

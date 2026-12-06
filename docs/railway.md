@@ -30,6 +30,13 @@ Set these web-service variables:
 | `RIZZ_ENDPOINT` | The Rizz staging HTTPS origin |
 | `RIZZ_SCOPE` | `athleteace.staging` |
 | `RIZZ_API_TOKEN` | The separate AthleteAce client credential provisioned in Rizz |
+| `POSTSHIBA_API_KEY` | Environment-specific PostShiba send key; omit in staging to save mail to files |
+| `POSTSHIBA_CLUSTER_ID` | Optional PostShiba transactional cluster ID |
+| `MAIL_FROM` | Verified sender, such as `AthleteAce <accounts@mail.athleteace.win>` |
+| `APP_HOST` | Public host used in email links; staging defaults to `begin.athleteace.win` |
+| `MAILER_TEST_RECIPIENT` | Required when enabling PostShiba in staging; all recipients are redirected here |
+| `STRIPE_SECRET_KEY` | Environment-specific Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the environment's Stripe webhook endpoint |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
 | `CACHE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cache` |
 | `QUEUE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_queue` |
@@ -60,7 +67,7 @@ Store `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Doppler `athleteace/stg`,
 copy them to the Railway staging service, and register its HTTPS
 `/aces/auth/google_oauth2/callback` redirect URL with Google. Google sign-in remains
 disabled until both variables are present. Email confirmation also needs the
-[production mail settings](play-learning.md).
+[mail settings](email.md). See also [shout-out payments](shout-out-payments.md) for Stripe setup.
 
 The private Rizz client gem is pinned to its reviewed commit in the Gemfile. Keep
 `SKIP_SEEDS=1` until Rizz is healthy, the AthleteAce credential works, and the Rizz

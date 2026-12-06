@@ -1,0 +1,47 @@
+<% content_for :title, "Receipt #{@receipt.receipt_number}" %>
+<% snapshot = @receipt.snapshot %>
+<%= tag.div class: "payment-page" do %>
+  <%= browse_header "Payment receipt", eyebrow: "Feed" do %>
+    <%= link_to "All receipts", payment_receipts_path, class: "tool-button" %>
+    <%= link_to "Download PDF", payment_receipt_path(@receipt, format: :pdf), class: "game-button" %>
+  <% end %>
+
+  <%= tag.section class: "payment-panel payment-receipt", data: { status: "paid" }, aria: { labelledby: "payment-receipt-title" } do %>
+    <%= tag.div class: "payment-receipt-summary" do %>
+      <%= tag.span icon("check", size: 26), class: "payment-status-icon" %>
+      <%= tag.h2 @receipt.receipt_number, id: "payment-receipt-title", class: "payment-heading" %>
+      <%= tag.p number_to_currency(@receipt.amount), class: "payment-amount" %>
+      <%= tag.p "Paid #{@receipt.issued_at.utc.strftime('%B %-d, %Y at %H:%M UTC')}", class: "payment-note" %>
+    <% end %>
+
+    <%= tag.div class: "payment-receipt-details" do %>
+      <%= tag.p snapshot["line_item_description"] %>
+      <%= tag.dl class: "shout-out-bid-totals" do %>
+        <%= tag.div tag.dt("Subtotal") + tag.dd(number_to_currency(@receipt.amount)) %>
+        <%= tag.div tag.dt("Tax") + tag.dd(number_to_currency(0)) %>
+        <%= tag.div tag.dt("Total paid (#{@receipt.currency.upcase})") + tag.dd(number_to_currency(@receipt.amount)) %>
+      <% end %>
+      <%= tag.dl class: "shout-out-bid-totals" do %>
+        <%= tag.div tag.dt("Billed to") + tag.dd(snapshot["buyer_username"]) %>
+        <%= tag.div tag.dt("Email") + tag.dd(snapshot["buyer_email"]) %>
+        <%= tag.div tag.dt("Stripe payment") + tag.dd(snapshot["stripe_payment_intent_id"]) %>
+      <% end %>
+      <%= tag.p snapshot["tax_statement"], class: "payment-note" %>
+      <%= tag.p class: "payment-note" do %>
+        <%= snapshot["legal_entity_name"] %> · <%= snapshot["business_address"] %> · <%= mail_to snapshot["billing_email"] %>
+      <% end %>
+      <%= tag.p class: "payment-note" do %>
+        Purchased under the <%= link_to "payment terms", payment_terms_path %>, version <%= snapshot["terms_version"] %>.
+      <% end %>
+
+      <%= tag.div class: "payment-actions" do %>
+        <% if @receipt.shout_out %>
+          <%= link_to "Your shout-out", shout_out_path(@receipt.shout_out), class: "game-button" %>
+        <% else %>
+          <%= link_to "Credit wallet", wallet_path, class: "game-button" %>
+        <% end %>
+        <%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

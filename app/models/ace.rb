@@ -39,6 +39,7 @@ class Ace < ApplicationRecord
 
   has_one :credit_account, dependent: :restrict_with_error
   has_many :stripe_purchases, dependent: :restrict_with_error
+  has_many :payment_receipts, dependent: :restrict_with_error
   has_many :shout_outs, foreign_key: :created_by_id, dependent: :restrict_with_error
   has_many :shout_out_drafts, foreign_key: :author_id, dependent: :destroy
   has_many :shout_out_boosts, foreign_key: :booster_id, dependent: :restrict_with_error
@@ -99,6 +100,10 @@ class Ace < ApplicationRecord
       ace.password_digest_supplied = true
       ace.skip_confirmation!
     end
+  end
+
+  def send_devise_notification(notification, *args)
+    devise_mailer.send(notification, self, *args).deliver_later
   end
 
   def play_time_zone

@@ -118,6 +118,7 @@ gem "nokogiri", "~> 1.19"
 gem "ransack", "~> 5.0"
 
 gem "stripe"
+gem "prawn", "~> 2.5"
 gem "csv"
 if ENV["RIZZ_CLIENT_PATH"]
   gem "rizz-client", path: ENV.fetch("RIZZ_CLIENT_PATH")

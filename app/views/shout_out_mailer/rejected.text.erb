@@ -1,0 +1,14 @@
+Your shout-out for <%= @shout_out.target_name %> was declined during review and will not appear on Feed.
+<% if @reason %>
+
+Reviewer note: <%= @reason %>
+<% end %>
+<% if @paid %>
+
+Your full <%= @bid %> bid was returned to your AthleteAce credit wallet.
+<% end %>
+
+View your shout-out: <%= shout_out_url(@shout_out) %>
+<% if @paid %>
+Credit wallet: <%= wallet_url %>
+<% end %>

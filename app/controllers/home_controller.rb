@@ -7,4 +7,5 @@ class HomeController < ApplicationController
 
   def faq = render :faq
   def contact = render :contact
+  def payment_terms = render :payment_terms
 end

@@ -1,0 +1,43 @@
+<% content_for :title, "Payment, credit & refund terms" %>
+<% content_for :description, "How AthleteAce credit, bids, and returns work." %>
+
+<%= tag.div class: "ace-public-page" do %>
+  <%= tag.header class: "play-panel" do %>
+    <%= tag.h1 "Payment, credit & refund terms", class: "page-title" %>
+    <%= tag.p "Version #{BillingConfig.terms_version}. These terms explain how AthleteAce credit and shout-out bids work, in US dollars." %>
+  <% end %>
+
+  <%= tag.section class: "play-panel", aria: { labelledby: "terms-credit-heading" } do %>
+    <%= tag.h2 "Buying credit", id: "terms-credit-heading" %>
+    <%= tag.p "Credit purchases and bids are in USD. Stripe charges your card at least $0.50 and at most $999,999.99 per purchase. A credit bid can be as small as $0.01." %>
+    <%= tag.p "Every $1.00 you pay becomes $1.00 of wallet credit. AthleteAce absorbs card processing fees, so they never reduce your balance." %>
+    <%= tag.p "Credit is denominated in USD, cannot be withdrawn, and cannot be transferred to another account. Once your card is charged we do not automatically refund it to the card; the amount stays in your credit wallet to spend on shout-outs and boosts." %>
+  <% end %>
+
+  <%= tag.section class: "play-panel", aria: { labelledby: "terms-bids-heading" } do %>
+    <%= tag.h2 "Bids, review, and returns", id: "terms-bids-heading" %>
+    <%= tag.p "Your bid is reserved while your shout-out is under review. If review approves it, the bid is spent and the post goes live." %>
+    <%= tag.p "If your shout-out is declined in review, or removed or hidden afterward, 100% of the bid is returned to your AthleteAce credit wallet. Boosts on a removed post are returned the same way." %>
+  <% end %>
+
+  <%= tag.section class: "play-panel", aria: { labelledby: "terms-placement-heading" } do %>
+    <%= tag.h2 "Placement and timing", id: "terms-placement-heading" %>
+    <%= tag.p "Higher bids improve the weighted probability that a shout-out appears higher on the Feed. Placement is never guaranteed, and review has no fixed turnaround time." %>
+  <% end %>
+
+  <%= tag.section class: "play-panel", aria: { labelledby: "terms-billing-heading" } do %>
+    <%= tag.h2 "Billing details", id: "terms-billing-heading" %>
+    <%= tag.dl do %>
+      <%= tag.div(tag.dt("Seller") + tag.dd(BillingConfig.legal_entity_name)) %>
+      <%= tag.div(tag.dt("Business address") + tag.dd(BillingConfig.business_address)) %>
+      <%= tag.div(tag.dt("Billing contact") + tag.dd(mail_to(BillingConfig.billing_email, class: "tool-link"))) %>
+      <%= tag.div(tag.dt("Tax") + tag.dd(BillingConfig.tax_statement)) %>
+    <% end %>
+  <% end %>
+
+  <%= tag.footer class: "ace-public-links" do %>
+    <%= link_to "Credit wallet", wallet_path, class: "tool-button" %>
+    <%= link_to t("public_pages.contact.link"), contact_path, class: "tool-link" %>
+    <%= link_to t("public_pages.faq.heading"), faq_path, class: "tool-link" %>
+  <% end %>
+<% end %>
