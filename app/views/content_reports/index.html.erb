@@ -1,0 +1,44 @@
+<% content_for :title, "Content reports" %>
+<div class="moderation-page">
+  <header class="browse-header">
+    <div>
+      <p class="eyebrow">Moderate</p>
+      <h1 class="page-title">Content reports</h1>
+      <p class="round-intro"><%= pluralize(@entries.size, "reported item") %></p>
+    </div>
+  </header>
+  <% if @entries.any? %>
+    <div class="moderation-list">
+      <% @entries.each do |entry| %>
+        <% display = admin_display_for(entry.subject) %>
+        <% revision = entry.subject.respond_to?(:moderation_revision) ? entry.subject.moderation_revision : 1 %>
+        <article class="moderation-row">
+          <div>
+            <div class="moderation-header-meta">
+              <span class="moderation-type-badge"><%= display[:type_label] %></span>
+              <span class="eyebrow"><%= pluralize(entry.open_count, "open report") %> · <%= entry.reasons.join(", ") %></span>
+            </div>
+            <h2><%= display[:title] %></h2>
+            <% if display[:fields].any? %>
+              <dl class="moderation-fields">
+                <% display[:fields].each do |key, value| %><dt><%= key %></dt><dd><%= value %></dd><% end %>
+              </dl>
+            <% end %>
+          </div>
+          <div class="page-actions">
+            <%= button_to "Keep live", moderate_content_report_path(subject_type: entry.subject_type, id: entry.subject_id),
+              method: :patch,
+              class: "tool-button",
+              params: { report_action: "keep", revision: revision, last_report_id: entry.latest_report_id, internal_reason: "Reviewed and kept live" } %>
+            <%= button_to "Hide", moderate_content_report_path(subject_type: entry.subject_type, id: entry.subject_id),
+              method: :patch,
+              class: "game-button",
+              params: { report_action: "hide", revision: revision, last_report_id: entry.latest_report_id, internal_reason: "Hidden after report review" } %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="round-panel"><h2>No open content reports.</h2></div>
+  <% end %>
+</div>

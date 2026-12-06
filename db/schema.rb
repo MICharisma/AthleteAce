@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -911,6 +911,67 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
     t.index ["team_id"], name: "index_memberships_on_team_id"
   end
 
+  create_table "moderation_annotations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.uuid "source_decision_id", null: false
+    t.string "kind", null: false
+    t.string "epistemic_grade"
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.text "summary", null: false
+    t.string "attribution", null: false
+    t.string "promotion_gate", default: "eligible_with_annotation", null: false
+    t.datetime "superseded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "idx_moderation_annotations_active_subject", where: "(superseded_at IS NULL)"
+  end
+
+  create_table "moderation_appeals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.uuid "target_decision_id", null: false
+    t.string "appellant_type", null: false
+    t.uuid "appellant_id", null: false
+    t.text "appellant_note"
+    t.string "status", default: "open", null: false
+    t.uuid "resolution_decision_id"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "one_open_appeal_per_subject", unique: true, where: "((status)::text = 'open'::text)"
+  end
+
+  create_table "moderation_authorizations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "actor_type", null: false
+    t.uuid "actor_id", null: false
+    t.string "actor_kind", default: "human", null: false
+    t.string "status", default: "pending", null: false
+    t.string "capabilities", default: [], null: false, array: true
+    t.jsonb "scope", default: {}, null: false
+    t.string "nominated_by_type"
+    t.uuid "nominated_by_id"
+    t.datetime "nominated_at"
+    t.text "nomination_reason"
+    t.string "decided_by_type"
+    t.uuid "decided_by_id"
+    t.datetime "decided_at"
+    t.text "decision_reason"
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.string "revoked_by_type"
+    t.uuid "revoked_by_id"
+    t.datetime "revoked_at"
+    t.text "revocation_reason"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_type", "actor_id", "status"], name: "idx_moderation_authorizations_actor_status"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_active_per_actor", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_pending_per_actor", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["status", "created_at"], name: "idx_moderation_authorizations_status_created"
+  end
+
   create_table "moderation_decisions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "subject_type", null: false
     t.string "action", null: false
@@ -922,7 +983,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
     t.datetime "created_at", null: false
     t.uuid "actor_id"
     t.uuid "subject_id", null: false
+    t.string "actor_type"
+    t.string "actor_kind", default: "human", null: false
+    t.jsonb "actor_metadata", default: {}, null: false
+    t.string "decision_mode", default: "human", null: false
+    t.jsonb "roll_metadata", default: {}, null: false
+    t.string "disposition", default: "clean_approve", null: false
+    t.string "severity", default: "none", null: false
+    t.string "policy_version"
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.text "internal_reason"
+    t.text "author_feedback"
+    t.jsonb "public_context"
+    t.uuid "supersedes_decision_id"
+    t.string "request_key"
     t.index ["actor_id"], name: "index_moderation_decisions_on_actor_id"
+    t.index ["actor_type", "actor_id", "request_key"], name: "idx_moderation_decisions_request_key", unique: true, where: "(request_key IS NOT NULL)"
     t.index ["created_at", "id"], name: "index_moderation_decisions_on_created_at_and_id"
     t.index ["subject_type", "subject_id"], name: "index_moderation_decisions_on_subject"
   end
@@ -945,6 +1021,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
     t.uuid "resolved_by_id"
     t.uuid "subject_ace_id"
     t.uuid "subject_id", null: false
+    t.string "subject_owner_type"
+    t.uuid "subject_owner_id"
+    t.string "subject_label"
+    t.string "requested_by_type"
+    t.string "resolved_by_type"
+    t.uuid "resolution_decision_id"
     t.index ["requested_by_id", "request_key"], name: "unique_escalation_request", unique: true
     t.index ["requested_by_id"], name: "index_moderation_escalations_on_requested_by_id"
     t.index ["resolved_at", "created_at", "id"], name: "idx_on_resolved_at_created_at_id_b4f1098179"
@@ -952,6 +1034,67 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
     t.index ["subject_ace_id"], name: "index_moderation_escalations_on_subject_ace_id"
     t.index ["subject_type", "subject_id"], name: "index_moderation_escalations_on_subject"
     t.index ["subject_type", "subject_id"], name: "one_open_escalation_per_subject", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.string "reporter_type"
+    t.uuid "reporter_id"
+    t.string "reason", null: false
+    t.text "note"
+    t.string "resolution"
+    t.uuid "resolution_decision_id"
+    t.string "resolved_by_type"
+    t.uuid "resolved_by_id"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["resolved_at", "subject_type", "subject_id"], name: "idx_moderation_reports_resolved_subject"
+    t.index ["subject_type", "subject_id", "reporter_type", "reporter_id"], name: "idx_moderation_reports_open_reporter", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_screenings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.integer "revision", null: false
+    t.string "text_digest", null: false
+    t.string "mode", null: false
+    t.string "provider", null: false
+    t.string "model", null: false
+    t.string "policy_version", null: false
+    t.string "verdict", null: false
+    t.float "risk_score"
+    t.string "top_hazard"
+    t.jsonb "hazards", default: {}, null: false
+    t.jsonb "roll_metadata", default: {}, null: false
+    t.boolean "override_locked", default: false, null: false
+    t.integer "latency_ms"
+    t.datetime "created_at", null: false
+    t.index ["subject_type", "subject_id", "revision", "created_at"], name: "idx_moderation_screenings_subject_rev"
+    t.index ["text_digest", "policy_version"], name: "idx_moderation_screenings_digest_policy"
+  end
+
+  create_table "moderation_signals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "actor_type", null: false
+    t.uuid "actor_id", null: false
+    t.string "actor_kind", default: "human", null: false
+    t.string "role", null: false
+    t.string "signal_kind", null: false
+    t.string "severity", default: "none", null: false
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_category", null: false
+    t.uuid "decision_id"
+    t.uuid "reversal_of_signal_id"
+    t.string "idempotency_key", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "transported_at"
+    t.datetime "created_at", null: false
+    t.index ["actor_type", "actor_id", "role", "occurred_at"], name: "idx_moderation_signals_actor_role_time"
+    t.index ["idempotency_key"], name: "idx_moderation_signals_idempotency", unique: true
+    t.index ["transported_at"], name: "idx_moderation_signals_untransported", where: "(transported_at IS NULL)"
   end
 
   create_table "moderator_notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1940,10 +2083,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203900) do
   add_foreign_key "memberships", "divisions"
   add_foreign_key "memberships", "leagues"
   add_foreign_key "memberships", "teams"
+  add_foreign_key "moderation_annotations", "moderation_decisions", column: "source_decision_id", on_delete: :restrict
+  add_foreign_key "moderation_appeals", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_appeals", "moderation_decisions", column: "target_decision_id", on_delete: :restrict
   add_foreign_key "moderation_decisions", "aces", column: "actor_id", on_delete: :nullify
+  add_foreign_key "moderation_decisions", "moderation_decisions", column: "supersedes_decision_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "aces", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "aces", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "aces", column: "subject_ace_id", on_delete: :nullify
+  add_foreign_key "moderation_escalations", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_reports", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_signals", "moderation_decisions", column: "decision_id", on_delete: :nullify
+  add_foreign_key "moderation_signals", "moderation_signals", column: "reversal_of_signal_id", on_delete: :nullify
   add_foreign_key "moderator_notes", "aces", column: "moderator_id", on_delete: :nullify
   add_foreign_key "moderator_notes", "aces", on_delete: :cascade
   add_foreign_key "mutes", "aces", column: "ended_by_id", on_delete: :nullify

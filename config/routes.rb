@@ -82,6 +82,9 @@ Rails.application.routes.draw do
   get "moderate/log", to: "moderation#log", as: :moderation_log
   resources :escalations, path: "moderate/escalations", only: [ :index, :show, :create, :update ]
   resources :reports, path: "moderate/reports", only: [ :index, :show, :update ]
+  post "reports", to: "content_reports#create", as: :content_reports
+  get "moderate/content-reports", to: "content_reports#index", as: :moderate_content_reports
+  patch "moderate/content-reports/:subject_type/:id", to: "content_reports#update", as: :moderate_content_report
   get "moderate/:type/:id", to: "moderation#show", as: :moderation_item
   patch "moderate/:type/:id", to: "moderation#update"
   post "moderate/:type/:id/compare", to: "moderation#compare", as: :compare_moderation_item

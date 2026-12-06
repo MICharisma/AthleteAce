@@ -14,6 +14,7 @@ class Rating < ApplicationRecord
   before_destroy { RatingRevision.record! reload, operation: "remove" }
   
   # Validations
+  validates :notes, length: { maximum: 2000 }, allow_nil: true
   validates :value, presence: true, 
                    numericality: { 
                      only_integer: true, 
@@ -53,6 +54,21 @@ class Rating < ApplicationRecord
   # Percentage value (0-100) for display purposes
   def percentage_value
     (normalized_value * 100).round
+  end
+
+  def admin_display
+    rated_label = rated.try(:name) || rated_type
+    {
+      type_label: "Rating",
+      title: "#{spectrum&.name || 'Spectrum'} rating on #{rated_label}",
+      subtitle: nil,
+      fields: {
+        "Rated" => "#{rated_type}: #{rated.try(:name) || rated_id}",
+        "Spectrum" => spectrum&.name,
+        "Value" => value,
+        "Notes" => notes
+      }.compact_blank
+    }
   end
 
   private

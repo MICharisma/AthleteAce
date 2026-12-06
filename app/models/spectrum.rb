@@ -29,4 +29,17 @@ class Spectrum < ApplicationRecord
       end
     end
   end
+
+  def admin_display
+    {
+      type_label: "Spectrum",
+      title: name,
+      subtitle: "#{low_label} ↔ #{high_label}",
+      fields: {
+        "Spectrum name" => name,
+        "Description" => description,
+        "Scale" => "#{low_label} ↔ #{high_label}"
+      }.compact_blank
+    }
+  end
 end

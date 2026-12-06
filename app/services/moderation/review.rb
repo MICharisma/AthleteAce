@@ -34,19 +34,118 @@ module Moderation
         record.settle_review!(action) if record.is_a?(ShoutOut)
         previous = record.moderation_status
         record.update!(moderation_status: destination)
-        record.moderation_decisions.create!(actor: actor, action: action == "reopen" ? "reopened" : destination,
-          from_status: previous, to_status: destination, revision: revision, reason: reason, snapshot: record.moderation_snapshot)
+        decision_action = action == "reopen" ? "reopened" : destination
+        decision = record.moderation_decisions.create!(
+          actor: actor,
+          actor_type: "Ace",
+          actor_kind: "human",
+          decision_mode: "human",
+          action: decision_action,
+          from_status: previous,
+          to_status: destination,
+          revision: revision,
+          disposition: disposition_for(action),
+          severity: severity_for(action),
+          reason: reason,
+          internal_reason: reason,
+          snapshot: record.moderation_snapshot
+        )
         if record.is_a?(ShoutOut) && action == "approve"
           Ahoy::Event.track "shout_out_published", user: record.created_by, **record.funding_event_properties
         end
+        resolved_reports = []
         if record.is_a?(ShoutOut) && action == "hide"
-          record.shout_out_reports.open.update_all(resolution: "hidden", decision_reason: reason, resolved_by_id: actor.id,
-            resolved_at: Time.current, updated_at: Time.current)
+          resolved_reports = record.shout_out_reports.open.to_a
+          if resolved_reports.any?
+            now = Time.current
+            record.shout_out_reports.open.update_all(resolution: "hidden", decision_reason: reason, resolved_by_id: actor.id,
+              resolved_at: now, updated_at: now)
+            resolved_reports.each { |report| report.resolution = "hidden" }
+          end
         end
+        emit_mixing_board_signals!(decision: decision, subject: record, open_reports: resolved_reports)
       end
       record
     rescue ShoutOuts::ReviewConflict => error
       raise Conflict, error.message
     end
+
+    def self.disposition_for(action)
+      case action
+      when "approve" then "clean_approve"
+      when "reject" then "reject_policy"
+      when "hide" then "hide_policy"
+      when "reopen" then "reopen_for_review"
+      else "clean_approve"
+      end
+    end
+
+    def self.severity_for(action)
+      %w[reject hide].include?(action) ? "medium" : "none"
+    end
+
+    def self.emit_mixing_board_signals!(decision:, subject:, open_reports: [])
+      category = MixingBoard.configuration.subject_for(subject.class)&.category || "other"
+      now = decision.created_at || Time.current
+      owner = subject.created_by
+      author_signal = {
+        "approved" => "author_approved_clean",
+        "rejected" => "author_rejected_policy",
+        "hidden" => "author_hidden_policy"
+      }[decision.to_status]
+
+      if owner && author_signal
+        MixingBoard::Signal.create!(
+          actor: owner,
+          actor_kind: "human",
+          role: "author",
+          signal_kind: author_signal,
+          severity: decision.severity,
+          subject: subject,
+          subject_category: category,
+          decision_id: decision.id,
+          idempotency_key: "#{decision.id}:author:Ace:#{owner.id}",
+          occurred_at: now,
+          created_at: now
+        )
+      end
+
+      if decision.actor
+        MixingBoard::Signal.create!(
+          actor: decision.actor,
+          actor_kind: "human",
+          role: "reviewer",
+          signal_kind: "reviewer_decision_recorded",
+          severity: decision.severity,
+          subject: subject,
+          subject_category: category,
+          decision_id: decision.id,
+          idempotency_key: "#{decision.id}:reviewer:Ace:#{decision.actor.id}",
+          occurred_at: now,
+          created_at: now
+        )
+      end
+
+      open_reports.each do |report|
+        next unless report.reporter
+
+        signal_kind = report.resolution == "hidden" ? "reporter_upheld" : "reporter_good_faith_kept"
+        MixingBoard::Signal.create!(
+          actor: report.reporter,
+          actor_kind: "human",
+          role: "reporter",
+          signal_kind: signal_kind,
+          severity: decision.severity,
+          subject: subject,
+          subject_category: category,
+          decision_id: decision.id,
+          idempotency_key: "#{decision.id}:reporter:#{report.id}",
+          occurred_at: now,
+          created_at: now
+        )
+      end
+    end
+
+    private_class_method :disposition_for, :severity_for, :emit_mixing_board_signals!
   end
 end

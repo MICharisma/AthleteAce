@@ -15,6 +15,43 @@ module ModerationHelper
   end
 
   def moderation_item_name(record)
-    record.is_a?(Highlight) ? "#{record.achievement.name} in #{record.quest.name}" : record.name
+    admin_display_for(record)[:title]
+  end
+
+  def admin_display_for(record)
+    return record.admin_display if record.respond_to?(:admin_display)
+
+    case record
+    when TierLists::List
+      {
+        type_label: "Playbook",
+        title: record.name,
+        subtitle: nil,
+        fields: {
+          "Playbook" => record.name,
+          "Description" => record.description,
+          "Visibility" => record.privacy
+        }.compact_blank
+      }
+    when TierLists::ListedItem
+      {
+        type_label: "Playbook Item",
+        title: record.designation.presence || "Item",
+        subtitle: record.list&.name,
+        fields: {
+          "Playbook" => record.list&.name,
+          "Label" => record.designation,
+          "Note" => record.expression,
+          "Embed URL" => record.embed_url
+        }.compact_blank
+      }
+    else
+      {
+        type_label: record.class.name.titleize,
+        title: record.try(:name) || record.try(:public_name) || "#{record.class.name} ##{record.id}",
+        subtitle: nil,
+        fields: record.respond_to?(:moderation_snapshot) ? record.moderation_snapshot.except("id", "type").compact_blank.transform_keys(&:humanize) : {}
+      }
+    end
   end
 end

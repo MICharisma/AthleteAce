@@ -88,4 +88,18 @@ class Achievement < ApplicationRecord
   def remove_from_quest(quest)
     highlights.where(quest: quest).destroy_all
   end
+
+  def admin_display
+    {
+      type_label: "Achievement",
+      title: name,
+      subtitle: roster_level.presence,
+      fields: {
+        "Achievement name" => name,
+        "Description" => description,
+        "Target" => target ? "#{target_type}: #{target.try(:name) || target_id}" : target_type,
+        "Roster level" => roster_level
+      }.compact_blank
+    }
+  end
 end

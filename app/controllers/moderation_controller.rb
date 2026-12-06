@@ -7,6 +7,15 @@ class ModerationController < ApplicationController
 
   def index
     @items = @queue.items
+    item_types = @items.map { |item| item.class.name }.uniq
+    @escalated_keys = if @items.any?
+      ModerationEscalation.open
+        .where(subject_type: item_types, subject_id: @items.map(&:id))
+        .pluck(:subject_type, :subject_id)
+        .to_set
+    else
+      Set.new
+    end
   end
 
   def show
@@ -19,9 +28,41 @@ class ModerationController < ApplicationController
   end
 
   def update
+    _, next_item = @queue.neighbors(@item) if params[:return_to] == "next"
     Moderation::Review.call(record: @item, actor: current_ace, action: params.require(:decision),
       revision: params.require(:revision).to_i, status: params.require(:status), reason: params[:reason])
-    redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), status: :see_other, notice: "Decision recorded."
+    set_queue
+    respond_to do |format|
+      if params[:return_to] == "queue"
+        format.turbo_stream do
+          streams = [
+            turbo_stream.remove(helpers.dom_id(@item, :moderation_row)),
+            turbo_stream.update("moderation-queue-summary", "#{helpers.pluralize(@queue.total, 'submission')} · #{@queue.status}")
+          ]
+          if @queue.total.zero?
+            streams << turbo_stream.update(
+              "moderation-queue-list",
+              '<div class="round-panel"><h2>Nothing waiting here.</h2><p class="round-intro">Submissions with this status appear here when they need your attention.</p></div>'.html_safe
+            )
+          end
+          render turbo_stream: streams
+        end
+      end
+      format.html do
+        if params[:return_to] == "next"
+          target = next_item || @queue.items.first
+          if target
+            redirect_to moderation_item_path(type: target.class.name, id: target.id, **queue_context), status: :see_other, notice: "Approved. Showing next submission."
+          else
+            redirect_to moderation_path(**queue_context), status: :see_other, notice: "Approved. Queue is clear."
+          end
+        elsif params[:return_to] == "queue"
+          redirect_to moderation_path(**queue_context), status: :see_other, notice: "Decision recorded."
+        else
+          redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), status: :see_other, notice: "Decision recorded."
+        end
+      end
+    end
   rescue Moderation::Review::Forbidden => error
     render plain: error.message, status: :forbidden
   rescue Moderation::Review::Conflict => error

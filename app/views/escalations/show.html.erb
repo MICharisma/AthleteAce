@@ -1,10 +1,21 @@
 <% content_for :title, "Escalation: #{@escalation.subject_name}" %>
 <div class="moderation-page">
   <%= link_to "Back to escalations", escalations_path(status: @escalation.resolved_at? ? "resolved" : "open"), class: "tool-link" %>
-  <header class="browse-header"><div><p class="eyebrow"><%= @escalation.subject_type %> · <%= @escalation.resolved_at? ? "Resolved" : "Open" %></p><h1 class="page-title"><%= @escalation.subject_name %></h1></div></header>
+  <header class="browse-header">
+    <div>
+      <div class="moderation-header-meta">
+        <span class="moderation-type-badge"><%= @subject ? admin_display_for(@subject)[:type_label] : @escalation.subject_type.titleize %></span>
+        <span class="eyebrow"><%= @escalation.resolved_at? ? "Resolved" : "Open" %></span>
+      </div>
+      <h1 class="page-title"><%= @escalation.subject_name %></h1>
+    </div>
+  </header>
   <section class="round-panel"><h2 class="profile-section-title">Captured case</h2><p><%= @escalation.reason %></p><p class="round-caption"><%= @escalation.requested_by ? ace_identity(@escalation.requested_by) : "Deleted reviewer" %> · <%= l @escalation.created_at, format: :long %></p>
     <p class="round-caption"><%= @escalation.captured_status %><%= " · revision #{@escalation.revision}" if @escalation.revision %></p>
-    <dl class="moderation-fields"><% @escalation.snapshot.each do |key, value| %><dt><%= key.humanize %></dt><dd><%= value %></dd><% end %></dl>
+    <dl class="moderation-fields">
+      <% fields = @subject ? admin_display_for(@subject)[:fields] : @escalation.snapshot.transform_keys(&:humanize) %>
+      <% fields.each do |key, value| %><dt><%= key %></dt><dd><%= value %></dd><% end %>
+    </dl>
     <% if @subject %><div class="page-actions"><%= link_to "Inspect current case", @subject.is_a?(Ace) ? ace_profile_path(@subject) : moderation_item_path(type: @subject.class.name, id: @subject.id), class: "tool-button" %></div><% else %><p>The original subject no longer exists. Its captured context remains available.</p><% end %>
   </section>
   <% if @escalation.resolved_at? %>

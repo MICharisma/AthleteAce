@@ -15,7 +15,7 @@ module ShellHelper
       [ [ "Latest", "star", feed_path ], [ "Leaders", "tournament", shout_out_leaderboard_path ], [ "Players", "shirt-sport", players_path(side: "feed") ],
         [ "Teams", "shield", teams_path(side: "feed") ], [ "Playbooks", "list-numbers", tier_lists_path ] ]
     when "mod"
-      [ [ "Queue", "shield-check", moderation_path ], [ "Reports", "flag", reports_path ], [ "Escalations", "shield", escalations_path ], [ "Decision log", "history", moderation_log_path ] ]
+      [ [ "Queue", "shield-check", moderation_path ], [ "Reports", "flag", reports_path ], [ "Content reports", "flag", moderate_content_reports_path ], [ "Escalations", "shield", escalations_path ], [ "Decision log", "history", moderation_log_path ] ]
     when "admin"
       [ [ "Overview", "home", admin_path ], [ "People", "id-badge-2", admin_people_path ], [ "Revenue", "list-numbers", shout_out_revenue_path ], [ "Sports data", "layout-grid", admin_catalog_records_path ],
         [ "Content catalog", "script", admin_content_catalog_path ], [ "Figure claims", "file-certificate", admin_figure_claims_path ] ]
@@ -28,6 +28,7 @@ module ShellHelper
     case current_side
     when "mod"
       return "Escalations" if controller_name == "escalations"
+      return "Content reports" if controller_name == "content_reports"
       controller_name == "reports" ? "Reports" : (action_name == "log" ? "Decision log" : "Queue")
     when "admin"
       return "Content catalog" if %w[content_catalog quests achievements spectrums highlights].include?(controller_name)

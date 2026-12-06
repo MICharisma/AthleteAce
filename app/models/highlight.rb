@@ -20,6 +20,20 @@ class Highlight < ApplicationRecord
   scope :optional, -> { where(required: false) }
   scope :ordered, -> { order(position: :asc) }
 
+  def admin_display
+    {
+      type_label: "Highlight",
+      title: "#{achievement&.name} in #{quest&.name}",
+      subtitle: nil,
+      fields: {
+        "Quest" => quest&.name,
+        "Achievement" => achievement&.name,
+        "Position" => position,
+        "Required" => (required ? "Yes" : "No")
+      }.compact_blank
+    }
+  end
+
   private
 
   def visible_submission_parents

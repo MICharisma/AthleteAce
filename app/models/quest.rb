@@ -90,4 +90,16 @@ class Quest < ApplicationRecord
     end
     teams.uniq
   end
+
+  def admin_display
+    {
+      type_label: "Quest",
+      title: name,
+      subtitle: nil,
+      fields: {
+        "Quest name" => name,
+        "Description" => description
+      }.compact_blank
+    }
+  end
 end

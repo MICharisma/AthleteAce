@@ -1,7 +1,7 @@
 <% content_for :title, "Moderation queue" %>
 <div class="moderation-page" data-controller="moderation" data-action="keydown@window->moderation#keydown">
-  <header class="browse-header"><div><p class="eyebrow">Moderate</p><h1 class="page-title">Review queue</h1><p class="round-intro"><%= pluralize(@queue.total, "submission") %> · <%= @queue.status %></p></div></header>
-  <div class="page-actions"><%= link_to "Reports inbox", reports_path, class: "tool-button" %><%= link_to "Escalations", escalations_path, class: "tool-button" %></div>
+  <header class="browse-header"><div><p class="eyebrow">Moderate</p><h1 class="page-title">Review queue</h1><p id="moderation-queue-summary" class="round-intro"><%= pluralize(@queue.total, "submission") %> · <%= @queue.status %></p></div></header>
+  <div class="page-actions"><%= link_to "Reports inbox", reports_path, class: "tool-button" %><%= link_to "Content reports", moderate_content_reports_path, class: "tool-button" %><%= link_to "Escalations", escalations_path, class: "tool-button" %></div>
   <nav class="moderation-tabs" aria-label="Submission status">
     <% Moderation::Queue::STATUSES.each do |status| %>
       <%= link_to status.titleize, moderation_path(queue_status: status, item_type: @queue.type), class: "tool-button", aria: { current: @queue.status == status ? "page" : nil } %>
@@ -15,11 +15,34 @@
   </nav>
   <p class="round-caption">Oldest first. Your own submissions are excluded.</p>
   <%= render "shortcuts", review: false %>
-  <div class="moderation-list">
+  <div id="moderation-queue-list" class="moderation-list">
     <% @items.each do |item| %>
-      <article class="moderation-row">
-        <div><p class="eyebrow"><%= item.class.name %> · <%= item.moderation_status %></p><h2><%= link_to moderation_item_name(item), moderation_item_path(type: item.class.name, id: item.id, **queue_context) %></h2><p class="round-caption"><%= item.created_by ? ace_identity(item.created_by) : "Catalog" %> · submitted <%= time_ago_in_words(item.created_at) %> ago</p></div>
-        <%= link_to "Review", moderation_item_path(type: item.class.name, id: item.id, **queue_context), class: "tool-button", data: { moderation_target: "item" }, aria: { label: "Review #{moderation_item_name(item)}" } %>
+      <% display = admin_display_for(item) %>
+      <% escalated = @escalated_keys&.include?([ item.class.name, item.id ]) %>
+      <article id="<%= dom_id(item, :moderation_row) %>" class="moderation-row">
+        <div>
+          <div class="moderation-header-meta">
+            <span class="moderation-type-badge"><%= display[:type_label] %></span>
+            <span class="eyebrow"><%= item.moderation_status %></span>
+          </div>
+          <h2><%= link_to display[:title], moderation_item_path(type: item.class.name, id: item.id, **queue_context), class: "moderation-card-link", data: { moderation_target: "item" } %></h2>
+          <% if item.is_a?(ShoutOut) %>
+            <div class="moderation-shout-out-preview">
+              <%= render "shout_outs/card", post: item %>
+            </div>
+          <% end %>
+          <p class="round-caption"><%= item.created_by ? ace_identity(item.created_by) : "Catalog" %> · submitted <%= time_ago_in_words(item.created_at) %> ago</p>
+        </div>
+        <% if escalated %>
+          <span class="eyebrow">Escalated</span>
+        <% elsif item.moderation_status == "pending" %>
+          <%= button_to "Approve", moderation_item_path(type: item.class.name, id: item.id, **queue_context),
+            method: :patch,
+            class: "game-button moderation-quick-approve",
+            form: { data: { turbo_stream: true } },
+            params: { decision: "approve", revision: item.moderation_revision, status: item.moderation_status, return_to: "queue" },
+            aria: { label: "Approve #{display[:title]}" } %>
+        <% end %>
       </article>
     <% end %>
     <% if @items.empty? %><div class="round-panel"><h2>Nothing waiting here.</h2><p class="round-intro">Submissions with this status appear here when they need your attention.</p></div><% end %>
