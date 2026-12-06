@@ -9,6 +9,12 @@ RSpec.describe Ace, type: :model do
     expect(ace.initials).to eq("TM")
   end
 
+  it "drops direction overrides from display names so they can't reverse the text beside them" do
+    ace = create(:ace, display_name: "OFFICIAL‮_LEAGUE ⁧INSIDER⁩ ADMIN‪‬")
+    expect(ace.display_name).to eq("OFFICIAL_LEAGUE INSIDER ADMIN")
+    expect(build(:ace, display_name: "تحليل الأداء").display_name).to eq("تحليل الأداء")
+  end
+
   it "requires a handle and display name for new accounts" do
     ace = build(:ace, username: nil, display_name: nil)
     expect(ace).not_to be_valid
