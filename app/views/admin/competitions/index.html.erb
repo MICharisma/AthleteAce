@@ -11,7 +11,7 @@
     <div class="page-actions"><%= form.submit "Filter competitions", class: "tool-button" %><%= link_to "Clear", admin_competitions_path, class: "tool-link" %></div>
   <% end %>
   <p class="round-caption"><%= pluralize @pagy.count, "matching competition" %> · Newest dated competitions first. Counts describe recorded data.</p>
-  <div class="people-table"><table><thead><tr><th>Competition</th><th>Kind</th><th>Dates</th><th>Assigned season</th><th>Entrants</th><th>Games</th><th>Title awards</th></tr></thead><tbody>
+  <div class="data-table"><table><thead><tr><th>Competition</th><th>Kind</th><th>Dates</th><th>Assigned season</th><th>Entrants</th><th>Games</th><th>Title awards</th></tr></thead><tbody>
     <% @competitions.each do |competition| %>
       <tr><td><%= link_to contest_display_name(competition), admin_competition_path(competition) %><p class="round-caption"><%= competition.entity_code.presence || "No entity code" %></p></td>
         <td><%= competition.kind&.humanize.presence || "Unspecified" %></td><td><%= competition.begin_date&.iso8601 || "Unknown start" %> · <%= competition.end_date&.iso8601 || "Unknown end" %></td>

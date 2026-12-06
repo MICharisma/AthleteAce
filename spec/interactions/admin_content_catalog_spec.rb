@@ -28,7 +28,7 @@ RSpec.describe "Admin content catalog workflow" do
       select "June Morris · @june_morris", from: "Creator"
       click_button "Filter content"
       expect(page).to have_content("1 matching record")
-      expect(page).to have_css(".content-catalog-table tbody tr", count: 1)
+      expect(page).to have_css(".data-table tbody tr", count: 1)
       expect(page).to have_content(quest.name)
     end
 
@@ -64,7 +64,7 @@ RSpec.describe "Admin content catalog workflow" do
     spectrum = create :spectrum, name: "Composure", description: "Calm decisions when the game is close.", low_label: "Rushed", high_label: "Composed", moderation_status: "hidden"
     sign_in admin
     visit admin_content_catalog_path
-    expect(page).to have_css(".content-catalog-table tbody tr", count: 3)
+    expect(page).to have_css(".data-table tbody tr", count: 3)
     expect(page).to have_css('a.shell-tab[aria-current="page"]', text: "Content catalog")
     expect(page).to have_link("Edit", href: edit_spectrum_path(spectrum, side: "admin"))
     fill_in "Search content", with: "No matching roster"

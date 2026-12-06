@@ -215,9 +215,9 @@ RSpec.describe "Admin people", type: :request do
     sign_in admin
     26.times { |index| create(:ace, display_name: "Roster Fan #{index}", created_at: Time.zone.local(2026, 1, 1)) }
     get admin_people_path(joined_from: '2026-01-01', joined_to: '2026-01-01')
-    expect(Nokogiri::HTML(response.body).css('.people-table tbody tr').length).to eq(25)
+    expect(Nokogiri::HTML(response.body).css('.data-table tbody tr').length).to eq(25)
     get admin_people_path(joined_from: '2026-01-01', joined_to: '2026-01-01', page: 2)
-    expect(Nokogiri::HTML(response.body).css('.people-table tbody tr').length).to eq(1)
+    expect(Nokogiri::HTML(response.body).css('.data-table tbody tr').length).to eq(1)
     buy_credit(ace)
     post_record = submit_credit(ace: ace, target: create(:team), bid: 175)
     review_post(post_record, action: 'approve')

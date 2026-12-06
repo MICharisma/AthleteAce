@@ -10,7 +10,7 @@
     <div class="page-actions"><%= form.submit "Filter people", class: "tool-button" %><%= link_to "Clear", admin_people_path, class: "tool-link" %></div>
   <% end %>
   <p class="round-caption"><%= pluralize @pagy.count, "matching ace" %> · Newest joined first · Spent is credit captured minus credit refunds.</p>
-  <div class="people-table"><table><thead><tr><th>Ace</th><th>Role</th><th>Joined</th><th>Last signed in</th><th>Spent</th><th>Status</th></tr></thead><tbody>
+  <div class="data-table"><table><thead><tr><th>Ace</th><th>Role</th><th>Joined</th><th>Last signed in</th><th>Spent</th><th>Status</th></tr></thead><tbody>
     <% @aces.each do |ace| %><tr><td><%= link_to ace.public_name, admin_person_path(ace) %><p class="round-caption"><%= ace.handle %> · <%= ace.email %></p></td><td><%= ace.role.titleize %></td><td><%= l ace.created_at.to_date, format: :long %></td><td><%= ace.current_sign_in_at ? time_ago_in_words(ace.current_sign_in_at) + " ago" : "Never recorded" %></td><td><%= number_to_currency ace.spent_cents.to_i / 100.to_d %></td><td><%= ace.suspended? ? "Suspended" : @muted_ids.include?(ace.id) ? "Muted" : @warned_ids.include?(ace.id) ? "Warned" : "Active" %></td></tr><% end %>
   </tbody></table></div>
   <% if @aces.empty? %><section class="round-panel"><h2>No matching aces.</h2><p>Try another name or change the filters.</p></section><% end %>

@@ -30,7 +30,7 @@
   .oversight-daily-values summary { @apply cursor-pointer text-sm font-semibold; }
   .oversight-daily-values ul { @apply grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3; }
   .oversight-daily-values li { @apply flex items-center justify-between gap-3 text-sm border-b border-line; }
-  .moderation-oversight .people-table table { min-width: 560px; }
-  .moderation-oversight .people-table th, .moderation-oversight .people-table td { @apply p-2; }
+  .moderation-oversight .data-table table { min-width: 560px; }
+  .moderation-oversight .data-table th, .moderation-oversight .data-table td { @apply p-2; }
   .moderation-oversight > .round-panel > p { @apply mt-3 text-sm text-ink-2; }
 }

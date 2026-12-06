@@ -48,7 +48,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
     expect(document.text).to include("1 of 1 decision pairs matched.")
     expect(document.css(".oversight-chart li").size).to eq(3)
     expect(document.css(".oversight-chart li")[1]["title"]).to eq("2026-10-21: 0 events")
-    expect(document.css('.people-table tbody th').map(&:text)).to eq([ "Quests" ])
+    expect(document.css('.data-table tbody th').map(&:text)).to eq([ "Quests" ])
     link = document.at_css('a[aria-label="Quests approved: 1 events"]')
     get link["href"]
     expect(response).to have_http_status(:ok)

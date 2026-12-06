@@ -9,7 +9,7 @@ RSpec.describe "Admin content catalog", type: :request do
   end
 
   def rows
-    document.css(".content-catalog-table tbody tr")
+    document.css(".data-table tbody tr")
   end
 
   it "requires an admin and keeps the directory private" do

@@ -14,7 +14,7 @@
     <div class="page-actions"><%= form.submit "Filter games", class: "tool-button" %><%= link_to "Clear", admin_games_path, class: "tool-link" %></div>
   <% end %>
   <p class="round-caption"><%= pluralize @pagy.count, "matching game" %> · Newest dated games first. No recorded appearances does not establish that nobody played.</p>
-  <div class="people-table"><table><thead><tr><th>Game</th><th>Date</th><th>Teams and seasons</th><th>Competitions</th><th>Recorded appearances</th></tr></thead><tbody>
+  <div class="data-table"><table><thead><tr><th>Game</th><th>Date</th><th>Teams and seasons</th><th>Competitions</th><th>Recorded appearances</th></tr></thead><tbody>
     <% @games.each do |game| %>
       <tr><td><%= link_to contest_display_name(game), admin_game_path(game) %><p class="round-caption"><%= game.entity_code.presence || "No entity code" %></p></td><td><%= game.begin_date&.iso8601 || "Unknown" %></td>
         <td><% game.contestants.sort_by(&:id).each do |entry| %><p><%= entry.campaign.name %> · <%= entry.campaign.season.name %></p><% end %><% if game.contestants.empty? %>No recorded participants<% end %></td>

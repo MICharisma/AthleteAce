@@ -1,0 +1,41 @@
+@layer components {
+  .data-table { overflow-x: auto; min-width: 0; }
+  .data-table table { width: 100%; min-width: 720px; border-collapse: collapse; }
+  .data-table th, .data-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--color-line); }
+  .data-table td:first-child { min-width: 210px; overflow-wrap: anywhere; }
+
+  .data-table--responsive td { @apply align-top; }
+  .data-table--responsive td > div { @apply min-w-0; overflow-wrap: anywhere; }
+  .data-table--responsive .page-actions { @apply gap-2; }
+  @media (max-width: 760px) {
+    .data-table--responsive { overflow: visible; }
+    .data-table--responsive table { min-width: 0; }
+    .data-table--responsive thead { @apply sr-only; }
+    .data-table--responsive tbody { @apply grid gap-4; }
+    .data-table--responsive tr { @apply block rounded-card border border-line bg-surface p-3; }
+    .data-table--responsive td, .data-table--responsive td:first-child { @apply grid min-w-0 gap-3 border-0 p-2; grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .data-table--responsive td::before { content: attr(data-label); @apply text-xs text-ink-3 pt-1; }
+  }
+
+  .status-badge { @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold bg-surface-2 text-ink-2; }
+  .status-badge[data-status="approved"] { @apply bg-ok-tint text-ok-ink; }
+  .status-badge[data-status="pending"] { @apply bg-warn-tint text-warn-ink; }
+  .status-badge[data-status="rejected"] { @apply bg-bad-tint text-bad-ink; }
+
+  .selection-bar { @apply flex flex-wrap items-center gap-3 my-4 p-3 rounded-tool border border-line bg-surface; }
+  .selection-bar-toggle { @apply inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-ink cursor-pointer; }
+  .selection-bar-toggle input { @apply w-4 h-4; accent-color: var(--color-accent-text); }
+  .selection-bar-count { @apply text-sm text-ink-2; }
+  .selection-bar-actions { @apply flex flex-wrap items-center gap-2 ml-auto; }
+  .selection-bar .tool-button:disabled, .selection-bar .game-button:disabled { @apply opacity-45 cursor-not-allowed; }
+
+  .inline-edit-panel { @apply my-4 rounded-tool border border-line bg-surface-2 p-4; }
+  .inline-edit-panel > summary { @apply cursor-pointer font-semibold text-sm text-ink min-h-11 flex items-center; }
+  .inline-edit-panel > summary:focus-visible { @apply outline-2 outline-offset-2 outline-accent-text rounded-sm; }
+  .inline-edit-body { @apply grid gap-4 mt-4 pt-4 border-t border-line; }
+  .field-group { @apply grid gap-1.5 min-w-0; }
+  .field-group label { @apply block text-sm font-semibold text-ink-2; }
+  .field-group-checkbox { @apply flex items-center gap-2 min-h-11 text-sm font-semibold text-ink cursor-pointer; }
+  .field-group-checkbox input { @apply w-4 h-4; accent-color: var(--color-accent-text); }
+  .field-hint { @apply text-xs text-ink-3; }
+}

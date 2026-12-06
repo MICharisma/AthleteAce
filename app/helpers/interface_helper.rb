@@ -1,4 +1,30 @@
 module InterfaceHelper
+  STATUS_ICONS = { "pending" => "history", "approved" => "check", "rejected" => "x", "hidden" => "lock" }.freeze
+
+  def status_badge(status)
+    value = status.to_s
+    tag.span class: "status-badge", data: { status: value } do
+      icon(STATUS_ICONS.fetch(value, "history"), size: 14) + value.titleize
+    end
+  end
+
+  def selection_bar(label: "Select page", &block)
+    tag.div class: "selection-bar" do
+      toggle = tag.label class: "selection-bar-toggle" do
+        tag.input(type: "checkbox", data: { bulk_selection_target: "all", action: "bulk-selection#toggleAll" }) + " #{label}"
+      end
+      count = tag.span "0 selected", class: "selection-bar-count", data: { bulk_selection_target: "count" }, aria: { live: "polite" }
+      actions = block ? tag.div(capture(&block), class: "selection-bar-actions") : "".html_safe
+      toggle + count + actions
+    end
+  end
+
+  def inline_edit_panel(summary, open: false, &block)
+    tag.details class: "inline-edit-panel", open: (open || nil) do
+      tag.summary(summary) + tag.div(capture(&block), class: "inline-edit-body")
+    end
+  end
+
   def browse_header(title, eyebrow: "Browse", avatar: nil, &block)
     tag.header class: "browse-header" do
       heading = tag.div do

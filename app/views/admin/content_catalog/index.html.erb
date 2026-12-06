@@ -26,7 +26,7 @@
   <% if @records.empty? %>
     <section class="round-panel"><h2 class="profile-section-title">No matching content</h2><p>Try another name or change the filters.</p></section>
   <% else %>
-    <div class="people-table content-catalog-table">
+    <div class="data-table data-table--responsive">
       <table>
         <thead><tr><th scope="col">Content</th><th scope="col">Status</th><th scope="col">Creator</th><th scope="col">Updated</th><th scope="col">Actions</th></tr></thead>
         <tbody>
@@ -39,7 +39,7 @@
                 <% if record.is_a?(Spectrum) %><p class="round-caption"><%= record.low_label %> to <%= record.high_label %></p><% elsif record.is_a?(Achievement) %><%= entity_link record.target %><% end %>
               </div></td>
               <td data-label="Status"><div>
-                <span class="content-catalog-status" data-status="<%= record.moderation_status %>"><%= icon({ "pending" => "history", "approved" => "check", "rejected" => "x", "hidden" => "lock" }.fetch(record.moderation_status), size: 14) %><%= record.moderation_status.titleize %></span>
+                <%= status_badge record.moderation_status %>
                 <p class="round-caption">Revision <%= record.moderation_revision %></p>
                 <% if (escalation = @escalations[[record.class.name, record.id]]) %><%= link_to "Open escalation", escalation_path(escalation), class: "tool-link" %><% end %>
               </div></td>
