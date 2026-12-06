@@ -59,6 +59,30 @@ RSpec.describe PostshibaConfig do
     end
   end
 
+  context "in staging" do
+    let(:environment) { ActiveSupport::EnvironmentInquirer.new("staging") }
+
+    it "saves mail to files with the staging host without a key" do
+      configure
+      expect(mailer.delivery_method).to eq(:file)
+      expect(mailer.file_settings[:location]).to eq(Rails.root.join("tmp/mails").to_s)
+      expect(mailer.default_url_options[:host]).to eq("begin.athleteace.win")
+    end
+
+    it "requires a recipient before enabling PostShiba" do
+      variables["POSTSHIBA_API_KEY"] = "key"
+      expect { configure }.to raise_error(/Set MAILER_TEST_RECIPIENT/)
+    end
+
+    it "registers the interceptor and honors APP_HOST with a recipient" do
+      variables.merge!("POSTSHIBA_API_KEY" => "key", "MAILER_TEST_RECIPIENT" => "safe@example.com", "APP_HOST" => "stage.example.com")
+      configure
+      expect(mailer.delivery_method).to eq(:postshiba)
+      expect(mailer.default_url_options[:host]).to eq("stage.example.com")
+      expect(mailer.interceptor).to eq(described_class::NonProductionMailInterceptor)
+    end
+  end
+
   context "in development" do
     let(:environment) { ActiveSupport::EnvironmentInquirer.new("development") }
 

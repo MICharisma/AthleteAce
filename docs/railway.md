@@ -1,8 +1,9 @@
 # Deploy AthleteAce on Railway
 
 Use the AthleteAce Railway project's `staging` environment for the first deployment.
-Run Rails with `RAILS_ENV=production` in that environment. The application has no
-separate Rails staging environment.
+Run Rails with `RAILS_ENV=staging` (backed by `config/environments/staging.rb`). If
+a service still runs with `RAILS_ENV=production`, `RAILWAY_ENVIRONMENT_NAME=staging`
+is also honored as a safety guard for non-production mail and search-indexing protections.
 
 ## Configure the services
 
@@ -19,7 +20,7 @@ Set these web-service variables:
 
 | Variable | Value |
 |---|---|
-| `RAILS_ENV` | `production` |
+| `RAILS_ENV` | `staging` |
 | `RAILWAY_RUN_UID` | `0` |
 | `PORT` | `3000` |
 | `HTTP_PORT` | `80` |

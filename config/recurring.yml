@@ -1,4 +1,4 @@
-production:
+production: &production
   rizz_names_poll:
     class: RizzNamesPollJob
     schedule: every 5 minutes
@@ -8,6 +8,9 @@ production:
   rizz_onboarding_digests:
     command: "RizzClaimHandoff.purge_spent_drafts!"
     schedule: every 5 minutes
+
+staging:
+  <<: *production
 
 # production:
 #   periodic_cleanup:
