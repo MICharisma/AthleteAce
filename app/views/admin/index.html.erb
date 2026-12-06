@@ -64,6 +64,39 @@
   <p class="round-caption">Internal review benchmarks only (24h funded shout-outs, 48h proposals); not public SLAs.</p>
   <%= link_to "Full oversight report", admin_moderation_oversight_path, class: "tool-button" %>
 </section>
+<% backup = @overview.backup_health %>
+<% backup_labels = { healthy: "Healthy", stale: "Stale", failed: "Failed", not_recorded: "Not recorded", not_configured: "Not configured" } %>
+<section class="round-panel admin-backup-health" aria-labelledby="admin-backup-title">
+  <h2 id="admin-backup-title" class="profile-section-title">Database backups</h2>
+  <div class="admin-health-grid">
+    <div class="admin-health-metric">
+      <p class="eyebrow">Backup status</p>
+      <strong data-overview="backup-status"><%= backup_labels.fetch(backup[:state]) %></strong>
+      <p class="round-caption">
+        <% if backup[:state] == :failed && backup[:latest_run]&.error_message.present? %>
+          <%= truncate(backup[:latest_run].error_message, length: 120) %>
+        <% elsif !backup[:configured] %>
+          Set BACKUP_BUCKET credentials to enable nightly backups.
+        <% else %>
+          Daily at 04:15 UTC · stale after <%= backup[:stale_after_hours] %>h
+        <% end %>
+      </p>
+    </div>
+    <div class="admin-health-metric">
+      <p class="eyebrow">Last verified backup</p>
+      <% last_backup = backup[:latest_success] %>
+      <strong data-overview="last-backup"><%= last_backup ? "#{last_backup.finished_at.utc.strftime("%b %-d, %Y · %H:%M")} UTC" : "None recorded" %></strong>
+      <p class="round-caption">
+        <% if last_backup %>
+          <%= last_backup.byte_size ? number_to_human_size(last_backup.byte_size) : "Size unknown" %><% if last_backup.retained_count %> · <%= last_backup.retained_count %> retained<% end %>
+        <% else %>
+          No completed backup run recorded yet.
+        <% end %>
+      </p>
+    </div>
+  </div>
+  <p class="round-caption">Retention: <%= backup[:retention][:daily] %> daily · <%= backup[:retention][:weekly] %> weekly · <%= backup[:retention][:monthly] %> monthly · Restores are CLI-only.</p>
+</section>
 <section class="round-panel" aria-labelledby="admin-escalation-title">
   <h2 id="admin-escalation-title" class="profile-section-title">Open escalations</h2>
   <p class="round-caption">Oldest first, showing up to five cases you can view. Your own submissions and account cases are excluded. Some cases need a different admin to resolve.</p>

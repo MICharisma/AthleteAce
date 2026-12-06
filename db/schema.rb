@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -290,6 +290,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000003) do
     t.index ["topic_id"], name: "index_attributed_statements_on_topic_id"
     t.check_constraint "attribution_kind::text = ANY (ARRAY['direct_quote'::character varying::text, 'attributed_paraphrase'::character varying::text, 'self_stated_value'::character varying::text, 'observer_characterization'::character varying::text])", name: "attributed_statements_attribution_kind"
     t.check_constraint "moderation_status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text, 'hidden'::character varying::text])", name: "attributed_statements_moderation_status"
+  end
+
+  create_table "backup_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "status", default: "running", null: false
+    t.string "trigger", default: "scheduled", null: false
+    t.string "database_name", null: false
+    t.string "bucket"
+    t.string "object_key"
+    t.bigint "byte_size"
+    t.string "checksum_sha256"
+    t.integer "pruned_count", default: 0, null: false
+    t.integer "retained_count"
+    t.datetime "started_at", null: false
+    t.datetime "finished_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["started_at"], name: "index_backup_runs_on_started_at"
+    t.index ["status", "started_at"], name: "index_backup_runs_on_status_and_started_at"
   end
 
   create_table "businesses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

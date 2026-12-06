@@ -2,9 +2,10 @@ module Admin
   class Overview
     attr_reader :as_of, :today, :cash_daily, :new_aces_today, :new_aces_yesterday,
       :new_aces_last_7_days, :new_aces_prior_7_days, :review_counts, :reviewers,
-      :escalation_count, :escalations, :overturn_rate, :oversight_filters, :pending_targets
+      :escalation_count, :escalations, :overturn_rate, :oversight_filters, :pending_targets,
+      :backup_health
 
-    def initialize(admin:, now: Time.current)
+    def initialize(admin:, now: Time.current, backup_config: DatabaseBackup::Config.new)
       @as_of = now.utc
       @today = @as_of.to_date
       today_start = Time.utc(today.year, today.month, today.day)
@@ -39,6 +40,7 @@ module Admin
           overdue: scope.where(created_at: ..(@as_of - target)).count
         }
       end
+      @backup_health = build_backup_health(backup_config)
     end
 
     def cash_today
@@ -59,6 +61,33 @@ module Admin
 
     def pending_queue_total
       pending_targets.sum { |row| row[:pending] }
+    end
+
+    private
+
+    def build_backup_health(config)
+      latest_run = BackupRun.recent.first
+      latest_success = BackupRun.succeeded.where.not(finished_at: nil).recent.first
+      state = backup_health_state(config, latest_run, latest_success)
+
+      {
+        configured: config.configured?,
+        state: state,
+        latest_run: latest_run,
+        latest_success: latest_success,
+        stale_after_hours: config.stale_after_hours,
+        retention: config.retention
+      }
+    end
+
+    def backup_health_state(config, latest_run, latest_success)
+      return :failed if latest_run&.failed?
+      if latest_success.present?
+        age = @as_of - latest_success.finished_at.utc
+        return age <= config.stale_after_hours.hours ? :healthy : :stale
+      end
+
+      config.configured? ? :not_recorded : :not_configured
     end
   end
 end

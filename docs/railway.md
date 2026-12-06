@@ -39,6 +39,11 @@ Set these web-service variables:
 | `MAILER_TEST_RECIPIENT` | Injected from Doppler `athleteace/stg`; required when enabling PostShiba in staging |
 | `STRIPE_SECRET_KEY` | Injected from Doppler `athleteace/stg` |
 | `STRIPE_WEBHOOK_SECRET` | Injected from Doppler `athleteace/stg` |
+| `BACKUP_BUCKET` | Injected from Doppler `athleteace/stg`; dedicated Railway backup bucket (`athleteace-backups`) |
+| `BACKUP_ENDPOINT` | Injected from Doppler `athleteace/stg` (`https://t3.storageapi.dev`) |
+| `BACKUP_REGION` | Injected from Doppler `athleteace/stg` (`auto`) |
+| `BACKUP_ACCESS_KEY_ID` | Injected from Doppler `athleteace/stg` |
+| `BACKUP_SECRET_ACCESS_KEY` | Injected from Doppler `athleteace/stg` |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (stays on Railway) |
 | `CACHE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_cache` (stays on Railway) |
 | `QUEUE_DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/athleteace_staging_queue` (stays on Railway) |
@@ -69,7 +74,8 @@ Store `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Doppler `athleteace/stg`,
 copy them to the Railway staging service, and register its HTTPS
 `/aces/auth/google_oauth2/callback` redirect URL with Google. Google sign-in remains
 disabled until both variables are present. Email confirmation also needs the
-[mail settings](email.md). See also [shout-out payments](shout-out-payments.md) for Stripe setup.
+[mail settings](email.md). See also [shout-out payments](shout-out-payments.md) for Stripe setup
+and [database backups](backups.md) for nightly bucket dumps and GFS retention.
 
 The private Rizz client gem is pinned to its reviewed commit in the Gemfile. Keep
 `SKIP_SEEDS=1` until Rizz is healthy, the AthleteAce credential works, and the Rizz

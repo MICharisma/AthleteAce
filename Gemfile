@@ -121,6 +121,7 @@ gem "ransack", "~> 5.0"
 gem "stripe"
 gem "prawn", "~> 2.5"
 gem "csv"
+gem "aws-sdk-s3", require: false
 if ENV["RIZZ_CLIENT_PATH"]
   gem "rizz-client", path: ENV.fetch("RIZZ_CLIENT_PATH")
 else

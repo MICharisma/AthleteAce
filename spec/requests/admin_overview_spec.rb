@@ -21,6 +21,8 @@ RSpec.describe "Admin overview", type: :request do
     expect(document.at_css('[data-overview="reviews"]').text).to eq("0")
     expect(document.at_css('[data-overview="overturn-rate"]').text).to eq("Not recorded")
     expect(document.at_css('[data-overview="overdue"]').text).to eq("0")
+    expect(document.at_css('[data-overview="backup-status"]').text).to eq("Not configured")
+    expect(document.at_css('[data-overview="last-backup"]').text).to eq("None recorded")
     expect(document.css("[data-cash-date]").length).to eq(14)
     expect(response.body).to include("No recorded review events today.", "No open escalations you can view.", "UTC")
     expect(response.body).not_to include("Last seed", "Median decision", "target 60m")
@@ -132,6 +134,55 @@ RSpec.describe "Admin overview", type: :request do
       expect(document.at_css('[data-overview="overdue"]').text).to eq("2")
       expect(document.at_css('[data-target-type="ShoutOut"]').text).to include("24h target", "2 waiting · 1 past target")
       expect(document.at_css('[data-target-type="Quest"]').text).to include("48h target", "1 waiting · 1 past target")
+    end
+  end
+
+  it "surfaces healthy, stale, and failed database backup runs on the overview" do
+    admin = create(:ace, :admin)
+    sign_in admin
+    now = Time.utc(2026, 12, 6, 12, 0, 0)
+
+    BackupRun.create!(
+      status: "succeeded",
+      trigger: "scheduled",
+      database_name: "athlete_ace_staging",
+      bucket: "athleteace-backups",
+      object_key: "pg/staging/athlete_ace_staging_20261206_041500Z.dump",
+      byte_size: 4_194_304,
+      retained_count: 5,
+      started_at: now - 8.hours,
+      finished_at: now - 7.hours
+    )
+
+    travel_to(now) do
+      get admin_path
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('[data-overview="backup-status"]').text).to eq("Healthy")
+      expect(document.at_css('[data-overview="last-backup"]').text).to eq("Dec 6, 2026 · 05:00 UTC")
+      expect(document.css(".admin-backup-health").text).to include("4 MB", "5 retained", "Restores are CLI-only")
+    end
+
+    travel_to(now + 40.hours) do
+      get admin_path
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('[data-overview="backup-status"]').text).to eq("Stale")
+    end
+
+    BackupRun.create!(
+      status: "failed",
+      trigger: "scheduled",
+      database_name: "athlete_ace_staging",
+      bucket: "athleteace-backups",
+      started_at: now + 41.hours,
+      finished_at: now + 41.hours + 5.seconds,
+      error_message: "S3 timeout"
+    )
+
+    travel_to(now + 42.hours) do
+      get admin_path
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('[data-overview="backup-status"]').text).to eq("Failed")
+      expect(document.css(".admin-backup-health").text).to include("S3 timeout")
     end
   end
 end

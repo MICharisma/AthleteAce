@@ -19,18 +19,16 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Install base packages
+# Install base packages, PostgreSQL 18 client (matching Railway Postgres 18), and Doppler CLI
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
-
-# Install Doppler CLI for runtime secret injection (active when DOPPLER_TOKEN is set)
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y apt-transport-https ca-certificates gnupg && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips apt-transport-https ca-certificates gnupg && \
+    . /etc/os-release && \
+    curl -sLf --retry 3 --tlsv1.2 --proto "=https" 'https://www.postgresql.org/media/keys/ACCC4CF8.asc' | gpg --batch --dearmor -o /usr/share/keyrings/postgresql-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/postgresql-archive-keyring.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
     curl -sLf --retry 3 --tlsv1.2 --proto "=https" 'https://packages.doppler.com/public/cli/gpg.DE2A7741A397C129.key' | gpg --batch --dearmor -o /usr/share/keyrings/doppler-archive-keyring.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/doppler-archive-keyring.gpg] https://packages.doppler.com/public/cli/deb/debian any-version main" > /etc/apt/sources.list.d/doppler-cli.list && \
     apt-get update -qq && \
-    apt-get install --no-install-recommends -y doppler && \
+    apt-get install --no-install-recommends -y postgresql-client-18 doppler && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set production environment

@@ -12,7 +12,8 @@ RSpec.describe UgcResetService do
     analytics: %w[Ahoy::Event Ahoy::Visit ShoutOutView],
     posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ModerationDecision ModerationEscalation ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
     play: %w[GameRound GoalAchievement],
-    catalog_outside_the_reset: %w[CatalogEdit EntityCode Nickname TeamNaming Tenancy Shot ShotUploadToken Capture]
+    catalog_outside_the_reset: %w[CatalogEdit EntityCode Nickname TeamNaming Tenancy Shot ShotUploadToken Capture],
+    operations: %w[BackupRun]
   }.freeze
 
   # Kept records that can name a catalog row by id. After a reset they point
