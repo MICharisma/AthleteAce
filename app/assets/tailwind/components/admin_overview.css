@@ -13,7 +13,7 @@
 @layer components {
   .moderation-oversight { @apply w-full; }
   .moderation-oversight .page-title { overflow-wrap: anywhere; }
-  .oversight-metrics { @apply grid grid-cols-3 gap-3 mb-5 lg:gap-4; }
+  .oversight-metrics { @apply grid grid-cols-2 gap-3 mb-5 lg:grid-cols-4 lg:gap-4; }
   .oversight-metrics .round-panel { @apply mb-0 min-w-0; }
   .oversight-metrics strong { @apply block font-display text-4xl my-2; overflow-wrap: anywhere; }
   .oversight-metrics [data-oversight="wait"] { @apply text-2xl lg:text-4xl; }

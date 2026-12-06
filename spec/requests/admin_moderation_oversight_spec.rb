@@ -34,7 +34,8 @@ RSpec.describe "Admin moderation oversight", type: :request do
     expect(document.css('.shell-sidebar a[aria-current="page"]').text).to include("Overview")
     expect(document.at_css('[data-oversight="total"]').text).to eq("0")
     expect(document.at_css('[data-oversight="wait"]').text).to eq("Not recorded")
-    expect(response.body).to include("No recorded review events", "overturn rate is unavailable")
+    expect(document.at_css('[data-oversight="overturn-rate"]').text).to eq("Not recorded")
+    expect(response.body).to include("No recorded review events", "0 of 0 decisions overturned.")
   end
 
   it "shows measured coverage, zero-day values and exact filtered drilldowns with matching CSV exports" do
@@ -59,6 +60,38 @@ RSpec.describe "Admin moderation oversight", type: :request do
     export = document.at_css('a[href*=".csv"]')
     get export["href"]
     expect(CSV.parse(response.body, headers: true).map { |row| row["id"] }).to eq([ approved.id ])
+  end
+
+  it "reports linked formal overturn rates, drilldowns, and CSV linkage" do
+    reviewer = create :ace, moderator: true
+    other_quest = create :quest, name: "Fast break concepts"
+    rejected = MixingBoard::Decision.create!(subject: quest, actor: reviewer, actor_kind: "human", decision_mode: "human",
+      action: "reject", disposition: "reject_quality", severity: "medium", from_status: "pending", to_status: "rejected",
+      revision: 1, created_at: Time.utc(2026, 10, 20, 10), snapshot: { "name" => quest.name })
+    MixingBoard::Decision.create!(subject: other_quest, actor: reviewer, actor_kind: "human", decision_mode: "human",
+      action: "approve", disposition: "clean_approve", severity: "none", from_status: "pending", to_status: "approved",
+      revision: 1, created_at: Time.utc(2026, 10, 20, 11), snapshot: { "name" => other_quest.name })
+    overturn = MixingBoard::Decision.create!(subject: quest, actor: admin, actor_kind: "human", decision_mode: "human",
+      action: "overturn", disposition: "overturn_human", severity: "none", from_status: "rejected", to_status: "approved",
+      revision: 1, created_at: Time.utc(2026, 10, 21, 9), internal_reason: "Policy exception",
+      supersedes_decision: rejected, snapshot: { "name" => quest.name })
+
+    sign_in admin
+    get admin_moderation_oversight_path, params: { from: "2026-10-20", through: "2026-10-22", item_type: "Quest" }
+    expect(response).to have_http_status(:ok)
+    expect(document.at_css('[data-oversight="overturn-rate"]').text).to eq("50.0%")
+    expect(document.text).to include("1 of 2 decisions overturned.", "1 overturn recorded in range.")
+
+    link = document.at_css('a[aria-label="Quests overturn: 1 events"]')
+    get link["href"]
+    expect(response).to have_http_status(:ok)
+    expect(document.css(".moderation-list .moderation-row").text).to include("Policy exception", "Overturns reject decision")
+
+    export = document.at_css('a[href*=".csv"]')
+    get export["href"]
+    rows = CSV.parse(response.body, headers: true)
+    expect(rows.map { |row| row["id"] }).to eq([ overturn.id ])
+    expect(rows.first["supersedes_decision_id"]).to eq(rejected.id)
   end
 
   it "distinguishes zero-second waits from missing history" do

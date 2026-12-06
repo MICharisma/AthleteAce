@@ -55,6 +55,32 @@ module Admin
       end
     end
 
+    def overturn_rate
+      @overturn_rate ||= begin
+        eligible = events.where(action: %w[approve reject hide])
+        reviewed = eligible.count
+        overturned = if reviewed.positive?
+          eligible.where(<<~SQL.squish, as_of: log.as_of).count
+            EXISTS (
+              SELECT 1
+              FROM moderation_decisions overturns
+              WHERE overturns.supersedes_decision_id = moderation_decisions.id
+                AND overturns.action = 'overturn'
+                AND overturns.created_at <= :as_of
+            )
+          SQL
+        else
+          0
+        end
+        {
+          overturned: overturned,
+          reviewed: reviewed,
+          rate: reviewed.positive? ? overturned.fdiv(reviewed) : nil,
+          recorded_in_range: counts.fetch("overturn", 0)
+        }
+      end
+    end
+
     private
 
     def events

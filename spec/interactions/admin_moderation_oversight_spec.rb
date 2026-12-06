@@ -28,8 +28,9 @@ RSpec.describe "Admin moderation oversight workflow" do
     expect(page).to have_current_path(admin_moderation_oversight_path)
     expect(page).to have_css('[data-oversight="total"]', text: "5")
     expect(page).to have_css('[data-oversight="changes"]', text: "2")
+    expect(page).to have_css('[data-oversight="overturn-rate"]', text: "0.0%")
     expect(page).to have_content("3 of 3 decision pairs matched.")
-    expect(page).to have_content("Formal appeals are not linked to original decisions")
+    expect(page).to have_content("0 of 4 decisions overturned.")
   end
 
   it "narrows the metrics to one content type" do
@@ -52,5 +53,36 @@ RSpec.describe "Admin moderation oversight workflow" do
     expect(page).to have_no_content("Reference roster collection")
     query = Rack::Utils.parse_nested_query(URI.parse(find_link("Export CSV")[:href]).query)
     expect(query).to include("reviews_only" => "1", "item_type" => "Quest", "decision_action" => "approve")
+  end
+
+  it "surfaces formal overturn rates and drills down to overturned decisions" do
+    spectrum = Spectrum.find_by!(name: "Composure")
+    reject_decision = spectrum.moderation_decisions.where(action: "reject").sole
+    Moderation::Overturn.call(
+      subject: spectrum,
+      actor: admin,
+      revision: spectrum.moderation_revision,
+      status: spectrum.moderation_status,
+      target_decision_id: reject_decision.id,
+      outcome: "approve",
+      internal_reason: "Scale endpoints were verified."
+    )
+
+    visit admin_moderation_oversight_path
+    select "Spectrums", from: "Content type"
+    click_button "Apply filters"
+
+    expect(page).to have_css('[data-oversight="overturn-rate"]', text: "100.0%")
+    expect(page).to have_content("1 of 1 decisions overturned.")
+    expect(page).to have_content("1 overturn recorded in range.")
+
+    find('a[aria-label="Spectrums overturn: 1 events"]').click
+    expect(page).to have_checked_field("Review transitions only")
+    expect(page).to have_select("Content type", selected: "Spectrum")
+    expect(page).to have_select("Action", selected: "Overturn")
+    expect(page).to have_content("Overturns reject decision")
+    expect(page).to have_content("Scale endpoints were verified.")
+    query = Rack::Utils.parse_nested_query(URI.parse(find_link("Export CSV")[:href]).query)
+    expect(query).to include("reviews_only" => "1", "item_type" => "Spectrum", "decision_action" => "overturn")
   end
 end

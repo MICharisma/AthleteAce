@@ -6,11 +6,11 @@ RSpec.describe Admin::ModerationOversight do
   let(:shared_id) { SecureRandom.uuid_v7 }
   let(:quest) { create :quest, id: shared_id, name: "Learn the Northern backcourt" }
 
-  def event(action:, at:, revision: 1, subject: quest, from: nil, to: nil)
+  def event(action:, at:, revision: 1, subject: quest, from: nil, to: nil, supersedes: nil)
     status_for = { "submit" => "pending", "reopen" => "pending", "approve" => "approved", "reject" => "rejected", "hide" => "hidden" }
     MixingBoard::Decision.create! subject: subject, actor: nil, actor_kind: "human", decision_mode: "human",
       action: action, disposition: "clean_approve", severity: "none", revision: revision,
-      from_status: from, to_status: to || status_for.fetch(action),
+      from_status: from, to_status: to || status_for.fetch(action), supersedes_decision: supersedes,
       created_at: at, snapshot: { "name" => subject.name }
   end
 
@@ -105,5 +105,37 @@ RSpec.describe Admin::ModerationOversight do
     [ { from: "2025-10-24" }, { from: "2026-10-26" }, { through: "2026-10-26" }, { from: "2026-02-30" }, { type: "Ace" }, { from: { day: "25" } } ].each do |filters|
       expect { described_class.new(**filters) }.to raise_error(ArgumentError)
     end
+  end
+
+  it "measures decision-cohort overturn rates honestly and respects as-of, linkage, type filters, and deletions" do
+    expect(described_class.new.overturn_rate).to eq(overturned: 0, reviewed: 0, rate: nil, recorded_in_range: 0)
+
+    # Trusted creation (from: nil) and reopen do not enter the reviewed denominator; ordinary hide/reopen are not overturns
+    event action: "approve", from: nil, at: Time.utc(2026, 10, 20, 9)
+    rejected = event action: "reject", from: "pending", at: Time.utc(2026, 10, 20, 10)
+    approved = event action: "approve", from: "pending", at: Time.utc(2026, 10, 21, 10)
+    event action: "hide", from: "approved", at: Time.utc(2026, 10, 21, 12)
+    event action: "reopen", from: "hidden", at: Time.utc(2026, 10, 21, 13)
+
+    baseline = described_class.new(from: "2026-10-20", through: "2026-10-21")
+    expect(baseline.overturn_rate).to eq(overturned: 0, reviewed: 3, rate: 0.0, recorded_in_range: 0)
+
+    # Cohort overturn recorded after `through` still counts against the original decision's date window while recorded_in_range stays 0
+    event action: "overturn", from: "rejected", to: "approved", supersedes: rejected, at: Time.utc(2026, 10, 24, 9)
+    # Unlinked overturn and future (> as_of) overturn do not count as overturned
+    event action: "overturn", from: "approved", to: "hidden", supersedes: nil, at: Time.utc(2026, 10, 20, 15)
+    event action: "overturn", from: "approved", to: "hidden", supersedes: approved, at: Time.utc(2026, 10, 25, 13)
+
+    expect(described_class.new(from: "2026-10-20", through: "2026-10-21").overturn_rate)
+      .to eq(overturned: 1, reviewed: 3, rate: 1.fdiv(3), recorded_in_range: 1)
+
+    # Audit-only overturn on another type isolates via type filter and survives deletion
+    spectrum = create :spectrum, id: shared_id, name: "Composure"
+    spec_reject = event action: "reject", from: "pending", subject: spectrum, at: Time.utc(2026, 10, 21, 8)
+    event action: "overturn", from: "rejected", to: "rejected", subject: spectrum, supersedes: spec_reject, at: Time.utc(2026, 10, 21, 9)
+    spectrum.destroy!
+
+    expect(described_class.new(from: "2026-10-21", through: "2026-10-21", type: "Spectrum").overturn_rate)
+      .to eq(overturned: 1, reviewed: 1, rate: 1.0, recorded_in_range: 1)
   end
 end
