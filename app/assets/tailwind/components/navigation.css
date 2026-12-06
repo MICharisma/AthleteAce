@@ -92,10 +92,13 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
   .shell-account-dialog { @apply rounded-b-none; inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-alert) { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .shell-preview { display: none; }
+}
+@media (max-width: 360px) {
   .navigation-inner { @apply gap-1 px-2; }
   .shell-side { @apply px-1; }
+  .shell-side:not(.active) .shell-side-label { display: none; }
 }
 .feed-header { @apply flex flex-wrap items-center justify-between gap-4 mb-5; }
 .feed-title { @apply font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-ink; }

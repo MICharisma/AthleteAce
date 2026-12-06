@@ -35,7 +35,7 @@ RSpec.describe "Play layout", type: :system do
     sign_in fan
     visit strength_path
     heights = page.evaluate_script("Array.from(document.querySelectorAll('[aria-label=\"Play navigation mobile\"] a')).map(link => link.getBoundingClientRect().height)")
-    expect(heights.size).to eq(5)
+    expect(heights.size).to eq(6)
     expect(heights).to all(be >= 44)
   end
 

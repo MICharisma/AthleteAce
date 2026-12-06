@@ -55,10 +55,10 @@ RSpec.describe "Navigation" do
 
     before { sign_in ace }
 
-    it "lands on Play with five tabs" do
+    it "lands on Play with six tabs" do
       visit root_path
       expect(page).to have_current_path(strength_path)
-      within('[aria-label="Play navigation mobile"]') { expect(all("a").map(&:text)).to eq(%w[Home Games Quests History Browse]) }
+      within('[aria-label="Play navigation mobile"]') { expect(all("a").map(&:text)).to eq(%w[Home Games Quests History Playbooks Browse]) }
     end
 
     it "opens an account sheet that returns focus to its button when closed" do
