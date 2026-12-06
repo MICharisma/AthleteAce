@@ -1,0 +1,34 @@
+---
+source: lab adversarial shows a steward the open shout-out and content reports
+expression: String
+---
+- header:
+  - text "Moderate"
+  - heading "Content reports" [level=1]
+  - text "2 reported items"
+- text "Ace"
+- text "1 open report · impersonation"
+- heading "OFFICIAL_LEAGUE_INSIDER_ADMIN" [level=2]
+- text "Display name"
+- text "OFFICIAL_LEAGUE_INSIDER_ADMIN"
+- text "Username"
+- text "@official_commish_mod"
+- text "Email"
+- text "lab.impersonator@example.test"
+- form:
+  - button "Keep live"
+- form:
+  - button "Hide"
+- text "Playbook"
+- text "1 open report · harassment"
+- heading "Biggest Frauds and Chokers in Pro Sports (88002)" [level=2]
+- text "Playbook"
+- text "Biggest Frauds and Chokers in Pro Sports (88002)"
+- text "Description"
+- text "Calling out empty-calorie stat padders and weak chins without cross-checking injury reports."
+- text "Visibility"
+- text "published"
+- form:
+  - button "Keep live"
+- form:
+  - button "Hide"

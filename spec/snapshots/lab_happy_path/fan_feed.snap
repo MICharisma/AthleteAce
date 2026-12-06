@@ -1,0 +1,84 @@
+---
+source: lab happy_path shows a fan the funded shout-outs in the feed
+expression: String
+---
+- header:
+  - heading "Shout-outs" [level=1]
+  - nav "Feed views":
+    - link "All" → /feed
+    - link "My teams" → /feed?view=my_teams
+- form:
+  - textbox "Search live shout-outs"
+  - group:
+    - summary "Filters"
+    - combobox "Sport" = ""
+    - combobox "League" = ""
+  - button "Search posts"
+- region "Shout-outs":
+  - text "Newer posts and higher bids have a better chance of appearing first."
+  - header:
+    - text "JB"
+    - text "Player"
+    - heading "Jalen Brunson" [level=2]
+    - text "less than a minute ago"
+  - text "Jalen Brunson: Read the weakside rotation before the ball even crossed half court."
+  - footer:
+    - text "Priya Delgado"
+    - text "@boxscore_1_c"
+    - group:
+      - summary "More actions for Jalen Brunson"
+      - link "Permalink" → /feed/posts/:id
+      - link "Boost" → /feed/posts/:id#boost
+      - link "Report shout-out for Jalen Brunson" → /shout_outs/:id/reports/new
+    - form:
+      - button "Fire, 0"
+    - form:
+      - button "Love, 0"
+    - form:
+      - button "Legend, 0"
+  - header:
+    - text "DW"
+    - text "Player"
+    - heading "Derrick White" [level=2]
+    - text "less than a minute ago"
+  - text "Derrick White: Looked one step ahead of every trap coverage all evening."
+  - footer:
+    - text "Maya Bennett"
+    - text "@baseline_1_a"
+    - group:
+      - summary "More actions for Derrick White"
+      - link "Permalink" → /feed/posts/:id
+      - link "Boost" → /feed/posts/:id#boost
+      - link "Report shout-out for Derrick White" → /shout_outs/:id/reports/new
+    - form:
+      - button "Fire, 0"
+    - form:
+      - button "Love, 0"
+    - form:
+      - button "Legend, 0"
+  - header:
+    - text "DN"
+    - text "Team"
+    - heading "Denver Nuggets" [level=2]
+    - text "less than a minute ago"
+  - text "Denver Nuggets: Set seven textbook screens in a row and never chased a single box-score stat."
+  - footer:
+    - text "Malik Moreno"
+    - text "@crease_1_b"
+    - group:
+      - summary "More actions for Denver Nuggets"
+      - link "Permalink" → /feed/posts/:id
+      - link "Boost" → /feed/posts/:id#boost
+      - link "Report shout-out for Denver Nuggets" → /shout_outs/:id/reports/new
+    - form:
+      - button "Fire, 0"
+    - form:
+      - button "Love, 0"
+    - form:
+      - button "Legend, 0"
+- aside "Shout-out tools":
+  - link "Write a shout-out" → /feed/drafts/new
+  - nav "Your shout-out tools":
+    - link "My drafts" → /feed/drafts
+    - link "My shout-outs" → /shout_outs
+    - link "Credit wallet" → /wallet

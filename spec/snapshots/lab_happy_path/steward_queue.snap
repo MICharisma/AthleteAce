@@ -1,0 +1,29 @@
+---
+source: lab happy_path shows a steward an empty moderation queue
+expression: String
+---
+- header:
+  - text "Moderate"
+  - heading "Review queue" [level=1]
+  - text "0 submissions · pending"
+  - link "Reports inbox" → /moderate/reports
+  - link "Content reports" → /moderate/content-reports
+  - link "Escalations" → /moderate/escalations
+- nav "Submission status":
+  - link "Pending" → /moderate?queue_status=pending
+  - link "Approved" → /moderate?queue_status=approved
+  - link "Rejected" → /moderate?queue_status=rejected
+  - link "Hidden" → /moderate?queue_status=hidden
+- nav "Submission type":
+  - link "All 0" → /moderate?queue_status=pending
+  - link "Shout-Outs 0" → /moderate?item_type=ShoutOut&queue_status=pending
+  - link "Quests 0" → /moderate?item_type=Quest&queue_status=pending
+  - link "Achievements 0" → /moderate?item_type=Achievement&queue_status=pending
+  - link "Highlights 0" → /moderate?item_type=Highlight&queue_status=pending
+  - link "Spectrums 0" → /moderate?item_type=Spectrum&queue_status=pending
+- text "Oldest first. Your own submissions are excluded."
+- group:
+  - summary "Keyboard shortcuts"
+  - text "J next item · K previous item · ? toggle shortcuts. Shortcuts pause while you type in a field."
+- heading "Nothing waiting here." [level=2]
+- text "Submissions appear here when they need your attention."

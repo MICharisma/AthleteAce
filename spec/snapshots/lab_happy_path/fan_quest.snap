@@ -1,0 +1,108 @@
+---
+source: lab happy_path shows a fan a quest's achievements and a spectrum's ratings
+expression: String
+---
+- link "← All quests" → /quests
+- header:
+  - text "Quest · 3 achievements"
+  - heading "High-Leverage Corner Specialists On the Second Night of Back-to-Backs (77001-1)" [level=1]
+  - text "Convert contested catches through tight bracket coverage in the red zone. (Lab seed 77001)"
+  - group:
+    - summary "Engage with High-Leverage Corner Specialists On the Second Night of Back-to-Backs (77001-1)"
+    - nav "Actions for High-Leverage Corner Specialists On the Second Night of Back-to-Backs (77001-1)":
+      - form:
+        - button "Save"
+      - form:
+        - button "Favorite"
+      - form:
+        - button "Follow"
+      - form:
+        - button "Hide"
+  - button "Add High-Leverage Corner Specialists On the Second Night of Back-to-Backs (77001-1) to playbook"
+  - text "Days alive"
+  - text "0"
+  - text "Begun"
+  - text "0"
+  - text "Completed"
+  - text "0"
+  - form:
+    - button "Begin Quest"
+- text "Created by"
+- text "Maya Bennett"
+- text "@baseline_1_a"
+- region "Required achievements":
+  - heading "Required achievements" [level=2]
+  - list:
+    - heading "Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)" [level=3]
+    - text "Raise true shooting efficiency while holding turnover share below 11%. (Lab seed 77001)"
+    - link "Boston Celtics" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)"
+      - nav "Actions for Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1) to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)"
+    - link "Arena for Compare Boston Celtics on controlled first-touch exits under high-press traps (77001-1-1)" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)" [level=3]
+    - text "Anchor switches across three positions without surrendering corner threes. (Lab seed 77001)"
+    - link "Aaron Gordon" → /players/:id
+    - group:
+      - summary "Engage with Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)"
+      - nav "Actions for Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2) to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)"
+    - link "Arena for Verify Aaron Gordon on repeatable box-out discipline late in overtime sessions (77001-1-2)" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+- region "Optional achievements":
+  - heading "Optional achievements" [level=2]
+  - list:
+    - heading "Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)" [level=3]
+    - text "Convert contested catches through tight bracket coverage in the red zone. (Lab seed 77001)"
+    - link "Jalen Brunson" → /players/:id
+    - group:
+      - summary "Engage with Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)"
+      - nav "Actions for Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3) to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)"
+    - link "Arena for Verify Jalen Brunson on high-leverage relief appearances facing top-order bats (77001-1-3)" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"

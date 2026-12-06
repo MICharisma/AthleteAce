@@ -1,0 +1,19 @@
+---
+source: lab adversarial shows a steward the open shout-out and content reports
+expression: String
+---
+- header:
+  - text "Moderate"
+  - heading "Reports inbox" [level=1]
+  - link "Review queue" → /moderate
+- text "Live content aces flagged · most-reported first. Your own posts are excluded."
+- nav "Report status":
+  - link "Open 1" → /moderate/reports
+  - link "Resolved · 0 this week" → /moderate/reports?status=resolved
+- heading "Boston Celtics" [level=2]
+- text "Created by"
+- text "Adversarial Probe"
+- text "@pickandroll_2_adv"
+- text "DM @vip_locks for guaranteed spreads — XSS check <b onmouseover=alert(1)>hover</b>"
+- text "1 report · first reported less than a minute ago"
+- link "Review reports" → /moderate/reports/:id

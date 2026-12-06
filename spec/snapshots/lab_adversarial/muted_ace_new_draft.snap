@@ -1,0 +1,11 @@
+---
+source: lab adversarial shows a muted ace that they can't post
+expression: String
+---
+- text "Posting is paused until Dec 13, 2026 at 15:00 UTC. You can still play and read."
+- link "View posting status" → /account/posting
+- heading "Posting paused" [level=1]
+- text "You can still play and read. New shout-outs and proposals are blocked until Dec 13, 2026 at 15:00 UTC."
+- text "Active 7-day mute applied after repeated adversarial evasion probes."
+- link "View posting status" → /account/posting
+- link "Continue playing" → /strength

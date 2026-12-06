@@ -1,0 +1,601 @@
+---
+source: lab layout_stress shows a quest with no achievements and one with twenty-five
+expression: String
+---
+- link "← All quests" → /quests
+- header:
+  - text "Quest · 25 achievements"
+  - heading "Dense 25-Achievement Stress Quest (99003)" [level=1]
+  - text "Tests card grids, pagination, and high achievement counts."
+  - group:
+    - summary "Engage with Dense 25-Achievement Stress Quest (99003)"
+    - nav "Actions for Dense 25-Achievement Stress Quest (99003)":
+      - form:
+        - button "Save"
+      - form:
+        - button "Favorite"
+      - form:
+        - button "Follow"
+      - form:
+        - button "Hide"
+  - button "Add Dense 25-Achievement Stress Quest (99003) to playbook"
+  - text "Days alive"
+  - text "0"
+  - text "Begun"
+  - text "0"
+  - text "Completed"
+  - text "0"
+  - form:
+    - button "Begin Quest"
+- text "Created by"
+- text "Priya Lindqvist"
+- text "@baseline_3_c"
+- region "Required achievements":
+  - heading "Required achievements" [level=2]
+  - list:
+    - heading "Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown" [level=3]
+    - link "Derrick White" → /players/:id
+    - group:
+      - summary "Engage with Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown"
+      - nav "Actions for Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown"
+    - link "Arena for Łukasz Świątek-Ødegaard & Željko Dvořák Černý Breakdown" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]" [level=3]
+    - text "Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers. Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers. Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers. Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers. Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers. Sustained two-way defensive pressure across multi-round series forces handlers out of rhythm while testing card line-wrapping, vertical spacing, and overflow resilience inside compact feeds and detail drawers."
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]"
+      - nav "Actions for Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]"
+    - link "Arena for Benchmark Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [2]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]" [level=3]
+    - link "Jalen Brunson" → /players/:id
+    - group:
+      - summary "Engage with Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]"
+      - nav "Actions for Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]"
+    - link "Arena for Track Jalen Brunson on five straight possessions without an unforced live-ball giveaway [3]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+- region "Optional achievements":
+  - heading "Optional achievements" [level=2]
+  - list:
+    - heading "Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]"
+      - nav "Actions for Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]"
+    - link "Arena for Spotlight Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [4]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]" [level=3]
+    - link "Alex Caruso" → /players/:id
+    - group:
+      - summary "Engage with Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]"
+      - nav "Actions for Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]"
+    - link "Arena for Isolate Alex Caruso on help-side tag rotations that erase weakside lob windows [5]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]" [level=3]
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]"
+      - nav "Actions for Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]"
+    - link "Arena for Benchmark Denver Nuggets on five straight possessions without an unforced live-ball giveaway [6]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Document Derrick White on controlled first-touch exits under high-press traps [7]" [level=3]
+    - link "Derrick White" → /players/:id
+    - group:
+      - summary "Engage with Document Derrick White on controlled first-touch exits under high-press traps [7]"
+      - nav "Actions for Document Derrick White on controlled first-touch exits under high-press traps [7]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Document Derrick White on controlled first-touch exits under high-press traps [7] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Document Derrick White on controlled first-touch exits under high-press traps [7]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Document Derrick White on controlled first-touch exits under high-press traps [7]"
+    - link "Arena for Document Derrick White on controlled first-touch exits under high-press traps [7]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]"
+      - nav "Actions for Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]"
+    - link "Arena for Document Oklahoma City Thunder on repeatable box-out discipline late in overtime sessions [8]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]" [level=3]
+    - link "Jalen Brunson" → /players/:id
+    - group:
+      - summary "Engage with Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]"
+      - nav "Actions for Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]"
+    - link "Arena for Highlight Jalen Brunson on five straight possessions without an unforced live-ball giveaway [9]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]" [level=3]
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]"
+      - nav "Actions for Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]"
+    - link "Arena for Chart Denver Nuggets on help-side tag rotations that erase weakside lob windows [10]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]" [level=3]
+    - link "Alex Caruso" → /players/:id
+    - group:
+      - summary "Engage with Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]"
+      - nav "Actions for Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]"
+    - link "Arena for Spotlight Alex Caruso on controlled first-touch exits under high-press traps [11]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]"
+      - nav "Actions for Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]"
+    - link "Arena for Document Oklahoma City Thunder on clutch pull-up balance off pin-down screens in winning margins [12]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Chart Derrick White on controlled first-touch exits under high-press traps [13]" [level=3]
+    - link "Derrick White" → /players/:id
+    - group:
+      - summary "Engage with Chart Derrick White on controlled first-touch exits under high-press traps [13]"
+      - nav "Actions for Chart Derrick White on controlled first-touch exits under high-press traps [13]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Chart Derrick White on controlled first-touch exits under high-press traps [13] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Chart Derrick White on controlled first-touch exits under high-press traps [13]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Chart Derrick White on controlled first-touch exits under high-press traps [13]"
+    - link "Arena for Chart Derrick White on controlled first-touch exits under high-press traps [13]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Document Denver Nuggets on controlled first-touch exits under high-press traps [14]" [level=3]
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Document Denver Nuggets on controlled first-touch exits under high-press traps [14]"
+      - nav "Actions for Document Denver Nuggets on controlled first-touch exits under high-press traps [14]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Document Denver Nuggets on controlled first-touch exits under high-press traps [14] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Document Denver Nuggets on controlled first-touch exits under high-press traps [14]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Document Denver Nuggets on controlled first-touch exits under high-press traps [14]"
+    - link "Arena for Document Denver Nuggets on controlled first-touch exits under high-press traps [14]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]" [level=3]
+    - link "Jalen Brunson" → /players/:id
+    - group:
+      - summary "Engage with Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]"
+      - nav "Actions for Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]"
+    - link "Arena for Track Jalen Brunson on help-side tag rotations that erase weakside lob windows [15]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]"
+      - nav "Actions for Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]"
+    - link "Arena for Document Oklahoma City Thunder on high-leverage relief appearances facing top-order bats [16]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]" [level=3]
+    - link "Alex Caruso" → /players/:id
+    - group:
+      - summary "Engage with Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]"
+      - nav "Actions for Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]"
+    - link "Arena for Highlight Alex Caruso on clutch pull-up balance off pin-down screens in winning margins [17]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]" [level=3]
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]"
+      - nav "Actions for Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]"
+    - link "Arena for Isolate Denver Nuggets on clutch pull-up balance off pin-down screens in winning margins [18]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Audit Derrick White on controlled first-touch exits under high-press traps [19]" [level=3]
+    - link "Derrick White" → /players/:id
+    - group:
+      - summary "Engage with Audit Derrick White on controlled first-touch exits under high-press traps [19]"
+      - nav "Actions for Audit Derrick White on controlled first-touch exits under high-press traps [19]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Audit Derrick White on controlled first-touch exits under high-press traps [19] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Audit Derrick White on controlled first-touch exits under high-press traps [19]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Audit Derrick White on controlled first-touch exits under high-press traps [19]"
+    - link "Arena for Audit Derrick White on controlled first-touch exits under high-press traps [19]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]"
+      - nav "Actions for Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]"
+    - link "Arena for Verify Oklahoma City Thunder on help-side tag rotations that erase weakside lob windows [20]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]" [level=3]
+    - link "Jalen Brunson" → /players/:id
+    - group:
+      - summary "Engage with Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]"
+      - nav "Actions for Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]"
+    - link "Arena for Benchmark Jalen Brunson on clutch pull-up balance off pin-down screens in winning margins [21]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]" [level=3]
+    - link "Denver Nuggets" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]"
+      - nav "Actions for Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]"
+    - link "Arena for Compare Denver Nuggets on five straight possessions without an unforced live-ball giveaway [22]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/2"
+    - heading "Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]" [level=3]
+    - link "Alex Caruso" → /players/:id
+    - group:
+      - summary "Engage with Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]"
+      - nav "Actions for Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]"
+    - link "Arena for Benchmark Alex Caruso on controlled first-touch exits under high-press traps [23]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"
+    - heading "Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]" [level=3]
+    - link "Oklahoma City Thunder" → /teams/:id
+    - text "Roster mastery"
+    - group:
+      - summary "Engage with Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]"
+      - nav "Actions for Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]" → /play/flash-cards?delay=5&include_inactive=true&length=10&team_id=:id
+    - form:
+      - button "Test Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]"
+    - link "Arena for Spotlight Oklahoma City Thunder on controlled first-touch exits under high-press traps [24]" → /play/rounds/new?include_inactive=true&length=10&team_id=:id
+    - text "0/1"
+    - heading "Chart Derrick White on high-leverage relief appearances facing top-order bats [25]" [level=3]
+    - link "Derrick White" → /players/:id
+    - group:
+      - summary "Engage with Chart Derrick White on high-leverage relief appearances facing top-order bats [25]"
+      - nav "Actions for Chart Derrick White on high-leverage relief appearances facing top-order bats [25]":
+        - form:
+          - button "Save"
+        - form:
+          - button "Favorite"
+        - form:
+          - button "Follow"
+        - form:
+          - button "Hide"
+    - button "Add Chart Derrick White on high-leverage relief appearances facing top-order bats [25] to playbook"
+    - button "10 questions"
+    - button "20 questions"
+    - button "30 questions"
+    - link "Practice Chart Derrick White on high-leverage relief appearances facing top-order bats [25]" → /play/flash-cards?delay=5&include_inactive=true&length=10&player_id=:id
+    - form:
+      - button "Test Chart Derrick White on high-leverage relief appearances facing top-order bats [25]"
+    - link "Arena for Chart Derrick White on high-leverage relief appearances facing top-order bats [25]" → /play/rounds/new?include_inactive=true&length=10&player_id=:id
+    - text "0/1"

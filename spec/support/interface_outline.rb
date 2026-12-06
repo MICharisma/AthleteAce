@@ -104,7 +104,7 @@ class InterfaceOutline < Insta::Serializers::Base
   end
 
   def path(href)
-    href.to_s.sub(%r{\Ahttps?://[^/]+}, "").gsub(RECORD_ID, "/:id")
+    href.to_s.sub(%r{\Ahttps?://[^/]+}, "").gsub(RECORD_ID, "/:id").gsub(UUID, ":id")
   end
 
   def quote(node) = quote_text(node["aria-label"].presence || visible_text(node))

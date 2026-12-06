@@ -1,0 +1,32 @@
+---
+source: lab adversarial withholds approval of a reviewer's own quest
+expression: String
+---
+- link "← Back to queue" → /moderate?page=1&queue_status=pending
+- header:
+  - text "Quest"
+  - text "pending · revision 1"
+  - heading "Reviewer Self-Authored Guard Probe (88002)" [level=1]
+  - text "Outside this queue · All submissions · pending"
+  - link "Next" → /moderate/Quest/:id?page=1&queue_status=pending
+- group:
+  - summary "Keyboard shortcuts"
+  - text "A approve · R focus reason to reject · J next submission · K previous submission · ? toggle shortcuts. Shortcuts pause while you type in a field."
+- heading "Quest submission" [level=2]
+- text "Must never be approvable by its own author (athleteace_steward)."
+- text "Quest name"
+- text "Reviewer Self-Authored Guard Probe (88002)"
+- text "Submitted by AthleteAce Steward (@athleteace_steward) · less than a minute ago"
+- heading "Your decision" [level=2]
+- text "Another reviewer must decide your submission."
+- heading "AI comparison" [level=2]
+- text "Jev and Luna offer recommendations. Your decision controls publication."
+- list "AI provider configuration":
+  - text "Jev · Key missing"
+  - text "OpenAI Luna · Key missing"
+- text "Configured keys do not confirm provider availability. Each comparison records its result or failure."
+- form:
+  - button "Compare with AI"
+- heading "Decision history" [level=2]
+- list:
+  - text "Submit (new → pending) · 2026-12-06 15:00"

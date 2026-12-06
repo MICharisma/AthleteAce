@@ -1,0 +1,27 @@
+---
+source: lab happy_path shows a visitor the approved quests and spectrums
+expression: String
+---
+- header:
+  - text "Browse"
+  - heading "Rating Spectrums" [level=1]
+- heading "Late-Clock Creation (1)" [level=2]
+- text "How reliably a creator manufactures clean looks inside the final six seconds."
+- text "Bails Out"
+- text "Surgical"
+- link "Total is 1 rating" → /spectrums/:id/ratings
+- heading "Off-Ball Gravity (1)" [level=2]
+- text "Defense displacement created simply by relocation and decoy cuts."
+- text "Ignored"
+- text "Magnetic"
+- link "Total is 1 rating" → /spectrums/:id/ratings
+- heading "Playoff Composure (1)" [level=2]
+- text "Decision quality when officiating tightens and rotations shrink."
+- text "Rattled"
+- text "Steely"
+- link "Total is 1 rating" → /spectrums/:id/ratings
+- heading "Switchability Index (1)" [level=2]
+- text "Foot speed and hip discipline defending up or down lineup slots."
+- text "Targeted"
+- text "Lockdown"
+- link "Total is 1 rating" → /spectrums/:id/ratings

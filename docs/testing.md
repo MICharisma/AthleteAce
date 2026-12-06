@@ -100,6 +100,15 @@ A snapshot that changes fails the example with a side-by-side diff and writes a 
 - Read every diff before accepting it. Accept only the changes your work intended, and say in the commit message which snapshots changed and why. An unexpected change is a bug report.
 - `INSTA_FORCE_PASS=true bundle exec rspec <file>` writes pending snapshots without failing, which is useful for a first run.
 
+### Lab scenarios
+
+The local lab's Oaken cases (`db/oaken/cases`, served at athleteace.test by `bin/lab use <profile>`) also load in specs tagged `:oaken` with `load_oaken_scenario "cases/<profile>", seed: <n>`. Two files point the interface checks at them:
+
+- `spec/requests/lab_scenario_interfaces_spec.rb` snapshots pages per role against `happy_path`, `adversarial` and `layout_stress`, and checks that adversarial payloads render as text. When a page shows user-written text or moderation state, add it here.
+- `spec/system/lab_scenario_layout_spec.rb` runs `expect_pages_to_fit` against `layout_stress` text. When a page shows user-written text, add it here so it is checked on a phone against the long, unbroken and non-Latin cases.
+
+Keep the seed fixed in specs so snapshots stay stable. Use `bin/lab refresh <profile>` with a new seed when checking by hand.
+
 ## Inventories
 
 Two specs list everything of a kind and fail when something new isn't listed, so each addition gets a decision:

@@ -1,5 +1,6 @@
 .play-home, .quest-browser, .quest-detail, .achievement-detail { @apply text-ink; }
 .play-home .page-title, .quest-detail .page-title, .achievement-detail .page-title { @apply max-w-4xl; overflow-wrap: anywhere; }
+.quest-detail .round-intro, .achievement-detail .round-intro { overflow-wrap: anywhere; }
 .play-scoreboard { @apply grid grid-cols-3 border border-line rounded-card bg-surface mb-6 overflow-hidden; }
 .play-scoreboard > div { @apply flex flex-col gap-2 p-6; }
 .play-scoreboard > div + div { @apply border-l border-line; }
@@ -40,7 +41,7 @@
 .play-quest-row { @apply flex-col items-stretch gap-3; }
 .play-quest-name { @apply font-display text-xl font-bold; }
 .quest-grid { @apply grid md:grid-cols-2 xl:grid-cols-3 gap-5; }
-.quest-card { @apply flex flex-col gap-5 bg-surface text-ink border border-line-2 rounded-card p-6; }
+.quest-card { @apply flex flex-col gap-5 bg-surface text-ink border border-line-2 rounded-card p-6; overflow-wrap: anywhere; }
 .quest-card[data-entity="quest"] { border-top: 3px solid var(--entity-color); }
 .quest-card-top { @apply flex items-center justify-between gap-4 text-accent-text; }
 .quest-card[data-entity="quest"] .quest-card-top { color: var(--entity-color); }
@@ -61,7 +62,7 @@
 .quest-achievements-tooltip-item { @apply flex flex-col gap-0.5; }
 .quest-achievements-tooltip-name { @apply font-semibold; }
 .quest-achievements-tooltip-detail { @apply opacity-80; }
-.quest-card h2 { @apply font-display text-3xl font-bold leading-tight; overflow-wrap: anywhere; }
+.quest-card h2 { @apply font-display text-3xl font-bold leading-tight; }
 .quest-card-link { @apply flex items-start justify-between gap-3 text-ink; }
 .quest-card-title { @apply underline decoration-line-2 decoration-2 underline-offset-4; }
 .quest-card-arrow { @apply shrink-0 mt-1 text-accent-text transition-transform; }

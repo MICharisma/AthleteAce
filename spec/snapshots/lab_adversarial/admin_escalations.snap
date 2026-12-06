@@ -1,0 +1,20 @@
+---
+source: lab adversarial shows an admin the open escalations
+expression: String
+---
+- header:
+  - text "Moderate"
+  - heading "Escalations" [level=1]
+  - text "2 open cases · Admin resolution required"
+- nav "Escalation status":
+  - link "Open" → /moderate/escalations?status=open
+  - link "Resolved" → /moderate/escalations?status=resolved
+- list:
+  - text "Quest · Open"
+  - heading "Quest: Escalate Probe: Contract Leaks (88002)" [level=2]
+  - text "Prompt injection plus unverified contract allegation — requires admin review."
+  - text "Escalated December 06, 2026 15:00 · Lab Steward @lab_steward"
+  - text "Ace · Open"
+  - heading "Ace: @pickandroll_2_adv" [level=2]
+  - text "Sustained leetspeak spam, XSS smuggling, and prompt injection submissions."
+  - text "Escalated December 06, 2026 15:00 · Lab Steward @lab_steward"

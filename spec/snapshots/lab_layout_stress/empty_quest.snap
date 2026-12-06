@@ -1,0 +1,32 @@
+---
+source: lab layout_stress shows a quest with no achievements and one with twenty-five
+expression: String
+---
+- link "← All quests" → /quests
+- header:
+  - text "Quest · 0 achievements"
+  - heading "X" [level=1]
+  - group:
+    - summary "Engage with X"
+    - nav "Actions for X":
+      - form:
+        - button "Save"
+      - form:
+        - button "Favorite"
+      - form:
+        - button "Follow"
+      - form:
+        - button "Hide"
+  - button "Add X to playbook"
+  - text "Days alive"
+  - text "0"
+  - text "Begun"
+  - text "0"
+  - text "Completed"
+  - text "0"
+  - form:
+    - button "Begin Quest"
+- text "Created by"
+- text "X"
+- text "@x_3"
+- heading "No achievements added yet." [level=2]

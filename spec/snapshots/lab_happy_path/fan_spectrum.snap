@@ -1,0 +1,19 @@
+---
+source: lab happy_path shows a fan a quest's achievements and a spectrum's ratings
+expression: String
+---
+- text "Created by"
+- text "Maya Bennett"
+- text "@baseline_1_a"
+- header:
+  - text "Browse"
+  - heading "Late-Clock Creation (1)" [level=1]
+- heading "Description" [level=2]
+- text "How reliably a creator manufactures clean looks inside the final six seconds."
+- heading "Scale" [level=2]
+- text "-100"
+- text "500"
+- text "Neutral: 0"
+- text "Bails Out"
+- text "Surgical"
+- link "Back to Spectrums" → /spectrums
