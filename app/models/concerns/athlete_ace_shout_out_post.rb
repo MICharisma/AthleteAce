@@ -46,6 +46,7 @@ module AthleteAceShoutOutPost
 
   included do
     prepend ReviewSettlement
+    normalizes :message, with: PlainText::NORMALIZER
     validates :payment_method, inclusion: { in: %w[credit stripe] }
     has_many :stripe_purchases, dependent: :restrict_with_error
     after_reserve_credit :record_moderation_submission!

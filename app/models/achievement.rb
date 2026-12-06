@@ -2,6 +2,7 @@ class Achievement < ApplicationRecord
   # Included before Moderatable so Moderatable's visible_to stays the moderation boundary.
   include Engagements::Engageable
   include Moderatable
+  normalizes :name, :description, with: PlainText::NORMALIZER
   ROSTER_LEVELS = { "mastery" => nil, "fluency" => 15, "conversational" => 8, "introductory" => 3 }.freeze
   TARGET_TYPES = %w[Player Team Division Conference League Sport City State Country Federation PlayerGroup].freeze
 

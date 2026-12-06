@@ -19,11 +19,7 @@ class Ace < ApplicationRecord
 
   normalizes :time_zone, with: ->(value) { value.presence }
   normalizes :username, with: ->(value) { value.strip.downcase.presence }
-  # Embedding, override and isolate controls (U+202A–U+202E, U+2066–U+2069)
-  # carry past a name into the handle and text printed after it. Right-to-left
-  # names display correctly without them.
-  DIRECTION_CONTROLS = /[‪-‮⁦-⁩]/
-  normalizes :display_name, with: ->(value) { value.gsub(DIRECTION_CONTROLS, "").strip }
+  normalizes :display_name, with: ->(value) { PlainText::NORMALIZER.call(value).strip }
   validates :theme, inclusion: { in: THEMES }
   validates :username, presence: true, if: -> { new_record? || username_changed? || validation_context == :profile }
   validates :username, length: { in: 3..24 }, format: { with: /\A[a-z0-9_]+\z/, message: "can only contain letters, numbers, and underscores" },

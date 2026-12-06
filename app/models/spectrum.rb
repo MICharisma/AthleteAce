@@ -7,6 +7,7 @@ class Spectrum < ApplicationRecord
   end
 
   include Moderatable
+  normalizes :name, :description, :low_label, :high_label, with: PlainText::NORMALIZER
   has_many :ratings, dependent: :destroy
   
   validates :name, presence: true, uniqueness: true

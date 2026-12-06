@@ -2,6 +2,7 @@ class Quest < ApplicationRecord
   # Included before Moderatable so Moderatable's visible_to stays the moderation boundary.
   include Engagements::Engageable
   include Moderatable
+  normalizes :name, :description, with: PlainText::NORMALIZER
   has_many :highlights, dependent: :destroy
   has_many :achievements, through: :highlights
   has_many :goals, dependent: :destroy

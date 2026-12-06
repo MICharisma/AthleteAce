@@ -127,6 +127,7 @@ module TierListsMainAppRouteFallback
 end
 
 Rails.application.config.to_prepare do
+  TierLists::List.normalizes :name, :description, with: PlainText::NORMALIZER
   TierLists::ApplicationController.before_action do
     require_posting_access! if !request.get? && !request.head?
   end

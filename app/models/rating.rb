@@ -5,6 +5,8 @@ class Rating < ApplicationRecord
   )
   HIGH_AFFINITY_THRESHOLD = 250
 
+  normalizes :notes, with: PlainText::NORMALIZER
+
   belongs_to :ace
   belongs_to :spectrum
   belongs_to :rated, polymorphic: true

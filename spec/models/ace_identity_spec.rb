@@ -10,7 +10,7 @@ RSpec.describe Ace, type: :model do
   end
 
   it "drops direction overrides from display names so they can't reverse the text beside them" do
-    ace = create(:ace, display_name: "OFFICIAL‮_LEAGUE ⁧INSIDER⁩ ADMIN‪‬")
+    ace = create(:ace, display_name: "OFFICIAL\u202E_LEAGUE \u2067INSIDER\u2069 ADMIN\u202A\u202C")
     expect(ace.display_name).to eq("OFFICIAL_LEAGUE INSIDER ADMIN")
     expect(build(:ace, display_name: "تحليل الأداء").display_name).to eq("تحليل الأداء")
   end
