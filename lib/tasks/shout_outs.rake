@@ -94,7 +94,7 @@ namespace :shout_outs do
             post.reload
           end
           if post.funding_status == "reserved" && post.moderation_status == "pending"
-            Moderation::Review.call(record: post, actor: reviewer, action: "approve",
+            MixingBoard::Review.call(record: post, actor: reviewer, action: "approve",
               revision: post.moderation_revision, status: post.moderation_status)
           end
           post
@@ -117,11 +117,11 @@ namespace :shout_outs do
           FactoryBot.create(:shout_out_draft, author: ace, target: target, message: message)
         post = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version, bid_cents: bid_cents, payment_method: "credit")
         if post.funding_status == "reserved" && post.moderation_status == "pending"
-          Moderation::Review.call(record: post, actor: reviewer, action: "approve",
+          MixingBoard::Review.call(record: post, actor: reviewer, action: "approve",
             revision: post.moderation_revision, status: post.moderation_status)
         end
         published = (days_ago.days + (message.size % 12 + 1).hours).ago
-        ModerationDecision.where(subject: post, action: "approved").update_all(created_at: published)
+        MixingBoard::Decision.where(subject: post, action: "approve").update_all(created_at: published)
         submitted = published - (message.size % 30 + 1).minutes
         post.update_column :created_at, submitted
         draft.update_columns created_at: submitted, updated_at: submitted
@@ -141,7 +141,7 @@ namespace :shout_outs do
       end
       boosts.each do |message, amount, through|
         post = crowd_posts.find { |crowd_post| crowd_post.message.start_with?(message) }
-        published = ModerationDecision.where(subject: post, action: "approved").minimum(:created_at)
+        published = MixingBoard::Decision.where(subject: post, action: "approve").minimum(:created_at)
         boosted_at = published + through * (Time.current - published)
         ShoutOutBoost.purchase!(post: post, booster: rosa, amount_cents: amount, request_key: "demo-boost-#{post.id}")
           .update_columns created_at: boosted_at, updated_at: boosted_at
@@ -155,7 +155,7 @@ namespace :shout_outs do
         key = "demo-feed-fan-boosts"
         FactoryBot.create(:stripe_purchase, :paid, ace: fan, amount_cents: 2500, request_key: key) unless fan.stripe_purchases.exists?(request_key: key)
         post = crowd_posts.find { |crowd_post| crowd_post.message.start_with?(message) }
-        published = ModerationDecision.where(subject: post, action: "approved").minimum(:created_at)
+        published = MixingBoard::Decision.where(subject: post, action: "approve").minimum(:created_at)
         boosted_at = published + through * (Time.current - published)
         ShoutOutBoost.purchase!(post: post, booster: fan, amount_cents: amount, request_key: "demo-boost-#{post.id}-#{handle}")
           .update_columns created_at: boosted_at, updated_at: boosted_at
@@ -164,7 +164,7 @@ namespace :shout_outs do
 
     # Simulated readers: bigger bids reach more of them, spread across the days each post has been live.
     read = ShoutOut.live.where(id: posts + crowd_posts).to_a
-    published = ModerationDecision.where(subject: read, action: "approved").group(:subject_id).minimum(:created_at)
+    published = MixingBoard::Decision.where(subject: read, action: "approve").group(:subject_id).minimum(:created_at)
     views = read.sort_by(&:created_at).each_with_index.flat_map do |post, index|
       random = Random.new(index)
       live_for = Time.current - published.fetch(post.id)

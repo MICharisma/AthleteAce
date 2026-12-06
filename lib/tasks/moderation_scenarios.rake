@@ -43,7 +43,7 @@ namespace :moderation do
     abort "Need at least 1 Player and 1 Team in dev DB to seed scenario targets" if players.empty? || teams.empty?
 
     visible_pending = ->(model) {
-      escalated_ids = ModerationEscalation.open.where(subject_type: model.name).select(:subject_id)
+      escalated_ids = MixingBoard::Escalation.open.where(subject_type: model.name).select(:subject_id)
       scope = model.where(moderation_status: "pending").where.not(id: escalated_ids)
         .where.not(created_by_id: reviewer.id)
       scope = scope.where.not(funding_status: "unfunded") if model == ShoutOut
@@ -146,7 +146,7 @@ namespace :moderation do
     end
 
     # 6. Decided tab coverage (Edited & Approved, Rejected, Hidden/Refunded)
-    unless ModerationDecision.where(disposition: "approve_after_edit").exists?
+    unless MixingBoard::Decision.where(disposition: "approve_after_edit").exists?
       FactoryBot.create(:quest, :edited_and_approved, created_by: fan1, reviewer: peer_mod)
     end
     unless Spectrum.where(moderation_status: "rejected").exists?
@@ -202,7 +202,7 @@ namespace :moderation do
       note: "Sample report on an approved Quest for testing Keep/Hide")
 
     # 9. Open Escalations: one content case + one account case (/moderate/escalations)
-    unless ModerationEscalation.open.where.not(subject_type: "Ace").exists?
+    unless MixingBoard::Escalation.open.where.not(subject_type: "Ace").exists?
       escalated_quest = Quest.find_by(name: "Trade Deadline Rumor Mill") ||
         FactoryBot.create(:quest, :pending_review,
           name: "Trade Deadline Rumor Mill",
@@ -215,7 +215,7 @@ namespace :moderation do
         request_key: "scenario-esc-content-#{SecureRandom.hex(4)}")
     end
 
-    unless ModerationEscalation.open.where(subject_type: "Ace").exists?
+    unless MixingBoard::Escalation.open.where(subject_type: "Ace").exists?
       FactoryBot.create(:moderation_escalation,
         subject: fan2,
         requested_by: peer_mod,
@@ -248,7 +248,7 @@ namespace :moderation do
       )
     end
 
-    queue = Moderation::Queue.new(reviewer: reviewer)
+    queue = MixingBoard::Queue.page(actor: reviewer)
     puts "Seeded AthleteAce moderation scenarios for #{reviewer.email} (moderator=#{reviewer.moderator?}, admin=#{reviewer.admin?}):"
     puts "  Pending review queue (/moderate): #{queue.total} total — #{queue.counts.map { |type, count| "#{type}: #{count}" }.join(', ')}"
     puts "  Self-authored guard check URL: /moderate/Quest/#{self_quest.id}"
@@ -257,7 +257,7 @@ namespace :moderation do
          "#{ShoutOut.where(moderation_status: 'hidden').count} hidden"
     puts "  Open ShoutOut reports (/moderate/reports): #{ShoutOutReport.open.count}"
     puts "  Open Content reports (/moderate/content-reports): #{MixingBoard::Report.open.count}"
-    puts "  Open Escalations (/moderate/escalations): #{ModerationEscalation.open.count}"
+    puts "  Open Escalations (/moderate/escalations): #{MixingBoard::Escalation.open.count}"
     puts "  Active Mutes: #{Mute.active.count}, Warnings: #{PostingWarning.count}"
   end
 end

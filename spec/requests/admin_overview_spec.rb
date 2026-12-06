@@ -32,7 +32,7 @@ RSpec.describe "Admin overview", type: :request do
     travel_to today.beginning_of_day - 1.second do
       buy_credit(author, amount: 100)
       quest = create(:quest, created_by: author)
-      Moderation::Review.call(record: quest, actor: reviewer, action: "approve", revision: 1, status: "pending")
+      MixingBoard::Review.call(record: quest, actor: reviewer, action: "approve", revision: 1, status: "pending")
     end
     travel_to today.beginning_of_day do
       buy_credit(author, amount: 200)
@@ -52,7 +52,7 @@ RSpec.describe "Admin overview", type: :request do
       trusted.moderation_editor = admin
       trusted.update!(name: "Updated trusted roster guide")
       quest = create(:quest, created_by: author)
-      Moderation::Review.call(record: quest, actor: former, action: "reject", revision: 1, status: "pending", reason: "Needs revision")
+      MixingBoard::Review.call(record: quest, actor: former, action: "reject", revision: 1, status: "pending", internal_reason: "Needs revision")
       former.destroy!
       create(:ace, :unconfirmed)
       sign_in admin
@@ -74,7 +74,7 @@ RSpec.describe "Admin overview", type: :request do
     author = create(:ace)
     reviewer = create(:ace, moderator: true)
     escalate = lambda do |subject, actor = reviewer|
-      Moderation::Escalate.call(subject: subject, actor: actor, reason: "Private handoff context", request_key: SecureRandom.uuid,
+      MixingBoard::Escalate.call(subject: subject, actor: actor, reason: "Private handoff context", request_key: SecureRandom.uuid,
         revision: subject.is_a?(Ace) ? nil : subject.moderation_revision, status: subject.is_a?(Ace) ? nil : subject.moderation_status)
     end
     cases = 6.times.map { |index| escalate.call(create(:quest, created_by: author, name: "Visible case #{index}")) }
@@ -82,9 +82,9 @@ RSpec.describe "Admin overview", type: :request do
     escalate.call(create(:quest, created_by: admin, moderation_status: "pending", name: "Own private submission"))
     escalate.call(admin)
     resolved = escalate.call(create(:quest, created_by: author, name: "Resolved handoff"))
-    Moderation::ResolveEscalation.call(escalation: resolved, actor: admin, resolution: "no_change", reason: "Reviewed", version: 0)
+    MixingBoard::ResolveEscalation.call(escalation: resolved, actor: admin, resolution: "no_change", internal_reason: "Reviewed", lock_version: 0)
     sign_in admin
-    expect { get admin_path }.not_to change(ModerationDecision, :count)
+    expect { get admin_path }.not_to change(MixingBoard::Decision, :count)
     document = Nokogiri::HTML(response.body)
     expect(document.at_css('[data-overview="escalations"]').text).to eq("6")
     expect(document.css(".admin-escalation-list h3").map(&:text)).to eq(5.times.map { |index| "Visible case #{index}" })

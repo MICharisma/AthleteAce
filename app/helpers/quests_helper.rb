@@ -7,7 +7,7 @@ module QuestsHelper
   end
 
   def quest_activity quest
-    first_approval = quest.moderation_decisions.where(action: "approved", to_status: "approved").minimum(:created_at)
+    first_approval = quest.moderation_decisions.where(action: "approve", to_status: "approved").minimum(:created_at)
     begun, completed = quest.goals.pick(
       Arel.sql("COUNT(DISTINCT ace_id)"),
       Arel.sql("COUNT(DISTINCT ace_id) FILTER (WHERE status = 'completed')")

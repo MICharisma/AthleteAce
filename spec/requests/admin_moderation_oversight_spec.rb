@@ -7,8 +7,10 @@ RSpec.describe "Admin moderation oversight", type: :request do
   let(:quest) { create :quest, name: "Learn the Northern backcourt" }
 
   def event(action:, at:, from: nil)
-    ModerationDecision.create! subject: quest, action: action, from_status: from,
-      to_status: action == "submitted" || action == "reopened" ? "pending" : action,
+    status_for = { "submit" => "pending", "reopen" => "pending", "approve" => "approved", "reject" => "rejected", "hide" => "hidden" }
+    MixingBoard::Decision.create! subject: quest, actor_kind: "human", decision_mode: "human",
+      action: action, disposition: "clean_approve", severity: "none", from_status: from,
+      to_status: status_for.fetch(action),
       revision: 1, created_at: at, snapshot: { "name" => quest.name }
   end
 
@@ -25,7 +27,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
       expect(response).to redirect_to(root_path)
     end
     sign_in admin
-    expect { get admin_moderation_oversight_path }.not_to change(ModerationDecision, :count)
+    expect { get admin_moderation_oversight_path }.not_to change(MixingBoard::Decision, :count)
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to include("private", "no-store")
     expect(document.at_css("body")["data-side"]).to eq("admin")
@@ -36,10 +38,10 @@ RSpec.describe "Admin moderation oversight", type: :request do
   end
 
   it "shows measured coverage, zero-day values and exact filtered drilldowns with matching CSV exports" do
-    event action: "submitted", at: Time.utc(2026, 10, 20, 10)
-    approved = event action: "approved", from: "pending", at: Time.utc(2026, 10, 20, 11)
-    event action: "hidden", from: "approved", at: Time.utc(2026, 10, 22, 10)
-    event action: "approved", at: Time.utc(2026, 10, 21, 10)
+    event action: "submit", at: Time.utc(2026, 10, 20, 10)
+    approved = event action: "approve", from: "pending", at: Time.utc(2026, 10, 20, 11)
+    event action: "hide", from: "approved", at: Time.utc(2026, 10, 22, 10)
+    event action: "approve", at: Time.utc(2026, 10, 21, 10)
     sign_in admin
     get admin_moderation_oversight_path, params: { from: "2026-10-20", through: "2026-10-22", item_type: "Quest" }
     expect(response).to have_http_status(:ok)
@@ -49,7 +51,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
     expect(document.css(".oversight-chart li").size).to eq(3)
     expect(document.css(".oversight-chart li")[1]["title"]).to eq("2026-10-21: 0 events")
     expect(document.css('.data-table tbody th').map(&:text)).to eq([ "Quests" ])
-    link = document.at_css('a[aria-label="Quests approved: 1 events"]')
+    link = document.at_css('a[aria-label="Quests approve: 1 events"]')
     get link["href"]
     expect(response).to have_http_status(:ok)
     expect(document.at_css('#reviews_only')["checked"]).to be_present
@@ -61,8 +63,8 @@ RSpec.describe "Admin moderation oversight", type: :request do
 
   it "distinguishes zero-second waits from missing history" do
     at = Time.utc(2026, 10, 24, 10)
-    event action: "submitted", at: at
-    event action: "approved", from: "pending", at: at
+    event action: "submit", at: at
+    event action: "approve", from: "pending", at: at
     sign_in admin
     get admin_moderation_oversight_path
     expect(document.at_css('[data-oversight="wait"]').text).not_to eq("Not recorded")
@@ -78,8 +80,8 @@ RSpec.describe "Admin moderation oversight", type: :request do
   end
 
   it "keeps the new review-only flag through pagination and leaves the default log inclusive" do
-    trusted = event action: "approved", at: Time.utc(2026, 10, 24, 9)
-    26.times { event action: "approved", from: "pending", at: Time.utc(2026, 10, 24, 10) }
+    trusted = event action: "approve", at: Time.utc(2026, 10, 24, 9)
+    26.times { event action: "approve", from: "pending", at: Time.utc(2026, 10, 24, 10) }
     sign_in admin
     get moderation_log_path, params: { reviews_only: "1", item_type: "Quest" }
     expect(document.css(".moderation-list .moderation-row").size).to eq(25)

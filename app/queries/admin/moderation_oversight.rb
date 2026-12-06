@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Admin
   class ModerationOversight
     MAX_DAYS = 366
@@ -25,7 +27,7 @@ module Admin
 
     def pending_wait
       @pending_wait ||= begin
-        pairs = events.where(action: %w[approved rejected]).joins(<<~SQL.squish)
+        pairs = events.where(action: %w[approve reject]).joins(<<~SQL.squish)
           JOIN LATERAL (
             SELECT prior.action, prior.from_status, prior.to_status, prior.created_at
             FROM moderation_decisions prior
@@ -39,8 +41,8 @@ module Admin
         SQL
         pairs = pairs.where(<<~SQL.squish)
           pending_entry.to_status = 'pending' AND (
-            pending_entry.action = 'submitted' OR (
-              pending_entry.action = 'reopened' AND pending_entry.from_status IN ('rejected', 'hidden')
+            pending_entry.action = 'submit' OR (
+              pending_entry.action = 'reopen' AND pending_entry.from_status IN ('rejected', 'hidden')
             )
           )
         SQL
@@ -49,7 +51,7 @@ module Admin
             ORDER BY EXTRACT(EPOCH FROM (moderation_decisions.created_at - pending_entry.created_at))
           )
         SQL
-        { matched: matched, median_seconds: median, total: counts.fetch("approved", 0) + counts.fetch("rejected", 0) }
+        { matched: matched, median_seconds: median, total: counts.fetch("approve", 0) + counts.fetch("reject", 0) }
       end
     end
 

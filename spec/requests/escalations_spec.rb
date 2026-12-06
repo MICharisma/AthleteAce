@@ -7,7 +7,7 @@ RSpec.describe "Moderation escalations", type: :request do
   let(:quest) { create(:quest, created_by: author, name: "Know the Cubs starters") }
 
   def escalate(subject = quest, actor: reviewer, **changes)
-    Moderation::Escalate.call(subject: subject, actor: actor, reason: "Needs policy guidance", request_key: SecureRandom.uuid,
+    MixingBoard::Escalate.call(subject: subject, actor: actor, reason: "Needs policy guidance", request_key: SecureRandom.uuid,
       **(subject.is_a?(Ace) ? {} : { revision: subject.moderation_revision, status: subject.moderation_status }).merge(changes))
   end
 
@@ -20,7 +20,7 @@ RSpec.describe "Moderation escalations", type: :request do
     key = SecureRandom.uuid
     attributes = { subject_type: "Quest", subject_id: quest.id, revision: 1, captured_status: "pending", reason: "Private escalation context", request_key: key }
     2.times { post escalations_path, params: attributes.merge(requested_by_id: author.id) }
-    record = ModerationEscalation.sole
+    record = MixingBoard::Escalation.sole
     expect(response).to redirect_to(escalation_path(record))
     expect(record.requested_by).to eq(reviewer)
     expect(record.snapshot['name']).to eq(quest.name)
@@ -56,7 +56,7 @@ RSpec.describe "Moderation escalations", type: :request do
     2.times { resolve(record, resolution: "approve", reason: "A valid roster quest") }
     expect(response).to have_http_status(:see_other)
     expect(quest.reload.moderation_status).to eq('approved')
-    expect(quest.moderation_decisions.order(:id).pluck(:action)).to eq(%w[submitted approved])
+    expect(quest.moderation_decisions.order(:created_at, :id).pluck(:action)).to eq(%w[submit approve])
     expect(record.reload.resolution).to eq('approve')
     expect(record.resolved_by).to eq(admin)
     expect(record.snapshot['name']).to eq("Know the Cubs starters")

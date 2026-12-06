@@ -19,11 +19,14 @@ class AthleteAceModerationAuthorizer
     subject.try(:created_by) || subject.try(:owner) || subject.try(:ace)
   end
 
-  def self.trusted_creator?(ace, _subject = nil)
-    ace&.admin?
+  def self.trusted_creator?(ace, subject = nil)
+    ace&.admin? && !subject.is_a?(ShoutOut)
   end
 
   def self.subject_label(subject)
-    subject.try(:name) || subject.try(:public_name) || subject.try(:notes)&.truncate(60) || "#{subject.class.name}##{subject.id}"
+    return subject.public_name if subject.is_a?(Ace)
+    return "#{subject.achievement&.name} in #{subject.quest&.name}" if subject.is_a?(Highlight)
+
+    subject.try(:name) || subject.try(:title) || subject.try(:notes)&.truncate(60) || "#{subject.class.name}##{subject.id}"
   end
 end

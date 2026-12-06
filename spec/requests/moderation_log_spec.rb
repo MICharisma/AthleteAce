@@ -8,9 +8,11 @@ RSpec.describe "Moderation decision log", type: :request do
   let(:reviewer) { create(:ace, moderator: true) }
   let(:quest) { create(:quest, created_by: author, name: "Know every Cubs starter") }
 
-  def event(action: "approved", actor: reviewer, subject: quest, at: Time.utc(2026, 10, 20, 12), reason: "Clear learning goal", **attributes)
-    ModerationDecision.create!({ subject: subject, actor: actor, action: action, revision: 1, from_status: "pending",
-      to_status: action == "reopened" ? "pending" : action, created_at: at, reason: reason, snapshot: { "name" => quest.name } }.merge(attributes))
+  def event(action: "approve", actor: reviewer, subject: quest, at: Time.utc(2026, 10, 20, 12), reason: "Clear learning goal", **attributes)
+    status_for = { "submit" => "pending", "reopen" => "pending", "approve" => "approved", "reject" => "rejected", "hide" => "hidden" }
+    MixingBoard::Decision.create!({ subject: subject, actor: actor, actor_kind: "human", decision_mode: "human",
+      action: action, disposition: "clean_approve", severity: "none", revision: 1, from_status: "pending",
+      to_status: status_for.fetch(action), created_at: at, internal_reason: reason, snapshot: { "name" => quest.name } }.merge(attributes))
   end
 
   def log_rows
@@ -38,17 +40,17 @@ RSpec.describe "Moderation decision log", type: :request do
     finish = event(at: Time.utc(2026, 10, 20, 23, 59, 59), reason: "Last event in range")
     event(at: Time.utc(2026, 10, 21), reason: "After range")
     event(actor: create(:ace, moderator: true), reason: "Another actor")
-    event(action: "rejected", reason: "Different action")
+    event(action: "reject", reason: "Different action")
     event(subject: create(:spectrum), reason: "Different content")
     sign_in reviewer
-    filters = { from: "2026-10-20", through: "2026-10-20", item_type: "Quest", actor_id: reviewer.id, decision_action: "approved" }
+    filters = { from: "2026-10-20", through: "2026-10-20", item_type: "Quest", actor_id: reviewer.id, decision_action: "approve" }
     get moderation_log_path, params: filters
     expect(response).to have_http_status(:ok)
     expect(log_rows.size).to eq(2)
-    expect(log_rows.first.text).to include(finish.reason)
-    expect(log_rows.last.text).to include(start.reason)
+    expect(log_rows.first.text).to include(finish.internal_reason)
+    expect(log_rows.last.text).to include(start.internal_reason)
     totals = Nokogiri::HTML(response.body).at_css('[aria-label="Decision totals"]').text.squish
-    expect(totals).to include("Recorded events 2", "Approved 2", "Rejected 0")
+    expect(totals).to include("Recorded events 2", "Approve 2", "Reject 0")
     link = Nokogiri::HTML(response.body).at_css('a[href*=".csv"]')
     get link["href"]
     expect(CSV.parse(response.body, headers: true).map { |row| row["id"] }).to eq([ finish.id, start.id ])
@@ -57,22 +59,22 @@ RSpec.describe "Moderation decision log", type: :request do
   it "keeps all matching history beyond the former 100-event cutoff with stable ties and filter pagination" do
     records = 101.times.map { |index| event(reason: "Roster review #{index}") }
     sign_in reviewer
-    filters = { from: "2026-10-20", through: "2026-10-20", item_type: "Quest", actor_id: reviewer.id, decision_action: "approved" }
+    filters = { from: "2026-10-20", through: "2026-10-20", item_type: "Quest", actor_id: reviewer.id, decision_action: "approve" }
     get moderation_log_path, params: filters
     expect(log_rows.size).to eq(25)
-    expect(log_rows.first.text).to include(records.last.reason)
-    expect(log_rows.last.text).to include(records[-25].reason)
-    expect(Nokogiri::HTML(response.body).at_css('[aria-label="Decision totals"]').text.squish).to include("Recorded events 101", "Approved 101")
-    page_link = Nokogiri::HTML(response.body).css('a[href]').find { |link| URI.parse(link['href']).query.to_s.include?('page=2') }
-    query = Rack::Utils.parse_nested_query(URI.parse(page_link['href']).query)
+    expect(log_rows.first.text).to include(records.last.internal_reason)
+    expect(log_rows.last.text).to include(records[-25].internal_reason)
+    expect(Nokogiri::HTML(response.body).at_css('[aria-label="Decision totals"]').text.squish).to include("Recorded events 101", "Approve 101")
+    page_link = Nokogiri::HTML(response.body).css('a[href]').find { |link| URI.parse(link["href"]).query.to_s.include?("page=2") }
+    query = Rack::Utils.parse_nested_query(URI.parse(page_link["href"]).query)
     expect(query).to include(filters.stringify_keys.transform_values(&:to_s))
-    get page_link['href']
+    get page_link["href"]
     expect(log_rows.size).to eq(25)
-    expect(log_rows.first.text).to include(records[-26].reason)
+    expect(log_rows.first.text).to include(records[-26].internal_reason)
     get moderation_log_path(format: :csv), params: filters.merge(page: 5)
     rows = CSV.parse(response.body, headers: true)
     expect(rows.size).to eq(101)
-    expect(rows.map { |row| row['id'] }).to eq(records.reverse.map(&:id))
+    expect(rows.map { |row| row["id"] }).to eq(records.reverse.map(&:id))
   end
 
   it "retains recorded names after edits or deletion and includes unattributed actors without claiming they are system actions" do
@@ -82,13 +84,13 @@ RSpec.describe "Moderation decision log", type: :request do
     reviewer.destroy!
     admin = create(:ace, :admin)
     sign_in admin
-    get moderation_log_path, params: { actor_id: "unattributed", decision_action: "approved" }
+    get moderation_log_path, params: { actor_id: "unattributed", decision_action: "approve" }
     expect(log_rows.text).to include("Know every Cubs starter", "System or deleted account")
-    get moderation_log_path(format: :csv), params: { actor_id: "unattributed", decision_action: "approved" }
-    row = CSV.parse(response.body, headers: true).find { |entry| entry['id'] == decision.id }
-    expect(row['recorded_name']).to eq("Know every Cubs starter")
-    expect(row['actor_id']).to be_nil
-    expect(row['actor_handle']).to be_nil
+    get moderation_log_path(format: :csv), params: { actor_id: "unattributed", decision_action: "approve" }
+    row = CSV.parse(response.body, headers: true).find { |entry| entry["id"] == decision.id }
+    expect(row["recorded_name"]).to eq("Know every Cubs starter")
+    expect(row["actor_id"]).to be_nil
+    expect(row["actor_handle"]).to be_nil
   end
 
   it "defaults to 30 days, shows empty results honestly and rejects invalid filters in both formats" do
@@ -117,13 +119,13 @@ RSpec.describe "Moderation decision log", type: :request do
     multiline = event(reason: "A clear goal, with detail\nand another line", snapshot: { "name" => "Nico's lineup" })
     sign_in reviewer
     get moderation_log_path(format: :csv)
-    expect(response.headers['Content-Disposition']).to include('attachment', 'athleteace-decisions-2026-09-23-2026-10-22.csv')
+    expect(response.headers["Content-Disposition"]).to include("attachment", "athleteace-decisions-2026-09-23-2026-10-22.csv")
     rows = CSV.parse(response.body, headers: true)
-    row = rows.find { |entry| entry['id'] == decision.id }
-    expect(row['reason']).to eq("'#{decision.reason}")
-    expect(row['recorded_name']).to eq("'+Know the starters")
-    expect(row['actor_handle']).to eq("'#{reviewer.handle}")
-    expect(rows.find { |entry| entry['id'] == multiline.id }['reason']).to eq(multiline.reason)
+    row = rows.find { |entry| entry["id"] == decision.id }
+    expect(row["reason"]).to eq("'#{decision.internal_reason}")
+    expect(row["recorded_name"]).to eq("'+Know the starters")
+    expect(row["actor_handle"]).to eq("'#{reviewer.handle}")
+    expect(rows.find { |entry| entry["id"] == multiline.id }["reason"]).to eq(multiline.internal_reason)
     expect(response.body).not_to include(author.email, reviewer.email, "Excluded snapshot field")
   end
 
@@ -138,8 +140,8 @@ RSpec.describe "Moderation decision log", type: :request do
     sign_in reviewer
     get moderation_log_path(format: :csv), params: { item_type: "ShoutOut", actor_id: reviewer.id }
     rows = CSV.parse(response.body, headers: true)
-    expect(rows.map { |row| row['action'] }).to eq(%w[hidden approved])
-    expect(rows.map { |row| row['recorded_name'] }.uniq).to eq([ post.target_name ])
+    expect(rows.map { |row| row["action"] }).to eq(%w[hide approve])
+    expect(rows.map { |row| row["recorded_name"] }.uniq).to eq([ post.target_name ])
     expect(response.body).not_to include(post.message, "Private reporter evidence", reporter.handle, reporter.email)
     expect(CreditAccount.for(author).available_cents).to eq(balance)
     expect(post.reload.funding_status).to eq("refunded")
@@ -152,7 +154,7 @@ RSpec.describe "Moderation decision log", type: :request do
     get moderation_log_path(format: :csv), params: { actor_id: reviewer.id }
     expect(response).to have_http_status(:bad_request)
     expect(response.body).to include("Export exceeds 2 events")
-    get moderation_log_path(format: :csv), params: { actor_id: reviewer.id, decision_action: "hidden" }
+    get moderation_log_path(format: :csv), params: { actor_id: reviewer.id, decision_action: "hide" }
     expect(response).to have_http_status(:ok)
     expect(CSV.parse(response.body).size).to eq(1)
   end

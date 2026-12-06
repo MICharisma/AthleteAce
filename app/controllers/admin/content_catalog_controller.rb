@@ -9,7 +9,7 @@ class Admin::ContentCatalogController < ApplicationController
     @creators = @directory.creators
     @pagy, rows = pagy(@directory.records, limit: 25)
     @records = @directory.load_records(rows)
-    @escalations = ModerationEscalation.open.visible_to(current_ace)
+    @escalations = MixingBoard::Escalation.open.visible_to(current_ace)
       .where(subject_type: Admin::ContentDirectory::TYPES.keys, subject_id: @records.map(&:id))
       .index_by { |escalation| [ escalation.subject_type, escalation.subject_id ] }
   rescue ArgumentError => error

@@ -14,7 +14,7 @@
   <%= form_with url: admin_content_catalog_path, method: :get, class: "people-filters" do |form| %>
     <div><%= form.label :q, "Search content" %><%= form.search_field :q, value: @directory.query, maxlength: 80, placeholder: "Name or description", class: "account-input" %></div>
     <div><%= form.label :item_type, "Content type" %><%= form.select :item_type, options_for_select(Admin::ContentDirectory::TYPES.keys.map { |type| [type.pluralize, type] }, @directory.type), { include_blank: "All content" }, class: "account-input" %></div>
-    <div><%= form.label :status, "Status" %><%= form.select :status, options_for_select(Moderation::Queue::STATUSES.map { |status| [status.titleize, status] }, @directory.status), { include_blank: "All statuses" }, class: "account-input" %></div>
+    <div><%= form.label :status, "Status" %><%= form.select :status, options_for_select(MixingBoard::Queue::STATUSES.map { |status| [status.titleize, status] }, @directory.status), { include_blank: "All statuses" }, class: "account-input" %></div>
     <div><%= form.label :creator_id, "Creator" %><%= form.select :creator_id, options_for_select([["System or deleted account", "unattributed"]] + @creators.map { |ace| ["#{ace.public_name} · #{ace.handle}", ace.id.to_s] }, @directory.creator_id), { include_blank: "All creators" }, class: "account-input" %></div>
     <div><%= form.label :sort, "Sort" %><%= form.select :sort, options_for_select(Admin::ContentDirectory::SORTS.invert, @directory.sort), {}, class: "account-input" %></div>
     <div class="page-actions"><%= form.submit "Filter content", class: "tool-button" %><%= link_to "Clear", admin_content_catalog_path, class: "tool-link" %></div>

@@ -79,7 +79,7 @@ RSpec.describe "Concurrent credit operations" do
         Moderation::ResolveReports.call(post: post, actor: Ace.find(reviewer_id), action: "hide",
           revision: 1, last_report_id: report_id, reason: "Off topic")
         :hidden
-      rescue Moderation::Review::Conflict
+      rescue MixingBoard::Conflict
         :stale
       end
     end

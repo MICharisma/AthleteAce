@@ -20,6 +20,12 @@ class Highlight < ApplicationRecord
   scope :optional, -> { where(required: false) }
   scope :ordered, -> { order(position: :asc) }
 
+  def validate_moderation_review!(action)
+    if action == "approve" && (!quest.approved? || !achievement.approved?)
+      raise MixingBoard::Conflict, "Approve the linked quest and achievement first."
+    end
+  end
+
   def admin_display
     {
       type_label: "Highlight",

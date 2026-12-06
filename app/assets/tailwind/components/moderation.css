@@ -1,4 +1,33 @@
 .moderation-page { @apply max-w-5xl mx-auto; }
+.mb-moderation {
+  --mb-surface: var(--color-surface);
+  --mb-surface-hover: var(--color-surface-2);
+  --mb-input-bg: var(--color-surface);
+  --mb-border: var(--color-line);
+  --mb-border-hover: var(--color-line-2);
+  --mb-text: var(--color-ink);
+  --mb-muted: var(--color-ink-2);
+  --mb-accent: var(--color-accent);
+  --mb-accent-text: var(--color-on-accent);
+  --mb-badge-bg: var(--color-accent-tint);
+  --mb-badge-text: var(--color-accent-text);
+  --mb-approve-bg: var(--color-ok-tint);
+  --mb-approve-border: var(--color-ok);
+  --mb-approve-btn: var(--color-ok);
+  --mb-approve-btn-text: var(--color-on-ok);
+  --mb-max-width: 64rem;
+  --mb-sticky-top: 5rem;
+  --mb-radius: var(--radius-tool);
+  --mb-shadow: var(--shadow-card);
+  --mb-font-display: var(--font-display);
+  --mb-font-mono: var(--font-mono);
+  margin-block: 0;
+  padding-inline: 0;
+}
+.mb-moderation .mb-title { @apply text-5xl font-extrabold uppercase tracking-tight; line-height: 1; }
+@media (max-width: 640px) {
+  .mb-moderation { --mb-sticky-top: 4.75rem; }
+}
 .moderation-page .page-title { overflow-wrap: anywhere; }
 .moderation-header-meta { @apply flex flex-wrap items-center gap-2 mb-2; }
 .moderation-type-badge { @apply inline-flex items-center rounded-tool border border-accent-text bg-accent-tint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-accent-text; }

@@ -6,7 +6,7 @@ module ModerationHelper
       text = if record.moderation_status == "pending"
         "In review. Only you and reviewers can see this submission."
       elsif record.moderation_status == "rejected"
-        "This submission was rejected. #{record.moderation_decisions.where(action: 'rejected').order(id: :desc).first&.reason}"
+        "This submission was rejected. #{record.moderation_decisions.where(action: 'reject').order(created_at: :desc, id: :desc).first&.internal_reason}"
       else
         "This content is hidden."
       end
@@ -18,8 +18,17 @@ module ModerationHelper
     admin_display_for(record)[:title]
   end
 
+  def mixing_board_owner_label(record)
+    owner = MixingBoard::ActorIdentity.owner_of(record)
+    if owner.is_a?(Ace)
+      return owner.handle.present? && owner.public_name != owner.handle ? "#{owner.public_name} (#{owner.handle})" : owner.public_name
+    end
+
+    super
+  end
+
   def moderation_selection_token(item)
-    "#{item.class.name}:#{item.id}:#{item.moderation_revision}:#{item.moderation_status}"
+    mixing_board_selection_token(item)
   end
 
   def turnaround_target_badge(item)
@@ -59,12 +68,7 @@ module ModerationHelper
         }.compact_blank
       }
     else
-      {
-        type_label: record.class.name.titleize,
-        title: record.try(:name) || record.try(:public_name) || "#{record.class.name} ##{record.id}",
-        subtitle: nil,
-        fields: record.respond_to?(:moderation_snapshot) ? record.moderation_snapshot.except("id", "type").compact_blank.transform_keys(&:humanize) : {}
-      }
+      MixingBoard::Display.for(record)
     end
   end
 end

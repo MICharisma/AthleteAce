@@ -12,13 +12,13 @@ class CreditGrant < ApplicationRecord
 
     actor.with_lock(requires_new: true) do
       unless actor.admin? && actor.active_for_authentication?
-        raise Moderation::Review::Forbidden, "Only active admins can grant credit."
+        raise MixingBoard::Unauthorized, "Only active admins can grant credit."
       end
 
       attributes = { ace_id: ace.id, actor_id: actor.id, amount_cents: amount_cents, reason: reason.to_s.strip }
       grant = create_or_find_by!(id: request_key) { |record| record.assign_attributes(attributes) }
       unless attributes.all? { |attribute, value| grant[attribute] == value }
-        raise Moderation::Review::Conflict, "This grant was already recorded with different details. Reload before trying again."
+        raise MixingBoard::Conflict, "This grant was already recorded with different details. Reload before trying again."
       end
 
       CreditAccount.for(ace).apply!(source: grant, kind: "grant", available_delta: amount_cents)

@@ -12,7 +12,7 @@ module Admin
       @type, @status, @creator_id = params.values_at(:item_type, :status, :creator_id).map(&:presence)
       @sort = params[:sort].presence || "updated"
       raise ArgumentError, "Choose a content type." if type && !TYPES.key?(type)
-      raise ArgumentError, "Choose a content status." if status && !Moderation::Queue::STATUSES.include?(status)
+      raise ArgumentError, "Choose a content status." if status && !MixingBoard::Queue::STATUSES.include?(status)
       raise ArgumentError, "Choose a content creator." if creator_id && creator_id != "unattributed" && !creator_id.match?(ApplicationRecord::UUID_FORMAT)
       raise ArgumentError, "Choose a content sort." unless SORTS.key?(sort)
     end

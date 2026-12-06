@@ -15,34 +15,77 @@ MixingBoard.configure do |config|
 
   config.register_subject "ShoutOut",
     category: :short_post,
-    content_fields: [ :message, :target_name ],
+    content_fields: %i[message bid_cents target_name],
+    editable_fields: [],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by, { target_links: :target } ],
     queue_scope: ->(scope) { scope.where.not(funding_status: "unfunded") },
+    queueable: true,
     reportable: true,
     appealable: true,
     promotable: true
 
-  %w[Quest Achievement Highlight Spectrum].each do |type_name|
-    config.register_subject type_name,
-      category: :other,
-      reportable: true,
-      appealable: true,
-      promotable: true
-  end
+  config.register_subject "Quest",
+    category: :other,
+    content_fields: %i[name description],
+    editable_fields: %w[name description],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by ],
+    queueable: true,
+    reportable: true,
+    appealable: true,
+    promotable: true
+
+  config.register_subject "Achievement",
+    category: :other,
+    content_fields: %i[name description target_type target_id roster_level],
+    editable_fields: %w[name description],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by, :target ],
+    queueable: true,
+    reportable: true,
+    appealable: true,
+    promotable: true
+
+  config.register_subject "Highlight",
+    category: :other,
+    content_fields: %i[quest_id achievement_id position required],
+    editable_fields: %w[position required],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by, :quest, :achievement ],
+    queueable: true,
+    reportable: true,
+    appealable: true,
+    promotable: true
+
+  config.register_subject "Spectrum",
+    category: :other,
+    content_fields: %i[name description low_label high_label],
+    editable_fields: %w[name description low_label high_label],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by ],
+    queueable: true,
+    reportable: true,
+    appealable: true,
+    promotable: true
 
   config.register_subject "TierLists::List",
     category: :list,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: true
 
   config.register_subject "Rating",
     category: :other,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: false
 
   config.register_subject "Ace",
     category: :profile,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: false
@@ -50,6 +93,7 @@ MixingBoard.configure do |config|
   %w[FigureBusinessRelationship FigurePracticeRelationship AttributedStatement].each do |claim_type|
     config.register_subject claim_type,
       category: :claim,
+      queueable: false,
       reportable: true,
       appealable: false,
       promotable: true

@@ -80,13 +80,13 @@ FactoryBot.define do
 
       after(:create) do |quest, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: quest,
           actor: actor,
           action: "approve",
           revision: quest.moderation_revision,
           status: quest.moderation_status,
-          reason: evaluator.review_reason
+          internal_reason: evaluator.review_reason
         )
       end
     end
@@ -101,13 +101,13 @@ FactoryBot.define do
 
       after(:create) do |quest, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: quest,
           actor: actor,
           action: "reject",
           revision: quest.moderation_revision,
           status: quest.moderation_status,
-          reason: evaluator.review_reason
+          internal_reason: evaluator.review_reason
         )
       end
     end
@@ -121,13 +121,13 @@ FactoryBot.define do
 
       after(:create) do |quest, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: quest,
           actor: actor,
           action: "hide",
           revision: quest.moderation_revision,
           status: quest.moderation_status,
-          reason: evaluator.hide_reason
+          internal_reason: evaluator.hide_reason
         )
       end
     end
@@ -144,7 +144,7 @@ FactoryBot.define do
 
       after(:create) do |quest, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::EditAndApprove.call(
+        MixingBoard::EditAndApprove.call(
           record: quest,
           actor: actor,
           revision: quest.moderation_revision,
@@ -153,7 +153,7 @@ FactoryBot.define do
             name: evaluator.edited_name || quest.name.sub(/ \(draft \d+!!\)\z/, "").capitalize,
             description: evaluator.edited_description || "Track fourth-quarter scoring splits and bench impact in playoff games."
           },
-          reason: evaluator.review_reason
+          internal_reason: evaluator.review_reason
         )
       end
     end

@@ -23,7 +23,7 @@ class ReportsController < ApplicationController
     @open_reports = @post.shout_out_reports.open
     @last_report_id = @open_reports.order(created_at: :desc, id: :desc).pick(:id)
     @own_report = @open_reports.where(reporter_id: current_ace.id).exists?
-    @escalation = ModerationEscalation.open.visible_to(current_ace).find_by(subject: @post)
+    @escalation = MixingBoard::Escalation.open.visible_to(current_ace).find_by(subject: @post)
     @reason_counts = @open_reports.group(:reason).count
     @pagy, @reports = pagy(@post.shout_out_reports.includes(:reporter, :resolved_by).order(created_at: :desc, id: :desc), limit: 25)
   end
@@ -35,9 +35,9 @@ class ReportsController < ApplicationController
     Moderation::ResolveReports.call(post: post, actor: current_ace, action: params.expect(:decision),
       revision: Integer(params.expect(:revision).to_s, 10), last_report_id: last_report_id, reason: params[:reason].to_s)
     redirect_to report_path(post), status: :see_other, notice: "Reports resolved."
-  rescue Moderation::Review::Forbidden => error
+  rescue MixingBoard::Unauthorized => error
     render plain: error.message, status: :forbidden
-  rescue Moderation::Review::Conflict => error
+  rescue MixingBoard::Conflict => error
     render plain: error.message, status: :conflict
   rescue ArgumentError => error
     render plain: error.message, status: :unprocessable_content

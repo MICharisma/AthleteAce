@@ -136,7 +136,7 @@ RSpec.describe "Ace profiles", type: :request do
     get moderation_path
     expect(response.body).to include("@wrigley_wes", "Wes Rivera")
     expect(response.body).not_to include(author.email, reviewer.email)
-    Moderation::Review.call(record: quest, actor: reviewer, action: "approve", status: quest.moderation_status, revision: quest.moderation_revision)
+    MixingBoard::Review.call(record: quest, actor: reviewer, action: "approve", status: quest.moderation_status, revision: quest.moderation_revision)
     get moderation_log_path
     expect(response.body).to include("@bleacher_sam", "Sam Carter")
     expect(response.body).not_to include(author.email, reviewer.email)

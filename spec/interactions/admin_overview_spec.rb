@@ -10,7 +10,7 @@ RSpec.describe "Admin operational overview" do
     post = submit_credit(ace: author, target: create(:player), bid: 250)
     review_post(post, action: "approve", reviewer: reviewer)
     quest = create(:quest, created_by: author, name: "Learn the New York roster")
-    escalation = Moderation::Escalate.call(subject: quest, actor: reviewer, reason: "Needs another review",
+    escalation = MixingBoard::Escalate.call(subject: quest, actor: reviewer, reason: "Needs another review",
       request_key: SecureRandom.uuid, revision: quest.moderation_revision, status: quest.moderation_status)
     sign_in admin
     visit admin_path

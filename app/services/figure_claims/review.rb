@@ -7,15 +7,15 @@ module FigureClaims
     class Forbidden < StandardError; end
 
     TRANSITIONS = {
-      "publish" => [ %w[pending], "approved", "approved" ],
-      "reject" => [ %w[pending], "rejected", "rejected" ],
-      "withdraw" => [ %w[approved], "hidden", "hidden" ],
-      "reopen" => [ %w[rejected hidden], "pending", "reopened" ]
+      "publish" => [ %w[pending], "approved", "approve", "clean_approve" ],
+      "reject" => [ %w[pending], "rejected", "reject", "reject_policy" ],
+      "withdraw" => [ %w[approved], "hidden", "hide", "hide_policy" ],
+      "reopen" => [ %w[rejected hidden], "pending", "reopen", "reopen_for_review" ]
     }.freeze
 
     def self.call(claim:, actor:, action:, revision:, status:, digest: nil, reason: nil)
       raise Forbidden, "Only an active admin can review Figure claims." unless actor&.admin? && !actor.suspended?
-      allowed, destination, decision = TRANSITIONS.fetch(action) { raise ArgumentError, "Unknown review action." }
+      allowed, destination, decision, disposition = TRANSITIONS.fetch(action) { raise ArgumentError, "Unknown review action." }
       raise ArgumentError, "Give a reason for this decision." if %w[reject withdraw].include?(action) && reason.blank?
       raise ArgumentError, "The reason is too long." if reason.to_s.length > 2000
 
@@ -31,9 +31,12 @@ module FigureClaims
         end
         previous = claim.moderation_status
         claim.update_columns moderation_status: destination, updated_at: Time.current
-        claim.moderation_decisions.create! actor: actor, action: decision, from_status: previous, to_status: destination,
-          revision: claim.moderation_revision, reason: reason.presence || (action == "publish" ? "Trusted admin publication" : nil),
-          snapshot: claim.review_snapshot
+        claim.moderation_decisions.create! actor: actor, actor_kind: "human", decision_mode: "human",
+          action: decision, disposition: disposition, severity: %w[reject hide].include?(decision) ? "medium" : "none",
+          from_status: previous, to_status: destination,
+          revision: claim.moderation_revision,
+          internal_reason: reason.presence || (action == "publish" ? "Trusted admin publication" : nil),
+          snapshot: claim.review_snapshot, created_at: Time.current
       end
       claim
     end

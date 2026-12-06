@@ -44,7 +44,7 @@ class Quest < ApplicationRecord
   def approved_at
     return unless approved?
 
-    moderation_decisions.where(action: "approved", to_status: "approved", revision: moderation_revision)
+    moderation_decisions.where(action: "approve", to_status: "approved", revision: moderation_revision)
       .order(created_at: :desc, id: :desc).pick(:created_at)
   end
   

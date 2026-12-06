@@ -6,7 +6,7 @@ RSpec.describe "Quest approval attribution", type: :request do
   let(:reviewer) { create :ace, moderator: true }
 
   def approve(quest)
-    Moderation::Review.call(record: quest, actor: reviewer, action: "approve", revision: quest.moderation_revision, status: quest.moderation_status)
+    MixingBoard::Review.call(record: quest, actor: reviewer, action: "approve", revision: quest.moderation_revision, status: quest.moderation_status)
   end
 
   it "shows the actual approval event in UTC rather than quest creation time" do
@@ -33,7 +33,7 @@ RSpec.describe "Quest approval attribution", type: :request do
 
   it "does not invent a date for legacy approved content without an approval event" do
     quest = create :quest
-    ModerationDecision.where(subject: quest).delete_all
+    MixingBoard::Decision.where(subject: quest).delete_all
     get quest_path(quest)
     expect(response.body).to include("Approval date not recorded.")
     expect(Nokogiri::HTML(response.body).at_css(".quest-approval time")).to be_nil
@@ -41,7 +41,7 @@ RSpec.describe "Quest approval attribution", type: :request do
 
   it "uses a recorded trusted approval when present and also renders it in discovery" do
     quest = create :quest
-    expected = quest.moderation_decisions.where(action: "approved").sole.created_at.utc.iso8601
+    expected = quest.moderation_decisions.where(action: "approve").sole.created_at.utc.iso8601
     sign_in author
     get random_quests_path
     expect(response.body).to include(quest.name, "Quest Discovery")

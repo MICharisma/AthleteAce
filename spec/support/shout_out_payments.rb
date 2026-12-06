@@ -20,8 +20,8 @@ module ShoutOutPayments
   end
 
   def review_post(post, action:, reviewer: create(:ace, moderator: true))
-    Moderation::Review.call(record: post, actor: reviewer, action: action, revision: post.moderation_revision,
-      status: post.moderation_status, reason: %w[reject hide].include?(action) ? "Not about the target" : nil)
+    MixingBoard::Review.call(record: post, actor: reviewer, action: action, revision: post.moderation_revision,
+      status: post.moderation_status, internal_reason: %w[reject hide].include?(action) ? "Not about the target" : nil)
   end
 end
 

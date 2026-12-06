@@ -79,13 +79,13 @@ FactoryBot.define do
 
       after(:create) do |achievement, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: achievement,
           actor: actor,
           action: "approve",
           revision: achievement.moderation_revision,
           status: achievement.moderation_status,
-          reason: evaluator.review_reason
+          internal_reason: evaluator.review_reason
         )
       end
     end
@@ -100,13 +100,13 @@ FactoryBot.define do
 
       after(:create) do |achievement, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: achievement,
           actor: actor,
           action: "reject",
           revision: achievement.moderation_revision,
           status: achievement.moderation_status,
-          reason: evaluator.review_reason
+          internal_reason: evaluator.review_reason
         )
       end
     end

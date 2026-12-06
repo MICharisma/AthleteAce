@@ -5,15 +5,15 @@ RSpec.describe "Moderation decision history" do
   let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
 
   before do
-    Moderation::Review.call(record: create(:quest, created_by: author, name: "Know every Cubs starter"), actor: reviewer, action: "approve", revision: 1, status: "pending", reason: "A clear roster goal.")
-    Moderation::Review.call(record: create(:spectrum, created_by: author, name: "Court vision"), actor: reviewer, action: "reject", revision: 1, status: "pending", reason: "Clarify the scale endpoints.")
+    MixingBoard::Review.call(record: create(:quest, created_by: author, name: "Know every Cubs starter"), actor: reviewer, action: "approve", revision: 1, status: "pending", internal_reason: "A clear roster goal.")
+    MixingBoard::Review.call(record: create(:spectrum, created_by: author, name: "Court vision"), actor: reviewer, action: "reject", revision: 1, status: "pending", internal_reason: "Clarify the scale endpoints.")
     sign_in reviewer
     visit moderation_log_path
   end
 
   def filter_to_approved_quests
     select "Quest", from: "Content type"
-    select "Approved", from: "Action"
+    select "Approve", from: "Action"
     select reviewer.handle, from: "Recorded actor"
     click_button "Apply filters"
   end
@@ -29,7 +29,7 @@ RSpec.describe "Moderation decision history" do
     expect(page).to have_no_content("Clarify the scale endpoints.")
     within('[aria-label="Decision totals"]') do
       expect(page).to have_content(/Recorded events\s+1/i)
-      expect(page).to have_content(/Approved\s+1/i)
+      expect(page).to have_content(/Approve\s+1/i)
     end
   end
 
@@ -37,7 +37,7 @@ RSpec.describe "Moderation decision history" do
     filter_to_approved_quests
     expect(page).to have_select("Content type", selected: "Quest")
     query = Rack::Utils.parse_nested_query(URI.parse(find_link("Export CSV")[:href]).query)
-    expect(query).to include("item_type" => "Quest", "decision_action" => "approved", "actor_id" => reviewer.id.to_s)
+    expect(query).to include("item_type" => "Quest", "decision_action" => "approve", "actor_id" => reviewer.id.to_s)
   end
 
   it "clears the filters" do
@@ -48,7 +48,7 @@ RSpec.describe "Moderation decision history" do
   end
 
   it "says when no decision matches" do
-    select "Hidden", from: "Action"
+    select "Hide", from: "Action"
     click_button "Apply filters"
     expect(page).to have_content("No decisions match.")
   end

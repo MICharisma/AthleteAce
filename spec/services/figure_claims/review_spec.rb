@@ -16,7 +16,7 @@ RSpec.describe FigureClaims::Review do
     claim.attestations.first.update! entered_by: admin
     review("publish")
     expect(claim.reload).to be_published
-    expect(claim.moderation_decisions.last).to have_attributes(action: "approved", actor: admin, reason: "Trusted admin publication")
+    expect(claim.moderation_decisions.last).to have_attributes(action: "approve", actor: admin, internal_reason: "Trusted admin publication")
   end
 
   it "refuses publication without complete evidence or a target" do
@@ -51,7 +51,7 @@ RSpec.describe FigureClaims::Review do
     review("publish")
     expect { described_class.call(claim: claim, actor: admin, action: "publish", revision: revision, status: "pending", digest: digest) }
       .to raise_error(described_class::Conflict)
-    expect(claim.moderation_decisions.where(action: "approved").count).to eq(1)
+    expect(claim.moderation_decisions.where(action: "approve").count).to eq(1)
   end
 
   it "withdraws and rejects only with a reason, and reopens" do
@@ -62,7 +62,7 @@ RSpec.describe FigureClaims::Review do
     expect(claim.reload).to have_attributes(moderation_status: "hidden")
     review("reopen", claim)
     review("reject", claim.reload, reason: "Only a photo; doesn't show a promotion.")
-    expect(claim.reload.moderation_decisions.pluck(:action)).to eq(%w[approved hidden reopened rejected])
+    expect(claim.reload.moderation_decisions.pluck(:action)).to eq(%w[approve hide reopen reject])
   end
 
   it "keeps a review decision when the importer replays the claim unchanged" do

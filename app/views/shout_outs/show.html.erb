@@ -27,8 +27,8 @@
     <p>Bid: <%= number_to_currency @shout_out.bid_cents / 100.to_d %></p>
     <% if @shout_out.funding_status == "refunded" %>
       <p><%= @shout_out.moderation_status.humanize %>. The full bid has been returned to your credit wallet.</p>
-      <% decision = @shout_out.moderation_decisions.where(action: %w[rejected hidden]).order(id: :desc).first %>
-      <% if decision&.reason.present? %><p><%= decision.reason %></p><% end %>
+      <% decision = @shout_out.moderation_decisions.where(action: %w[reject hide]).order(created_at: :desc, id: :desc).first %>
+      <% if decision&.internal_reason.present? %><p><%= decision.internal_reason %></p><% end %>
     <% else %>
       <p>Live. Your bid has been spent.</p><%= link_to "View Feed", feed_path, class: "tool-button" %>
     <% end %>

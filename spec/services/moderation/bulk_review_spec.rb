@@ -1,14 +1,14 @@
 require "rails_helper"
 
-RSpec.describe Moderation::BulkReview do
+RSpec.describe MixingBoard::BulkReview do
   let(:author) { create(:ace) }
   let(:reviewer) { create(:ace, moderator: true) }
 
   def token_for(record)
-    "#{record.class.name}:#{record.id}:#{record.moderation_revision}:#{record.moderation_status}"
+    described_class.selection_token(record)
   end
 
-  it "approves a mixed batch including funded shout-outs and parented highlights" do
+  it "approves a mixed batch including funded shout-outs and parented highlights when ordered before highlights" do
     quest = create(:quest, created_by: author, name: "Batch quest")
     achievement = create(:achievement, created_by: author, name: "Batch achievement")
     highlight = create(:highlight, quest: quest, achievement: achievement, created_by: author)
@@ -16,12 +16,12 @@ RSpec.describe Moderation::BulkReview do
     buy_credit(author, amount: 500)
     shout_out = submit_credit(ace: author, target: team, bid: 200)
 
-    # Highlight comes first in input order to verify non-highlights are approved before highlights.
     result = described_class.call(
       tokens: [ token_for(highlight), token_for(quest), token_for(achievement), token_for(shout_out) ],
       actor: reviewer,
       action: "approve",
-      reason: "Batch cleared"
+      internal_reason: "Batch cleared",
+      order_by: ->(entry, index, action) { [ action == "approve" && entry[:type] == "Highlight" ? 1 : 0, index ] }
     )
 
     expect(result.applied.size).to eq(4)
@@ -41,7 +41,7 @@ RSpec.describe Moderation::BulkReview do
       tokens: [ token_for(spectrum), token_for(shout_out) ],
       actor: reviewer,
       action: "reject",
-      reason: "Duplicate batch submission"
+      internal_reason: "Duplicate batch submission"
     )
 
     expect(result.applied.size).to eq(2)
@@ -59,7 +59,7 @@ RSpec.describe Moderation::BulkReview do
     stale_quest.update!(name: "Edited concurrently")
 
     escalated_quest = create(:quest, created_by: author, name: "Escalated quest")
-    Moderation::Escalate.call(
+    MixingBoard::Escalate.call(
       subject: escalated_quest,
       actor: create(:ace, moderator: true),
       reason: "Needs admin review",
@@ -90,10 +90,10 @@ RSpec.describe Moderation::BulkReview do
 
     expect {
       described_class.call(tokens: [ token_for(quest) ], actor: fan, action: "approve")
-    }.to raise_error(Moderation::Review::Forbidden)
+    }.to raise_error(MixingBoard::Unauthorized)
 
     expect {
-      described_class.call(tokens: [ token_for(quest) ], actor: reviewer, action: "reject", reason: "  ")
+      described_class.call(tokens: [ token_for(quest) ], actor: reviewer, action: "reject", internal_reason: "  ")
     }.to raise_error(ArgumentError, /reason/i)
 
     expect {

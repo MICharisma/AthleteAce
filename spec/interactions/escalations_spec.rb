@@ -7,7 +7,7 @@ RSpec.describe "Escalation handoffs" do
   let(:quest) { create(:quest, created_by: author, name: "Know every Cubs starter") }
 
   def escalate(subject, reason)
-    Moderation::Escalate.call(subject: subject, actor: reviewer, reason: reason, request_key: SecureRandom.uuid,
+    MixingBoard::Escalate.call(subject: subject, actor: reviewer, reason: reason, request_key: SecureRandom.uuid,
       **(subject.is_a?(Ace) ? {} : { revision: subject.moderation_revision, status: subject.moderation_status }))
   end
 
@@ -44,7 +44,7 @@ RSpec.describe "Escalation handoffs" do
     fill_in "Escalation reason", with: "Discuss this account's recent proposals."
     click_button "Escalate to admin"
     expect(page).to have_content("Escalated to admin.")
-    expect(page).to have_current_path(escalation_path(ModerationEscalation.find_by!(subject: author)))
+    expect(page).to have_current_path(escalation_path(MixingBoard::Escalation.find_by!(subject: author)))
   end
 
   it "lets an admin close an account case without changing permissions" do

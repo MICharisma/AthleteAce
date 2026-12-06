@@ -128,8 +128,8 @@ RSpec.describe "Admin content catalog", type: :request do
     reviewer = create :ace, moderator: true
     quest = create :quest, name: "Handed-off roster challenge", created_by: author
     own = create :quest, name: "Admin's collection", created_by: admin
-    case_record = Moderation::Escalate.call(subject: quest, actor: reviewer, reason: "Needs an admin decision", request_key: "other-case", revision: quest.moderation_revision, status: quest.moderation_status)
-    own_case = Moderation::Escalate.call(subject: own, actor: reviewer, reason: "Another admin needed", request_key: "own-case", revision: own.moderation_revision, status: own.moderation_status)
+    case_record = MixingBoard::Escalate.call(subject: quest, actor: reviewer, reason: "Needs an admin decision", request_key: "other-case", revision: quest.moderation_revision, status: quest.moderation_status)
+    own_case = MixingBoard::Escalate.call(subject: own, actor: reviewer, reason: "Another admin needed", request_key: "own-case", revision: own.moderation_revision, status: own.moderation_status)
     sign_in admin
     get admin_content_catalog_path
     links = rows.css("a").map { |link| link["href"] }

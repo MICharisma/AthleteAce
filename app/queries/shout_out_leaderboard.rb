@@ -18,7 +18,7 @@ class ShoutOutLeaderboard
 
   def posts(week = @week)
     start = Time.utc(week.year, week.month, week.day)
-    approvals = ModerationDecision.where(subject_type: "ShoutOut", action: "approved", created_at: start...(start + 7.days)).select(:subject_id)
+    approvals = MixingBoard::Decision.where(subject_type: "ShoutOut", action: "approve", created_at: start...(start + 7.days)).select(:subject_id)
     ShoutOut.live.where(id: approvals)
   end
 

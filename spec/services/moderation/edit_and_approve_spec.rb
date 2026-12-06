@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Moderation::EditAndApprove do
+RSpec.describe MixingBoard::EditAndApprove do
   let(:author) { create(:ace) }
   let(:reviewer) { create(:ace, moderator: true) }
 
@@ -13,7 +13,7 @@ RSpec.describe Moderation::EditAndApprove do
       revision: 1,
       status: "pending",
       attributes: { name: "Starting lineup", description: "Polished roster quest" },
-      reason: "Fixed spelling"
+      internal_reason: "Fixed spelling"
     )
 
     expect(quest.reload).to be_approved
@@ -22,10 +22,10 @@ RSpec.describe Moderation::EditAndApprove do
     expect(quest.moderation_revision).to eq(2)
 
     decisions = quest.moderation_decisions.order(:created_at, :id)
-    expect(decisions.pluck(:action, :revision, :reason)).to eq([
-      [ "submitted", 1, nil ],
-      [ "submitted", 2, "Content changed" ],
-      [ "approved", 2, "Fixed spelling" ]
+    expect(decisions.pluck(:action, :revision, :internal_reason)).to eq([
+      [ "submit", 1, nil ],
+      [ "submit", 2, "Content changed" ],
+      [ "approve", 2, "Fixed spelling" ]
     ])
     expect(decisions.last.disposition).to eq("approve_after_edit")
     expect(decisions.second.actor).to eq(reviewer)
@@ -79,7 +79,7 @@ RSpec.describe Moderation::EditAndApprove do
         status: "pending",
         attributes: { message: "Edited message", bid_cents: 50 }
       )
-    }.to raise_error(Moderation::Review::Forbidden, /immutable/)
+    }.to raise_error(MixingBoard::Unauthorized)
 
     expect(shout_out.reload).to have_attributes(message: "Immutable message", bid_cents: 150, moderation_status: "pending")
   end
@@ -88,14 +88,14 @@ RSpec.describe Moderation::EditAndApprove do
     own_quest = create(:quest, created_by: reviewer)
     expect {
       described_class.call(record: own_quest, actor: reviewer, revision: 1, status: "pending", attributes: { name: "Self edit" })
-    }.to raise_error(Moderation::Review::Forbidden)
+    }.to raise_error(MixingBoard::Unauthorized)
 
     quest = create(:quest, created_by: author)
     expect {
       described_class.call(record: quest, actor: reviewer, revision: 99, status: "pending", attributes: { name: "Stale" })
-    }.to raise_error(Moderation::Review::Conflict)
+    }.to raise_error(MixingBoard::Conflict)
 
-    Moderation::Escalate.call(
+    MixingBoard::Escalate.call(
       subject: quest,
       actor: create(:ace, moderator: true),
       reason: "Needs admin",
@@ -105,6 +105,6 @@ RSpec.describe Moderation::EditAndApprove do
     )
     expect {
       described_class.call(record: quest, actor: create(:ace, :admin), revision: 1, status: "pending", attributes: { name: "Escalated" })
-    }.to raise_error(Moderation::Review::Forbidden, /escalated/i)
+    }.to raise_error(MixingBoard::Unauthorized, /escalated/i)
   end
 end

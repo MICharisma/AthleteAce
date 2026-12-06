@@ -72,7 +72,7 @@ class TeamsController < ApplicationController
     @filtered_breadcrumb = build_filtered_breadcrumb @team, @current_filters
     if @tab == "wall"
       posts = ShoutOut.live.placed_in(:team, @team.id)
-      weekly = posts.where(id: ModerationDecision.where(subject_type: "ShoutOut", action: "approved", created_at: Time.current.beginning_of_week..).select(:subject_id))
+      weekly = posts.where(id: MixingBoard::Decision.where(subject_type: "ShoutOut", action: "approve", created_at: Time.current.beginning_of_week..).select(:subject_id))
       @weekly_count = weekly.count
       @most_shouted = most_shouted_players(weekly)
       if @wall_filter == "team"

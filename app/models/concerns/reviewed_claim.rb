@@ -9,7 +9,7 @@ module ReviewedClaim
   REVIEW_COLUMNS = %w[moderation_status moderation_revision revision_transaction updated_at].freeze
 
   included do
-    has_many :moderation_decisions, -> { order(:created_at, :id) }, as: :subject
+    has_many :moderation_decisions, -> { order(:created_at, :id) }, class_name: "MixingBoard::Decision", as: :subject
 
     validates :moderation_status, inclusion: { in: STATUSES }
     scope :published, -> { where(moderation_status: "approved") }
@@ -108,8 +108,11 @@ module ReviewedClaim
   def record_change(previous, description)
     return if previous == "pending"
 
-    moderation_decisions.create! action: "submitted", from_status: previous, to_status: "pending",
-      revision: moderation_revision, reason: "Content changed: #{description}",
-      snapshot: { "type" => self.class.name, "id" => id, "entity_code" => entity_code }
+    moderation_decisions.create! action: "submit", actor_kind: "system", decision_mode: "human",
+      disposition: "submitted", severity: "none",
+      from_status: previous, to_status: "pending", revision: moderation_revision,
+      internal_reason: "Content changed: #{description}",
+      snapshot: { "type" => self.class.name, "id" => id, "entity_code" => entity_code },
+      created_at: Time.current
   end
 end

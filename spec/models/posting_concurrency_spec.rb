@@ -33,7 +33,7 @@ RSpec.describe "Concurrent posting moderation" do
         Moderation::PostingAction.call(ace: Ace.find(ace_id), actor: Ace.find(reviewer_id), kind: "mute",
           attributes: { request_key: SecureRandom.uuid, reason: "Stay on topic", duration_hours: "168" })
         :muted
-      rescue Moderation::Review::Conflict
+      rescue MixingBoard::Conflict
         :conflict
       end
     end

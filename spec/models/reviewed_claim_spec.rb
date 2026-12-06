@@ -28,7 +28,7 @@ RSpec.describe ReviewedClaim do
     publish tie
     tie.update! start_date: "2024"
     expect(tie.reload).to have_attributes(moderation_status: "pending", moderation_revision: 3)
-    expect(tie.moderation_decisions.last).to have_attributes(action: "submitted", from_status: "approved")
+    expect(tie.moderation_decisions.last).to have_attributes(action: "submit", from_status: "approved")
     expect(FigureBusinessRelationship.published).to be_empty
   end
 
@@ -81,7 +81,7 @@ RSpec.describe ReviewedClaim do
       tie.attestations.first.update! excerpt: "a new passage"
     end
     expect(tie.reload.moderation_revision).to eq(3)
-    expect(tie.moderation_decisions.where(action: "submitted").count).to eq(1)
+    expect(tie.moderation_decisions.where(action: "submit").count).to eq(1)
   end
 
   it "exposes only the evidence of published claims" do
@@ -95,7 +95,7 @@ RSpec.describe ReviewedClaim do
 
   it "snapshots the exact practice set, protocol method and evidence" do
     claim = published_practice_claim
-    snapshot = claim.moderation_decisions.find_by!(action: "approved").snapshot
+    snapshot = claim.moderation_decisions.find_by!(action: "approve").snapshot
     expect(snapshot.dig("targets", "practices").map { it["name"] }).to eq([ "Prayer" ])
     expect(snapshot.dig("targets", "protocol", "routine")).to eq(claim.protocol.routine)
     expect(snapshot["attestations"].sole["body"]).to include("prayer and gratitude")

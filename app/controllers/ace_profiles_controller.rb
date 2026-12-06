@@ -9,13 +9,13 @@ class AceProfilesController < ApplicationController
     @tab = params[:tab].presence || "submissions"
     raise ActionController::BadRequest unless %w[submissions reports actions notes].include?(@tab)
     @own_profile = @ace.id == current_ace.id
-    @escalation = ModerationEscalation.open.visible_to(current_ace).find_by(subject: @ace) unless @own_profile
+    @escalation = MixingBoard::Escalation.open.visible_to(current_ace).find_by(subject: @ace) unless @own_profile
     @can_manage = Moderation::PostingAction.allowed?(current_ace, @ace)
     @active_mute = @ace.active_posting_mute
     @warning_count = @ace.warnings.count
     @mute_count = @ace.mutes.count
     @submission_counts = Hash.new(0)
-    Moderation::Queue::TYPES.values.each do |model|
+    Moderation::Policy::QUEUE_TYPES.values.each do |model|
       scope = model.where(created_by: @ace)
       scope = scope.where.not(funding_status: "unfunded") if model == ShoutOut
       scope.group(:moderation_status).count.each { |status, count| @submission_counts[status] += count }
@@ -32,7 +32,7 @@ class AceProfilesController < ApplicationController
     elsif @tab == "notes" && !@own_profile
       @pagy, @notes = pagy(@ace.moderator_notes.includes(:moderator).order(created_at: :desc, id: :desc), limit: 25)
     end
-    @submissions = Moderation::Queue::TYPES.values.flat_map do |model|
+    @submissions = Moderation::Policy::QUEUE_TYPES.values.flat_map do |model|
       scope = model.where(created_by: @ace)
       scope = scope.where.not(funding_status: "unfunded") if model == ShoutOut
       scope.order(created_at: :desc, id: :desc).limit(10).to_a

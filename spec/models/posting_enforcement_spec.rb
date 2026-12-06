@@ -24,7 +24,7 @@ RSpec.describe "Posting access enforcement" do
     expect(ace.shout_outs.count).to eq(0)
     expect(CreditAccount.for(ace).available_cents).to eq(1000)
     expect(CreditAccount.for(ace).reserved_cents).to eq(0)
-    expect(ModerationDecision.where(actor: ace).count).to eq(0)
+    expect(MixingBoard::Decision.where(actor: ace).count).to eq(0)
   end
 
   it "honors in-flight payments and reviews for submissions made before the mute" do

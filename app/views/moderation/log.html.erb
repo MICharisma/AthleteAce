@@ -5,7 +5,7 @@
   <%= form_with url: moderation_log_path, method: :get, class: "decision-log-filters" do |form| %>
     <div><%= form.label :from, "From (UTC)" %><%= form.date_field :from, value: @log.from.iso8601, required: true, max: @log.as_of.to_date.iso8601, class: "account-input" %></div>
     <div><%= form.label :through, "Through (UTC)" %><%= form.date_field :through, value: @log.through.iso8601, required: true, max: @log.as_of.to_date.iso8601, class: "account-input" %></div>
-    <div><%= form.label :item_type, "Content type" %><%= form.select :item_type, Moderation::Queue::TYPES.keys.map { |type| [type.titleize, type] }, { include_blank: "All types", selected: @log.type }, class: "account-input" %></div>
+    <div><%= form.label :item_type, "Content type" %><%= form.select :item_type, Moderation::Policy::QUEUE_TYPES.keys.map { |type| [type.titleize, type] }, { include_blank: "All types", selected: @log.type }, class: "account-input" %></div>
     <div><%= form.label :decision_action, "Action" %><%= form.select :decision_action, Moderation::DecisionLog::ACTIONS.map { |action| [action.titleize, action] }, { include_blank: "All actions", selected: @log.action }, class: "account-input" %></div>
     <div><%= form.label :actor_id, "Recorded actor" %><%= form.select :actor_id, [["System or deleted account", "unattributed"], *@actors.map { |actor| [actor.handle || "Ace ##{actor.id}", actor.id.to_s] }], { include_blank: "All actors", selected: @log.actor_id }, class: "account-input" %></div>
     <div><label><%= check_box_tag :reviews_only, "1", @log.reviews_only? %> Review transitions only</label></div>

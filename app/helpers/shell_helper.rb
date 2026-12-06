@@ -48,7 +48,7 @@ module ShellHelper
   end
 
   def shell_pending_count
-    @shell_pending_count ||= Moderation::Queue.new(reviewer: current_ace).total
+    @shell_pending_count ||= MixingBoard::Queue.counts(actor: current_ace).values.sum
   end
 
   def shell_streak

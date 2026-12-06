@@ -78,7 +78,7 @@
     <% if @decisions.empty? %><p>No decisions yet.</p><% end %>
     <ul class="wallet-history">
       <% @decisions.each do |decision| %>
-        <li><%= decision.action.humanize %> · revision <%= decision.revision %> · <%= decision.actor&.public_name || "System" %> · <%= l decision.created_at, format: :long %><% if decision.reason %><p><%= decision.reason %></p><% end %></li>
+        <li><%= decision.action.humanize %> · revision <%= decision.revision %> · <%= decision.actor&.public_name || "System" %> · <%= l decision.created_at, format: :long %><% if decision.internal_reason %><p><%= decision.internal_reason %></p><% end %></li>
       <% end %>
     </ul>
   </section>

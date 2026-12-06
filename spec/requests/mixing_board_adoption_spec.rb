@@ -8,10 +8,10 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
   let(:moderator) { create(:ace, moderator: true) }
   let(:admin) { create(:ace, :admin) }
 
-  it "populates MixingBoard columns on ModerationDecision and emits transactional signals" do
+  it "populates MixingBoard columns on MixingBoard::Decision and emits transactional signals" do
     quest = create(:quest, created_by: author, moderation_status: "pending")
 
-    Moderation::Review.call(
+    MixingBoard::Review.call(
       record: quest,
       actor: moderator,
       action: "approve",
@@ -31,7 +31,7 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
 
   it "supports universal reporting and triage for Quest, Playbooks, Rating, and Ace while blocking unregistered types" do
     quest = create(:quest, created_by: author)
-    Moderation::Review.call(record: quest, actor: moderator, action: "approve", revision: quest.moderation_revision, status: "pending")
+    MixingBoard::Review.call(record: quest, actor: moderator, action: "approve", revision: quest.moderation_revision, status: "pending")
     list = TierLists::List.create!(name: "Top Guards", owner: author, privacy: :published)
     spectrum = create(:spectrum, created_by: admin, moderation_status: "approved")
     player = create(:player)
@@ -122,12 +122,12 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
 
     get moderation_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("moderation-card-link", "Approve", "shout-out-card", "Big bucket down the stretch")
+    expect(response.body).to include("mb-card-link", "Approve", "shout-out-card", "Big bucket down the stretch")
     expect(response.body).not_to include(%(aria-label="Review ))
 
     get moderation_item_path(type: "Quest", id: quest.id)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("moderation-type-badge", "Quest", "Quest submission", "Clutch Scorers", "moderation-panel-header", %(value="next"))
+    expect(response.body).to include("mb-type-badge", "Quest", "Quest submission", "Clutch Scorers", "mb-panel-header", %(value="next"))
 
     # Top-right Approve advances directly to the next submission, then to the queue when empty
     patch moderation_item_path(type: "Quest", id: quest.id),
@@ -138,7 +138,7 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
 
     get moderation_item_path(type: "ShoutOut", id: shout_out.id)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("moderation-type-badge", "Shout-Out", "shout-out-card", "Player: #{player.name}", "$1.25")
+    expect(response.body).to include("mb-type-badge", "Shout-Out", "shout-out-card", "Player: #{player.name}", "$1.25")
     expect(response.body).not_to include("target_id", "bid_cents")
 
     patch moderation_item_path(type: "ShoutOut", id: shout_out.id),
@@ -154,7 +154,7 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
       headers: { "Accept" => "text/vnd.turbo-stream.html" }
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-    expect(response.body).to include(%(action="remove" target="moderation_row_quest_#{second_quest.id}"))
+    expect(response.body).to include(%(action="remove" target="mixing_board_row_quest_#{second_quest.id}"))
     expect(second_quest.reload.moderation_status).to eq("approved")
 
     list = TierLists::List.create!(name: "Top Playmakers", owner: author, privacy: :published)

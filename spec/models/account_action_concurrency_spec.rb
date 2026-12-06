@@ -33,7 +33,7 @@ RSpec.describe "Concurrent account administration" do
         Admin::ChangeAccount.call(ace: Ace.find(ids[1 - index]), actor: Ace.find(ids[index]), action: "role", role: "fan",
           reason: "End admin duties", password: "password123", request_key: SecureRandom.uuid, version: 0)
         :changed
-      rescue Moderation::Review::Forbidden
+      rescue MixingBoard::Unauthorized
         :forbidden
       end
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -978,7 +978,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.string "from_status"
     t.string "to_status", null: false
     t.integer "revision", null: false
-    t.text "reason"
     t.jsonb "snapshot", default: {}, null: false
     t.datetime "created_at", null: false
     t.uuid "actor_id"
@@ -1005,11 +1004,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
 
   create_table "moderation_escalations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "subject_type", null: false
-    t.string "subject_name", null: false
     t.text "reason", null: false
     t.jsonb "snapshot", default: {}, null: false
-    t.integer "revision"
-    t.string "captured_status"
+    t.integer "revision", null: false
+    t.string "captured_status", null: false
     t.string "request_key", limit: 128, null: false
     t.string "resolution"
     t.text "resolution_reason"
@@ -1019,7 +1017,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.datetime "updated_at", null: false
     t.uuid "requested_by_id"
     t.uuid "resolved_by_id"
-    t.uuid "subject_ace_id"
     t.uuid "subject_id", null: false
     t.string "subject_owner_type"
     t.uuid "subject_owner_id"
@@ -1029,9 +1026,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.uuid "resolution_decision_id"
     t.index ["requested_by_id", "request_key"], name: "unique_escalation_request", unique: true
     t.index ["requested_by_id"], name: "index_moderation_escalations_on_requested_by_id"
+    t.index ["requested_by_type", "requested_by_id", "request_key"], name: "idx_moderation_escalations_request_key", unique: true
     t.index ["resolved_at", "created_at", "id"], name: "idx_on_resolved_at_created_at_id_b4f1098179"
     t.index ["resolved_by_id"], name: "index_moderation_escalations_on_resolved_by_id"
-    t.index ["subject_ace_id"], name: "index_moderation_escalations_on_subject_ace_id"
     t.index ["subject_type", "subject_id"], name: "index_moderation_escalations_on_subject"
     t.index ["subject_type", "subject_id"], name: "one_open_escalation_per_subject", unique: true, where: "(resolved_at IS NULL)"
   end
@@ -2090,7 +2087,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "moderation_decisions", "moderation_decisions", column: "supersedes_decision_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "aces", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "aces", column: "resolved_by_id", on_delete: :nullify
-  add_foreign_key "moderation_escalations", "aces", column: "subject_ace_id", on_delete: :nullify
   add_foreign_key "moderation_escalations", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
   add_foreign_key "moderation_reports", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
   add_foreign_key "moderation_signals", "moderation_decisions", column: "decision_id", on_delete: :nullify

@@ -23,10 +23,10 @@ RSpec.describe "Shout-out credit accounting" do
     expect(account.reload.attributes.values_at("available_cents", "reserved_cents")).to eq([ 675, 0 ])
     review_post(post, action: "hide")
     expect(account.reload.attributes.values_at("available_cents", "reserved_cents")).to eq([ 1000, 0 ])
-    expect { review_post(post, action: "hide") }.to raise_error(Moderation::Review::Conflict)
-    expect { review_post(post, action: "reopen") }.to raise_error(Moderation::Review::Conflict)
+    expect { review_post(post, action: "hide") }.to raise_error(MixingBoard::Conflict)
+    expect { review_post(post, action: "reopen") }.to raise_error(MixingBoard::Conflict)
     expect(account.reload.available_cents).to eq(1000)
-    expect(post.moderation_decisions.pluck(:action)).to eq(%w[submitted approved hidden])
+    expect(post.moderation_decisions.order(:created_at, :id).pluck(:action)).to eq(%w[submit approve hide])
   end
 
   it "releases rejected reservations, and lets credit bids start at one cent" do
@@ -63,12 +63,12 @@ RSpec.describe "Shout-out credit accounting" do
     draft = ace.shout_out_drafts.create!(target: target, message: "Great finish")
     post = ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: 75, payment_method: "stripe")
     reviewer = create(:ace, moderator: true)
-    expect(Moderation::Queue.new(reviewer: reviewer).items).not_to include(post)
+    expect(MixingBoard::Queue.call(actor: reviewer)).not_to include(post)
     expect(post.moderation_decisions).to be_empty
-    expect { review_post(post, action: "approve", reviewer: reviewer) }.to raise_error(Moderation::Review::Conflict)
+    expect { review_post(post, action: "approve", reviewer: reviewer) }.to raise_error(MixingBoard::Conflict)
     purchase = post.stripe_purchases.create!(ace: ace, amount_cents: 75, request_key: SecureRandom.uuid)
     purchase.fulfill!(paid_session(purchase))
-    expect(Moderation::Queue.new(reviewer: reviewer).items).to include(post)
+    expect(MixingBoard::Queue.call(actor: reviewer)).to include(post)
     account = CreditAccount.for(ace)
     expect(account.attributes.values_at("available_cents", "reserved_cents")).to eq([ 0, 75 ])
     review_post(post.reload, action: "approve", reviewer: reviewer)
@@ -99,11 +99,11 @@ RSpec.describe "Shout-out credit accounting" do
     ace.update!(admin: true)
     account = buy_credit(ace)
     post = submit_credit(ace: ace, target: target)
-    expect { review_post(post, action: "approve", reviewer: ace) }.to raise_error(Moderation::Review::Forbidden)
+    expect { review_post(post, action: "approve", reviewer: ace) }.to raise_error(MixingBoard::Unauthorized)
     expect { post.update!(message: "Changed message") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
     target.destroy!
     post.reload
-    expect { review_post(post, action: "approve") }.to raise_error(Moderation::Review::Conflict)
+    expect { review_post(post, action: "approve") }.to raise_error(MixingBoard::Conflict)
     review_post(post, action: "reject")
     expect(account.reload.available_cents).to eq(1000)
   end

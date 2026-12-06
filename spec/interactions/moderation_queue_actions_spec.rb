@@ -22,7 +22,7 @@ RSpec.describe "Moderation queue bulk selection and edit-and-approve", type: :in
 
     send_keys("j", "x")
     expect(page).to have_content("2 selected")
-    expect(evaluate_script('document.querySelector("[data-bulk-selection-target=all]").checked')).to be(true)
+    expect(evaluate_script('document.querySelector("[data-mixing-board-bulk-selection-target=toggleAll]").checked')).to be(true)
 
     click_button "Approve selected"
 
@@ -55,7 +55,7 @@ RSpec.describe "Moderation queue bulk selection and edit-and-approve", type: :in
 
     visit moderation_item_path(type: "Quest", id: quest.id)
 
-    find("details.inline-edit-panel summary").click
+    find("details.mb-inline-edit summary").click
     fill_in "Name", with: "Northern backcourt"
     fill_in "Description", with: "Verified roster details"
     fill_in "Edit note (optional)", with: "Fixed typo before approving"
@@ -69,6 +69,6 @@ RSpec.describe "Moderation queue bulk selection and edit-and-approve", type: :in
 
     visit moderation_item_path(type: "ShoutOut", id: shout_out.id)
     expect(page).to have_content("Paid shout-out content is immutable during review.")
-    expect(page).to have_no_css("details.inline-edit-panel")
+    expect(page).to have_no_css("details.mb-inline-edit")
   end
 end

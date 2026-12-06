@@ -94,7 +94,7 @@ RSpec.describe "Moderation queue bulk and edit-and-approve actions", type: :requ
 
       expect(response).to have_http_status(:unprocessable_content)
       doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("details.inline-edit-panel")["open"]).to be_present
+      expect(doc.at_css("details.mb-inline-edit").has_attribute?("open")).to be(true)
       expect(doc.at_css(".account-errors").text).to include("Name can't be blank")
       expect(quest.reload.moderation_status).to eq("pending")
     end
@@ -112,9 +112,9 @@ RSpec.describe "Moderation queue bulk and edit-and-approve actions", type: :requ
 
       get moderation_path
       doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("#moderation_row_quest_#{overdue_quest.id} .moderation-overdue-badge").text).to eq("Past 48h target")
-      expect(doc.at_css("#moderation_row_quest_#{fresh_quest.id} .moderation-overdue-badge")).to be_nil
-      expect(doc.at_css("#moderation_row_shout_out_#{overdue_shout_out.id} .moderation-overdue-badge").text).to eq("Past 24h target")
+      expect(doc.at_css("#mixing_board_row_quest_#{overdue_quest.id} .moderation-overdue-badge").text).to eq("Past 48h target")
+      expect(doc.at_css("#mixing_board_row_quest_#{fresh_quest.id} .moderation-overdue-badge")).to be_nil
+      expect(doc.at_css("#mixing_board_row_shoutout_#{overdue_shout_out.id} .moderation-overdue-badge").text).to eq("Past 24h target")
 
       get moderation_item_path(type: "Quest", id: overdue_quest.id)
       expect(Nokogiri::HTML(response.body).at_css(".moderation-overdue-badge").text).to eq("Past 48h target")

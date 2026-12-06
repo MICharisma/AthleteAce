@@ -15,20 +15,26 @@ class ModerationController < ApplicationController
 
   def update
     _, next_item = @queue.neighbors(@item) if params[:return_to] == "next"
-    Moderation::Review.call(record: @item, actor: current_ace, action: params.require(:decision),
-      revision: params.require(:revision).to_i, status: params.require(:status), reason: params[:reason])
+    MixingBoard::Review.call(
+      record: @item,
+      actor: current_ace,
+      action: params.require(:decision),
+      revision: params.require(:revision).to_i,
+      status: params.require(:status),
+      internal_reason: params[:reason]
+    )
     set_queue
     respond_to do |format|
       if params[:return_to] == "queue"
         format.turbo_stream do
           streams = [
-            turbo_stream.remove(helpers.dom_id(@item, :moderation_row)),
+            turbo_stream.remove(helpers.mixing_board_row_dom_id(@item)),
             turbo_stream.update("moderation-queue-summary", "#{helpers.pluralize(@queue.total, 'submission')} · #{@queue.status}")
           ]
           if @queue.total.zero?
             streams << turbo_stream.update(
               "moderation-queue-list",
-              '<div class="round-panel"><h2>Nothing waiting here.</h2><p class="round-intro">Submissions with this status appear here when they need your attention.</p></div>'.html_safe
+              '<div class="mb-panel"><h2>Nothing waiting here.</h2><p class="mb-caption">Submissions with this status appear here when they need your attention.</p></div>'.html_safe
             )
           end
           render turbo_stream: streams
@@ -49,9 +55,9 @@ class ModerationController < ApplicationController
         end
       end
     end
-  rescue Moderation::Review::Forbidden => error
+  rescue MixingBoard::Unauthorized => error
     render plain: error.message, status: :forbidden
-  rescue Moderation::Review::Conflict => error
+  rescue MixingBoard::Conflict => error
     render plain: error.message, status: :conflict
   rescue ArgumentError => error
     render plain: error.message, status: :unprocessable_content
@@ -59,15 +65,16 @@ class ModerationController < ApplicationController
 
   def bulk
     action = params[:decision].to_s
-    result = Moderation::BulkReview.call(
+    result = MixingBoard::BulkReview.call(
       tokens: Array(params[:selected_items]),
       actor: current_ace,
       action: action,
-      reason: params[:reason]
+      internal_reason: params[:reason],
+      order_by: ->(entry, index, chosen_action) { [ chosen_action == "approve" && entry[:type] == "Highlight" ? 1 : 0, index ] }
     )
     flash_key = result.applied.any? ? :notice : :alert
     redirect_to moderation_path(**queue_context), status: :see_other, flash: { flash_key => bulk_result_message(action, result) }
-  rescue Moderation::Review::Forbidden => error
+  rescue MixingBoard::Unauthorized => error
     render plain: error.message, status: :forbidden
   rescue ArgumentError => error
     load_queue_items
@@ -76,19 +83,19 @@ class ModerationController < ApplicationController
   end
 
   def edit_and_approve
-    Moderation::EditAndApprove.call(
+    MixingBoard::EditAndApprove.call(
       record: @item,
       actor: current_ace,
       revision: params.require(:revision).to_i,
       status: params.require(:status),
       attributes: edit_and_approve_params,
-      reason: params[:reason]
+      internal_reason: params[:reason]
     )
     redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context),
       status: :see_other, notice: "Edits saved and submission approved."
-  rescue Moderation::Review::Forbidden => error
+  rescue MixingBoard::Unauthorized => error
     render plain: error.message, status: :forbidden
-  rescue Moderation::Review::Conflict => error
+  rescue MixingBoard::Conflict => error
     render plain: error.message, status: :conflict
   rescue ArgumentError => error
     render plain: error.message, status: :unprocessable_content
@@ -113,7 +120,7 @@ class ModerationController < ApplicationController
       actor_id: params[:actor_id], action: params[:decision_action], reviews_only: params[:reviews_only])
     respond_to do |format|
       format.html do
-        @actors = Ace.where(id: ModerationDecision.select(:actor_id)).order(:username, :id)
+        @actors = Ace.where(id: MixingBoard::Decision.where(actor_type: "Ace").select(:actor_id)).order(:username, :id)
         @pagy, @decisions = pagy(@log.records, limit: 25)
       end
       format.csv do
@@ -130,7 +137,7 @@ class ModerationController < ApplicationController
     @items = @queue.items
     item_types = @items.map { |item| item.class.name }.uniq
     @escalated_keys = if @items.any?
-      ModerationEscalation.open
+      MixingBoard::Escalation.open
         .where(subject_type: item_types, subject_id: @items.map(&:id))
         .pluck(:subject_type, :subject_id)
         .to_set
@@ -145,11 +152,11 @@ class ModerationController < ApplicationController
     @providers = DecisionModels::Client::CONFIG.keys.map { |provider| DecisionModels::Client.new(provider) }
     @evaluations = @item.decision_evaluations.order(created_at: :desc).limit(20)
     @decisions = @item.moderation_decisions.includes(:actor).order(created_at: :desc, id: :desc).limit(100)
-    @escalation = ModerationEscalation.open.visible_to(current_ace).find_by(subject: @item)
+    @escalation = MixingBoard::Escalation.open.visible_to(current_ace).find_by(subject: @item)
   end
 
   def edit_and_approve_params
-    fields = Moderation::EditAndApprove.editable_fields_for(@item)
+    fields = MixingBoard::EditAndApprove.editable_fields_for(@item)
     params.fetch(:proposal, ActionController::Parameters.new).permit(*fields).to_h
   end
 
@@ -169,13 +176,13 @@ class ModerationController < ApplicationController
   end
 
   def set_item
-    model = Moderation::Queue::TYPES[params[:type]] || raise(ActiveRecord::RecordNotFound)
+    model = Moderation::Policy::QUEUE_TYPES[params[:type]] || raise(ActiveRecord::RecordNotFound)
     @item = model.find(params[:id])
   end
 
   def set_queue
     status = params[:queue_status] || (params[:status] if action_name == "index")
-    @queue = Moderation::Queue.new(reviewer: current_ace, status: status, type: params[:item_type], page: params[:page])
+    @queue = MixingBoard::Queue.page(actor: current_ace, status: status, type: params[:item_type], page: params[:page])
   end
 
   def queue_context

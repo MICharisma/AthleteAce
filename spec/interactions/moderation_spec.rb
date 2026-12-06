@@ -11,9 +11,9 @@ RSpec.describe "Moderation queue" do
     expect(page).to have_link("Moderate")
     expect(page).to have_content("Court vision")
     click_link "Know the starting lineup"
-    expect(page).to have_css('button[data-moderation-target="approve"]')
+    expect(page).to have_css('button[data-mixing-board-queue-target="approve"]')
     fill_in "Reason or note", with: "A clear learning quest."
-    find('button[data-moderation-target="approve"]').click
+    find('button[data-mixing-board-queue-target="approve"]').click
     expect(page).to have_content("Decision recorded.")
     expect(page).to have_button("Hide")
     expect(quest.reload).to be_approved

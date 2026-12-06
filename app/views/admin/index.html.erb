@@ -34,7 +34,7 @@
   <h2 id="admin-escalation-title" class="profile-section-title">Open escalations</h2>
   <p class="round-caption">Oldest first, showing up to five cases you can view. Your own submissions and account cases are excluded. Some cases need a different admin to resolve.</p>
   <% if @overview.escalations.any? %>
-    <ul class="admin-escalation-list"><% @overview.escalations.each do |escalation| %><li><div><h3><%= escalation.subject_name %></h3><p class="round-caption"><%= escalation.subject_type %> · <%= escalation.created_at.utc.strftime("%b %-d, %H:%M UTC") %></p></div><%= link_to "View case", escalation_path(escalation), class: "tool-button" %></li><% end %></ul>
+    <ul class="admin-escalation-list"><% @overview.escalations.each do |escalation| %><li><div><h3><%= escalation.subject_label %></h3><p class="round-caption"><%= escalation.subject_type %> · <%= escalation.created_at.utc.strftime("%b %-d, %H:%M UTC") %></p></div><%= link_to "View case", escalation_path(escalation), class: "tool-button" %></li><% end %></ul>
   <% else %><p>No open escalations you can view.</p><% end %>
   <%= link_to "All escalations", escalations_path, class: "tool-link" %>
 </section>

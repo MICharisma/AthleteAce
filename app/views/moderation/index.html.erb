@@ -1,74 +1,27 @@
 <% content_for :title, "Moderation queue" %>
-<div class="moderation-page" data-controller="<%= @queue.status == "pending" ? "moderation bulk-selection" : "moderation" %>" data-action="keydown@window->moderation#keydown">
-  <header class="browse-header"><div><p class="eyebrow">Moderate</p><h1 class="page-title">Review queue</h1><p id="moderation-queue-summary" class="round-intro"><%= pluralize(@queue.total, "submission") %> · <%= @queue.status %></p></div></header>
-  <div class="page-actions"><%= link_to "Reports inbox", reports_path, class: "tool-button" %><%= link_to "Content reports", moderate_content_reports_path, class: "tool-button" %><%= link_to "Escalations", escalations_path, class: "tool-button" %></div>
-  <nav class="moderation-tabs" aria-label="Submission status">
-    <% Moderation::Queue::STATUSES.each do |status| %>
-      <%= link_to status.titleize, moderation_path(queue_status: status, item_type: @queue.type), class: "tool-button", aria: { current: @queue.status == status ? "page" : nil } %>
-    <% end %>
-  </nav>
-  <nav class="moderation-tabs" aria-label="Submission type">
-    <%= link_to "All #{@queue.counts.values.sum}", moderation_path(queue_status: @queue.status), class: "tool-button", aria: { current: @queue.type.nil? ? "page" : nil } %>
-    <% @queue.counts.each do |type, count| %>
-      <%= link_to "#{type.pluralize} #{count}", moderation_path(queue_status: @queue.status, item_type: type), class: "tool-button", aria: { current: @queue.type == type ? "page" : nil } %>
-    <% end %>
-  </nav>
-  <p class="round-caption">Oldest first. Your own submissions are excluded.</p>
-  <%= render "shortcuts", review: false %>
-  <% if @queue.status == "pending" && @items.any? %>
-    <%= form_with url: bulk_moderation_path(**queue_context), method: :post, id: "bulk-moderation-form", class: "bulk-moderation-form" do |form| %>
-      <%= selection_bar do %>
-        <%= form.text_field :reason, placeholder: "Reason (required to reject)", maxlength: 2000, class: "account-input moderation-bulk-reason", aria: { label: "Bulk decision reason" } %>
-        <%= form.button "Approve selected", name: :decision, value: "approve", class: "game-button", data: { bulk_selection_target: "submit" } %>
-        <%= form.button "Reject selected", name: :decision, value: "reject", class: "tool-button", data: { bulk_selection_target: "submit" } %>
-      <% end %>
-    <% end %>
-  <% end %>
-  <div id="moderation-queue-list" class="moderation-list">
-    <% @items.each do |item| %>
-      <% display = admin_display_for(item) %>
-      <% escalated = @escalated_keys&.include?([ item.class.name, item.id ]) %>
-      <article id="<%= dom_id(item, :moderation_row) %>" class="moderation-row">
-        <% if @queue.status == "pending" && !escalated %>
-          <label class="moderation-select-control">
-            <%= check_box_tag "selected_items[]", moderation_selection_token(item), false, id: dom_id(item, :bulk_select), form: "bulk-moderation-form", aria: { label: "Select #{display[:title]}" }, data: { bulk_selection_target: "item", action: "change->bulk-selection#update" } %>
-          </label>
-        <% end %>
-        <div>
-          <div class="moderation-header-meta">
-            <span class="moderation-type-badge"><%= display[:type_label] %></span>
-            <span class="eyebrow"><%= item.moderation_status %></span>
-            <%= turnaround_target_badge(item) %>
-          </div>
-          <h2><%= link_to display[:title], moderation_item_path(type: item.class.name, id: item.id, **queue_context), class: "moderation-card-link", data: { moderation_target: "item" } %></h2>
-          <% if item.is_a?(ShoutOut) %>
-            <div class="moderation-shout-out-preview">
-              <%= render "shout_outs/card", post: item %>
-            </div>
-          <% end %>
-          <p class="round-caption"><%= item.created_by ? ace_identity(item.created_by) : "Catalog" %> · submitted <%= time_ago_in_words(item.created_at) %> ago</p>
-        </div>
-        <% if escalated %>
-          <span class="eyebrow">Escalated</span>
-        <% elsif item.moderation_status == "pending" %>
-          <%= button_to "Approve", moderation_item_path(type: item.class.name, id: item.id, **queue_context),
-            method: :patch,
-            class: "game-button moderation-quick-approve",
-            form: { data: { turbo_stream: true } },
-            params: { decision: "approve", revision: item.moderation_revision, status: item.moderation_status, return_to: "queue" },
-            aria: { label: "Approve #{display[:title]}" } %>
-        <% end %>
-      </article>
-    <% end %>
-    <% if @items.empty? %><div class="round-panel"><h2>Nothing waiting here.</h2><p class="round-intro">Submissions with this status appear here when they need your attention.</p></div><% end %>
-  </div>
-  <% if @queue.total.positive? %>
-    <nav class="moderation-pagination" aria-label="Queue pages">
-      <p class="round-caption">Showing <%= @queue.offset + 1 %>–<%= @queue.offset + @items.size %> of <%= @queue.total %></p>
-      <div class="page-actions">
-        <% if @queue.page > 1 %><%= link_to "Previous page", moderation_path(**queue_context.merge(page: @queue.page - 1)), class: "tool-button" %><% end %>
-        <% if @queue.page < @queue.pages %><%= link_to "Next page", moderation_path(**queue_context.merge(page: @queue.page + 1)), class: "tool-button" %><% end %>
-      </div>
-    </nav>
-  <% end %>
-</div>
+<%= render "mixing_board/moderation/queue",
+  items: @queue.items,
+  counts: @queue.counts,
+  selected_type: @queue.type,
+  status: @queue.status,
+  statuses: MixingBoard::Queue::STATUSES,
+  total: @queue.total,
+  page: @queue.page,
+  pages: @queue.pages,
+  offset: @queue.offset,
+  title: "Review queue",
+  header_links: [
+    [ "Reports inbox", reports_path ],
+    [ "Content reports", moderate_content_reports_path ],
+    [ "Escalations", escalations_path ]
+  ],
+  status_path: ->(status) { moderation_path(queue_status: status, item_type: @queue.type) },
+  queue_path: ->(type) { moderation_path(queue_status: @queue.status, item_type: type) },
+  page_path: ->(page) { moderation_path(**queue_context.merge(page: page)) },
+  item_path_proc: ->(item) { moderation_item_path(type: item.class.name, id: item.id, **queue_context) },
+  approve_path_proc: ->(item) { moderation_item_path(type: item.class.name, id: item.id, **queue_context) },
+  bulk_path: bulk_moderation_path(**queue_context),
+  bulk_reason: params[:reason],
+  escalated_keys: @escalated_keys,
+  badge_proc: ->(item) { turnaround_target_badge(item) },
+  preview_partials: { "ShoutOut" => "moderation/shout_out_preview" } %>

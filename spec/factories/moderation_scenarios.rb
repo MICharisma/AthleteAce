@@ -60,13 +60,13 @@ FactoryBot.define do
     trait :approved_by_reviewer do
       after(:create) do |shout_out, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: shout_out,
           actor: actor,
           action: "approve",
           revision: shout_out.moderation_revision,
           status: shout_out.moderation_status,
-          reason: evaluator.review_reason || "Approved funded shout-out."
+          internal_reason: evaluator.review_reason || "Approved funded shout-out."
         )
       end
     end
@@ -74,13 +74,13 @@ FactoryBot.define do
     trait :rejected_by_reviewer do
       after(:create) do |shout_out, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: shout_out,
           actor: actor,
           action: "reject",
           revision: shout_out.moderation_revision,
           status: shout_out.moderation_status,
-          reason: evaluator.review_reason || "Promotional spam; reserved credit released."
+          internal_reason: evaluator.review_reason || "Promotional spam; reserved credit released."
         )
       end
     end
@@ -90,13 +90,13 @@ FactoryBot.define do
 
       after(:create) do |shout_out, evaluator|
         actor = evaluator.reviewer || FactoryBot.create(:ace, :moderator)
-        Moderation::Review.call(
+        MixingBoard::Review.call(
           record: shout_out,
           actor: actor,
           action: "hide",
           revision: shout_out.moderation_revision,
           status: shout_out.moderation_status,
-          reason: evaluator.hide_reason
+          internal_reason: evaluator.hide_reason
         )
       end
     end
@@ -120,7 +120,7 @@ FactoryBot.define do
     end
   end
 
-  factory :moderation_escalation do
+  factory :moderation_escalation, class: "MixingBoard::Escalation" do
     transient do
       subject { nil }
       requested_by { nil }
@@ -131,13 +131,14 @@ FactoryBot.define do
     initialize_with do
       target = subject || FactoryBot.create(:quest, :pending_review)
       requester = requested_by || FactoryBot.create(:ace, :moderator)
-      Moderation::Escalate.call(
+      MixingBoard::Escalate.call(
         subject: target,
         actor: requester,
         reason: reason,
         request_key: request_key,
         revision: target.is_a?(Ace) ? nil : target.moderation_revision,
-        status: target.is_a?(Ace) ? nil : target.moderation_status
+        status: target.is_a?(Ace) ? nil : target.moderation_status,
+        subject_label: AthleteAceModerationAuthorizer.subject_label(target)
       )
     end
 

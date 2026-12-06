@@ -23,7 +23,7 @@ module SearchesHelper
       feed_post_path(record)
     elsif record.is_a?(Ace)
       current_side == "admin" ? admin_person_path(record) : ace_profile_path(record, side: current_side)
-    elsif Moderation::Queue::TYPES.value?(record.class)
+    elsif Moderation::Policy::QUEUE_TYPES.value?(record.class)
       moderation_item_path(type: record.class.name, id: record.id)
     else
       polymorphic_path(record, side: current_side)
