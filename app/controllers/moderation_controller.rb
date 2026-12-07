@@ -132,7 +132,7 @@ class ModerationController < ApplicationController
 
   def compare
     DecisionModels::Compare.call(task: DecisionModels::Policies.content(state: @item.moderation_snapshot), subject: @item,
-      comparison_key: params.require(:comparison_key))
+      comparison_key: params.require(:comparison_key), actor: current_ace)
     redirect_to moderation_item_path(type: @item.class.name, id: @item.id, **queue_context), status: :see_other,
       notice: "Comparison recorded. The submission status has not changed."
   rescue ArgumentError => error

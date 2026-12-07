@@ -98,29 +98,40 @@ RSpec.describe DecisionModels::Compare do
   end
 
   it "records separate costs and recommendations, repeats idempotently, and never publishes" do
-    rows = described_class.call(task: task, subject: record, comparison_key: "comparison-one")
+    rows = described_class.call(task: task, actor: nil, subject: record, comparison_key: "comparison-one")
     expect(record.reload.moderation_status).to eq("pending")
     expect(rows.map(&:estimated_usd)).to eq([ BigDecimal("0.000084"), BigDecimal("0.0002") ])
     expect(rows.map(&:revision)).to eq([ 1, 1 ])
     expect(rows.map(&:choice)).to eq(%w[allow allow])
     expect {
-      described_class.call(task: task, subject: record, comparison_key: "comparison-one")
+      described_class.call(task: task, actor: nil, subject: record, comparison_key: "comparison-one")
     }.not_to change(DecisionEvaluation, :count)
     record.update!(name: "Changed")
     expect {
-      described_class.call(task: DecisionModels::Policies.content(state: record.moderation_snapshot), subject: record, comparison_key: "comparison-one")
+      described_class.call(task: DecisionModels::Policies.content(state: record.moderation_snapshot), actor: nil, subject: record, comparison_key: "comparison-one")
     }.to raise_error(ArgumentError, /different content/)
   end
 
   it "records unavailable keys and failures without inventing zero cost" do
     allow_any_instance_of(DecisionModels::Client).to receive(:configured?).and_return(false)
-    rows = described_class.call(task: task, subject: record, comparison_key: "unavailable")
+    rows = described_class.call(task: task, actor: nil, subject: record, comparison_key: "unavailable")
     expect(rows.map(&:status)).to eq(%w[unavailable unavailable])
     expect(rows.map(&:estimated_usd)).to eq([ nil, nil ])
     allow_any_instance_of(DecisionModels::Client).to receive(:configured?).and_return(true)
     allow_any_instance_of(DecisionModels::Client).to receive(:call).and_raise(DecisionModels::Client::Error, "timeout")
-    rows = described_class.call(task: task, subject: record, comparison_key: "timeout")
+    rows = described_class.call(task: task, actor: nil, subject: record, comparison_key: "timeout")
     expect(rows.map(&:status)).to eq(%w[failed failed])
     expect(record.reload.moderation_status).to eq("pending")
+  end
+
+  it "records the gate's reason without calling a model when LoudSpeakingModule refuses" do
+    moderator = create(:ace)
+    LoudSpeakingModule.configure { |config| config.preference = ->(actor:, feature:) { :off } }
+    expect_any_instance_of(DecisionModels::Client).not_to receive(:call)
+    rows = described_class.call(task: task, actor: moderator, subject: record, comparison_key: "opted-out")
+    expect(rows.map(&:status)).to eq(%w[unavailable unavailable])
+    expect(rows.map(&:error_code)).to eq(%w[preference_off preference_off])
+  ensure
+    LoudSpeakingModule.reset_configuration!
   end
 end

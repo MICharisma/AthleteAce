@@ -8,6 +8,14 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/loud_speaking_module.git
+  revision: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  ref: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  specs:
+    loud_speaking_module (0.1.0)
+      activesupport (>= 8.1)
+
+GIT
   remote: https://github.com/MICharisma/mixing_board.git
   revision: 21cf59c0d17ce88eb941bbe6dec5d2016f729aed
   ref: 21cf59c0d17ce88eb941bbe6dec5d2016f729aed
@@ -17,11 +25,12 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/rizz-integration.git
-  revision: 2069a5225f708927b5b05ea032e10be6c71e17ae
-  ref: 2069a5225f708927b5b05ea032e10be6c71e17ae
+  revision: 3c593178668b18df6e700e5a181f5b52197ac27d
+  ref: 3c593178668b18df6e700e5a181f5b52197ac27d
   glob: packages/shared-ratings/*.gemspec
   specs:
     shared-ratings (0.1.0)
+      loud_speaking_module
       ruby_llm (~> 1.16.0)
 
 GIT
@@ -671,6 +680,7 @@ DEPENDENCIES
   jbuilder
   jwt (~> 3.3)
   kamal
+  loud_speaking_module!
   mixing_board!
   nokogiri (~> 1.19)
   oaken (~> 1.0)

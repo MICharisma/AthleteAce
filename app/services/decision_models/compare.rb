@@ -1,7 +1,10 @@
 module DecisionModels
   class Compare
-    def self.call(task:, comparison_key:, subject: nil)
+    # `actor` is the moderator asking (nil from the rake task); when LoudSpeakingModule turns
+    # :moderation_recommendations off for them, each row is recorded unavailable with its reason.
+    def self.call(task:, comparison_key:, actor:, subject: nil)
       revision = subject&.moderation_revision
+      decision = LoudSpeakingModule.check(actor: actor, feature: :moderation_recommendations)
       Client::CONFIG.keys.map do |provider|
         client = Client.new(provider)
         evaluation = DecisionEvaluation.create_or_find_by!(comparison_key: comparison_key, provider: provider) do |row|
@@ -12,15 +15,18 @@ module DecisionModels
         unless evaluation.subject == subject && evaluation.request_snapshot == task.deep_stringify_keys
           raise ArgumentError, "This comparison key belongs to different content. Start a new comparison."
         end
-        run(evaluation, client)
+        run(evaluation, client, decision)
         evaluation.reload
       end
     end
 
-    def self.run(evaluation, client)
+    def self.run(evaluation, client, decision)
+      blocker = if !client.configured? then "missing_key"
+      elsif !decision.allowed? then decision.reason.to_s
+      end
       claimed = evaluation.with_lock do
         next false unless evaluation.status == "queued"
-        evaluation.update!(status: client.configured? ? "running" : "unavailable", error_code: client.configured? ? nil : "missing_key")
+        evaluation.update!(status: blocker ? "unavailable" : "running", error_code: blocker)
         evaluation.status == "running"
       end
       return unless claimed

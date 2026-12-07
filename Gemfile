@@ -3,7 +3,7 @@ source "https://rubygems.org"
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: ["shared-ratings", "shared_ratings/engine"]
 else
-  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "2069a5225f708927b5b05ea032e10be6c71e17ae", glob: "packages/shared-ratings/*.gemspec", require: ["shared-ratings", "shared_ratings/engine"]
+  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "3c593178668b18df6e700e5a181f5b52197ac27d", glob: "packages/shared-ratings/*.gemspec", require: ["shared-ratings", "shared_ratings/engine"]
 end
 
 if ENV["RIZZ_AUTH_PATH"] && !ENV["RIZZ_AUTH_PATH"].empty?
@@ -22,6 +22,12 @@ if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
   gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "21cf59c0d17ce88eb941bbe6dec5d2016f729aed"
+end
+
+if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
+  gem "loud_speaking_module", path: ENV.fetch("LOUD_SPEAKING_MODULE_PATH")
+else
+  gem "loud_speaking_module", git: "https://github.com/MICharisma/loud_speaking_module.git", ref: "f2c479bc6209fc33de7e2b93ccb30b3301e7d25c"
 end
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?

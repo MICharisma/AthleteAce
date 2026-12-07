@@ -12,7 +12,7 @@ namespace :decisions do
       else
         raise "Unknown comparison purpose"
       end
-      DecisionModels::Compare.call(task: task, comparison_key: SecureRandom.uuid).map do |row|
+      DecisionModels::Compare.call(task: task, comparison_key: SecureRandom.uuid, actor: nil).map do |row|
         result = { case: example.fetch("id"), category: example["category"], provider: row.provider, status: row.status,
           expected: example.fetch("expected"), choice: row.choice, confidence: row.answer&.dig("confidence"), input_tokens: row.input_tokens,
           estimated_usd: row.estimated_usd&.to_s("F"), latency_ms: row.latency_ms, error: row.error_code }

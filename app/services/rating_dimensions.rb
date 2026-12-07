@@ -27,7 +27,7 @@ class RatingDimensions
       { key: spectrum.rating_dimension.key, times_chosen: choices.fetch(spectrum.id) } if choices.key?(spectrum.id)
     end
     provider = Rails.configuration.x.shared_ratings.suggestion_provider || SharedRatings::LLMProvider.from_env
-    result = SharedRatings::Suggestions.new(provider: provider).call(
+    result = SharedRatings::Suggestions.new(provider: provider, actor: @ace).call(
       candidates: candidates, subject: { type: @rated.class.name, name: @rated.is_a?(Player) ? @rated.display_name : @rated.name },
       preferences: preferences, defaults: defaults.map { |spectrum| spectrum.rating_dimension.key }
     )
