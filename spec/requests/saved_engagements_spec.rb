@@ -105,4 +105,42 @@ RSpec.describe "Saved engagements" do
     get "/achievements"
     expect(response.parsed_body.at_css("#achievement_#{achievement.id}")).to be_present
   end
+  it "keeps study actions on their registered models" do
+    conference = create(:conference)
+    division = create(:division, conference: conference)
+    city = create(:city)
+
+    [city, conference, division].each do |target|
+      post "/saved", params: { engageable_type: target.class.name, engageable_id: target.id, kind: "study" }, headers: headers
+      expect(response).to have_http_status(:ok)
+    end
+
+    post "/saved", params: { engageable_type: "City", engageable_id: city.id, kind: "follow" }, headers: headers
+    expect(response).to have_http_status(:unprocessable_content)
+    post "/saved", params: { engageable_type: "Player", engageable_id: player.id, kind: "study" }, headers: headers
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(Engagements::Engagement.new(actor: ace, engageable: player, kind: "study")).to be_invalid
+    expect(ace.engagements.by_kind(:study).map(&:engageable)).to match_array([city, conference, division])
+  end
+
+  it "only shows the signed-in Ace's study targets and links to scoped practice" do
+    city = create(:city, name: "Dallas")
+    conference = create(:conference, name: "Atlantic Coast")
+    ace.engagements.create!(engageable: city, kind: "study")
+    create(:ace).engagements.create!(engageable: conference, kind: "study")
+
+    get city_path(city)
+    expect(response.parsed_body.css(".engagements-label").map(&:text)).to include("Remove from study list")
+
+    get strength_path
+    section = response.parsed_body.at_css("[aria-labelledby='play-study-title']")
+    expect(section.css(".play-quest-name").map { |link| link["href"] }).to eq([new_game_round_path(city_id: city.id)])
+
+    get "/saved", params: { kind: "study" }
+    expect(response.parsed_body.css(".engagements-saved-name").map(&:text)).to eq(["Dallas"])
+
+    delete "/saved/#{ace.engagements.by_kind(:study).sole.id}", headers: headers
+    expect(response).to have_http_status(:ok)
+    expect(ace.engagements.by_kind(:study)).to be_empty
+  end
 end

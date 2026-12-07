@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -612,7 +612,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000004) do
     t.index ["actor_type", "actor_id", "engageable_type", "engageable_id", "kind"], name: "index_engagements_once_per_actor_record_and_kind", unique: true
     t.index ["actor_type", "actor_id"], name: "index_engagements_on_actor"
     t.index ["engageable_type", "engageable_id", "kind"], name: "index_engagements_on_record_and_kind"
-    t.check_constraint "kind::text = ANY (ARRAY['bookmark'::character varying, 'favorite'::character varying, 'follow'::character varying, 'hide'::character varying]::text[])", name: "engagements_kind_is_known"
+    t.check_constraint "kind::text ~ '^[a-z][a-z0-9_]*$'::text", name: "engagements_kind_has_valid_format"
   end
 
   create_table "entity_codes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

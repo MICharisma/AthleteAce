@@ -1,5 +1,8 @@
 <% content_for :title, @city.name %>
-<%= browse_header @city.name %>
+<%= browse_header @city.name do %>
+  <%= link_to t("study_list.practice"), new_game_round_path(city_id: @city.id), class: "game-button" %>
+  <%= engagements_action_bar_for @city, variant: :bar %>
+<% end %>
 <%= browse_metadata "State" => entity_link(@city.state), "Country" => entity_link(@city.country) %>
 <%= render_collection @city.stadiums.order(stadiums: { name: :asc }), parent: @city, link_to_collection: true %>
 <% if @city.stadiums.any? %>

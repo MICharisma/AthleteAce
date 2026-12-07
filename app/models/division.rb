@@ -1,4 +1,5 @@
 class Division < ApplicationRecord
+  include Engagements::Engageable
   include HasLogos
   include Ratable
   

@@ -137,4 +137,31 @@ RSpec.describe GameRoundSetup do
     expect { described_class.new(team_id: other_team.id).start! ace }.to raise_error(ActiveModel::ValidationError, /No playable questions/)
     expect { described_class.new(game_type: "guess_the_division").start! ace }.to raise_error(ActiveModel::ValidationError)
   end
+  it "asks about teams inside a conference, including a team without a division" do
+    conference = create(:conference, league: league)
+    division = create(:division, conference: conference)
+    create(:membership, team: team, division: division)
+    create(:membership, team: other_team, conference: conference, division: nil)
+    create(:player, team: create(:team, league: league))
+
+    round = described_class.new(conference_id: conference.id).start!(ace)
+    expect(round.questions.map { |question| question.fetch("subject_id") }).to eq([player.id])
+    expect(round.questions.first.fetch("choices").pluck("id")).to match_array([team.id, other_team.id])
+    expect(described_class.new(division_id: division.id).available_count).to eq(0)
+    expect(described_class.new(division_id: division.id, game_type: "flash_cards").available_count).to eq(1)
+  end
+
+  it "includes a team from another sport in city quizzes and excludes teams outside the city" do
+    city = create(:city)
+    home = create(:stadium, city: city)
+    team.update!(stadium: home)
+    rival = create(:team, stadium: home, league: create(:league, sport: create(:sport)))
+    create(:player, team: other_team)
+
+    %w[player_team_match multiple_choice].each do |mode|
+      round = described_class.new(city_id: city.id, game_type: mode).start!(ace)
+      expect(round.questions.map { |question| question.fetch("subject_id") }).to eq([player.id])
+      expect(round.questions.first.fetch("choices").pluck("id")).to match_array([team.id, rival.id])
+    end
+  end
 end

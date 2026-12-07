@@ -208,6 +208,12 @@
       <% if season_suggestion %>
         <%= link_to "Use #{season_suggestion.season.name} · #{pluralize(season_suggestion.available_count, 'player')}", new_game_round_path(season_suggestion.scope_params), class: "tool-button round-use-season" %>
       <% end %>
+      <% if @setup.study_scope? && !flash_cards %>
+        <% card_scope = @setup.scope_params.merge("game_type" => "flash_cards") %>
+        <% if GameRoundSetup.new(card_scope.merge("ace" => current_ace)).available_count.positive? %>
+          <%= link_to t("study_list.use_flash_cards"), new_game_round_path(card_scope), class: "tool-button" %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
   <% if flash_cards %>

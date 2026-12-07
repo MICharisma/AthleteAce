@@ -1,4 +1,5 @@
 class Conference < ApplicationRecord
+  include Engagements::Engageable
   include HasLogos
   belongs_to :league
   has_many :divisions, dependent: :destroy

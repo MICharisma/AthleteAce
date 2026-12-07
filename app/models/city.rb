@@ -1,4 +1,5 @@
 class City < ApplicationRecord
+  include Engagements::Engageable
   include AdoptsRizzCode
 
   belongs_to :state

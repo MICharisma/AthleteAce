@@ -1,6 +1,7 @@
 <% content_for :title, @conference.name %>
 <%= browse_header @conference.name do %>
   <%= link_to "Practice", new_game_round_path(conference_id: @conference.id), class: "game-button" %>
+  <%= engagements_action_bar_for @conference, variant: :bar %>
   <%= link_to "Back to Conferences", conferences_path, class: "tool-button" %>
 <% end %>
 <%= browse_metadata "League" => entity_link(@conference.league), "Abbreviation" => @conference.abbreviation %>

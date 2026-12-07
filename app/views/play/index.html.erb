@@ -42,6 +42,25 @@
     </section>
   </div>
 
+  <% if @study_targets.present? %>
+    <%= tag.section class: "play-panel", aria: { labelledby: "play-study-title" } do %>
+      <%= tag.div class: "play-section-heading" do %>
+        <%= tag.h2 t("study_list.title"), id: "play-study-title" %>
+        <%= link_to t("study_list.manage"), engagements.engagements_path(kind: :study), class: "tool-link" %>
+      <% end %>
+      <%= tag.ul class: "play-player-list" do %>
+        <% @study_targets.each do |target| %>
+          <%= tag.li do %>
+            <%= tag.div do %>
+              <%= link_to target.name, new_game_round_path(Achievement::PRACTICE_SCOPES.fetch(target.class.polymorphic_name) => target.id), class: "play-quest-name" %>
+              <%= tag.p target.is_a?(City) ? target.state.name : target.league.name %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <% if current_ace && (@misses.any? || @due_count.positive? || @players_today.any?) %>
     <div class="play-home-grid">
       <% if @misses.any? %>

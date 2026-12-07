@@ -1,5 +1,7 @@
 Engagements.configure do |config|
   config.engageable_types = %w[Player Team Quest Achievement]
+  config.register_kind :study, types: %w[City Conference Division],
+    label: :"study_list.add", marked_label: :"study_list.remove", section: :"study_list.title"
   config.actor_resolver = ->(controller) { controller.current_ace }
   config.authenticate_actor = ->(controller) { controller.authenticate_ace! }
   config.sign_in_path = ->(view) { view.main_app.new_ace_session_path }

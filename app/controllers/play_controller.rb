@@ -21,6 +21,7 @@ class PlayController < ApplicationController
     return redirect_to new_game_round_path(scope) if scope.present?
     return unless current_ace
 
+    @study_targets = current_ace.engagements.by_kind(:study).recent_first.includes(:engageable).filter_map(&:engageable)
     @progress = PlayProgress.new ace: current_ace
     @due_count = ReviewQueue.new(ace: current_ace).entries.size
     @misses = @progress.misses

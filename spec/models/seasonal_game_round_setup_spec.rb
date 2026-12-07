@@ -108,4 +108,19 @@ RSpec.describe "Seasonal round setup" do
     expect(setup(game_type: "guess_the_division")).not_to be_valid
     expect(GameRoundSetup.new(season_id: -1)).not_to be_valid
   end
+  it "uses the recorded conference for both players and answer choices in a historical drill" do
+    conference = create(:conference, league: league)
+    other_conference = create(:conference, league: league)
+    player = create(:player, team: third, active: false)
+    create(:membership, team: knicks, conference: other_conference, division: nil)
+    historical = Campaign.create!(team: knicks, season: season, conference: conference)
+    Campaign.create!(team: nets, season: season, conference: conference)
+    Campaign.create!(team: third, season: season, conference: other_conference)
+    Activation.create!(player: player, campaign: historical)
+
+    round = GameRoundSetup.new(conference_id: conference.id, season_id: season.id).start!(ace)
+    question = round.questions.sole
+    expect(question).to include("subject_id" => player.id, "target_id" => knicks.id)
+    expect(question.fetch("choices").pluck("id")).to match_array([knicks.id, nets.id])
+  end
 end

@@ -1,13 +1,14 @@
 class PlayerFactRound
   attr_reader :players
 
-  def initialize(players:, game_type:, fact_type:, season: nil, team_for: nil, subject_ids: nil)
+  def initialize(players:, game_type:, fact_type:, season: nil, team_for: nil, subject_ids: nil, team_choices: nil, mix_sports: false)
     @season, @team_for = season, team_for
     @game_type = game_type
     @fact_type = fact_type
+    @mix_sports = mix_sports
     @players = players.select { |player| target_for(player) && (game_type != "image_recognition" || player.photo_url(recognition: true).present?) }
     @players = @players.uniq { |player| player.display_name.squish.downcase } if game_type == "image_recognition"
-    @targets = @players.map { |player| target_for(player) }.uniq(&:id)
+    @targets = team_choices || @players.map { |player| target_for(player) }.uniq(&:id)
     @players = @players.select { |player| subject_ids.include?(player.id) } if subject_ids
   end
 
@@ -19,7 +20,7 @@ class PlayerFactRound
     key = balance_teams ? ->(player) { team_for(player)&.id } : nil
     RoundSubjectPicker.pick(players, length: length, &key).map do |player|
       target = target_for(player)
-      choices = ((@targets - [ target ]).sample(3) + [ target ]).shuffle
+      choices = TeamMatchRound.choices_for(target, pool: @targets, limit: 3, mix_sports: @mix_sports)
       duplicate_names = @fact_type == "team" ? Team.ambiguous_names(choices) : Set.new
       { subject_type: "Player", subject_id: player.id, subject_name: player.display_name,
         target_type: target.class.name, target_id: target.id, target_name: name_of(target),

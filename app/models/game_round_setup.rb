@@ -161,7 +161,13 @@ class GameRoundSetup
     selected_team_ids.any? ? teams.where(id: selected_team_ids) : teams
   end
 
+  def study_scope?
+    [ conference_id, division_id, city_id ].any?
+  end
+
   def subjects
+    return Player.none if study_scope? && game_type == "player_team_match" && scoped_teams.count < 2
+
     return Team.where(id: team_fact_pool.teams.map(&:id)) if %w[guess_the_league guess_the_sport].include?(game_type)
     return Player.where(id: fact_pool.players.map(&:id)) if %w[multiple_choice image_recognition].include?(game_type)
     return Player.where(id: cipher_pool.players.map(&:id)) if game_type == "name_ciphers"
@@ -178,7 +184,7 @@ class GameRoundSetup
       Team.where(id: scope.select(:id))
     else
       playable_leagues = Team.group(:league_id).having("COUNT(*) >= 2").select(:league_id)
-      pool = selected_team_ids.size > 1 ? scoped_teams : scoped_teams.where(league_id: playable_leagues)
+      pool = study_scope? || selected_team_ids.size > 1 ? scoped_teams : scoped_teams.where(league_id: playable_leagues)
       scope = Player.where(team_id: pool.select(:id))
       practice_players(filter_players(scope))
     end
@@ -186,7 +192,8 @@ class GameRoundSetup
 
   def fact_pool
     @fact_pool ||= PlayerFactRound.new(players: (season ? filter_players(season_pool.players) : scoped_players).includes({ team: { league: :sport } }, :birth_city, :birth_country, figure: :rizz_names).to_a,
-      game_type: game_type, fact_type: fact_type, subject_ids: practice_subject_ids, season: season, team_for: season ? season_pool.method(:team_for) : nil)
+      game_type: game_type, fact_type: fact_type, subject_ids: practice_subject_ids, season: season, team_for: season ? season_pool.method(:team_for) : nil,
+      team_choices: study_team_fact? ? study_team_choices : nil, mix_sports: study_team_fact? && city_id.present?)
   end
 
   def team_fact_pool
@@ -239,8 +246,9 @@ class GameRoundSetup
 
   def scope_label
     names = [ ("#{player_ids.size} selected players" if player_ids.any?), player_group&.name, sport&.name, season ? season.name : league&.name ]
-    names << Conference.find_by(id: conference_id)&.name if conference_id
-    names << Division.find_by(id: division_id)&.name if division_id
+    competition = (Division.find_by(id: division_id) if division_id) || (Conference.find_by(id: conference_id) if conference_id)
+    names << competition.league.name if competition && !season && !league_id
+    names << competition.name if competition
     names << City.find_by(id: city_id)&.name if city_id
     names << State.find_by(id: state_id)&.name if state_id
     names << (selected_team_ids.any? ? teams.where(id: selected_team_ids).order(:territory, :mascot).map(&:name).join(" + ") : "Any team")
@@ -279,10 +287,7 @@ class GameRoundSetup
     return unless valid? && game_type == "player_team_match" && available_count.positive?
 
     subject = subjects.reorder(Arel.sql("RANDOM()")).first
-    question = questions_for([ subject ]).first.deep_stringify_keys
-    correct = question.fetch("choices").find { |choice| choice.fetch("id") == question.fetch("target_id") }
-    question["choices"] = ((question.fetch("choices") - [ correct ]).sample(3) + [ correct ]).shuffle
-    question
+    questions_for([ subject ], choice_limit: 3).first.deep_stringify_keys
   end
 
   def flash_cards
@@ -304,7 +309,7 @@ class GameRoundSetup
     end
 
     if %w[multiple_choice image_recognition].include?(game_type)
-      return save_round!(ace, fact_pool.questions(length: length, balance_teams: selected_team_ids.size > 1))
+      return save_round!(ace, fact_pool.questions(length: length, balance_teams: study_team_fact? || selected_team_ids.size > 1))
     end
     if %w[guess_the_league guess_the_sport].include?(game_type)
       return save_round!(ace, team_fact_pool.questions(length: length))
@@ -320,7 +325,7 @@ class GameRoundSetup
       return save_round!(ace, cipher_pool.questions(length: length, balance_teams: selected_team_ids.size > 1))
     end
 
-    balanced = game_type == "player_team_match" && selected_team_ids.size > 1
+    balanced = game_type == "player_team_match" && (study_scope? || selected_team_ids.size > 1)
     candidates = balanced ? subjects : subjects.reorder(Arel.sql("RANDOM()")).limit(length)
     candidates = game_type == "player_team_match" ? candidates.includes(team: :league, figure: :rizz_names) : candidates.includes(:division, :league)
     candidates = candidates.to_a
@@ -346,7 +351,7 @@ class GameRoundSetup
 
   private
 
-  def questions_for(candidates, recorded_questions: {})
+  def questions_for(candidates, recorded_questions: {}, choice_limit: 5)
     pools = {}
     questions = candidates.map do |subject|
       next recorded_questions.fetch(subject.id) if recorded_questions.key?(subject.id)
@@ -354,7 +359,7 @@ class GameRoundSetup
       target = season ? season_pool.team_for(subject) : (game_type == "player_team_match" ? subject.team : subject.division)
       question_league = season ? season.league : subject.league
       pool = pools[question_league.id] ||= choice_pool(question_league)
-      choices = ((pool - [ target ]).sample(5) + [ target ]).shuffle
+      choices = TeamMatchRound.choices_for(target, pool: pool, limit: choice_limit, mix_sports: game_type == "player_team_match" && city_id.present?)
       duplicate_names = game_type == "player_team_match" ? Team.ambiguous_names(choices) : Set.new
       { subject_type: subject.class.name, subject_id: subject.id, subject_name: subject.is_a?(Player) ? subject.display_name : subject.name,
         team_id: subject.is_a?(Player) ? target.id : subject.id, season_id: season_id,
@@ -399,10 +404,19 @@ class GameRoundSetup
 
   def choice_pool(question_league)
     return question_league.divisions.to_a unless game_type == "player_team_match"
+    return study_team_choices if study_scope?
 
     pool = selected_team_ids.size > 1 ? Team.where(id: selected_team_ids) : question_league.teams
     pool = pool.where(id: Campaign.where(season_id: season_id).select(:team_id)) if season_id
     pool.includes(league: :sport).to_a
+  end
+
+  def study_team_fact?
+    study_scope? && game_type == "multiple_choice" && fact_type == "team"
+  end
+
+  def study_team_choices
+    @study_team_choices ||= scoped_teams.includes(league: :sport).to_a
   end
 
   def team_for(player)
