@@ -16,12 +16,15 @@ RSpec.describe "Quest and achievement curation" do
     visit quest_path(quest)
 
     find("#action_bar_quest_#{quest.id} summary").click
+    within("#action_bar_quest_#{quest.id}") { click_button "Save" }
+    expect(page).to have_css("#action_bar_quest_#{quest.id}:not([open]) .engagements-radial-indicator--bookmark.is-active")
+
+    find("#action_bar_quest_#{quest.id} summary").click
     within("#action_bar_quest_#{quest.id}") do
-      click_button "Save"
       expect(page).to have_button("Saved")
       click_button "Follow"
-      expect(page).to have_button("Following")
     end
+    expect(page).to have_css("#action_bar_quest_#{quest.id}:not([open]) .engagements-radial-indicator--follow.is-active")
     expect(ace.engagements.where(engageable: quest).pluck(:kind)).to match_array(%w[bookmark follow])
 
     find("header .playbook-item-action").click
@@ -33,10 +36,8 @@ RSpec.describe "Quest and achievement curation" do
     visit achievement_path(achievement)
 
     find("#action_bar_achievement_#{achievement.id} summary").click
-    within("#action_bar_achievement_#{achievement.id}") do
-      click_button "Favorite"
-      expect(page).to have_button("Favorited")
-    end
+    within("#action_bar_achievement_#{achievement.id}") { click_button "Favorite" }
+    expect(page).to have_css("#action_bar_achievement_#{achievement.id}:not([open]) .engagements-radial-indicator--favorite.is-active")
     expect(ace.engagements.favorite.where(engageable: achievement)).to exist
 
     find("header .playbook-item-action").click

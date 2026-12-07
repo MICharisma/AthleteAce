@@ -10,10 +10,9 @@ RSpec.describe "Quick practice for followed players" do
 
   it "follows a retired player without a team" do
     visit player_path(tim)
-    within("#action_bar_player_#{tim.id}") do
-      click_button "Follow"
-      expect(page).to have_button("Following")
-    end
+    within("#action_bar_player_#{tim.id}") { click_button "Follow" }
+    expect(page).to have_css("#action_bar_player_#{tim.id}:not([open]) .engagements-radial-indicator--follow.is-active")
+    expect(ace.follows.where(followable: tim)).to exist
   end
 
   context "following two retired players" do

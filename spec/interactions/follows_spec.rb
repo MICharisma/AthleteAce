@@ -14,10 +14,8 @@ RSpec.describe "Following from entity pages" do
     path = team_path(team)
     visit path
     find("#action_bar_team_#{team.id} summary").click
-    within("#action_bar_team_#{team.id}") do
-      click_button "Follow"
-      expect(page).to have_button("Following")
-    end
+    within("#action_bar_team_#{team.id}") { click_button "Follow" }
+    expect(page).to have_css("#action_bar_team_#{team.id}:not([open]) .engagements-radial-indicator--follow.is-active")
     expect(page).to have_current_path(path)
     expect(ace.follows.where(followable: team)).to exist
   end
@@ -25,12 +23,12 @@ RSpec.describe "Following from entity pages" do
   it "toggles following a player in place" do
     visit player_path(player)
     find("#action_bar_player_#{player.id} summary").click
-    within("#action_bar_player_#{player.id}") do
-      click_button "Follow"
-      expect(page).to have_button("Following")
-      click_button "Following"
-      expect(page).to have_button("Follow")
-    end
+    within("#action_bar_player_#{player.id}") { click_button "Follow" }
+    expect(page).to have_css("#action_bar_player_#{player.id}:not([open]) .engagements-radial-indicator--follow.is-active")
+
+    find("#action_bar_player_#{player.id} summary").click
+    within("#action_bar_player_#{player.id}") { click_button "Following" }
+    expect(page).to have_css("#action_bar_player_#{player.id}:not([open]) .engagements-radial-indicator--follow:not(.is-active)")
     expect(ace.follows.where(followable: player)).to be_empty
   end
 
@@ -40,10 +38,8 @@ RSpec.describe "Following from entity pages" do
     within("#player_#{player.id}") do
       expect(page).to have_css(".entity-curation-bar--compact #action_bar_player_#{player.id}")
       find("#action_bar_player_#{player.id} summary").click
-      within("#action_bar_player_#{player.id}") do
-        click_button "Follow"
-        expect(page).to have_button("Following")
-      end
+      within("#action_bar_player_#{player.id}") { click_button "Follow" }
+      expect(page).to have_css("#action_bar_player_#{player.id}:not([open]) .engagements-radial-indicator--follow.is-active")
     end
     expect(page).to have_current_path(path)
   end

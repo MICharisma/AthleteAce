@@ -12,7 +12,7 @@ else
   gem "rizz-auth", git: "https://github.com/MICharisma/rizz-integration.git", ref: "72ce12caf426f699d2f995bb6781eb0fd3c98fcb", glob: "packages/rizz-auth/*.gemspec"
 end
 
-gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "d8629f5184e4773081fd93cca83d6d12586abe40"
+gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "335082377c6ef4b5303870b228cef542feb6d35a"
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
 else
