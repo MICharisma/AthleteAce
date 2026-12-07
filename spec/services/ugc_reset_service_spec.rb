@@ -13,14 +13,14 @@ RSpec.describe UgcResetService do
     posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ShoutOutTarget ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
     play: %w[GameRound GoalAchievement],
     catalog_outside_the_reset: %w[CatalogEdit EntityCode Nickname TeamNaming Tenancy Shot ShotUploadToken Capture],
-    operations: %w[BackupRun]
+    operations: %w[BackupRun AiUse]
   }.freeze
 
   # Kept records that can name a catalog row by id. After a reset they point
   # at rows that no longer exist. Move a model into CORE_MODELS, or back it up
   # and restore it by identifier, then take it off this list.
   KEPT_POINTING_AT_CATALOG = %w[
-    Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning RizzName RizzSync
+    AiUse Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning RizzName RizzSync
     ShoutOutTarget TeamNaming Tenancy
   ].freeze
 
