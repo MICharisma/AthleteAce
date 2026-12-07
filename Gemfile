@@ -27,7 +27,7 @@ end
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
   gem "loud_speaking_module", path: ENV.fetch("LOUD_SPEAKING_MODULE_PATH")
 else
-  gem "loud_speaking_module", git: "https://github.com/MICharisma/loud_speaking_module.git", ref: "f2c479bc6209fc33de7e2b93ccb30b3301e7d25c"
+  gem "loud_speaking_module", git: "https://github.com/MICharisma/loud_speaking_module.git", ref: "ce437602f97a3434f3959313449f2257de13eef0"
 end
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?

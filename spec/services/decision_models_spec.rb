@@ -132,6 +132,20 @@ RSpec.describe DecisionModels::Compare do
     expect(rows.map(&:status)).to eq(%w[unavailable unavailable])
     expect(rows.map(&:error_code)).to eq(%w[preference_off preference_off])
   ensure
-    LoudSpeakingModule.reset_configuration!
+    LoudSpeakingModule.configuration.preference = nil
+  end
+
+  it "meters each model's use for the moderator who asked, failures included" do
+    moderator = create(:ace)
+    metered = []
+    allow(LoudSpeakingModule.configuration).to receive(:meter).and_return(->(usage) { metered << usage })
+    described_class.call(task: task, actor: moderator, subject: record, comparison_key: "metered")
+    expect(metered.map { it.to_h.slice(:actor, :feature, :model, :input_tokens, :estimated_usd, :error) }).to eq([
+      { actor: moderator, feature: :moderation_recommendations, model: "jev-1.13.0", input_tokens: 2000, estimated_usd: BigDecimal("0.000084"), error: nil },
+      { actor: moderator, feature: :moderation_recommendations, model: "gpt-6-luna", input_tokens: 2000, estimated_usd: BigDecimal("0.0002"), error: nil }
+    ])
+    allow_any_instance_of(DecisionModels::Client).to receive(:call).and_raise(DecisionModels::Client::Error, "timeout")
+    described_class.call(task: task, actor: moderator, subject: record, comparison_key: "metered-timeout")
+    expect(metered.last(2).map(&:error)).to eq([ "DecisionModels::Client::Error" ] * 2)
   end
 end

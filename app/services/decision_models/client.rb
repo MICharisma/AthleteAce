@@ -4,8 +4,8 @@ module DecisionModels
   class Client
     class Error < StandardError; end
     CONFIG = {
-      "jev" => { endpoint: "https://api.typesafe.ai/v1/systemone", model: "jev-1.13.0", key: "TYPESAFE_API_KEY", rate: "0.042" },
-      "openai" => { endpoint: "https://api.openai.com/v1/decisions", model: "gpt-6-luna", key: "OPENAI_API_KEY", rate: "0.10" }
+      "jev" => { endpoint: "https://api.typesafe.ai/v1/systemone", model: "jev-1.13.0", key: "TYPESAFE_API_KEY" },
+      "openai" => { endpoint: "https://api.openai.com/v1/decisions", model: "gpt-6-luna", key: "OPENAI_API_KEY" }
     }.freeze
     Result = Data.define(:model, :answer, :input_tokens)
 

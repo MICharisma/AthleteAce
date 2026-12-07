@@ -9,8 +9,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/loud_speaking_module.git
-  revision: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
-  ref: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  revision: ce437602f97a3434f3959313449f2257de13eef0
+  ref: ce437602f97a3434f3959313449f2257de13eef0
   specs:
     loud_speaking_module (0.1.0)
       activesupport (>= 8.1)
