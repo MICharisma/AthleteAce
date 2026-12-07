@@ -3,7 +3,7 @@ source "https://rubygems.org"
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: ["shared-ratings", "shared_ratings/engine"]
 else
-  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "3c593178668b18df6e700e5a181f5b52197ac27d", glob: "packages/shared-ratings/*.gemspec", require: ["shared-ratings", "shared_ratings/engine"]
+  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "e05d91e0f1274c6c69c524a16567c953abfb7e2c", glob: "packages/shared-ratings/*.gemspec", require: ["shared-ratings", "shared_ratings/engine"]
 end
 
 if ENV["RIZZ_AUTH_PATH"] && !ENV["RIZZ_AUTH_PATH"].empty?
