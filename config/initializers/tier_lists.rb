@@ -22,6 +22,15 @@ TierLists.configure do |config|
   config.authenticate_owner = ->(controller) { controller.authenticate_ace! }
   config.default_owner = -> { Ace.first }
   config.default_item_classes = %w[Team Player League Sport Quest Achievement]
+  # A playbook's owner gets one-click tibs for the newest things they've saved, favorited or followed.
+  config.shelf_label = "From your saved items"
+  config.shelf_resolver = ->(ace) {
+    sections = Engagements::EngagementsHelper::SECTIONS
+    Engagements::Engagement.where(actor: ace, kind: %w[bookmark favorite follow], engageable_type: TierLists.content_sources.keys)
+      .recent_first.limit(60).includes(:engageable)
+      .group_by(&:kind).sort_by { |kind, _| sections.keys.index(kind) }
+      .to_h { |kind, engagements| [ sections.fetch(kind), engagements.map(&:engageable) ] }
+  }
 
   config.register_content_source(
     "Team",

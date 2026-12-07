@@ -146,4 +146,49 @@ RSpec.describe "TierLists integration in AthleteAce", type: :request do
       expect(doc.at_css("[data-tier-listable-type]")).to be_nil
     end
   end
+
+  describe "the shelf of what a playbook's owner has saved, favorited or followed" do
+    let(:owner) { create(:ace) }
+    let(:playbook) { TierLists::List.create!(name: "Celtics greats", owner: owner, privacy: :published) }
+    let(:team) { create(:team, territory: "Boston", mascot: "Celtics", abbreviation: "BOS") }
+    let(:player) { create(:player, first_name: "Jayson", last_name: "Tatum", team: team) }
+
+    before do
+      Engagements::Engagement.create!(actor: owner, engageable: player, kind: "bookmark")
+      Engagements::Engagement.create!(actor: owner, engageable: team, kind: "follow")
+      Engagements::Engagement.create!(actor: owner, engageable: create(:team, territory: "Miami", mascot: "Heat"), kind: "hide")
+      Engagements::Engagement.create!(actor: owner, engageable: create(:city), kind: "study")
+    end
+
+    def tib_labels
+      response.parsed_body.css(".tier-shelf .tier-tib").map { it["aria-label"] }
+    end
+
+    it "offers the owner a tib for each record a playbook can list, with a filter per kind" do
+      sign_in owner
+      get tier_lists.list_path(playbook)
+
+      expect(tib_labels).to contain_exactly("Add #{player.display_name}", "Add Boston Celtics")
+      expect(response.parsed_body.css(".tier-shelf-filter").map(&:text)).to eq(%w[All Saved Following])
+    end
+
+    it "marks a record already in the playbook as added" do
+      playbook.listed_items.create!(content: team, designation: team.name, privacy: :published)
+      sign_in owner
+      get tier_lists.list_path(playbook)
+
+      added = response.parsed_body.at_css(".tier-tib.is-added")
+      expect(added["aria-label"]).to eq("Boston Celtics, already in this playbook")
+      expect(added["disabled"]).to be_present
+    end
+
+    it "shows no shelf to anyone else" do
+      visitor = create(:ace)
+      Engagements::Engagement.create!(actor: visitor, engageable: player, kind: "bookmark")
+      sign_in visitor
+      get tier_lists.list_path(playbook)
+
+      expect(response.parsed_body.at_css(".tier-shelf")).to be_nil
+    end
+  end
 end

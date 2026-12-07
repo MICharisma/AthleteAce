@@ -27,7 +27,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "9c3b11965279c7174ea2e05d27132cbc569c9b74"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "a9b55977828d6a3227ae305c5d6b6aa21db80b59"
 end
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
