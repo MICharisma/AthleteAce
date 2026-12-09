@@ -60,7 +60,7 @@ class PlayProgress
     ordered = memories.select { |memory| memory[:misses].positive? }
       .sort_by { |memory| [ -memory[:misses], -memory[:last_seen].to_f, memory[:player_id] ] }
     ids = ordered.map { |memory| memory[:player_id] }
-    players = Player.where(id: ids).includes(team: :league, figure: :rizz_names).index_by(&:id)
+    players = Player.where(id: ids).includes(team: :league, figure: :main_character_names).index_by(&:id)
     latest = attempts.where(id: ordered.map { |memory| memory[:attempt_id] }).includes(:game_round).index_by(&:subject_entity_id)
     recorded = latest.transform_values do |attempt|
       attempt.game_round&.questions&.[](attempt.round_position)
@@ -83,7 +83,7 @@ class PlayProgress
   def players_today
     since = now.in_time_zone(time_zone).beginning_of_day
     ids = attempts.where(subject_entity_type: "Player", created_at: since..now).select(:subject_entity_id)
-    Player.where(id: ids).includes(:team, figure: :rizz_names).by_name.limit(4)
+    Player.where(id: ids).includes(:team, figure: :main_character_names).by_name.limit(4)
   end
 
   private

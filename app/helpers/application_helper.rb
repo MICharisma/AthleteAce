@@ -153,7 +153,7 @@ module ApplicationHelper
   # @param logo_attribute [Symbol] The attribute for the logo URL (defaults to :logo_url).
   # @param options [Hash] Additional HTML options for the container span.
   # @return [ActiveSupport::SafeBuffer] HTML string for the container with name and logo placeholder.
-  # The name to show for a record: a player's or figure's Rizz name when the
+  # The name to show for a record: a player's or figure's MainCharacter name when the
   # integration is on, and any other record's own name.
   def person_name(record)
     record.respond_to?(:display_name) ? record.display_name : record.name

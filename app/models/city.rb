@@ -1,6 +1,6 @@
 class City < ApplicationRecord
   include Engagements::Engageable
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
 
   belongs_to :state
   has_many :players, foreign_key: :birth_city_id

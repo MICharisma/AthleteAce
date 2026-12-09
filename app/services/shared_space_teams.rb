@@ -5,19 +5,19 @@ require "set"
 # and state/division (regional fallback), ready to layer historical tenancy
 # dates on top as historical venue timelines are populated.
 class SharedSpaceTeams
-  RIZZ_LOC_PREFIX = "MIC-RZZ-LOC-".freeze
-  RIZZ_DIV_PREFIX = "MIC-RZZ-DIV-".freeze
-  RIZZ_CTRY_PREFIX = "MIC-RZZ-CTRY-".freeze
+  MAIN_CHARACTER_LOC_PREFIX = "MIC-MAIN-LOC-".freeze
+  MAIN_CHARACTER_DIV_PREFIX = "MIC-MAIN-DIV-".freeze
+  MAIN_CHARACTER_CTRY_PREFIX = "MIC-MAIN-CTRY-".freeze
 
   NYC_BOROUGH_CODES = %w[
-    MIC-RZZ-LOC-US-NY-BROOKLYN
-    MIC-RZZ-LOC-US-NY-MANHATTAN
-    MIC-RZZ-LOC-US-NY-QUEENS
-    MIC-RZZ-LOC-US-NY-BRONX
-    MIC-RZZ-LOC-US-NY-STATEN_ISLAND
+    MIC-MAIN-LOC-US-NY-BROOKLYN
+    MIC-MAIN-LOC-US-NY-MANHATTAN
+    MIC-MAIN-LOC-US-NY-QUEENS
+    MIC-MAIN-LOC-US-NY-BRONX
+    MIC-MAIN-LOC-US-NY-STATEN_ISLAND
   ].to_set.freeze
 
-  NYC_CITY_CODES = %w[MIC-RZZ-LOC-US-NY-NEW_YORK CITY-US-NY-NEW_YORK].freeze
+  NYC_CITY_CODES = %w[MIC-MAIN-LOC-US-NY-NEW_YORK CITY-US-NY-NEW_YORK].freeze
 
   Era = Data.define(
     :id, :entry_type, :label, :city_name, :place_code, :kind, :is_home,
@@ -321,17 +321,17 @@ class SharedSpaceTeams
 
     if place_code.present?
       city_codes << place_code
-      if place_code.start_with?(RIZZ_LOC_PREFIX)
-        suffix = place_code.delete_prefix(RIZZ_LOC_PREFIX)
+      if place_code.start_with?(MAIN_CHARACTER_LOC_PREFIX)
+        suffix = place_code.delete_prefix(MAIN_CHARACTER_LOC_PREFIX)
         city_codes << "CITY-#{suffix}"
         if (match = suffix.match(/\A([A-Z]{2})-([A-Z0-9]+)-/))
-          state_codes << "#{RIZZ_DIV_PREFIX}#{match[1]}-#{match[2]}"
+          state_codes << "#{MAIN_CHARACTER_DIV_PREFIX}#{match[1]}-#{match[2]}"
           state_codes << "STATE-#{match[1]}-#{match[2]}"
-          country_codes << "#{RIZZ_CTRY_PREFIX}#{match[1]}"
+          country_codes << "#{MAIN_CHARACTER_CTRY_PREFIX}#{match[1]}"
           country_codes << "COUNTRY-#{match[1]}"
         end
-      elsif place_code.start_with?(RIZZ_DIV_PREFIX)
-        suffix = place_code.delete_prefix(RIZZ_DIV_PREFIX)
+      elsif place_code.start_with?(MAIN_CHARACTER_DIV_PREFIX)
+        suffix = place_code.delete_prefix(MAIN_CHARACTER_DIV_PREFIX)
         state_codes << place_code
         state_codes << "STATE-#{suffix}"
       end
@@ -343,15 +343,15 @@ class SharedSpaceTeams
     end
 
     ancestors.each do |code|
-      if code.start_with?(RIZZ_LOC_PREFIX)
+      if code.start_with?(MAIN_CHARACTER_LOC_PREFIX)
         city_codes << code
-        city_codes << "CITY-#{code.delete_prefix(RIZZ_LOC_PREFIX)}"
-      elsif code.start_with?(RIZZ_DIV_PREFIX)
+        city_codes << "CITY-#{code.delete_prefix(MAIN_CHARACTER_LOC_PREFIX)}"
+      elsif code.start_with?(MAIN_CHARACTER_DIV_PREFIX)
         state_codes << code
-        state_codes << "STATE-#{code.delete_prefix(RIZZ_DIV_PREFIX)}"
-      elsif code.start_with?(RIZZ_CTRY_PREFIX)
+        state_codes << "STATE-#{code.delete_prefix(MAIN_CHARACTER_DIV_PREFIX)}"
+      elsif code.start_with?(MAIN_CHARACTER_CTRY_PREFIX)
         country_codes << code
-        country_codes << "COUNTRY-#{code.delete_prefix(RIZZ_CTRY_PREFIX)}"
+        country_codes << "COUNTRY-#{code.delete_prefix(MAIN_CHARACTER_CTRY_PREFIX)}"
       end
     end
 

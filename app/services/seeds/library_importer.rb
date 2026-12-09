@@ -226,7 +226,7 @@ module Seeds
       raise Error, "#{record.location}: aliases identify different #{record.type} records" if targets.length > 1
       target = targets.first || natural_target(model, desired)
       canonical_code = target&.entity_code.presence || bindings.first&.canonical_code || record.code
-      # A canonical code from another catalog (a figure's MIC-RZZ code) is bound
+      # A canonical code from another catalog (a figure's MIC-MAIN code) is bound
       # there; this catalog keeps only the record's own codes as aliases.
       codes |= [canonical_code] unless foreign_code?(canonical_code)
       if target.nil?

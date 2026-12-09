@@ -128,10 +128,10 @@ gem "stripe"
 gem "prawn", "~> 2.5"
 gem "csv"
 gem "aws-sdk-s3", require: false
-if ENV["RIZZ_CLIENT_PATH"]
-  gem "rizz-client", path: ENV.fetch("RIZZ_CLIENT_PATH")
+if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
+  gem "main_character-client", path: ENV.fetch("MAIN_CHARACTER_CLIENT_PATH")
 else
-  gem "rizz-client", git: "https://github.com/MICharisma/rizz.git", ref: "5f64cfea8e3e044a1696f36cc77ac55bbc9dfedd", glob: "clients/rizz-client/*.gemspec"
+  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", branch: "rename-main-character", glob: "clients/main_character-client/*.gemspec"
 end
 
 gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "9c2c5f3585c196f663495b7e2adcd5b9341fdf55"

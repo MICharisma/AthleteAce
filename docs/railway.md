@@ -27,11 +27,11 @@ Set these web-service variables:
 | `HTTP_PORT` | `80` |
 | `SOLID_QUEUE_IN_PUMA` | `true` |
 | `SKIP_SEEDS` | `1` |
-| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only Rizz repository token>` from Doppler (needed at Docker build time and on Railway) |
+| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only MainCharacter repository token>` from Doppler (needed at Docker build time and on Railway) |
 | `SECRET_KEY_BASE` | Staging-only secret in Doppler `athleteace/stg` |
-| `RIZZ_ENDPOINT` | Injected from Doppler `athleteace/stg` (Rizz staging HTTPS origin) |
-| `RIZZ_SCOPE` | Injected from Doppler `athleteace/stg` (`athleteace.staging`) |
-| `RIZZ_API_TOKEN` | Injected from Doppler `athleteace/stg` (AthleteAce client credential in Rizz) |
+| `MAIN_CHARACTER_ENDPOINT` | Injected from Doppler `athleteace/stg` (MainCharacter staging HTTPS origin) |
+| `MAIN_CHARACTER_SCOPE` | Injected from Doppler `athleteace/stg` (`athleteace.staging`) |
+| `MAIN_CHARACTER_API_TOKEN` | Injected from Doppler `athleteace/stg` (AthleteAce client credential in MainCharacter) |
 | `POSTSHIBA_API_KEY` | Injected from Doppler `athleteace/stg`; omit to save mail to files |
 | `POSTSHIBA_CLUSTER_ID` | Injected from Doppler `athleteace/stg` (optional PostShiba cluster ID) |
 | `MAIL_FROM` | Verified sender in Doppler, such as `AthleteAce <accounts@mail.athleteace.win>` |
@@ -59,7 +59,7 @@ the application write to Railway's root-owned volume, as described in
 Route the public Railway
 domain to port `80`. Set the health check to `/up` and the pre-deploy command to
 `./bin/rails db:prepare`. `SKIP_SEEDS=1` leaves seed ingestion disabled while Rails
-creates and migrates all four databases. After Rizz is ready and the consumer
+creates and migrates all four databases. After MainCharacter is ready and the consumer
 connection is verified, run `SKIP_SEEDS=0 bin/rails db:seed` explicitly.
 
 ## Check the first deployment
@@ -77,10 +77,10 @@ disabled until both variables are present. Email confirmation also needs the
 [mail settings](email.md). See also [shout-out payments](shout-out-payments.md) for Stripe setup
 and [database backups](backups.md) for nightly bucket dumps and GFS retention.
 
-The private Rizz client gem is pinned to its reviewed commit in the Gemfile. Keep
-`SKIP_SEEDS=1` until Rizz is healthy, the AthleteAce credential works, and the Rizz
-place catalog has been loaded. After importing seeds, use `rizz:sync_places` and
-`rizz:sync_figures` to adopt the Rizz codes.
+The private MainCharacter client gem tracks the `rename-main-character` branch in the Gemfile. Keep
+`SKIP_SEEDS=1` until MainCharacter is healthy, the AthleteAce credential works, and the MainCharacter
+place catalog has been loaded. After importing seeds, use `main_character:sync_places` and
+`main_character:sync_figures` to adopt the MainCharacter codes.
 
 Catalog ingestion also downloads pinned files from the public media repository
 into Active Storage on `/rails/storage`. The media repository is not a submodule,
@@ -89,9 +89,9 @@ and Docker builds do not download media. After ingestion, run
 its recorded size and SHA-256. A missing or changed file fails this check. See
 [seed media](seed-media.md) for source reconciliation and resume behavior.
 Once figure synchronization finishes, run
-`bin/rails rizz:refresh_names` to populate the authorized display-name cache.
+`bin/rails main_character:refresh_names` to populate the authorized display-name cache.
 The production job schedule polls name changes every five minutes and revalidates
-the cache at 4am each day. Figures awaiting identity review remain in Rizz's
+the cache at 4am each day. Figures awaiting identity review remain in MainCharacter's
 review workflow.
 
 

@@ -48,8 +48,8 @@ RSpec.describe "Shared space", type: :request do
           {
             "id" => "p-boston",
             "label" => "Boston",
-            "place_code" => "MIC-RZZ-LOC-US-MA-BOSTON",
-            "ancestor_codes" => [ "MIC-RZZ-DIV-US-MA", "MIC-RZZ-CTRY-US" ],
+            "place_code" => "MIC-MAIN-LOC-US-MA-BOSTON",
+            "ancestor_codes" => [ "MIC-MAIN-DIV-US-MA", "MIC-MAIN-CTRY-US" ],
             "city_name" => "Boston, Massachusetts, United States",
             "kind" => "hometown",
             "is_home" => false,

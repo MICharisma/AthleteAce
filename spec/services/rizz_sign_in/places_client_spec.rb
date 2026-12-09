@@ -25,7 +25,7 @@ RSpec.describe RizzSignIn::PlacesClient do
       "sub" => "sub-123",
       "sector_id" => "athleteace",
       "current_zone" => { "place_id" => "p1", "label" => "Brooklyn" },
-      "places" => [ { "id" => "p1", "label" => "Brooklyn", "place_code" => "MIC-RZZ-LOC-US-NY-BROOKLYN" } ],
+      "places" => [ { "id" => "p1", "label" => "Brooklyn", "place_code" => "MIC-MAIN-LOC-US-NY-BROOKLYN" } ],
       "trips" => [ { "id" => "t1", "label" => "Austin", "starts_on" => "2011-01-01" } ]
     }
 

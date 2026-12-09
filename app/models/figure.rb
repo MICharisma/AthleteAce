@@ -1,6 +1,6 @@
 class Figure < ApplicationRecord
   include SeedObservation
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
 
   UNNAMED = "Unnamed athlete".freeze
   SEARCH_SQL = "unaccent(CONCAT_WS(' ', figures.name, figures.first_name, figures.last_name, " \
@@ -19,58 +19,58 @@ class Figure < ApplicationRecord
     inverse_of: :observer, dependent: :restrict_with_error
   has_many :authored_attestations, class_name: "Attestation", foreign_key: :author_id,
     inverse_of: :author, dependent: :restrict_with_error
-  has_one :rizz_sync, dependent: :delete
-  has_many :rizz_names, dependent: :delete_all
+  has_one :main_character_sync, dependent: :delete
+  has_many :main_character_names, dependent: :delete_all
 
-  # Name forms by purpose. A source such as Rizz may set them directly; when it
+  # Name forms by purpose. A source such as MainCharacter may set them directly; when it
   # doesn't, they are built from first_name and last_name.
   before_validation :fill_name_forms
 
   validates :name, :short_name, :sort_name, :entity_code, presence: true
   validates :entity_code, uniqueness: true
 
-  # With Rizz enabled, a Figure Rizz has answered for matches only the names
-  # Rizz lets AthleteAce search (its search forms, nicknames included), and one
-  # whose name Rizz withholds matches nothing. Figures Rizz hasn't been asked
+  # With MainCharacter enabled, a Figure MainCharacter has answered for matches only the names
+  # MainCharacter lets AthleteAce search (its search forms, nicknames included), and one
+  # whose name MainCharacter withholds matches nothing. Figures MainCharacter hasn't been asked
   # about yet match their own name columns.
-  RIZZ_SEARCH_SQL = <<~SQL.squish.freeze
-    (NOT EXISTS (SELECT 1 FROM rizz_names WHERE rizz_names.figure_id = figures.id AND rizz_names.purpose = 'referring')
+  MAIN_CHARACTER_SEARCH_SQL = <<~SQL.squish.freeze
+    (NOT EXISTS (SELECT 1 FROM main_character_names WHERE main_character_names.figure_id = figures.id AND main_character_names.purpose = 'referring')
       AND #{SEARCH_SQL} ILIKE unaccent(:pattern))
-    OR EXISTS (SELECT 1 FROM rizz_names WHERE rizz_names.figure_id = figures.id AND rizz_names.purpose = 'referring'
-      AND rizz_names.state = 'current' AND rizz_names.display_name IS NOT NULL
-      AND (unaccent(rizz_names.display_name) ILIKE unaccent(:pattern)
-        OR EXISTS (SELECT 1 FROM jsonb_array_elements(rizz_names.search_forms) AS form
+    OR EXISTS (SELECT 1 FROM main_character_names WHERE main_character_names.figure_id = figures.id AND main_character_names.purpose = 'referring'
+      AND main_character_names.state = 'current' AND main_character_names.display_name IS NOT NULL
+      AND (unaccent(main_character_names.display_name) ILIKE unaccent(:pattern)
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements(main_character_names.search_forms) AS form
           WHERE unaccent(form->>'exact_text') ILIKE unaccent(:pattern))))
   SQL
 
   scope :matching_name, ->(query) {
     pattern = "%#{sanitize_sql_like(query)}%"
-    RizzNames.enabled? ? where(RIZZ_SEARCH_SQL, pattern: pattern) : where("#{SEARCH_SQL} ILIKE unaccent(?)", pattern)
+    MainCharacterNames.enabled? ? where(MAIN_CHARACTER_SEARCH_SQL, pattern: pattern) : where("#{SEARCH_SQL} ILIKE unaccent(?)", pattern)
   }
 
-  # The name to show for this figure. With Rizz enabled, that is the name Rizz
-  # authorizes (rizz_names): a neutral label when Rizz has none AthleteAce may
-  # show, and the figure's own name until Rizz has been asked. The name columns
-  # stay AthleteAce's source data and are never overwritten from Rizz.
+  # The name to show for this figure. With MainCharacter enabled, that is the name MainCharacter
+  # authorizes (main_character_names): a neutral label when MainCharacter has none AthleteAce may
+  # show, and the figure's own name until MainCharacter has been asked. The name columns
+  # stay AthleteAce's source data and are never overwritten from MainCharacter.
   def display_name(purpose: "referring")
     own = purpose == "short" ? short_name : name
-    return own unless RizzNames.enabled?
+    return own unless MainCharacterNames.enabled?
 
-    row = rizz_name(purpose)
-    row ? row.label || RizzNames::NEUTRAL : own
+    row = main_character_name(purpose)
+    row ? row.label || MainCharacterNames::NEUTRAL : own
   end
 
-  # Rizz has no name AthleteAce may show for this figure. Games leave such
+  # MainCharacter has no name AthleteAce may show for this figure. Games leave such
   # figures out, since a neutral label can't be an answer.
   def name_withheld?(purpose: "referring")
-    return false unless RizzNames.enabled?
+    return false unless MainCharacterNames.enabled?
 
-    row = rizz_name(purpose)
+    row = main_character_name(purpose)
     row.present? && row.label.nil?
   end
 
-  def rizz_name(purpose)
-    rizz_names.find { it.purpose == purpose }
+  def main_character_name(purpose)
+    main_character_names.find { it.purpose == purpose }
   end
 
   private

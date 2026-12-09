@@ -1,20 +1,20 @@
 require "rails_helper"
 
-RSpec.describe "Rizz name consumption", type: :model do
+RSpec.describe "MainCharacter name consumption", type: :model do
   let(:player) { create(:player, first_name: "Josh", last_name: "Hart") }
   let(:figure) { player.figure }
 
-  before { allow(RizzNames).to receive(:enabled?).and_return(true) }
+  before { allow(MainCharacterNames).to receive(:enabled?).and_return(true) }
 
   def referring_name(**attributes)
-    RizzName.create!(figure: figure, purpose: "referring", display_name: "Joshua Hart", **attributes)
+    MainCharacterName.create!(figure: figure, purpose: "referring", display_name: "Joshua Hart", **attributes)
   end
 
   it "uses source names until a projection exists and when the integration is disabled" do
     expect(player.display_name).to eq("Josh Hart")
     expect(GameNames.playable(Player.all)).to include(player)
     referring_name
-    allow(RizzNames).to receive(:enabled?).and_return(false)
+    allow(MainCharacterNames).to receive(:enabled?).and_return(false)
 
     expect(player.reload.display_name).to eq("Josh Hart")
     expect(Figure.matching_name("Josh Hart")).to include(figure)
@@ -32,7 +32,7 @@ RSpec.describe "Rizz name consumption", type: :model do
 
   it "keeps short and referring purposes independent" do
     referring_name
-    RizzName.create!(figure: figure, purpose: "short", display_name: "Hart")
+    MainCharacterName.create!(figure: figure, purpose: "short", display_name: "Hart")
 
     expect(figure.reload.display_name).to eq("Joshua Hart")
     expect(figure.display_name(purpose: "short")).to eq("Hart")
@@ -54,7 +54,7 @@ RSpec.describe "Rizz name consumption", type: :model do
     rival_team = create(:team, league: player.league)
     create(:player, team: rival_team)
     withheld = create(:player, team: player.team)
-    RizzName.create!(figure: withheld.figure, purpose: "referring", display_name: nil)
+    MainCharacterName.create!(figure: withheld.figure, purpose: "referring", display_name: nil)
     setup = GameRoundSetup.new(team_id: player.team_id)
 
     expect(setup.subjects).to contain_exactly(player)
@@ -72,14 +72,14 @@ RSpec.describe "Rizz name consumption", type: :model do
     expect(GameNames.refresh([question])).to be_empty
   end
 
-  it "skips Rizz bindings made with pre-UUID Figure IDs and keeps current ones" do
+  it "skips MainCharacter bindings made with pre-UUID Figure IDs and keeps current ones" do
     allow(ENV).to receive(:fetch).and_call_original
-    allow(ENV).to receive(:fetch).with("RIZZ_SCOPE").and_return("athleteace-test")
-    store = RizzNames::Store.new("referring")
-    stale = Rizz::Projection.key(RizzNames.reference(42))
-    current = Rizz::Projection.key(RizzNames.reference(figure.id))
+    allow(ENV).to receive(:fetch).with("MAIN_CHARACTER_SCOPE").and_return("athleteace-test")
+    store = MainCharacterNames::Store.new("referring")
+    stale = MainCharacter::Projection.key(MainCharacterNames.reference(42))
+    current = MainCharacter::Projection.key(MainCharacterNames.reference(figure.id))
 
-    expect { store.put(stale, "state" => "current", "display_name" => "Stale") }.not_to change(RizzName, :count)
+    expect { store.put(stale, "state" => "current", "display_name" => "Stale") }.not_to change(MainCharacterName, :count)
     expect(store.get(stale)).to be_nil
     expect(store.delete(stale)).to eq(0)
     store.put(current, "state" => "current", "display_name" => "Joshua Hart")

@@ -1,5 +1,5 @@
-# The player names games show. With Rizz on, that is the name Rizz authorizes
-# (Figure#display_name), and a player Rizz has no name for is left out of
+# The player names games show. With MainCharacter on, that is the name MainCharacter authorizes
+# (Figure#display_name), and a player MainCharacter has no name for is left out of
 # games, since a neutral label can't be an answer.
 #
 # Rounds save their questions, names included, when they start, and answers
@@ -10,19 +10,19 @@ module GameNames
 
   # The players a game may name.
   def playable(scope)
-    return scope unless RizzNames.enabled?
+    return scope unless MainCharacterNames.enabled?
 
-    withheld = RizzName.where(purpose: "referring").where("state <> 'current' OR display_name IS NULL").select(:figure_id)
+    withheld = MainCharacterName.where(purpose: "referring").where("state <> 'current' OR display_name IS NULL").select(:figure_id)
     scope.where.not(figure_id: withheld)
   end
 
   # Saved or new questions with current player names. A question whose
-  # subject or answer is a player Rizz now withholds is dropped, and so is a
+  # subject or answer is a player MainCharacter now withholds is dropped, and so is a
   # withheld player among the choices. A changed name is scrambled afresh.
   def refresh(questions)
     questions = questions.map(&:deep_stringify_keys)
     ids = questions.flat_map { player_ids(it) }.uniq
-    players = Player.where(id: ids).includes(figure: :rizz_names).index_by(&:id)
+    players = Player.where(id: ids).includes(figure: :main_character_names).index_by(&:id)
     questions.filter_map { refresh_question(it, players) }
   end
 

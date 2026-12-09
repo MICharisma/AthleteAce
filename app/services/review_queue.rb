@@ -23,7 +23,7 @@ class ReviewQueue
           choices = review.target_type == model.name ? review.question.fetch("choices").map { |choice| choice.fetch("id") } : []
           subject + choices
         end
-        # A player Rizz now withholds a name for can't be asked about or offered as a choice.
+        # A player MainCharacter now withholds a name for can't be asked about or offered as a choice.
         scope = model.where(id: ids)
         scope = GameNames.playable(scope) if model == Player
         scope.pluck(:id).to_set

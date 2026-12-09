@@ -35,8 +35,8 @@ RSpec.describe SharedSpaceTeams do
       {
         "id" => "p-brooklyn",
         "label" => "Brooklyn",
-        "place_code" => "MIC-RZZ-LOC-US-NY-BROOKLYN",
-        "ancestor_codes" => [ "MIC-RZZ-DIV-US-NY", "MIC-RZZ-CTRY-US" ],
+        "place_code" => "MIC-MAIN-LOC-US-NY-BROOKLYN",
+        "ancestor_codes" => [ "MIC-MAIN-DIV-US-NY", "MIC-MAIN-CTRY-US" ],
         "city_name" => "Brooklyn, New York, United States",
         "kind" => "residence",
         "is_home" => true,
@@ -47,8 +47,8 @@ RSpec.describe SharedSpaceTeams do
       {
         "id" => "p-boston",
         "label" => "Boston",
-        "place_code" => "MIC-RZZ-LOC-US-MA-BOSTON",
-        "ancestor_codes" => [ "MIC-RZZ-DIV-US-MA", "MIC-RZZ-CTRY-US" ],
+        "place_code" => "MIC-MAIN-LOC-US-MA-BOSTON",
+        "ancestor_codes" => [ "MIC-MAIN-DIV-US-MA", "MIC-MAIN-CTRY-US" ],
         "city_name" => "Boston, Massachusetts, United States",
         "kind" => "hometown",
         "is_home" => false,
@@ -59,8 +59,8 @@ RSpec.describe SharedSpaceTeams do
       {
         "id" => "p-albany",
         "label" => "Albany",
-        "place_code" => "MIC-RZZ-LOC-US-NY-ALBANY",
-        "ancestor_codes" => [ "MIC-RZZ-DIV-US-NY", "MIC-RZZ-CTRY-US" ],
+        "place_code" => "MIC-MAIN-LOC-US-NY-ALBANY",
+        "ancestor_codes" => [ "MIC-MAIN-DIV-US-NY", "MIC-MAIN-CTRY-US" ],
         "city_name" => "Albany, New York, United States",
         "kind" => "residence",
         "is_home" => false,
@@ -71,8 +71,8 @@ RSpec.describe SharedSpaceTeams do
       {
         "id" => "p-newhaven",
         "label" => "New Haven",
-        "place_code" => "MIC-RZZ-LOC-US-CT-NEW_HAVEN",
-        "ancestor_codes" => [ "MIC-RZZ-DIV-US-CT", "MIC-RZZ-CTRY-US" ],
+        "place_code" => "MIC-MAIN-LOC-US-CT-NEW_HAVEN",
+        "ancestor_codes" => [ "MIC-MAIN-DIV-US-CT", "MIC-MAIN-CTRY-US" ],
         "city_name" => "New Haven, Connecticut, United States",
         "kind" => "residence",
         "is_home" => false,
@@ -94,8 +94,8 @@ RSpec.describe SharedSpaceTeams do
         "date_precision" => "month",
         "place" => {
           "label" => "Los Angeles",
-          "place_code" => "MIC-RZZ-LOC-US-CA-LOS_ANGELES",
-          "ancestor_codes" => [ "MIC-RZZ-DIV-US-CA", "MIC-RZZ-CTRY-US" ],
+          "place_code" => "MIC-MAIN-LOC-US-CA-LOS_ANGELES",
+          "ancestor_codes" => [ "MIC-MAIN-DIV-US-CA", "MIC-MAIN-CTRY-US" ],
           "city_name" => "Los Angeles, California, United States"
         }
       },
@@ -108,8 +108,8 @@ RSpec.describe SharedSpaceTeams do
         "date_precision" => "year",
         "place" => {
           "label" => "Portland",
-          "place_code" => "MIC-RZZ-LOC-US-ME-PORTLAND",
-          "ancestor_codes" => [ "MIC-RZZ-DIV-US-ME", "MIC-RZZ-CTRY-US" ],
+          "place_code" => "MIC-MAIN-LOC-US-ME-PORTLAND",
+          "ancestor_codes" => [ "MIC-MAIN-DIV-US-ME", "MIC-MAIN-CTRY-US" ],
           "city_name" => "Portland, Maine, United States"
         }
       }

@@ -7,7 +7,7 @@ require "rails_helper"
 RSpec.describe UgcResetService do
   # Tables the reset leaves as they are, grouped by what they hold.
   KEPT = {
-    accounts: %w[AccountAction AceRizzBinding SignInEvent RizzBackchannelLogoutEvent RizzClaimHandoff RizzClaimReceipt RizzFeedCursor RizzName RizzSync],
+    accounts: %w[AccountAction AceRizzBinding SignInEvent RizzBackchannelLogoutEvent RizzClaimHandoff RizzClaimReceipt MainCharacterFeedCursor MainCharacterName MainCharacterSync],
     credits: %w[CreditAccount CreditEntry CreditGrant PaymentReceipt StripePurchase],
     analytics: %w[Ahoy::Event Ahoy::Visit ShoutOutView],
     posts_and_moderation: %w[Engagements::Engagement Mute ShoutOut ShoutOutBoost ShoutOutDraft ShoutOutReaction ShoutOutReport ShoutOutTarget ModeratorNote PostingWarning DecisionEvaluation PracticeReview RatingRevision],
@@ -20,7 +20,7 @@ RSpec.describe UgcResetService do
   # at rows that no longer exist. Move a model into CORE_MODELS, or back it up
   # and restore it by identifier, then take it off this list.
   KEPT_POINTING_AT_CATALOG = %w[
-    AiUse Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning RizzName RizzSync
+    AiUse Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning MainCharacterName MainCharacterSync
     ShoutOutTarget TeamNaming Tenancy
   ].freeze
 

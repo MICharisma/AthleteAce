@@ -175,7 +175,7 @@ The library importer uses one transaction and reads the selected bundle into mem
 
 The app, checked-in catalog, and published schemas use the Figure contract below. The [Steve Kerr example](../db/seeds/athlete_ace_data/yaml/figures/steve_kerr.yaml) links a Figure to an athletic profile and staff appointments.
 
-A `Figure` identifies someone across athletic profiles and staff appointments. Every Player belongs to exactly one Figure. A Figure can have several Players, such as Deion Sanders' profiles for different sports, and any number of `StaffTenure` appointments. Provisional Figure codes become aliases when the shared naming service Rizz assigns a canonical code.
+A `Figure` identifies someone across athletic profiles and staff appointments. Every Player belongs to exactly one Figure. A Figure can have several Players, such as Deion Sanders' profiles for different sports, and any number of `StaffTenure` appointments. Provisional Figure codes become aliases when the shared naming service MainCharacter assigns a canonical code.
 
 Names live on the figure, stored by purpose so they need not fit first + last:
 
@@ -207,13 +207,13 @@ Records put names on the Figure and reference it from each Player, either direct
   references: {sport: SPORT-BKT, figure: FIGURE-YAO_MING}
 ```
 
-Seeding never calls Rizz. `bin/rails rizz:sync_figures` sends each Figure with an athletic profile as a separate step. The command requires the optional `rizz-client` gem, `RIZZ_ENDPOINT`, and `RIZZ_API_TOKEN`. The local sync retains the external SDK's `PersonRecord` and `import_athleteace_person` interfaces until the Rizz update.
+Seeding never calls MainCharacter. `bin/rails main_character:sync_figures` sends each Figure with an athletic profile as a separate step. The command requires the optional `main_character-client` gem, `MAIN_CHARACTER_ENDPOINT`, and `MAIN_CHARACTER_API_TOKEN`. The local sync submits a `FigureRecord` through the SDK.
 
-`bin/rails rizz:sync_places` adopts Rizz place codes the same way, also as a separate step. Countries match by ISO 3166-1 code and states by ISO 3166-2 code (`US-CA`, `GB-ENG`). A city matches only when exactly one Rizz locality in its state has its name. Each record takes the code at its own tier: the state DC takes `MIC-RZZ-DIV-US-DC`, and the city Washington takes its locality alias `MIC-RZZ-LOC-US-DC-WASHINGTON`. The record's `COUNTRY-`, `STATE-` or `CITY-` code stays bound as an alias, so seed files keep resolving, and a replay keeps the adopted code. Ambiguous, missing and already-held places are listed and left unchanged.
+`bin/rails main_character:sync_places` adopts MainCharacter place codes the same way, also as a separate step. Countries match by ISO 3166-1 code and states by ISO 3166-2 code (`US-CA`, `GB-ENG`). A city matches only when exactly one MainCharacter locality in its state has its name. Each record takes the code at its own tier: the state DC takes `MIC-MAIN-DIV-US-DC`, and the city Washington takes its locality alias `MIC-MAIN-LOC-US-DC-WASHINGTON`. The record's `COUNTRY-`, `STATE-` or `CITY-` code stays bound as an alias, so seed files keep resolving, and a replay keeps the adopted code. Ambiguous, missing and already-held places are listed and left unchanged.
 
-A snapshot revision comes from the Figure's names, context, and evidence. Unchanged synced snapshots are skipped, and retries use the same idempotency key. An accepted shared code, such as `MIC-RZZ-SCHE_MARK_7KM3`, becomes `entity_code`. The provisional `FIGURE-` code and earlier aliases remain bound in `EntityCode`. Seed replay and rebuilt profiles can still resolve those aliases without rebinding the Rizz code in the `ALA` catalog.
+A snapshot revision comes from the Figure's names, context, and evidence. Unchanged synced snapshots are skipped, and retries use the same idempotency key. An accepted shared code, such as `MIC-MAIN-SCHE_MARK_7KM3`, becomes `entity_code`. The provisional `FIGURE-` code and earlier aliases remain bound in `EntityCode`. Seed replay and rebuilt profiles can still resolve those aliases without rebinding the MainCharacter code in the `ALA` catalog.
 
-`RizzSync` records each Figure's state. A `review` waits for an identity decision and another sync. A `merge_needed` means another local Figure already holds the remote entity or code. Other outcomes are `synced`, `failed`, or `skipped`.
+`MainCharacterSync` records each Figure's state. A `review` waits for an identity decision and another sync. A `merge_needed` means another local Figure already holds the remote entity or code. Other outcomes are `synced`, `failed`, or `skipped`.
 
 Player records can supply `first_name`, `last_name`, and `nicknames`, which are stored on their Figure. A Player without a `figure` reference gets one with a provisional code built from `FIGURE-` plus the Player's code. A rebuilt profile with the same code reclaims that Figure. The importer rejects `Person` records and reverse `Figure.references.player` links.
 
@@ -221,17 +221,17 @@ Sequence lookups match a Player code part against the Figure's short or sort nam
 
 Business ties, practice relationships, attributed statements and their Attestations import as typed claims; see [Figure connections](figure-connections.md#seeds).
 
-## Displayed names from Rizz
+## Displayed names from MainCharacter
 
-Migration `20261107180000` adds `rizz_names` and a feed cursor for each display purpose. These projections remain separate from Figure source fields. Profiles, search, and games read the local projections without making Rizz requests while rendering.
+The `main_character_names` table stores name projections, with a feed cursor for each display purpose. These projections remain separate from Figure source fields. Profiles, search, and games read the local projections without making MainCharacter requests while rendering.
 
-Setting `RIZZ_ENDPOINT` enables projected display and search. Name refresh and polling also require the optional `rizz-client` gem, `RIZZ_API_TOKEN`, and `RIZZ_SCOPE`. The scope must match the identity import's namespace prefix. Projection references use `<RIZZ_SCOPE>:person` and the local Figure ID.
+Setting `MAIN_CHARACTER_ENDPOINT` enables projected display and search. Name refresh and polling also require the optional `main_character-client` gem, `MAIN_CHARACTER_API_TOKEN`, and `MAIN_CHARACTER_SCOPE`. The scope must match the identity import's namespace prefix. Projection references use `<MAIN_CHARACTER_SCOPE>:person` and the local Figure ID.
 
-`bin/rails rizz:refresh_names` fetches `referring` and `short` names for Figures with athletic profiles. `bin/rails rizz:poll_names` consumes the event feed and refetches changed rows. In production, the recurring jobs poll every five minutes and revalidate daily at 4 a.m. The jobs do nothing when `RIZZ_ENDPOINT` is unset. They require a running recurring-job scheduler.
+`bin/rails main_character:refresh_names` fetches `referring` and `short` names for Figures with athletic profiles. `bin/rails main_character:poll_names` consumes the event feed and refetches changed rows. In production, the recurring jobs poll every five minutes and revalidate daily at 4 a.m. The jobs do nothing when `MAIN_CHARACTER_ENDPOINT` is unset. They require a running recurring-job scheduler.
 
 Each display purpose falls back to source fields when it has no stored projection, including after a `not_found` response removes a row. A stored `referring` projection controls default display, search, and playable scopes. Its authorized name and search forms replace source names in those reads. An invalidated referring projection or a current referring projection without a name displays `Player`, matches no name search, and is excluded from playable scopes. The `short` projection controls short display independently. Disabling the integration returns display and search to source fields.
 
-Saved rounds keep the names recorded when they start. Newly created rounds, reviews, and missed-name drills refresh reused questions with current names and omit withheld players. If no playable questions remain, round creation fails with an empty-scope message. Rizz updates do not rewrite Figure source fields or existing saved rounds.
+Saved rounds keep the names recorded when they start. Newly created rounds, reviews, and missed-name drills refresh reused questions with current names and omit withheld players. If no playable questions remain, round creation fails with an empty-scope message. MainCharacter updates do not rewrite Figure source fields or existing saved rounds.
 
 ## Curated player groups
 

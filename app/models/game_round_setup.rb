@@ -95,7 +95,7 @@ class GameRoundSetup
         Player.all
       end
       scope = filter_players(scope)
-      NameCipherRound.new(players: scope.includes(:team, figure: :rizz_names).order(:id).to_a, season: season, subject_ids: practice_subject_ids,
+      NameCipherRound.new(players: scope.includes(:team, figure: :main_character_names).order(:id).to_a, season: season, subject_ids: practice_subject_ids,
         team_for: season ? season_pool.method(:team_for) : nil)
     end
   end
@@ -191,7 +191,7 @@ class GameRoundSetup
   end
 
   def fact_pool
-    @fact_pool ||= PlayerFactRound.new(players: (season ? filter_players(season_pool.players) : scoped_players).includes({ team: { league: :sport } }, :birth_city, :birth_country, figure: :rizz_names).to_a,
+    @fact_pool ||= PlayerFactRound.new(players: (season ? filter_players(season_pool.players) : scoped_players).includes({ team: { league: :sport } }, :birth_city, :birth_country, figure: :main_character_names).to_a,
       game_type: game_type, fact_type: fact_type, subject_ids: practice_subject_ids, season: season, team_for: season ? season_pool.method(:team_for) : nil,
       team_choices: study_team_fact? ? study_team_choices : nil, mix_sports: study_team_fact? && city_id.present?)
   end
@@ -211,8 +211,8 @@ class GameRoundSetup
     @on_the_team_pool ||= begin
       focus = team || (selected_team_ids.one? ? Team.find_by(id: selected_team_ids.first) : nil)
       if focus
-        members = practice_players(filter_players(Player.where(team_id: focus.id), include_inactive: include_inactive)).includes(:team, figure: :rizz_names).to_a
-        decoys = practice_players(filter_players(Player.where(team_id: focus.league.teams.where.not(id: focus.id).select(:id)), include_inactive: include_inactive)).includes(:team, figure: :rizz_names).to_a
+        members = practice_players(filter_players(Player.where(team_id: focus.id), include_inactive: include_inactive)).includes(:team, figure: :main_character_names).to_a
+        decoys = practice_players(filter_players(Player.where(team_id: focus.league.teams.where.not(id: focus.id).select(:id)), include_inactive: include_inactive)).includes(:team, figure: :main_character_names).to_a
         OnTheTeamRound.new(focus_team: focus, members: members, decoys: decoys)
       else
         OnTheTeamRound.new(focus_team: nil, members: [], decoys: [])
@@ -291,7 +291,7 @@ class GameRoundSetup
   end
 
   def flash_cards
-    players = subjects.includes({ team: { league: :sport } }, figure: :rizz_names)
+    players = subjects.includes({ team: { league: :sport } }, figure: :main_character_names)
     players = if selected_team_ids.size > 1
       RoundSubjectPicker.pick(players.to_a, length: length) { |player| team_for(player).id }
     else
@@ -327,7 +327,7 @@ class GameRoundSetup
 
     balanced = game_type == "player_team_match" && (study_scope? || selected_team_ids.size > 1)
     candidates = balanced ? subjects : subjects.reorder(Arel.sql("RANDOM()")).limit(length)
-    candidates = game_type == "player_team_match" ? candidates.includes(team: :league, figure: :rizz_names) : candidates.includes(:division, :league)
+    candidates = game_type == "player_team_match" ? candidates.includes(team: :league, figure: :main_character_names) : candidates.includes(:division, :league)
     candidates = candidates.to_a
     if balanced
       candidates = RoundSubjectPicker.pick(candidates, length: length) { |player| season ? season_pool.team_for(player).id : player.team_id }

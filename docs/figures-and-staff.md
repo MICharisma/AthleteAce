@@ -12,9 +12,9 @@ Generated Figure codes use `FIGURE-` followed by the Player's entity code. Uncod
 
 Deleting a Player leaves its Figure and appointments intact. Recreating a coded Player reattaches its Figure through the generated code or an `EntityCode` alias. A supplied first name, last name, or nickname on the replacement updates the reclaimed Figure. Rebuilding an uncoded profile cannot recover its previous identity automatically.
 
-Figure deletion is restricted while Players or appointments refer to it. The Figure's Rizz sync record is deleted with the Figure.
+Figure deletion is restricted while Players or appointments refer to it. The Figure's MainCharacter sync record is deleted with the Figure.
 
-The rename migration changes `people` to `figures` and renames the identity foreign keys in `players`, `staff_tenures`, and `rizz_syncs`. Existing database contents are disposable before launch. The migration does not convert stored polymorphic types or old provisional codes. Recreate the database before importing the updated catalog.
+The rename migration changes `people` to `figures` and renames the identity foreign keys in `players`, `staff_tenures`, and the sync table. Existing database contents are disposable before launch. The migration does not convert stored polymorphic types or old provisional codes. Recreate the database before importing the updated catalog.
 
 ## Appointments
 
@@ -57,8 +57,8 @@ The catalog and published schemas use the Figure contract. The Steve Kerr exampl
 
 Figure pages show published business ties, practices and attributed statements in **Businesses**, **Practices** and **Values and wisdom** sections, each with its sources. A coach or broadcaster without a Player gets the same sections. Player pages link to them, with counts when there is published content. See [Figure connections](figure-connections.md#public-pages).
 
-## Rizz sync
+## MainCharacter sync
 
-`bin/rails rizz:sync_figures` sends Figures with athletic profiles to Rizz. It requires the optional `rizz-client` gem, `RIZZ_ENDPOINT`, and `RIZZ_API_TOKEN`. The local `RizzFigureSync` adapter retains the external SDK's `PersonRecord` and `import_athleteace_person` interfaces until Rizz is updated.
+`bin/rails main_character:sync_figures` sends Figures with athletic profiles to MainCharacter. It requires the optional `main_character-client` gem, `MAIN_CHARACTER_ENDPOINT`, and `MAIN_CHARACTER_API_TOKEN`. The local `MainCharacterFigureSync` adapter submits a `FigureRecord` through the SDK.
 
-An accepted `MIC-RZZ-` code becomes the Figure's canonical `entity_code`. Earlier codes remain aliases. `RizzSync.figure` records the snapshot revision, remote entity, and sync state. Unchanged synced snapshots are skipped. Review responses wait for a later sync, and duplicate local holders require a local merge.
+An accepted `MIC-MAIN-` code becomes the Figure's canonical `entity_code`. Earlier codes remain aliases. `MainCharacterSync.figure` records the snapshot revision, remote entity, and sync state. Unchanged synced snapshots are skipped. Review responses wait for a later sync, and duplicate local holders require a local merge.

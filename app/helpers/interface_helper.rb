@@ -79,7 +79,7 @@ module InterfaceHelper
     end
 
     image_url = record.is_a?(Player) ? player_portrait_url(record) : (catalog_logo_url(record) || record.try(:logo_url))
-    # No initials for a name Rizz withholds.
+    # No initials for a name MainCharacter withholds.
     initials = record.try(:name_withheld?) ? "" : person_name(record).split.filter_map { |word| word[0] }.first(3).join.upcase
     tag.span class: "entity-avatar entity-avatar-#{size}", data: {
       entity: record.model_name.singular, controller: "entity-image"

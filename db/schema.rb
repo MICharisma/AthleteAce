@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -925,6 +925,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.check_constraint "start_date IS NULL OR end_date IS NULL OR end_date >= start_date", name: "logos_ordered_dates"
   end
 
+  create_table "main_character_feed_cursors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "cursor"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purpose"], name: "index_main_character_feed_cursors_on_purpose", unique: true
+  end
+
+  create_table "main_character_names", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "state", default: "current", null: false
+    t.uuid "main_character_entity_id"
+    t.string "main_character_code"
+    t.string "display_name"
+    t.string "sort_key"
+    t.jsonb "search_forms", default: [], null: false
+    t.uuid "form_id"
+    t.uuid "rule_id"
+    t.string "view_version"
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "figure_id", null: false
+    t.index ["figure_id", "purpose"], name: "index_main_character_names_on_figure_id_and_purpose", unique: true
+    t.index ["purpose", "main_character_entity_id"], name: "idx_on_purpose_main_character_entity_id_34df3de262"
+    t.check_constraint "state::text = ANY (ARRAY['current'::character varying::text, 'invalidated'::character varying::text])", name: "main_character_names_state"
+  end
+
+  create_table "main_character_syncs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "state", default: "pending", null: false
+    t.uuid "main_character_entity_id"
+    t.integer "main_character_version"
+    t.string "main_character_code"
+    t.string "source_revision"
+    t.uuid "review_id"
+    t.string "last_error"
+    t.datetime "synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "figure_id", null: false
+    t.index ["figure_id"], name: "index_main_character_syncs_on_figure_id", unique: true
+    t.index ["main_character_entity_id"], name: "index_main_character_syncs_on_main_character_entity_id"
+    t.index ["state"], name: "index_main_character_syncs_on_state"
+    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying::text, 'synced'::character varying::text, 'review'::character varying::text, 'merge_needed'::character varying::text, 'failed'::character varying::text, 'skipped'::character varying::text])", name: "main_character_syncs_state"
+  end
+
   create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.date "start_date"
     t.date "end_date"
@@ -1488,52 +1534,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.index ["receipt_digest"], name: "index_rizz_claim_receipts_on_receipt_digest", unique: true
     t.index ["rizz_claim_handoff_id"], name: "index_rizz_claim_receipts_on_rizz_claim_handoff_id"
     t.check_constraint "ace_id IS NOT NULL OR rizz_claim_handoff_id IS NOT NULL", name: "rizz_claim_receipts_subject"
-  end
-
-  create_table "rizz_feed_cursors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "purpose", null: false
-    t.string "cursor"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["purpose"], name: "index_rizz_feed_cursors_on_purpose", unique: true
-  end
-
-  create_table "rizz_names", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "purpose", null: false
-    t.string "state", default: "current", null: false
-    t.uuid "rizz_entity_id"
-    t.string "rizz_code"
-    t.string "display_name"
-    t.string "sort_key"
-    t.jsonb "search_forms", default: [], null: false
-    t.uuid "form_id"
-    t.uuid "rule_id"
-    t.string "view_version"
-    t.datetime "fetched_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "figure_id", null: false
-    t.index ["figure_id", "purpose"], name: "index_rizz_names_on_figure_id_and_purpose", unique: true
-    t.index ["purpose", "rizz_entity_id"], name: "index_rizz_names_on_purpose_and_rizz_entity_id"
-    t.check_constraint "state::text = ANY (ARRAY['current'::character varying::text, 'invalidated'::character varying::text])", name: "rizz_names_state"
-  end
-
-  create_table "rizz_syncs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "state", default: "pending", null: false
-    t.uuid "rizz_entity_id"
-    t.integer "rizz_version"
-    t.string "rizz_code"
-    t.string "source_revision"
-    t.uuid "review_id"
-    t.string "last_error"
-    t.datetime "synced_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "figure_id", null: false
-    t.index ["figure_id"], name: "index_rizz_syncs_on_figure_id", unique: true
-    t.index ["rizz_entity_id"], name: "index_rizz_syncs_on_rizz_entity_id"
-    t.index ["state"], name: "index_rizz_syncs_on_state"
-    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying::text, 'synced'::character varying::text, 'review'::character varying::text, 'merge_needed'::character varying::text, 'failed'::character varying::text, 'skipped'::character varying::text])", name: "rizz_syncs_state"
   end
 
   create_table "roster_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2129,6 +2129,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "leagues", "logos", column: "primary_logo_id", on_delete: :nullify
   add_foreign_key "leagues", "sports"
   add_foreign_key "listed_items", "lists"
+  add_foreign_key "main_character_names", "figures", on_delete: :cascade
+  add_foreign_key "main_character_syncs", "figures"
   add_foreign_key "memberships", "conferences"
   add_foreign_key "memberships", "divisions"
   add_foreign_key "memberships", "leagues"
@@ -2176,8 +2178,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "rizz_claim_handoffs", "aces", column: "verified_ace_id", on_delete: :nullify
   add_foreign_key "rizz_claim_receipts", "aces", on_delete: :cascade
   add_foreign_key "rizz_claim_receipts", "rizz_claim_handoffs", on_delete: :cascade
-  add_foreign_key "rizz_names", "figures", on_delete: :cascade
-  add_foreign_key "rizz_syncs", "figures"
   add_foreign_key "roster_entries", "players"
   add_foreign_key "roster_entries", "rosters"
   add_foreign_key "roster_entries", "stints"

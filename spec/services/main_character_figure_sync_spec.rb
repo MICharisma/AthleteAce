@@ -1,19 +1,19 @@
 require "rails_helper"
 
-RSpec.describe RizzFigureSync do
-  let(:client) { double("Rizz client") }
+RSpec.describe MainCharacterFigureSync do
+  let(:client) { double("MainCharacter client") }
   let(:service) { described_class.new(client: client) }
   let(:figure) { create(:player, first_name: "Mark", last_name: "Scheifele", entity_code: "PLAYER-SCHEIFELE_MARK").figure }
-  let(:record) { double("Rizz person record") }
+  let(:record) { double("MainCharacter person record") }
   let(:entity_id) { SecureRandom.uuid }
-  let(:code) { "MIC-RZZ-SCHE_MARK_7KM3" }
+  let(:code) { "MIC-MAIN-SCHE_MARK_7KM3" }
   let(:placement) { { "entity_id" => entity_id, "version" => 1, "qualified_code" => code } }
 
   before do
-    stub_const("Rizz::Error", Class.new(StandardError) { attr_accessor :status })
-    stub_const("Rizz::Unavailable", Class.new(Rizz::Error))
-    stub_const("Rizz::AthleteAce::PersonRecord", Struct.new(:figure))
-    allow(Rizz::AthleteAce::PersonRecord).to receive(:new).with(figure).and_return(record)
+    stub_const("MainCharacter::Error", Class.new(StandardError) { attr_accessor :status })
+    stub_const("MainCharacter::Unavailable", Class.new(MainCharacter::Error))
+    stub_const("MainCharacter::AthleteAce::FigureRecord", Struct.new(:figure))
+    allow(MainCharacter::AthleteAce::FigureRecord).to receive(:new).with(figure).and_return(record)
     allow(record).to receive(:to_h) { |**options| { "name" => figure.name }.merge(options.stringify_keys) }
   end
 
@@ -36,7 +36,7 @@ RSpec.describe RizzFigureSync do
 
     sync = service.call(figure)
 
-    expect(sync).to have_attributes(figure: figure, state: "synced", rizz_entity_id: entity_id, rizz_version: 1, rizz_code: code)
+    expect(sync).to have_attributes(figure: figure, state: "synced", main_character_entity_id: entity_id, main_character_version: 1, main_character_code: code)
     expect(figure.reload.entity_code).to eq(code)
     expect(EntityCode.resolve(Figure, original_code)).to eq(figure)
     expect(EntityCode.where(record: figure).pluck(:record_type).uniq).to eq([ "Figure" ])
@@ -62,18 +62,18 @@ RSpec.describe RizzFigureSync do
     expect(service.call(figure)).to have_attributes(state: "synced", review_id: nil)
   end
 
-  it "records a needed merge when another figure already holds the Rizz entity" do
+  it "records a needed merge when another figure already holds the MainCharacter entity" do
     holder = create :figure, entity_code: code
     expect(client).to receive(:import_athleteace_person).and_return(placement)
 
-    expect(service.call(figure)).to have_attributes(state: "merge_needed", rizz_entity_id: entity_id)
+    expect(service.call(figure)).to have_attributes(state: "merge_needed", main_character_entity_id: entity_id)
     expect(figure.reload.entity_code).not_to eq(code)
     expect(holder.reload.entity_code).to eq(code)
   end
 
-  it "also detects another figure holding the Rizz entity through its sync" do
+  it "also detects another figure holding the MainCharacter entity through its sync" do
     holder = create :figure
-    holder.create_rizz_sync! state: "synced", rizz_entity_id: entity_id
+    holder.create_main_character_sync! state: "synced", main_character_entity_id: entity_id
     expect(client).to receive(:import_athleteace_person).and_return(placement)
 
     expect(service.call(figure)).to have_attributes(state: "merge_needed")
@@ -81,8 +81,8 @@ RSpec.describe RizzFigureSync do
   end
 
   it "refreshes a conflicting version once and retries the same snapshot" do
-    figure.create_rizz_sync! state: "failed", rizz_entity_id: entity_id, rizz_version: 1
-    conflict = Rizz::Error.new("Version conflict")
+    figure.create_main_character_sync! state: "failed", main_character_entity_id: entity_id, main_character_version: 1
+    conflict = MainCharacter::Error.new("Version conflict")
     conflict.status = 409
     first_key = nil
     expect(client).to receive(:import_athleteace_person).ordered do |payload, idempotency_key:|
@@ -97,19 +97,19 @@ RSpec.describe RizzFigureSync do
       placement.merge("version" => 3)
     end
 
-    expect(service.call(figure)).to have_attributes(state: "synced", rizz_version: 3)
+    expect(service.call(figure)).to have_attributes(state: "synced", main_character_version: 3)
   end
 
   it "records an unavailable service without changing the figure's code" do
     original_code = figure.entity_code
-    expect(client).to receive(:import_athleteace_person).and_raise(Rizz::Unavailable, "Offline")
+    expect(client).to receive(:import_athleteace_person).and_raise(MainCharacter::Unavailable, "Offline")
 
-    expect(service.call(figure)).to have_attributes(state: "failed", last_error: "Rizz::Unavailable: Offline")
+    expect(service.call(figure)).to have_attributes(state: "failed", last_error: "MainCharacter::Unavailable: Offline")
     expect(figure.reload.entity_code).to eq(original_code)
   end
 
   it "records a skipped snapshot when the SDK rejects it" do
-    allow(Rizz::AthleteAce::PersonRecord).to receive(:new).with(figure).and_raise(ArgumentError, "No athletic profile")
+    allow(MainCharacter::AthleteAce::FigureRecord).to receive(:new).with(figure).and_raise(ArgumentError, "No athletic profile")
     expect(client).not_to receive(:import_athleteace_person)
 
     expect(service.call(figure)).to have_attributes(state: "skipped", last_error: "No athletic profile")

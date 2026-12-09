@@ -1,5 +1,5 @@
 class Country < ApplicationRecord
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
 
   has_many :states
   has_many :cities, through: :states
