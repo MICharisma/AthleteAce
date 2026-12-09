@@ -9,6 +9,9 @@
 
 # Ignore all environment files.
 /.env*
+/.pumaenv
+/.claude
+/db/seeds/athlete_ace_ugc
 
 # Ignore all default key files.
 /config/master.key

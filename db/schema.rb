@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -44,7 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.index ["ace_id"], name: "index_ace_rizz_bindings_on_ace_id_active", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["operation_id"], name: "index_ace_rizz_bindings_on_operation_id", unique: true
     t.index ["rizz_sub"], name: "index_ace_rizz_bindings_on_rizz_sub", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'disconnected'::character varying]::text[])", name: "ace_rizz_bindings_status"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'disconnected'::character varying::text])", name: "ace_rizz_bindings_status"
   end
 
   create_table "aces", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1517,7 +1517,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.index ["handoff_jti"], name: "index_rizz_claim_handoffs_on_handoff_jti", unique: true
     t.index ["operation_id"], name: "index_rizz_claim_handoffs_on_operation_id"
     t.index ["verified_ace_id"], name: "index_rizz_claim_handoffs_on_verified_ace_id"
-    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying, 'create'::character varying]::text[])", name: "rizz_claim_handoffs_intent"
+    t.check_constraint "intent::text = ANY (ARRAY['claim'::character varying::text, 'create'::character varying::text])", name: "rizz_claim_handoffs_intent"
   end
 
   create_table "rizz_claim_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1919,7 +1919,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.index ["entity_code"], name: "index_tenancies_on_entity_code", unique: true
     t.index ["stadium_id"], name: "index_tenancies_on_stadium_id"
     t.index ["team_id"], name: "index_tenancies_on_team_id"
-    t.check_constraint "role::text = ANY (ARRAY['home'::character varying, 'temporary'::character varying, 'shared'::character varying]::text[])", name: "tenancies_have_known_roles"
+    t.check_constraint "role::text = ANY (ARRAY['home'::character varying::text, 'temporary'::character varying::text, 'shared'::character varying::text])", name: "tenancies_have_known_roles"
     t.check_constraint "start_date IS NULL OR end_date IS NULL OR end_date >= start_date", name: "tenancies_have_ordered_dates"
     t.exclusion_constraint "team_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&", where: "(role)::text = 'home'::text", using: :gist, name: "home_tenancies_do_not_overlap"
   end
