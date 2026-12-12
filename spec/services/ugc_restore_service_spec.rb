@@ -40,7 +40,8 @@ RSpec.describe UgcRestoreService do
     team = create(:team)
     create(:player, first_name: "Mike", last_name: "Williams", team: team, entity_code: "FTB-NFL-PLAYER-WILLIAMS_MIKE_1")
     second = create(:player, first_name: "Mike", last_name: "Williams", team: team, entity_code: "FTB-NFL-PLAYER-WILLIAMS_MIKE_2")
-    rating = create(:rating, rated: second)
+    rating = create(:rating, rated: second, notes: "Quick off the line")
+    rating.update!(moderation_status: "approved", moderation_revision: 2)
     UgcBackupService.new(backup_dir).backup_all
     exported = YAML.load_file(backup_dir.join("aces_and_ratings.yml"), permitted_classes: [Time, Date, Symbol, ActiveSupport::TimeWithZone, ActiveSupport::TimeZone], aliases: true)
     expect(exported.fetch(:ratings).sole).to include("target_code" => "FTB-NFL-PLAYER-WILLIAMS_MIKE_2", "target_identifier" => "Mike Williams")
@@ -49,6 +50,7 @@ RSpec.describe UgcRestoreService do
     described_class.new(backup_dir).restore_all
 
     expect(Rating.sole.rated).to eq(second)
+    expect(Rating.sole).to have_attributes(moderation_status: "approved", moderation_revision: 2)
   end
 
   it "follows a code's alias and still restores by name when a backup has no code" do

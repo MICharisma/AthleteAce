@@ -4,6 +4,20 @@ RSpec.describe "Funded shout-out submission and Feed" do
   let(:ace) { create(:ace) }
   let(:target) { create(:player, team: create(:team)) }
 
+  it "shows the author only the reviewer feedback intended for them" do
+    buy_credit(ace)
+    shout = submit_credit(ace: ace, target: target, message: "Thanks for the clinic")
+    sign_in create(:ace, moderator: true)
+    patch moderation_item_path(type: "ShoutOut", id: shout.id),
+      params: { decision: "reject", revision: shout.moderation_revision, status: "pending",
+        reason: "Internal discussion", author_feedback: "Please revise the wording" }
+    expect(shout.reload.moderation_status).to eq("rejected")
+    sign_in ace
+    get shout_out_path(shout)
+    expect(response.body).to include("Please revise the wording")
+    expect(response.body).not_to include("Internal discussion")
+  end
+
   it "submits only owned current drafts, reserves once, and ignores client moderation state" do
     buy_credit(ace)
     draft = ace.shout_out_drafts.create!(target: target, message: "An unforgettable finish")

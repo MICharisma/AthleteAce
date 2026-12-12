@@ -114,7 +114,7 @@ RSpec.describe "Playbook review", type: :request do
     end
     patch moderation_item_path(type: draft_item.class.name, id: draft_item.id),
       params: { decision: "approve", revision: 1, status: draft_item.privacy }
-    expect(response).to have_http_status(:conflict)
+    expect(response).to have_http_status(:not_found)
     expect(draft_item.reload).to be_unreviewed
     patch moderation_item_path(type: draft.class.name, id: draft.id),
       params: { decision: "approve", revision: 1, status: draft.privacy }

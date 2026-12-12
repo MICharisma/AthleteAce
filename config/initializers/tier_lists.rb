@@ -16,6 +16,7 @@ team_colors = lambda do |team|
 end
 
 TierLists.configure do |config|
+  config.restricted_content_types = %w[Quest Achievement]
   config.list_label = "Playbook"
   config.owner_class_name = "Ace"
   config.moderator_resolver = ->(controller) { controller.current_ace&.can_moderate? }

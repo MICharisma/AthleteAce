@@ -101,6 +101,7 @@ class UgcRestoreService
         rated: target,
         value: rating_attrs["value"],
         notes: rating_attrs["notes"],
+        **rating_attrs.slice("moderation_status", "moderation_revision"),
         archived: archived,
         created_at: rating_attrs["created_at"],
         updated_at: rating_attrs["updated_at"]

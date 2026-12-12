@@ -42,10 +42,10 @@
         </div>
       </div>
 
-      <% if @rating.notes.present? %>
+      <% if @rating.notes_for(current_ace).present? %>
         <div class="mb-4">
           <h2 class="text-xl font-semibold mb-2">Notes</h2>
-          <p class="text-ink-2"><%= @rating.notes %></p>
+          <p class="text-ink-2"><%= @rating.notes_for(current_ace) %></p>
         </div>
       <% end %>
 

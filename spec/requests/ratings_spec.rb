@@ -7,6 +7,22 @@ RSpec.describe "Ratings", type: :request do
 
   before { sign_in ace }
 
+  it "publishes the numeric score and queues only the note" do
+    post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 320, notes: "Sharp passing" } }
+    rating = ace.ratings.active.sole
+    reviewer = create(:ace, moderator: true)
+    expect(MixingBoard::Queue.call(actor: reviewer)).to include(rating)
+    expect(rating.value).to eq(320)
+    expect(MixingBoard::Decision.where(subject: rating, actor_kind: "rule").sole.policy_version).to eq("numeric")
+    sign_in create(:ace)
+    get rating_path(rating)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("Sharp passing")
+    sign_in reviewer
+    patch moderation_item_path(type: "Rating", id: rating.id), params: { decision: "approve", revision: 1, status: "pending" }
+    expect(rating.reload.moderation_status).to eq("approved")
+  end
+
   describe "POST /players/:player_id/ratings" do
     it "rates the player from the URL using the form's fields" do
       post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 500, notes: "Solid" } }
@@ -20,6 +36,7 @@ RSpec.describe "Ratings", type: :request do
       post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 500, rated_type: "Ace", rated_id: ace.id } }
 
       expect(ace.ratings.active.sole.rated).to eq(player)
+      expect(ace.ratings.active.sole.moderation_status).to eq("approved")
     end
 
     it "archives the previous rating on the same spectrum" do

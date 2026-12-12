@@ -47,9 +47,9 @@
                   </div>
                 </div>
 
-                <% if rating.notes.present? %>
+                <% if rating.notes_for(current_ace).present? %>
                   <div class="mt-2 text-sm text-ink-2">
-                    <%= rating.notes %>
+                    <%= rating.notes_for(current_ace) %>
                   </div>
                 <% end %>
               </div>

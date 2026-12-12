@@ -28,7 +28,7 @@
     <% if @shout_out.funding_status == "refunded" %>
       <p><%= @shout_out.moderation_status.humanize %>. The full bid has been returned to your credit wallet.</p>
       <% decision = @shout_out.moderation_decisions.where(to_status: %w[rejected hidden]).order(created_at: :desc, id: :desc).first %>
-      <% if decision&.internal_reason.present? %><p><%= decision.internal_reason %></p><% end %>
+      <% if decision&.author_feedback.present? %><p><%= decision.author_feedback %></p><% end %>
       <% audit_overturn = @shout_out.moderation_decisions.where(action: "overturn", revision: @shout_out.moderation_revision).where("from_status = to_status").order(created_at: :desc, id: :desc).first %>
       <% if audit_overturn.present? %>
         <p class="round-caption">An admin overturned the earlier moderation decision. Because your bid was already refunded, use Copy to new draft below to submit a newly funded version.</p>

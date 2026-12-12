@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_231000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1478,6 +1478,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
     t.uuid "ace_id", null: false
     t.uuid "spectrum_id", null: false
     t.uuid "rated_id", null: false
+    t.string "moderation_status", default: "pending", null: false
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["ace_id", "spectrum_id", "rated_type", "rated_id"], name: "index_ratings_on_ace_spectrum_and_rated_active", unique: true, where: "(archived = false)"
     t.index ["ace_id"], name: "index_ratings_on_ace_id"
     t.index ["archived"], name: "index_ratings_on_archived"

@@ -121,15 +121,15 @@ RSpec.describe "Shout-out credit accounting" do
 
     before { ActiveJob::Base.queue_adapter = :test }
 
-    it "enqueues a mailer for approval, rejection, and removal once the review commits" do
+    it "sends decisions after commit without disclosing internal reasons" do
       buy_credit(ace)
       post = submit_credit(ace: ace, target: target, bid: 100)
       expect { review_post(post, action: "approve") }.to have_enqueued_mail(ShoutOutMailer, :approved).with(post).once
       expect { review_post(post, action: "hide") }.to have_enqueued_mail(ShoutOutMailer, :hidden)
-        .with(post, reason: "Not about the target").once
+        .with(post, reason: nil).once
       rejected = submit_credit(ace: ace, target: target, bid: 100)
       expect { review_post(rejected, action: "reject") }.to have_enqueued_mail(ShoutOutMailer, :rejected)
-        .with(rejected, reason: "Not about the target").once
+        .with(rejected, reason: nil).once
     end
 
     it "prefers author feedback over the internal reason" do

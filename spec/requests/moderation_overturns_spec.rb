@@ -158,7 +158,7 @@ RSpec.describe "Formal moderation overturns", type: :request do
 
     sign_in author
     get shout_out_path(live_post)
-    expect(response.body).to include("Overturned after report review")
+    expect(response.body).not_to include("Overturned after report review")
 
     # Refunded rejected ShoutOut stays rejected and refunded, forbidding approve/reopen tampering
     refunded_post = submit_credit(ace: author, target: create(:team), bid: 200)
@@ -187,7 +187,7 @@ RSpec.describe "Formal moderation overturns", type: :request do
 
     sign_in author
     get shout_out_path(refunded_post)
-    expect(response.body).to include("Reviewer misapplied policy; author may resubmit")
+    expect(response.body).not_to include("Reviewer misapplied policy; author may resubmit")
     expect(response.body).to include("An admin overturned the earlier moderation decision. Because your bid was already refunded, use Copy to new draft below to submit a newly funded version.")
   end
 

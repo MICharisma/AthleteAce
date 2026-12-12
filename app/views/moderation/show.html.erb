@@ -113,6 +113,7 @@
   edit_and_approve_path: (mixing_board_editable?(@item) ? edit_and_approve_moderation_item_path(type: @item.class.name, id: @item.id, **queue_context) : nil),
   edit_panel_open: @edit_panel_open,
   edit_fields_html: edit_fields,
+  author_feedback_enabled: @item.is_a?(ShoutOut),
   edit_reason: params[:reason],
   immutable_edit_note: ("Paid shout-out content is immutable during review." if @item.is_a?(ShoutOut)),
   extra_panels_html: extra_panels,

@@ -74,7 +74,10 @@ MixingBoard.configure do |config|
 
   config.register_subject "Rating",
     category: :other,
-    queueable: false,
+    content_fields: [ :notes ],
+    owner_column: :ace_id,
+    queue_scope: ->(scope) { scope.active.where.not(notes: [nil, ""]) },
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false

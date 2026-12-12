@@ -11,6 +11,8 @@ class Rating < ApplicationRecord
   belongs_to :spectrum
   belongs_to :rated, polymorphic: true
 
+  after_save { MixingBoard::AutomaticApproval.record!(self, scores: [value]) if saved_change_to_value? }
+  before_save :review_note, if: -> { new_record? || will_save_change_to_notes? }
   after_create :record_revision
   after_update :record_revision, if: -> { saved_changes.keys.intersect? %w[value notes archived spectrum_id rated_type rated_id] }
   before_destroy { RatingRevision.record! reload, operation: "remove" }
@@ -58,6 +60,14 @@ class Rating < ApplicationRecord
     (normalized_value * 100).round
   end
 
+  def notes_for(viewer)
+    notes if moderation_status == "approved" || viewer == ace
+  end
+
+  def moderation_snapshot
+    attributes.slice("id", "notes")
+  end
+
   def admin_display
     rated_label = rated.try(:name) || rated_type
     {
@@ -74,6 +84,15 @@ class Rating < ApplicationRecord
   end
 
   private
+
+  def review_note
+    # A trusted UGC snapshot can already contain a decision for this revision.
+    return if new_record? && will_save_change_to_moderation_status?
+
+    self.moderation_revision += 1 if persisted?
+    moderation_status_will_change!
+    self.moderation_status = ace.admin? || notes.blank? ? "approved" : "pending"
+  end
 
   def record_revision
     RatingRevision.record! self, operation: archived? ? "archive" : "set"

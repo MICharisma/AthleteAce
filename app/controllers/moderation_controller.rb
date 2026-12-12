@@ -11,11 +11,11 @@ class ModerationController < ApplicationController
   end
 
   def show
-    if @item.is_a?(TierLists::List) || @item.is_a?(TierLists::ListedItem)
+    if @item.is_a?(TierLists::Reviewable) || @item.is_a?(Rating)
       @previous_item, @next_item = @queue.neighbors(@item)
       @decisions = MixingBoard::Decision.where(subject: @item).includes(:actor).order(created_at: :desc).limit(20)
       @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
-      return render :playbook
+      return render :submission
     end
     load_review_context
   end
@@ -28,7 +28,8 @@ class ModerationController < ApplicationController
       action: params.require(:decision),
       revision: params.require(:revision).to_i,
       status: params.require(:status),
-      internal_reason: params[:reason]
+      internal_reason: params[:reason],
+      author_feedback: params[:author_feedback].to_s.strip.presence
     )
     set_queue
     respond_to do |format|
@@ -213,11 +214,11 @@ class ModerationController < ApplicationController
     model = Moderation::Policy::QUEUE_TYPES[params[:type]]
     if %w[show update].include?(action_name)
       registration = MixingBoard.configuration.subject_for(params[:type])
-      model = registration.subject_class if registration&.queueable && registration.status_column == :privacy
+      model = registration.subject_class if registration&.queueable && (registration.status_column == :privacy || registration.class_name == "Rating")
     end
     raise ActiveRecord::RecordNotFound unless model
 
-    @item = model.find(params[:id])
+    @item = MixingBoard.configuration.review_scope(model).find(params[:id])
   end
 
   def set_queue
