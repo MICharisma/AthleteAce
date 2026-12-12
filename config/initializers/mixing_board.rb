@@ -70,12 +70,7 @@ MixingBoard.configure do |config|
     appealable: true,
     promotable: true
 
-  config.register_subject "TierLists::List",
-    category: :list,
-    queueable: false,
-    reportable: true,
-    appealable: false,
-    promotable: true
+  config.register_tier_lists(promotable: true)
 
   config.register_subject "Rating",
     category: :other,

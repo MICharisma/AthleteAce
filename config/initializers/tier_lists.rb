@@ -18,6 +18,7 @@ end
 TierLists.configure do |config|
   config.list_label = "Playbook"
   config.owner_class_name = "Ace"
+  config.moderator_resolver = ->(controller) { controller.current_ace&.can_moderate? }
   config.owner_resolver = ->(controller) { controller.current_ace }
   config.authenticate_owner = ->(controller) { controller.authenticate_ace! }
   config.default_owner = -> { Ace.first }

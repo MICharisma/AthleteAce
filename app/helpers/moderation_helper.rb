@@ -32,7 +32,7 @@ module ModerationHelper
   end
 
   def turnaround_target_badge(item)
-    return unless item.moderation_status == "pending"
+    return unless mixing_board_pending?(item)
 
     target = Moderation::Policy.turnaround_target_for(item.class.name)
     return unless Time.current - item.created_at >= target

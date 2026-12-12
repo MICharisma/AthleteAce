@@ -11,6 +11,12 @@ class ModerationController < ApplicationController
   end
 
   def show
+    if @item.is_a?(TierLists::List) || @item.is_a?(TierLists::ListedItem)
+      @previous_item, @next_item = @queue.neighbors(@item)
+      @decisions = MixingBoard::Decision.where(subject: @item).includes(:actor).order(created_at: :desc).limit(20)
+      @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
+      return render :playbook
+    end
     load_review_context
   end
 
@@ -204,7 +210,13 @@ class ModerationController < ApplicationController
   end
 
   def set_item
-    model = Moderation::Policy::QUEUE_TYPES[params[:type]] || raise(ActiveRecord::RecordNotFound)
+    model = Moderation::Policy::QUEUE_TYPES[params[:type]]
+    if %w[show update].include?(action_name)
+      registration = MixingBoard.configuration.subject_for(params[:type])
+      model = registration.subject_class if registration&.queueable && registration.status_column == :privacy
+    end
+    raise ActiveRecord::RecordNotFound unless model
+
     @item = model.find(params[:id])
   end
 

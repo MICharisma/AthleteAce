@@ -9,7 +9,7 @@ RSpec.describe "TierLists integration in AthleteAce", type: :request do
                          abbreviation: "POR", primary_color: "#E03A3E", secondary_color: "#000000",
                          logo_url: "https://example.com/por.svg")
     list = TierLists::List.create!(name: "Western Contenders", privacy: :published, mode: :numbered)
-    list.listed_items.create!(content: team, designation: team.name, expression: "POR")
+    list.listed_items.create!(content: team, designation: team.name, expression: "POR", privacy: :published)
 
     get "/lists"
     expect(response).to redirect_to("/playbooks")

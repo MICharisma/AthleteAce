@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -883,6 +883,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "embed_url"
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["content_type", "content_id"], name: "index_listed_items_on_content"
     t.index ["list_id"], name: "index_listed_items_on_list_id"
   end
@@ -900,6 +901,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180100) do
     t.string "subject_type"
     t.uuid "subject_id"
     t.boolean "standalone", default: false, null: false
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["owner_type", "owner_id"], name: "index_lists_on_owner"
     t.index ["slug"], name: "index_lists_on_slug", unique: true
     t.index ["subject_type", "subject_id"], name: "index_lists_on_subject"
