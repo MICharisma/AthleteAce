@@ -21,7 +21,7 @@ end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "21cf59c0d17ce88eb941bbe6dec5d2016f729aed"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "d35df4d75ed3075c5d916856e3d3b385d4648fea"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?

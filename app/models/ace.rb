@@ -111,7 +111,7 @@ class Ace < ApplicationRecord
   end
 
   def role
-    admin? ? "admin" : moderator? ? "moderator" : "fan"
+    self[:admin] ? "admin" : moderator? ? "moderator" : "fan"
   end
 
   def suspended?
@@ -130,8 +130,16 @@ class Ace < ApplicationRecord
     session_version.positive? ? "#{super}:#{session_version}" : super
   end
 
+  def may?(privilege)
+    MixingBoard::ActorIdentity.authorize_adapter!.allowed?(self, privilege)
+  end
+
+  def admin?
+    may?(:admin)
+  end
+
   def can_moderate?
-    !suspended? && (admin? || moderator?)
+    MixingBoard::ActorIdentity.authorize_adapter!.can_moderate?(self)
   end
 
   def active_posting_mute

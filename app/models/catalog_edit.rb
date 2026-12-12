@@ -10,7 +10,7 @@ class CatalogEdit < ApplicationRecord
 
   def supply_reason!(actor:, reason:)
     actor.with_lock do
-      raise Admin::EditCatalog::Forbidden, "An active admin must explain catalog edits." unless actor.admin? && actor.active_for_authentication?
+      raise Admin::EditCatalog::Forbidden, "An active admin must explain catalog edits." unless actor.may?(:edit_catalog) && actor.active_for_authentication?
       with_lock do
         raise Admin::EditCatalog::Forbidden, "Only the admin who made this edit can explain it." unless actor_id == actor.id
         raise ArgumentError, "Give a reason of 1 to 2000 characters." unless reason.is_a?(String) && reason.strip.length.between?(1, 2000)

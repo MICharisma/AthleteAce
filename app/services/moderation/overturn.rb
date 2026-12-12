@@ -54,7 +54,7 @@ module Moderation
     end
 
     def self.blocker_reason_for(subject:, target_decision:, actor:)
-      return "An admin must overturn moderation decisions." unless actor&.admin?
+      return "An admin must overturn moderation decisions." unless actor&.may?(:overturn)
       return "Another admin must overturn your submission." if subject.created_by_id == actor.id
       return "Another admin must overturn your own decision." if target_decision.actor_id == actor.id
       if MixingBoard::Report.open.where(subject: subject, reporter: actor).exists? ||

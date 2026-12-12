@@ -3,7 +3,7 @@
 module Moderation
   class PostingAction
     def self.allowed?(actor, ace)
-      actor.can_moderate? && actor.id != ace.id && !ace.admin? && (actor.admin? || !ace.moderator?)
+      actor.can_moderate? && actor.id != ace.id && !ace[:admin] && (actor.admin? || !ace.can_moderate?)
     end
 
     def self.call(ace:, actor:, kind:, attributes:)

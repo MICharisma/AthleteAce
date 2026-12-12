@@ -11,7 +11,7 @@ class CreditGrant < ApplicationRecord
     end
 
     actor.with_lock(requires_new: true) do
-      unless actor.admin? && actor.active_for_authentication?
+      unless actor.may?(:grant_credit) && actor.active_for_authentication?
         raise MixingBoard::Unauthorized, "Only active admins can grant credit."
       end
 

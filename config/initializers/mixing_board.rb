@@ -2,8 +2,9 @@
 
 Rails.application.config.to_prepare do
   MixingBoard.configuration.authorize_adapter = MixingBoard::TableAuthorizer.new(
+    domain: :athlete_ace, role_for: :role.to_proc,
     fallback: AthleteAceModerationAuthorizer,
-    actor_eligible: ->(ace) { !ace.suspended? }
+    actor_eligible: ->(ace) { ace.is_a?(Ace) && !ace.suspended? }
   )
 end
 

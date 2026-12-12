@@ -34,7 +34,7 @@ module Admin
       submitted = normalize(record, attributes)
       raise ArgumentError, "Invalid edit request key." unless request_key.is_a?(String) && request_key.length.between?(1, 128)
       actor.with_lock do
-        raise Forbidden, "An active admin must edit sports data." unless actor.admin? && actor.active_for_authentication?
+        raise Forbidden, "An active admin must edit sports data." unless actor.may?(:edit_catalog) && actor.active_for_authentication?
         record.with_lock do
           existing = CatalogEdit.find_by(actor: actor, request_key: request_key)
           if existing
@@ -71,7 +71,7 @@ module Admin
       raise ArgumentError, "Choose an existing sport." if sport_id.present? && !sport
       submitted = { "operation" => "create_player", "attributes" => submitted, "entity_code" => code, "sport_id" => sport&.id }
       actor.with_lock do
-        raise Forbidden, "An active admin must edit sports data." unless actor.admin? && actor.active_for_authentication?
+        raise Forbidden, "An active admin must edit sports data." unless actor.may?(:edit_catalog) && actor.active_for_authentication?
         existing = CatalogEdit.find_by(actor: actor, request_key: request_key)
         if existing
           raise Conflict, "This request key was already used for a different edit. Reload before saving." unless existing.submitted_values == submitted

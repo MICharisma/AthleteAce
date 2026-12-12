@@ -14,7 +14,7 @@ module FigureClaims
     }.freeze
 
     def self.call(claim:, actor:, action:, revision:, status:, digest: nil, reason: nil)
-      raise Forbidden, "Only an active admin can review Figure claims." unless actor&.admin? && !actor.suspended?
+      raise Forbidden, "Only an active admin can review Figure claims." unless actor&.may?(:review_claims) && !actor.suspended?
       allowed, destination, decision, disposition = TRANSITIONS.fetch(action) { raise ArgumentError, "Unknown review action." }
       raise ArgumentError, "Give a reason for this decision." if %w[reject withdraw].include?(action) && reason.blank?
       raise ArgumentError, "The reason is too long." if reason.to_s.length > 2000

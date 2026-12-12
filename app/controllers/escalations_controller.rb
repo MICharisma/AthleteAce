@@ -55,7 +55,7 @@ class EscalationsController < ApplicationController
       .find(params[:id])
     @subject = @escalation.subject
     @own_report = @subject.is_a?(ShoutOut) && @subject.shout_out_reports.open.where(reporter_id: current_ace.id).exists?
-    @can_resolve = current_ace.admin? && @escalation.requested_by_id != current_ace.id && !@own_report && !@escalation.resolved_at?
+    @can_resolve = MixingBoard::ActorIdentity.authorize_adapter!.can_resolve_escalation?(current_ace, @escalation.subject) && @escalation.requested_by_id != current_ace.id && !@own_report && !@escalation.resolved_at?
     @current_content = @escalation.current_content?
     @resolutions = { "no_change" => RESOLUTION_LABELS.fetch("no_change") }
     if @current_content

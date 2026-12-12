@@ -5,13 +5,13 @@ module Admin
         Ace.connection.execute("SELECT pg_advisory_xact_lock(194191, 1)")
         actor.reload
         ace.lock!
-        raise MixingBoard::Unauthorized, "An active admin must manage accounts." unless actor.admin? && actor.active_for_authentication?
+        raise MixingBoard::Unauthorized, "An active admin must manage accounts." unless actor.may?(:manage_accounts) && actor.active_for_authentication?
         raise MixingBoard::Unauthorized, "Another admin must change your account." if actor.id == ace.id
         raise MixingBoard::Unauthorized, "Your current password is incorrect." unless actor.valid_password?(password.to_s)
         raise ArgumentError, "Choose an account action." unless AccountAction::ACTIONS.include?(action)
         reason = reason.to_s.strip
         raise ArgumentError, "Give a reason of at most 2000 characters." if reason.blank? || reason.length > 2000
-        raise ArgumentError, "Choose Fan, Moderator or Admin." if action == "role" && !%w[fan moderator admin].include?(role)
+        raise ArgumentError, "Choose Fan, Moderator or Admin." if action == "role" && !MixingBoard::Privileges::ROLES.fetch(:athlete_ace).key?(role)
         existing = AccountAction.find_by(actor: actor, request_key: request_key)
         if existing
           unless existing.ace_id == ace.id && existing.action == action && existing.reason == reason && (action != "role" || existing.after_state["role"] == role)
