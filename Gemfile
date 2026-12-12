@@ -37,7 +37,7 @@ else
 end
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.1.4"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -109,7 +109,7 @@ group :test do
   gem 'shoulda-matchers', '~> 8.0'
   gem 'rails-controller-testing', '~> 1.0'
   gem 'simplecov', '~> 1.3', require: false
-  gem 'rails-jsdom', '~> 0.2.1'
+  gem 'rails-jsdom', '~> 0.5.0'
   gem 'insta', '~> 0.3.0', require: false
 end
 
@@ -122,7 +122,7 @@ gem "tailwindcss-rails", "~> 4.6"
 
 gem "nokogiri", "~> 1.19"
 
-gem "ransack", "~> 5.0"
+gem "ransack", "~> 6.1"
 
 gem "stripe"
 gem "prawn", "~> 2.5"
@@ -131,7 +131,7 @@ gem "aws-sdk-s3", require: false
 if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
   gem "main_character-client", path: ENV.fetch("MAIN_CHARACTER_CLIENT_PATH")
 else
-  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", branch: "rename-main-character", glob: "clients/main_character-client/*.gemspec"
+  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", ref: "6d10a752b9cf00f49a2fc870f79e8fc8a24e891f", glob: "clients/main_character-client/*.gemspec"
 end
 
-gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "9c2c5f3585c196f663495b7e2adcd5b9341fdf55"
+gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"
