@@ -1,5 +1,7 @@
 source "https://rubygems.org"
 
+gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
+
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: ["shared-ratings", "shared_ratings/engine"]
 else

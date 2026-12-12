@@ -25,6 +25,8 @@ class GameAttempt < ApplicationRecord
   validate :entity_types_match_game
   validates :subject_entity, :target_entity, presence: { message: :required }, if: :entity_types_valid?
 
+  after_create :record_practice
+
   def correct?
     is_correct
   end
@@ -44,6 +46,14 @@ class GameAttempt < ApplicationRecord
   end
 
   private
+
+  def record_practice
+    InEarMonitor::Outbox.record(ace, "game_attempt_saved", attributes.slice(
+      "id", "game_type", "game_round_id", "round_position", "subject_entity_type", "subject_entity_id",
+      "target_entity_type", "target_entity_id", "chosen_entity_type", "chosen_entity_id",
+      "options_presented", "is_correct", "time_elapsed_ms"
+    ))
+  end
 
   def round_matches_attempt
     return unless game_round

@@ -93,6 +93,14 @@ module Seeds
     end
 
     def call(paths, records: read(paths))
+      InEarMonitor.measure(:seed_import) do |stats|
+        result = import_library(paths, records: records)
+        stats.merge!(created: result[:created].size, unchanged: result[:unchanged].size, rejected: result[:conflicts].size)
+        result
+      end
+    end
+
+    private def import_library(paths, records:)
       @report = { created: [], unchanged: [], conflicts: [], aliases_added: [] }
       validate_records!(records)
       ApplicationRecord.transaction do

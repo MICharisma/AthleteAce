@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -826,6 +826,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_231000) do
     t.index ["quest_id"], name: "index_highlights_on_quest_id"
     t.index ["seed_version"], name: "index_highlights_on_seed_version"
     t.check_constraint "moderation_status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text, 'hidden'::character varying::text])", name: "highlights_moderation_status"
+  end
+
+  create_table "in_ear_monitor_outbox", id: :uuid, default: nil, force: :cascade do |t|
+    t.string "sub", null: false
+    t.string "event", null: false
+    t.jsonb "details", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "available_at", null: false
+    t.index ["available_at", "id"], name: "index_in_ear_monitor_outbox_on_available_at_and_id"
   end
 
   create_table "jersey_number_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

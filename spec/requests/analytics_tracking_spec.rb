@@ -36,6 +36,19 @@ RSpec.describe "Analytics tracking", type: :request do
     expect(Ahoy::Event.where(name: "page_viewed").sole.visit).to eq(visit)
   end
 
+  it "delivers Ahoy details separately from verified practice" do
+    ace.rizz_bindings.create!(rizz_sub: "ace-activity", operation_id: "link")
+    sign_in ace
+    get strength_path
+    post "/ahoy/events", params: { visit_token: cookies["ahoy_visit"], visitor_token: cookies["ahoy_visitor"],
+      events: [{ name: "game_attempt_saved", properties: { game_type: "practice", rank: 2 } }] }, as: :json
+
+    expect(response).to have_http_status(:ok)
+    entry = InEarMonitor::Outbox.sole
+    expect(entry.event).to eq("ahoy_event")
+    expect(entry.details).to include("name" => "game_attempt_saved", "properties" => include("rank" => 2))
+  end
+
   it "stitches server-side game attempts onto the signed-in ace's active visit" do
     sign_in ace
     get strength_path

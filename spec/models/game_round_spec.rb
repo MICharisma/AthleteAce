@@ -13,7 +13,11 @@ RSpec.describe GameRound do
   end
 
   it "records one server-scored answer per question, even for retries with another choice" do
+    ace.rizz_bindings.create!(rizz_sub: "ace-practice", operation_id: "link")
     expect { round.answer! at: 0, choice_id: rival.id }.to change(GameAttempt, :count).by(1)
+    activity = InEarMonitor::Outbox.where(event: "game_attempt_saved").sole
+    expect(activity.sub).to eq("ace-practice")
+    expect(activity.details).to include("is_correct" => false, "chosen_entity_id" => rival.id, "game_round_id" => round.id)
     expect(round.current_attempt).to have_attributes(is_correct: false, target_entity: team, subject_entity: player)
     expect { round.answer! at: 0, choice_id: team.id }.not_to change(GameAttempt, :count)
     round.advance! at: 0

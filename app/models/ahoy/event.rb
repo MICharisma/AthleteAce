@@ -8,18 +8,10 @@ class Ahoy::Event < ApplicationRecord
   belongs_to :visit
   belongs_to :user, class_name: "Ace", optional: true
 
-  def self.track(name, user:, **properties)
-    tracker = Current.ahoy_tracker
-    actor = tracker&.user
-    same_actor = tracker.present? && (actor.nil? || user.nil? || actor == user)
-    return if same_actor && tracker.exclude?
+  extend InEarMonitor::AhoyEvents
 
-    visit_token = same_actor ? tracker.visit_token : SecureRandom.uuid
-    current_transaction.after_commit do
-      if same_actor && user.present? && tracker.visit&.user_id.nil?
-        tracker.authenticate(user)
-      end
-      Ahoy::Tracker.new(user: user, visit_token: visit_token).track(name, properties)
-    end
+  # Browser event names are untrusted, even when they match a real accomplishment.
+  after_create do
+    InEarMonitor::Outbox.record(user, "ahoy_event", attributes.slice("id", "name", "time", "visit_id", "properties")) if user_id
   end
 end
