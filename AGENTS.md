@@ -57,14 +57,14 @@ The application's core feature is a sophisticated filtering system that allows n
 - **Modular Routes** (`config/routes/filterable.rb`): DSL for generating filtered index/show routes
 - **View Helpers**: `association_links` (TeamsHelper) and `filtered_show_header` (FilteredShowHelper)
 
-Key filterable URLs: `/teams/123/players`, `/teams/123/players/456` (one level of nesting). See `docs/filterable.md`.
+Key filterable URLs: `/teams/123/players`, `/teams/123/players/456` (one level of nesting). See [filterable](https://linear.app/athleteace/document/athleteace-browsing-filters-and-the-interface-roadmap-20a54e7df442).
 
 ### Data Seeding Architecture
 - **Maintained library**: YAML and JSON manifests use the `micharisma-seeds/v1` envelope under `db/seeds/athlete_ace_data/yaml/`.
 - **Stable identity**: Scoped semantic codes and aliases resolve records through `Seeds::LibraryImporter`; file names do not define identity.
 - **Replay**: Missing records are created, existing values are preserved, and differences are reported. Team palette enrichment separately refreshes recorded colors.
 - **Entry point**: `db/seeds.rb` invokes `seeds:import`. The old JSON orchestration remains in `db/seeds_legacy.rb` for explicit legacy use.
-- **Reference**: See `docs/yaml-seed-library.md` for input contracts, migration requirements, and coverage.
+- **Reference**: See [yaml seed library](https://linear.app/athleteace/document/athleteace-rebuilding-the-catalog-without-losing-the-conversation-9fb53fe5f1f7) for input contracts, migration requirements, and coverage.
 - **Curation skills**: `db/seeds/athlete_ace_data/skills/` (symlinked into `.claude/skills/`) guide gathering web data and curating it into seeds; start with `seed-curation`.
 
 ### UGC Preservation System
@@ -73,7 +73,7 @@ Key filterable URLs: `/teams/123/players`, `/teams/123/players/456` (one level o
 - **Commands**: `rails ugc:backup`, `rails ugc:restore[timestamp]`, `rails "ugc:full_reseed[float|clear]"`
 - **Reset modes**: `float` (default) keeps ratings, achievements, and game attempts, which attach to whichever new records reuse their ids (useful as sample content); `clear` deletes them with the core data so `ugc:restore` recreates them against the right records, and requires a backup newer than the latest change to them
 - Plain `rails db:seed` keeps ids and UGC intact, preserves catalog values, reports conflicts, and separately refreshes team palettes; the reset is only for clearing out records that seeding can't remove
-- **Documentation**: See `docs/ugc_preservation_system.md` for complete implementation details
+- **Documentation**: See [ugc preservation system](https://linear.app/athleteace/document/athleteace-rebuilding-the-catalog-without-losing-the-conversation-9fb53fe5f1f7) for complete implementation details
 
 ### Authentication & Games
 - **Devise** for user authentication (`Ace` model)

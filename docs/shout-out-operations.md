@@ -8,11 +8,11 @@ The wall shows approved, spent shout-outs recorded for that team. **All**, **Tea
 
 Wall ordering uses the same randomized-bid formula and session seed as Feed. Refreshes and pagination keep the order stable. Tab, filter, side and page are in the URL. Invalid section/filter names return HTTP 400. Weekly counts include currently live posts whose approval occurred since Monday in the app's time zone, UTC. The player summary breaks equal counts by recorded name and target ID. There are no pins or paid card tiers.
 
-The [Feed engagement guide](feed-engagement.md) covers free reactions, public post search and the weekly leaderboard.
+The [Feed engagement guide](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41) covers free reactions, public post search and the weekly leaderboard.
 
 ## Report a live shout-out
 
-The public [content request process](athlete-identity-requests.md) also accepts takedown and opt-out requests by email.
+The public [content request process](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41) also accepts takedown and opt-out requests by email.
 
 **Report** appears on live Feed and wall cards. Sign in, choose Harassment, Spam, Off-topic or Other, add an optional note, and select **Send report**. Notes are limited to 2000 Unicode code points. Each ace can report a post once; retries reuse the existing report, including a previously resolved report. Pending or hidden posts cannot receive new reports. A report alone does not hide a post or change anyone's credit.
 
@@ -31,7 +31,7 @@ Enter a decision reason, then choose:
 
 The post row lock serializes reports and decisions. A new report since the review form loaded, an already resolved set, or a changed post returns HTTP 409 and requires a reload. Concurrent hides can refund only once. Reviewers cannot bypass the own-report restriction through the ordinary hide action. Refunded posts cannot reopen for free.
 
-Keep-live decisions are retained on each report, rather than added to the global `ModerationDecision` log. [Warnings and posting mutes](posting-moderation.md) are available on moderator profiles, including an optional atomic hide/refund. [Escalations](moderation-escalations.md) route difficult cases to an admin and block ordinary content and report decisions while open. Automatic hiding remains separate work. There is no optional refund checkbox or automatic report threshold.
+Keep-live decisions are retained on each report, rather than added to the global `ModerationDecision` log. [Warnings and posting mutes](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41) are available on moderator profiles, including an optional atomic hide/refund. [Escalations](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41) route difficult cases to an admin and block ordinary content and report decisions while open. Automatic hiding remains separate work. There is no optional refund checkbox or automatic report threshold.
 
 ## Read revenue
 
@@ -48,7 +48,7 @@ Period flows use ledger entry timestamps:
 
 Current available/reserved wallet balances and live-post count cover all time, separately from selected-period flows. Paying aces counts distinct purchasers with credited purchases in the period. Top targets ranks period approvals by credit spent before subsequent refunds, with deterministic ties. Empty periods show zero amounts. All sums use exact cents, without floating-point money.
 
-Card fees and net cash are explicitly unavailable until actual Stripe balance transactions are synced. The dashboard does not estimate fees, label wallet balances as profit, or combine purchases and credit spending into one cash-revenue total. It performs no Stripe calls and is not a provider settlement reconciliation or a tax report. Live Stripe setup remains in [shout-out payments](shout-out-payments.md).
+Card fees and net cash are explicitly unavailable until actual Stripe balance transactions are synced. The dashboard does not estimate fees, label wallet balances as profit, or combine purchases and credit spending into one cash-revenue total. It performs no Stripe calls and is not a provider settlement reconciliation or a tax report. Live Stripe setup remains in [shout-out payments](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41).
 
 ## Verify locally
 

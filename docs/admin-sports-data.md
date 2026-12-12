@@ -124,7 +124,7 @@ Each `athlete_ace/catalog_edits/v1` object contains the edit ID, creation time, 
 
 Review the log and apply accepted corrections to the seed source manually. For generated manifests, update the generator's input and regenerate the manifest. Keep the export outside the seed library. It is an audit format, not an importable seed manifest. Exporting a row does not acknowledge incorporation. There is no automatic replay, approval gate, per-field override, or GitHub publishing service.
 
-The [existing seed pipeline](yaml-seed-library.md#running-and-replay) remains unchanged. The YAML importer preserves existing differing values and reports conflicts. Photo enrichment fills empty photo arrays. Palette enrichment can overwrite edited team colors. A destructive rebuild loses catalog corrections that have not been incorporated into the seed sources. Core-only resets leave the audit table intact, but a full database reset drops it. The existing `ugc:backup` does not include this log. Retain the JSONL export or a database backup before such operations.
+The [existing seed pipeline](https://linear.app/athleteace/document/athleteace-rebuilding-the-catalog-without-losing-the-conversation-9fb53fe5f1f7) remains unchanged. The YAML importer preserves existing differing values and reports conflicts. Photo enrichment fills empty photo arrays. Palette enrichment can overwrite edited team colors. A destructive rebuild loses catalog corrections that have not been incorporated into the seed sources. Core-only resets leave the audit table intact, but a full database reset drops it. The existing `ugc:backup` does not include this log. Retain the JSONL export or a database backup before such operations.
 
 ## Acceptance boundaries
 

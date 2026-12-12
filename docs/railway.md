@@ -74,7 +74,7 @@ Store `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Doppler `athleteace/stg`,
 copy them to the Railway staging service, and register its HTTPS
 `/aces/auth/google_oauth2/callback` redirect URL with Google. Google sign-in remains
 disabled until both variables are present. Email confirmation also needs the
-[mail settings](email.md). See also [shout-out payments](shout-out-payments.md) for Stripe setup
+[mail settings](email.md). See also [shout-out payments](https://linear.app/athleteace/document/athleteace-publishing-paid-reach-and-moderation-b04e91523b41) for Stripe setup
 and [database backups](backups.md) for nightly bucket dumps and GFS retention.
 
 The private MainCharacter client gem tracks the `rename-main-character` branch in the Gemfile. Keep
@@ -87,7 +87,7 @@ into Active Storage on `/rails/storage`. The media repository is not a submodule
 and Docker builds do not download media. After ingestion, run
 `bin/rails seeds:assets:verify` to check every stored canonical media file against
 its recorded size and SHA-256. A missing or changed file fails this check. See
-[seed media](seed-media.md) for source reconciliation and resume behavior.
+[seed media](https://linear.app/athleteace/document/athleteace-rebuilding-the-catalog-without-losing-the-conversation-9fb53fe5f1f7) for source reconciliation and resume behavior.
 Once figure synchronization finishes, run
 `bin/rails main_character:refresh_names` to populate the authorized display-name cache.
 The production job schedule polls name changes every five minutes and revalidates
