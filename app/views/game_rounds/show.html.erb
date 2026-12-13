@@ -40,6 +40,8 @@
             <%= image_tag @round.question.fetch("subject_photo_url"), alt: "Player to identify", class: "round-recognition-photo", data: {action: "error->photo-question#failed"} %>
             <p hidden data-photo-question-target="error" role="alert">This photo could not load. Pause this round and try another game.</p>
           </div>
+        <% elsif mode == "connections" %>
+          <%= tag.h1 @round.question.fetch("clues").join(" · "), class: "page-title", tabindex: -1, data: { round_target: "heading" } %>
         <% elsif mode == "name_ciphers" %>
           <%= tag.h1 @round.question.fetch("scrambled_name"), class: "round-cipher-name", tabindex: -1, data: { round_target: "heading" } %>
           <%= tag.p "Same letters. A familiar name.", class: "round-caption" %>
@@ -72,7 +74,7 @@
             <%= button_tag type: "submit", name: "choice_id", value: choice.fetch("id"), disabled: @attempt.present?,
               class: round_choice_class(choice, @attempt, @round.question), data: { round_target: "choice" } do %>
               <%= tag.span index + 1, class: "round-choice-key", aria: { hidden: true } %>
-              <% if %w[name_ciphers multiple_choice image_recognition guess_the_league guess_the_sport on_the_team].include?(mode) %>
+              <% if %w[connections name_ciphers multiple_choice image_recognition guess_the_league guess_the_sport on_the_team].include?(mode) %>
                 <%= tag.strong choice.fetch("name"), class: "round-choice-name" %>
                 <%= tag.span choice["league_context"], class: "round-caption" if choice["league_context"].present? %>
               <% elsif mode == "player_team_match" %>
@@ -94,7 +96,7 @@
               <% end %>
               <% if @attempt && choice.fetch("id") == round_correct_choice_id(@round.question) %>
                 <%= tag.span class: "round-choice-status" do %><%= icon "check", size: 18 %>Correct<% end %>
-              <% elsif @attempt && choice.fetch("id") == @attempt.chosen_entity_id %>
+              <% elsif @attempt && choice.fetch("id") == @attempt.choice_id %>
                 <%= tag.span class: "round-choice-status" do %><%= icon "x", size: 18 %>Your answer<% end %>
               <% end %>
             <% end %>

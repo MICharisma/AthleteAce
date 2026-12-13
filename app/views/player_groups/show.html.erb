@@ -15,7 +15,7 @@
     <p><strong><%= correct %> of <%= total %></strong> answered correctly at least once</p>
     <% if total.positive? %><progress class="round-progress" value="<%= correct %>" max="<%= total %>" aria-label="Group members answered correctly"></progress><% end %>
     <p class="round-caption">Current members · your all-time player answers. Quests track their adopted roster separately.</p>
-    <p class="round-caption"><%= @progress.names_known %> names known · Correct twice, including your latest answer.</p>
+    <p class="round-caption"><%= @progress.names_known %> names known · <%= t("roll_call.known") %></p>
     <% if remaining.positive? %>
       <%= link_to "Practice remaining #{remaining}", new_game_round_path(player_group_id: @player_group.id, game_type: "name_ciphers", practice_filter: "remaining"), class: "game-button" %>
     <% elsif total.positive? %>

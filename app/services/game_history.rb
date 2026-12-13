@@ -1,7 +1,7 @@
 class GameHistory
   GAMES = GameRound::GAMES
   CIPHER_TEAM = "NULLIF(game_rounds.questions -> game_attempts.round_position ->> 'team_id', '')::uuid".freeze
-  RECORDED_GAMES = %w[name_ciphers multiple_choice phased_repetition image_recognition guess_the_league guess_the_sport on_the_team].freeze
+  RECORDED_GAMES = %w[connections name_ciphers multiple_choice phased_repetition image_recognition guess_the_league guess_the_sport on_the_team].freeze
   attr_reader :attempts, :game_type, :team, :today, :time_zone
 
   def initialize(ace:, game_type: nil, team: nil, now: Time.current)
@@ -12,7 +12,7 @@ class GameHistory
     @attempts = ace.game_attempts.where(game_type: GAMES.keys).where(created_at: ..now)
     @attempts = attempts.where(game_type: @game_type) if @game_type
     if team
-      cipher_ids = cipher_attempts.where("#{CIPHER_TEAM} = ?", team.id).select("game_attempts.id")
+      cipher_ids = cipher_attempts.where("#{CIPHER_TEAM} = :id OR jsonb_exists(game_rounds.questions -> game_attempts.round_position -> 'team_ids', :id)", id: team.id).select("game_attempts.id")
       # Attribute Team Match to the recorded answer, even if the player later moves teams.
       @attempts = attempts.where(game_type: "player_team_match", target_entity_type: "Team", target_entity_id: team.id)
         .or(attempts.where(game_type: "on_the_team", target_entity_type: "Team", target_entity_id: team.id))
@@ -22,7 +22,7 @@ class GameHistory
   end
 
   def recent_attempts
-    attempts.includes(:subject_entity, :target_entity, :chosen_entity).order(created_at: :desc, id: :desc)
+    attempts.includes(:subject_entity, :target_entity, :chosen_entity, :game_round).order(created_at: :desc, id: :desc)
   end
 
   def days

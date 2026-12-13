@@ -1,0 +1,10 @@
+en:
+  roll_call:
+    prompt: Which player matches both clues?
+    description: Identify a player from two clues
+    roster: "Roster · %{team}"
+    city: "Birth city · %{city}"
+    country: "Birth country · %{country}"
+    born: "Born in %{year}"
+    jersey: "Jersey number · %{number}"
+    known: "Choose the right name twice, including your latest name attempt."

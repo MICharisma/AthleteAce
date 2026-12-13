@@ -10,7 +10,10 @@ class ReviewQueue
 
     @entries ||= begin
       scope = @ace.practice_reviews.due(@now)
-      scope = scope.where("NULLIF(question ->> 'team_id', '')::uuid IN (?)", @teams.pluck(:id)) if @teams
+      if @teams
+        team_ids = @teams.pluck(:id)
+        scope = scope.where("question ->> 'team_id' IN (:ids) OR jsonb_exists_any(question -> 'team_ids', ARRAY[:ids]::text[])", ids: team_ids)
+      end
       scope = scope.where(subject_type: "Player", subject_id: @player_id) if @player_id
       if @players
         scope = scope.where(subject_type: "Player", subject_id: @players.select(:id))
@@ -19,9 +22,7 @@ class ReviewQueue
       candidates = scope.to_a
       existing = MODELS.transform_values do |model|
         ids = candidates.flat_map do |review|
-          subject = review.subject_type == model.name ? [ review.subject_id ] : []
-          choices = review.target_type == model.name ? review.question.fetch("choices").map { |choice| choice.fetch("id") } : []
-          subject + choices
+          ids_for(review, model.name)
         end
         # A player MainCharacter now withholds a name for can't be asked about or offered as a choice.
         scope = model.where(id: ids)
@@ -29,14 +30,27 @@ class ReviewQueue
         scope.pluck(:id).to_set
       end
       candidates.select do |review|
-        choices = review.question.fetch("choices")
-        existing.fetch(review.subject_type).include?(review.subject_id) && choices.size >= 2 &&
-          choices.all? { |choice| existing.fetch(review.target_type).include?(choice.fetch("id")) }
-      end.uniq { |review| [ review.subject_type, review.subject_id ] }
+        review.question.fetch("choices").size >= 2 &&
+          [review.subject_type, review.target_type].uniq.all? do |type|
+            ids_for(review, type).all? { existing.fetch(type).include?(it) }
+          end
+      end
     end
   end
 
   def questions(length:)
     entries.first(length).map(&:question)
+  end
+
+  private
+
+  def ids_for(review, type)
+    ids = []
+    ids << review.subject_id if review.subject_type == type
+    if review.target_type == type
+      ids << review.target_id
+      ids.concat(review.question.fetch("choices").pluck("id")) unless review.question["answer_policy"] == "boolean"
+    end
+    ids
   end
 end

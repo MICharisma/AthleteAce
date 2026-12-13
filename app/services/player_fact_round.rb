@@ -18,7 +18,7 @@ class PlayerFactRound
 
   def questions(length:, balance_teams: false)
     key = balance_teams ? ->(player) { team_for(player)&.id } : nil
-    RoundSubjectPicker.pick(players, length: length, &key).map do |player|
+    RollCall::SubjectPicker.pick(players, length: length, &key).map do |player|
       target = target_for(player)
       choices = TeamMatchRound.choices_for(target, pool: @targets, limit: 3, mix_sports: @mix_sports)
       duplicate_names = @fact_type == "team" ? Team.ambiguous_names(choices) : Set.new

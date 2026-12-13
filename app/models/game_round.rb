@@ -1,8 +1,8 @@
 class GameRound < ApplicationRecord
-  class InvalidAction < StandardError; end
+  include RollCall::RoundPlay
 
   GAMES = { "player_team_match" => "Team Match", "on_the_team" => "On the Team", "guess_the_division" => "Guess the Division",
-    "name_ciphers" => "Name Ciphers", "multiple_choice" => "Multiple Choice", "phased_repetition" => "Phased Repetition",
+    "connections" => "Connections", "name_ciphers" => "Name Ciphers", "multiple_choice" => "Multiple Choice", "phased_repetition" => "Phased Repetition",
     "image_recognition" => "Image Recognition", "guess_the_league" => "Guess the League", "guess_the_sport" => "Guess the Sport" }.freeze
   LENGTHS = [ 10, 20, 30 ].freeze
 
@@ -17,30 +17,10 @@ class GameRound < ApplicationRecord
   validate { errors.add(:questions, "must match the round length") unless questions.size == length }
   before_create :record_starting_quest_progress
 
-  def question
-    questions[position]
-  end
-
-  def current_attempt
-    game_attempts.find_by round_position: position
-  end
-
-  def completed?
-    finished_at.present?
-  end
-
-  def paused?
-    paused_at.present?
-  end
-
-  def repeats_subjects?
-    questions.map { |item| [ item.fetch("subject_type"), item.fetch("subject_id") ] }.uniq.size < questions.size
-  end
-
   def miss_count_for(attempt)
     return 0 unless attempt && attempt.game_round_id == id && !attempt.correct?
 
-    history = ace.game_attempts.where(game_type: game_type, subject_entity_type: attempt.subject_entity_type,
+    history = ace.game_attempts.where(practice_key: attempt.practice_key, subject_entity_type: attempt.subject_entity_type,
       subject_entity_id: attempt.subject_entity_id, target_entity_type: attempt.target_entity_type,
       target_entity_id: attempt.target_entity_id)
       .where("created_at < :at OR (created_at = :at AND id <= :id)", at: attempt.created_at, id: attempt.id)
@@ -48,85 +28,6 @@ class GameRound < ApplicationRecord
     scope = history.where(is_correct: false)
     scope = scope.where("created_at > :at OR (created_at = :at AND id > :id)", at: last_correct[0], id: last_correct[1]) if last_correct
     scope.count
-  end
-
-  # Lock the round and identify the question, so retries and stale tabs cannot
-  # record twice or accidentally answer the following question.
-  def answer!(at:, choice_id:)
-    with_lock do
-      raise InvalidAction, "This question has already moved on." unless at.to_s == position.to_s && !completed?
-      return current_attempt if current_attempt
-      raise InvalidAction, "Resume the round before answering." if paused?
-
-      choice = question.fetch("choices").find { |item| item.fetch("id").to_s == choice_id.to_s }
-      raise InvalidAction, "Choose one of the answers shown." if choice_id.present? && !choice
-
-      known_before = PlayProgress.new(ace: ace).known_player_ids.include?(question.fetch("subject_id")) if question.fetch("subject_type") == "Player"
-      correct = if game_type == "on_the_team"
-        focus_id = question.fetch("focus_team_id").to_s
-        chose_yes = choice&.fetch("id").to_s == focus_id
-        choice.present? && chose_yes == ActiveModel::Type::Boolean.new.cast(question.fetch("on_team"))
-      else
-        choice&.fetch("id") == question.fetch("target_id")
-      end
-      attempt = game_attempts.create! ace: ace, game_type: game_type, round_position: position,
-        subject_entity_type: question.fetch("subject_type"), subject_entity_id: question.fetch("subject_id"),
-        target_entity_type: question.fetch("target_type"), target_entity_id: question.fetch("target_id"),
-        chosen_entity_type: choice && question.fetch("target_type"), chosen_entity_id: choice&.fetch("id"),
-        options_presented: question.fetch("choices").map { |item| item.fetch("id") },
-        is_correct: correct, time_elapsed_ms: answer_time_ms
-      Ahoy::Event.track "game_attempt_saved", user: ace, game_attempt_id: attempt.id, game_type: attempt.game_type
-      PracticeReview.record! attempt, question
-      ace.goals.unfinished.with_approved_quest.find_each { |goal| goal.record_answer!(attempt) }
-      learned = newly_known_player_ids
-      if known_before == false && attempt.correct? && PlayProgress.new(ace: ace).known_player_ids.include?(attempt.subject_entity_id)
-        learned |= [ attempt.subject_entity_id ]
-      end
-      update! question_started_at: nil, question_elapsed_ms: 0, newly_known_player_ids: learned
-      attempt
-    end
-  end
-
-  def advance!(at:)
-    with_lock do
-      return if completed? || at.to_s != position.to_s
-      raise InvalidAction, "Answer this question before continuing." unless current_attempt
-      raise InvalidAction, "Resume the round before continuing." if paused?
-
-      next_position = position + 1
-      completed_at = next_position == length ? Time.current : nil
-      changes = { position: next_position, finished_at: completed_at,
-        question_started_at: completed_at ? nil : Time.current }
-      if completed_at && scope["quest_progress"]
-        entries = quest_learning_entries(as_of: completed_at).index_by(&:goal_id)
-        snapshots = scope.fetch("quest_progress").map do |snapshot|
-          entry = entries[snapshot.fetch("goal_id")]
-          entry ? snapshot.merge("after" => quest_progress_snapshot(entry.goal)) : snapshot
-        end
-        changes[:scope] = scope.merge("quest_progress" => snapshots)
-      end
-      update! changes
-    end
-  end
-
-  def pause!
-    with_lock do
-      return if completed? || paused?
-
-      update! paused_at: Time.current, question_elapsed_ms: answer_time_ms, question_started_at: nil
-    end
-  end
-
-  def resume!
-    with_lock do
-      return if completed? || !paused?
-
-      update! paused_at: nil, question_started_at: current_attempt ? nil : Time.current
-    end
-  end
-
-  def results
-    game_attempts.order(:round_position).to_a
   end
 
   def quest_learning_entries(as_of: finished_at || Time.current)
@@ -148,22 +49,12 @@ class GameRound < ApplicationRecord
     end
   end
 
-  def stats
-    streak = best = 0
-    attempts = results
-    attempts.each do |attempt|
-      streak = attempt.correct? ? streak + 1 : 0
-      best = [ best, streak ].max
-    end
-    { correct: attempts.count(&:correct?), answered: attempts.size, streak: streak, best_streak: best,
-      elapsed_ms: attempts.sum(&:time_elapsed_ms) }
-  end
-
   def drill_misses!
     raise InvalidAction, "Finish the round before drilling its misses." unless completed?
 
     missed = results.reject(&:correct?).map { |attempt| questions.fetch(attempt.round_position) }
-      .uniq { |item| [ item.fetch("subject_type"), item.fetch("subject_id") ] }
+      .uniq { |item| RollCall::Question.new(item.reverse_merge("game_type" => game_type)).review_key }
+    missed = GameNames.refresh(missed)
     raise InvalidAction, "There are no misses to drill." if missed.empty?
 
     ace.game_rounds.create! game_type: game_type, length: missed.size, questions: missed,
@@ -189,8 +80,47 @@ class GameRound < ApplicationRecord
       "percent" => required.positive? ? (completed.fdiv(required) * 100).round : 0 }
   end
 
-  def answer_time_ms
-    elapsed = question_started_at ? ((Time.current - question_started_at) * 1000).round : 0
-    [ question_elapsed_ms + [ elapsed, 0 ].max, 2_147_483_647 ].min
+  def save_answer!(answer, elapsed_ms)
+    name = question.fetch("target_type") == "Player"
+    subject_id = question.fetch("subject_id")
+    known_before = name && known?(subject_id)
+    boolean = question["answer_policy"] == "boolean"
+    chosen = answer.choice_id unless boolean
+    attempt = game_attempts.create! ace: ace, game_type: game_type, round_position: position,
+      subject_entity_type: question.fetch("subject_type"), subject_entity_id: subject_id,
+      target_entity_type: question.fetch("target_type"), target_entity_id: question.fetch("target_id"),
+      chosen_entity_type: chosen && question.fetch("target_type"), chosen_entity_id: chosen,
+      answer_key: boolean ? answer.choice_id : nil, practice_key: practice_key,
+      options_presented: question.fetch("choices").map { it.fetch("id") },
+      is_correct: answer.correct?, time_elapsed_ms: elapsed_ms
+    Ahoy::Event.track "game_attempt_saved", user: ace, game_attempt_id: attempt.id, game_type: attempt.game_type
+    PracticeReview.record! attempt, question
+    if attempt.correct? && attempt.roster_answer?
+      ace.goals.unfinished.with_approved_quest.find_each { it.record_answer!(attempt) }
+    end
+    self.newly_known_player_ids |= [ subject_id ] if name && !known_before && attempt.correct? && known?(subject_id)
+    attempt
+  end
+
+  def known?(id)
+    PlayProgress.new(ace: ace, players: Player.where(id: id)).known_player_ids.include?(id)
+  end
+
+  def practice_key
+    mode = question.fetch("game_type", game_type)
+    return if mode == "player_team_match" && !question["season_id"]
+
+    RollCall::Question.new(question.merge("game_type" => mode)).review_key
+  end
+
+  def record_completion!
+    return unless scope["quest_progress"]
+
+    entries = quest_learning_entries.index_by(&:goal_id)
+    snapshots = scope.fetch("quest_progress").map do |snapshot|
+      entry = entries[snapshot.fetch("goal_id")]
+      entry ? snapshot.merge("after" => quest_progress_snapshot(entry.goal)) : snapshot
+    end
+    self.scope = scope.merge("quest_progress" => snapshots)
   end
 end

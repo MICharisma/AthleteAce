@@ -53,7 +53,7 @@
             <%= link_to question.fetch("subject_name"), question.fetch("subject_type") == "Team" ? team_path(question.fetch("subject_id")) : player_path(question.fetch("subject_id")), class: "round-result-subject" %>
             <%= tag.p "Answer: #{question.fetch('target_name')}", class: "round-caption" %>
             <% unless attempt.correct? %>
-              <% chosen = question.fetch("choices").find { |choice| choice.fetch("id") == attempt.chosen_entity_id } %>
+              <% chosen = question.fetch("choices").find { |choice| choice.fetch("id") == attempt.choice_id } %>
               <%= tag.p "You chose: #{chosen ? chosen.fetch('name') : 'I don’t know'}", class: "round-caption" %>
             <% end %>
           <% end %>

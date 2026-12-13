@@ -24,7 +24,7 @@ class Goal < ApplicationRecord
   end
 
   def record_answer!(attempt)
-    return unless attempt.correct? && attempt.subject_entity_type == "Player" && attempt.created_at >= created_at && quest.approved?
+    return unless attempt.correct? && attempt.roster_answer? && attempt.created_at >= created_at && quest.approved?
 
     with_lock do
       prepare_learning!

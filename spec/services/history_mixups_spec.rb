@@ -35,12 +35,13 @@ RSpec.describe "Cross-mode history mix-ups" do
     miss_pair("name_ciphers")
     miss_pair("image_recognition")
     ace.practice_reviews.update_all(due_at: 1.minute.ago)
-    miss_pair("phased_repetition")
+    reviews = miss_pair("phased_repetition")
+    expect(reviews.questions.map { it.fetch("game_type") }.tally).to eq("name_ciphers" => 2, "image_recognition" => 2)
     miss_pair("multiple_choice")
 
     history = GameHistory.new(ace: ace)
     expect(history.player_mixups.sole[:players]).to match_array([ jalen, josh ])
-    expect(history.player_mixups.sole[:count]).to eq(6)
+    expect(history.player_mixups.sole[:count]).to eq(8)
     expect(history.mixups.sole[:count]).to eq(2)
     expect(GameHistory.new(ace: ace, game_type: "image_recognition").player_mixups.sole[:count]).to eq(2)
     expect(GameHistory.new(ace: ace, game_type: "multiple_choice").player_mixups).to be_empty

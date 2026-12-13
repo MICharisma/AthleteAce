@@ -5,6 +5,22 @@ RSpec.describe "Name Cipher rounds", type: :request do
   let(:team) { create(:team) }
   let!(:players) { create_list(:player, 5, team: team, active: true) }
 
+  it "asks for a name from two clues and reviews the association in its original scope" do
+    sign_in ace
+    players.first.update!(birthdate: Date.new(1998, 4, 8))
+    post game_rounds_path, params: { game_type: "connections", team_id: team.id }
+    round = ace.game_rounds.sole
+    follow_redirect!
+    expect(response.parsed_body.text).to include("Born in 1998", team.name, "Which player matches both clues?")
+    post answer_game_round_path(round), params: { position: 0, choice_id: players.first.id }
+    expect(round.current_attempt).to be_correct
+    travel 25.hours
+    review = GameRoundSetup.new(game_type: "phased_repetition", team_id: team.id, ace: ace).start!(ace)
+    expect(review.question.fetch("clue_keys")).to eq(round.question.fetch("clue_keys"))
+    expect(review.answer!(at: 0, choice_id: players.first.id)).to be_correct
+    expect(ace.practice_reviews.sole.correct_streak).to eq(2)
+  end
+
   it "scores against the saved player choices and rejects unsaved or forged answers" do
     sign_in ace
     post game_rounds_path, params: { game_type: "name_ciphers", team_ids: [ team.id ], length: 10 }

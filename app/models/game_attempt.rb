@@ -6,6 +6,7 @@ class GameAttempt < ApplicationRecord
     "guess_the_division" => [ "Team", "Division" ],
     "guess_the_league" => [ "Team", "League" ],
     "guess_the_sport" => [ "Team", "Sport" ],
+    "connections" => [ "Player", "Player" ],
     "name_ciphers" => [ "Player", "Player" ],
     "multiple_choice" => [ "Player", %w[Team City Country] ],
     "image_recognition" => [ "Player", "Player" ],
@@ -21,7 +22,7 @@ class GameAttempt < ApplicationRecord
 
   validates :game_type, inclusion: { in: GAME_TYPES.keys }
   validate :round_matches_attempt
-  validate { errors.add(:game_round, "is required for this game") if %w[name_ciphers multiple_choice image_recognition phased_repetition guess_the_league guess_the_sport on_the_team].include?(game_type) && !game_round }
+  validate { errors.add(:game_round, "is required for this game") if %w[connections name_ciphers multiple_choice image_recognition phased_repetition guess_the_league guess_the_sport on_the_team].include?(game_type) && !game_round }
   validate :entity_types_match_game
   validates :subject_entity, :target_entity, presence: { message: :required }, if: :entity_types_valid?
 
@@ -29,6 +30,18 @@ class GameAttempt < ApplicationRecord
 
   def correct?
     is_correct
+  end
+
+  def roster_answer?
+    return false unless subject_entity_type == "Player"
+    return true if target_entity_type == "Player"
+
+    mode = game_type == "phased_repetition" ? game_round.questions.fetch(round_position)["game_type"] : game_type
+    target_entity_type == "Team" && mode.in?(%w[player_team_match multiple_choice])
+  end
+
+  def choice_id
+    answer_key || chosen_entity_id
   end
 
   def chose_target?
@@ -51,7 +64,7 @@ class GameAttempt < ApplicationRecord
     InEarMonitor::Outbox.record(ace, "game_attempt_saved", attributes.slice(
       "id", "game_type", "game_round_id", "round_position", "subject_entity_type", "subject_entity_id",
       "target_entity_type", "target_entity_id", "chosen_entity_type", "chosen_entity_id",
-      "options_presented", "is_correct", "time_elapsed_ms"
+      "answer_key", "practice_key", "options_presented", "is_correct", "time_elapsed_ms"
     ))
   end
 

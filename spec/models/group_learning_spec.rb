@@ -27,7 +27,7 @@ RSpec.describe "Group learning progress" do
     expect(progress.known_player_ids).to be_empty
     expect(progress.player_status(jalen.id)).to eq(:correct)
     answer(jalen)
-    expect(PlayProgress.new(ace: ace, players: group.players).player_status(jalen.id)).to eq(:known)
+    expect(PlayProgress.new(ace: ace, players: group.players).player_status(jalen.id)).to eq(:correct)
     answer(jalen, correct: false)
     progress = PlayProgress.new(ace: ace, players: group.players)
     expect(progress.correct_player_ids).to eq([ jalen.id ])

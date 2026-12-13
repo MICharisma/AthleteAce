@@ -15,6 +15,14 @@ class SeasonTeamMatchPool
     teams.fetch(assignments.fetch(player.id))
   end
 
+  def name_players
+    Player.where(id: grouped.select { |_, ids| ids.intersect?(team_ids) }.keys)
+  end
+
+  def teams_for(player)
+    (grouped.fetch(player.id) & team_ids).map { teams.fetch(it) }
+  end
+
   def ambiguous_count
     grouped.count { |_, teams| teams.size > 1 && (teams & team_ids).any? }
   end
@@ -28,7 +36,7 @@ class SeasonTeamMatchPool
   end
 
   def teams
-    @teams ||= Team.includes(league: :sport).where(id: assignments.values).index_by(&:id)
+    @teams ||= Team.includes(league: :sport).where(id: team_ids).index_by(&:id)
   end
 
   def grouped

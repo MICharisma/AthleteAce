@@ -90,13 +90,25 @@ RSpec.describe "Play learning" do
     expect(ReviewQueue.new(ace: ace).entries).to be_empty
   end
 
-  it "uses all player games for knowledge and miss drills and records names newly learned by a round" do
+  it "grades a No against the original membership question during review" do
+    round = GameRoundSetup.new(game_type: "on_the_team", team_id: team.id).start!(ace)
+    negative = round.questions.find { |q| q.fetch("on_team") == false }
+    round.update!(length: 1, questions: [ negative ])
+    round.answer!(at: 0, choice_id: nil)
+    travel 11.minutes
+    review = GameRoundSetup.new(game_type: "phased_repetition", ace: ace).start!(ace)
+    attempt = review.answer!(at: 0, choice_id: negative.fetch("correct_choice_id"))
+    expect(attempt).to be_correct
+    expect(attempt).to have_attributes(answer_key: "no", chosen_entity_id: nil, target_entity_id: team.id)
+  end
+
+  it "keeps association practice out of names known while retaining missed facts for drills" do
     round = start("multiple_choice")
     question = round.question
     create(:game_attempt, ace: ace, subject_entity: Player.find(question["subject_id"]))
     round.answer!(at: 0, choice_id: question["target_id"])
-    expect(round.reload.newly_known_player_ids).to eq([ question["subject_id"] ])
-    expect(PlayProgress.new(ace: ace).names_known).to eq(1)
+    expect(round.reload.newly_known_player_ids).to be_empty
+    expect(PlayProgress.new(ace: ace).names_known).to eq(0)
     failed = start("multiple_choice", player_id: nil)
     failed.answer!(at: 0, choice_id: nil)
     misses = PlayProgress.new(ace: ace).misses
@@ -104,6 +116,17 @@ RSpec.describe "Play learning" do
     drill = GameRoundSetup.new.start_misses!(ace)
     expect(drill.game_type).to eq("phased_repetition")
     expect(drill.question["game_type"]).to eq("multiple_choice")
+  end
+
+  it "keeps a missed fact due when the player is recognized by name" do
+    facts = start("multiple_choice")
+    facts.answer!(at: 0, choice_id: nil)
+    names = start("name_ciphers")
+    names.questions.each_with_index do |item, position|
+      names.answer!(at: position, choice_id: item.fetch("target_id"))
+      names.advance!(at: position)
+    end
+    expect(PlayProgress.new(ace: ace).misses.sole[:question]).to include("game_type" => "multiple_choice")
   end
 
   it "completes a quest after every saved roster player is correct once without counting repeats or later additions" do

@@ -7,11 +7,10 @@ class OnTheTeamRound
     @focus_team = focus_team
     @members = focus_team ? members.select { |player| player.team_id == focus_team.id } : []
     @decoys = focus_team ? decoys.reject { |player| player.team_id == focus_team.id } : []
-    @league_teams = focus_team ? focus_team.league.teams.where.not(id: focus_team.id).to_a : []
   end
 
   def available_count
-    return 0 unless focus_team && @league_teams.any? && @members.any? && @decoys.any?
+    return 0 unless focus_team && @members.any? && @decoys.any?
 
     @members.size + @decoys.size
   end
@@ -32,9 +31,8 @@ class OnTheTeamRound
   private
 
   def question_for(player, on_team)
-    decoy = @league_teams.sample
-    yes = { id: focus_team.id, name: "Yes" }
-    no = { id: decoy.id, name: "No" }
+    yes = { id: "yes", name: "Yes" }
+    no = { id: "no", name: "No" }
     focus_context = focus_team.league_sport_label(style: :short) if focus_team.name_ambiguous?
     {
       game_type: "on_the_team",
@@ -48,7 +46,7 @@ class OnTheTeamRound
       focus_team_name: focus_team.name,
       focus_team_context: focus_context,
       team_id: focus_team.id,
-      on_team: on_team,
+      answer_policy: "boolean", on_team: on_team,
       correct_choice_id: on_team ? yes.fetch(:id) : no.fetch(:id),
       target_type: "Team",
       target_id: focus_team.id,

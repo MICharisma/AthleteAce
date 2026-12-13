@@ -78,7 +78,7 @@ class GameRoundSetup
   end
 
   def seasonal_game?
-    %w[player_team_match name_ciphers multiple_choice image_recognition flash_cards].include?(game_type)
+    %w[player_team_match connections name_ciphers multiple_choice image_recognition flash_cards].include?(game_type)
   end
 
   def team_game?
@@ -88,15 +88,16 @@ class GameRoundSetup
   def cipher_pool
     @cipher_pool ||= begin
       scope = if season
-        season_pool.players
+        season_pool.name_players
       elsif [ sport_id, league_id, conference_id, division_id, city_id, state_id, *selected_team_ids ].any?
         Player.where(team_id: scoped_teams.select(:id))
       else
         Player.all
       end
-      scope = filter_players(scope)
-      NameCipherRound.new(players: scope.includes(:team, figure: :main_character_names).order(:id).to_a, season: season, subject_ids: practice_subject_ids,
-        team_for: season ? season_pool.method(:team_for) : nil)
+      scope = filter_players(scope).includes(:team, figure: :main_character_names)
+      scope = scope.includes(:birth_city, :birth_country, :jersey_number_assignments) if game_type == "connections"
+      PlayerNameRound.new(mode: game_type, players: scope.order(:id).to_a, season: season,
+        subject_ids: practice_subject_ids, season_pool: season ? season_pool : nil)
     end
   end
 
@@ -170,7 +171,7 @@ class GameRoundSetup
 
     return Team.where(id: team_fact_pool.teams.map(&:id)) if %w[guess_the_league guess_the_sport].include?(game_type)
     return Player.where(id: fact_pool.players.map(&:id)) if %w[multiple_choice image_recognition].include?(game_type)
-    return Player.where(id: cipher_pool.players.map(&:id)) if game_type == "name_ciphers"
+    return Player.where(id: cipher_pool.players.map(&:id)) if %w[name_ciphers connections].include?(game_type)
     return Player.where(id: on_the_team_pool.members.map(&:id) + on_the_team_pool.decoys.map(&:id)) if game_type == "on_the_team"
     return practice_players(filter_players(season_pool.players)) if season && %w[player_team_match flash_cards].include?(game_type)
 
@@ -233,7 +234,7 @@ class GameRoundSetup
     @available_count ||= if valid?
       case game_type
       when "guess_the_league", "guess_the_sport" then team_fact_pool.available_count
-      when "name_ciphers" then cipher_pool.available_count
+      when "name_ciphers", "connections" then cipher_pool.available_count
       when "multiple_choice", "image_recognition" then fact_pool.available_count
       when "on_the_team" then on_the_team_pool.available_count
       when "phased_repetition" then review_queue.entries.size
@@ -264,12 +265,14 @@ class GameRoundSetup
     return [] unless seasonal_game? && valid?
 
     players = case game_type
-    when "name_ciphers" then cipher_pool.players
+    when "name_ciphers", "connections" then cipher_pool.players
     when "multiple_choice", "image_recognition" then fact_pool.players
     else subjects.includes(:team).to_a
     end
-    entries = players.group_by { |player| season ? season_pool.team_for(player) : player.team }
-      .map { |team, members| { team: team, count: members.size } }
+    counts = players.flat_map do |player|
+      season ? season_pool.teams_for(player) : [ player.team ]
+    end.tally
+    entries = counts.map { |team, count| { team: team, count: count } }
     missing = selected_team_ids - entries.filter_map { |entry| entry.fetch(:team)&.id }
     entries += Team.where(id: missing).map { |team| { team: team, count: 0 } }
     entries.sort_by { |entry| entry.fetch(:team)&.name || "Unassigned players" }
@@ -293,7 +296,7 @@ class GameRoundSetup
   def flash_cards
     players = subjects.includes({ team: { league: :sport } }, figure: :main_character_names)
     players = if selected_team_ids.size > 1
-      RoundSubjectPicker.pick(players.to_a, length: length) { |player| team_for(player).id }
+      RollCall::SubjectPicker.pick(players.to_a, length: length) { |player| team_for(player).id }
     else
       players.reorder(Arel.sql("RANDOM()")).limit(length).to_a
     end
@@ -321,7 +324,7 @@ class GameRoundSetup
       return save_round!(ace, review_queue.questions(length: length), label: "Due review · #{scope_label}")
     end
 
-    if game_type == "name_ciphers"
+    if %w[name_ciphers connections].include?(game_type)
       return save_round!(ace, cipher_pool.questions(length: length, balance_teams: selected_team_ids.size > 1))
     end
 
@@ -330,7 +333,7 @@ class GameRoundSetup
     candidates = game_type == "player_team_match" ? candidates.includes(team: :league, figure: :main_character_names) : candidates.includes(:division, :league)
     candidates = candidates.to_a
     if balanced
-      candidates = RoundSubjectPicker.pick(candidates, length: length) { |player| season ? season_pool.team_for(player).id : player.team_id }
+      candidates = RollCall::SubjectPicker.pick(candidates, length: length) { |player| season ? season_pool.team_for(player).id : player.team_id }
     end
     save_round! ace, questions_for(candidates)
   end
@@ -375,7 +378,7 @@ class GameRoundSetup
             end
           end
         } }.tap do |question|
-        question[:season_name] = season.name if season
+        question.merge!(season_name: season.name, season_id: season.id) if season
         if subject.is_a?(Player)
           question[:subject_photo_url] = subject.photo_url
           question[:subject_primary_color] = target.primary_color

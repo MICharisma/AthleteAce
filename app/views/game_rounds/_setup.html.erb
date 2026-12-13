@@ -16,7 +16,7 @@
   <%= tag.fieldset class: "round-panel" do %>
     <%= tag.legend "01 · Pick a game", class: "round-step" %>
     <%= tag.div class: "round-game-options" do %>
-      <% [["player_team_match", "Player → team", "shield"], ["on_the_team", "Yes or no for one team", "shield-check"], ["guess_the_division", "Team → division", "target"], ["guess_the_league", "Team → league", "tournament"], ["guess_the_sport", "Team → sport", "target"], ["name_ciphers", "Unscramble the player’s name", "bolt"], ["multiple_choice", "Four choices about a player", "target"], ["phased_repetition", "Review names when they are due", "history"], ["image_recognition", "Name the face", "shirt-sport"], ["flash_cards", "See each player’s team", "stack-2"]].each do |value, description, glyph| %>
+      <% [["player_team_match", "Player → team", "shield"], ["on_the_team", "Yes or no for one team", "shield-check"], ["guess_the_division", "Team → division", "target"], ["guess_the_league", "Team → league", "tournament"], ["guess_the_sport", "Team → sport", "target"], ["connections", t("roll_call.description"), "target"], ["name_ciphers", "Unscramble the player’s name", "bolt"], ["multiple_choice", "Four choices about a player", "target"], ["phased_repetition", "Review names when they are due", "history"], ["image_recognition", "Name the face", "shirt-sport"], ["flash_cards", "See each player’s team", "stack-2"]].each do |value, description, glyph| %>
         <%= tag.label class: "round-option round-game-option" do %>
           <%= form.radio_button :game_type, value, checked: @setup.game_type == value, data: { action: "change->round-setup#gameChanged" } %>
           <%= icon glyph, size: 24 %>
@@ -86,7 +86,7 @@
           <%= form.collection_select :season_id, @setup.seasons, :id, :name, {include_blank: "Current teams", selected: @setup.season_id}, data: {action: "change->round-setup#seasonChanged"} %>
           <% if @setup.season %>
             <%= tag.p "Uses recorded memberships and roster listings for this season, including players who are inactive today. Coverage may be partial.", class: "round-caption" %>
-            <% if @setup.valid? && @setup.season_pool.ambiguous_count.positive? %>
+            <% if !%w[name_ciphers connections].include?(@setup.game_type) && @setup.valid? && @setup.season_pool.ambiguous_count.positive? %>
               <%= tag.p "#{pluralize(@setup.season_pool.ambiguous_count, 'player')} listed with multiple teams this season left out to keep answers unambiguous.", class: "round-caption" %>
             <% end %>
           <% end %>

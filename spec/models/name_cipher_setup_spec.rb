@@ -52,4 +52,20 @@ RSpec.describe "Name Cipher setup" do
     expect(round.questions.map { |question| question.fetch("team_id") }.uniq).to eq([ team.id ])
     expect(round.questions.map { |question| question.fetch("team_name") }.uniq).to eq([ team.name ])
   end
+
+  it "uses multiple recorded teams as clues, while team match still requires one answer" do
+    season = create(:season, league: team.league)
+    other = create(:team, league: team.league)
+    common = Campaign.create!(team: team, season: season)
+    another = Campaign.create!(team: other, season: season)
+    [first, second].each { |player| Activation.create!(player: player, campaign: common) }
+    Activation.create!(player: first, campaign: another)
+    setup = GameRoundSetup.new(game_type: "connections", season_id: season.id)
+    round = setup.start!(ace)
+    expect(round.length).to eq(1)
+    expect(round.question.fetch("clues").join).to include(team.name, other.name)
+    expect(round.answer!(at: 0, choice_id: first.id)).to be_correct
+    expect(GameRoundSetup.new(game_type: "name_ciphers", season_id: season.id).available_count).to eq(2)
+    expect(setup.season_pool.players).to contain_exactly(second)
+  end
 end

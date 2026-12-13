@@ -31,7 +31,7 @@ class PlayProgress
   end
 
   def known_player_ids
-    memories.select { |memory| memory[:latest_correct] && memory[:correct] >= 2 }.map { |memory| memory[:player_id] }
+    @known_player_ids ||= RollCall::Recall.known_ids(player_attempts.where(target_entity_type: "Player"))
   end
 
   def correct_player_ids
@@ -46,7 +46,7 @@ class PlayProgress
     @player_statuses ||= memories.to_h do |memory|
       status = if !memory[:latest_correct]
         :missed
-      elsif memory[:correct] >= 2
+      elsif known_player_ids.include?(memory[:player_id])
         :known
       else
         :correct
@@ -57,8 +57,10 @@ class PlayProgress
   end
 
   def misses(limit: 3)
-    ordered = memories.select { |memory| memory[:misses].positive? }
+    ordered = RollCall::Recall.for(player_attempts, by_context: true)
+      .select { it[:misses].positive? }.map { it.merge(player_id: it[:subject_id]) }
       .sort_by { |memory| [ -memory[:misses], -memory[:last_seen].to_f, memory[:player_id] ] }
+      .uniq { it[:player_id] }
     ids = ordered.map { |memory| memory[:player_id] }
     players = Player.where(id: ids).includes(team: :league, figure: :main_character_names).index_by(&:id)
     latest = attempts.where(id: ordered.map { |memory| memory[:attempt_id] }).includes(:game_round).index_by(&:subject_entity_id)
@@ -99,25 +101,6 @@ class PlayProgress
   end
 
   def memories
-    @memories ||= begin
-      # Count wrong attempts after the last correct answer, with id breaking timestamp ties.
-      ranked = player_attempts.select(<<~SQL.squish)
-        id, subject_entity_id, is_correct, created_at,
-        ROW_NUMBER() OVER (PARTITION BY subject_entity_id ORDER BY created_at DESC, id DESC) AS recency,
-        COUNT(*) FILTER (WHERE is_correct) OVER (PARTITION BY subject_entity_id) AS total_correct,
-        COUNT(*) FILTER (WHERE is_correct) OVER (
-          PARTITION BY subject_entity_id ORDER BY created_at DESC, id DESC
-          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-        ) AS newer_correct
-      SQL
-      GameAttempt.unscoped.from("(#{ranked.to_sql}) AS memory").group(:subject_entity_id).pluck(
-        :subject_entity_id, Arel.sql("MAX(total_correct)"),
-        Arel.sql("BOOL_OR(is_correct) FILTER (WHERE recency = 1)"),
-        Arel.sql("COUNT(*) FILTER (WHERE NOT is_correct AND newer_correct = 0)"),
-        Arel.sql("MAX(created_at)"), Arel.sql("MAX(id::text) FILTER (WHERE recency = 1)")
-      ).map do |id, correct, latest_correct, misses, last_seen, attempt_id|
-        { player_id: id, correct: correct, latest_correct: latest_correct, misses: misses, last_seen: last_seen, attempt_id: attempt_id }
-      end
-    end
+    @memories ||= RollCall::Recall.for(player_attempts).map { |row| row.merge(player_id: row[:subject_id]) }
   end
 end

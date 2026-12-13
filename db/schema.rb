@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -758,6 +758,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
     t.uuid "subject_entity_id", null: false
     t.uuid "target_entity_id", null: false
     t.uuid "chosen_entity_id"
+    t.string "answer_key"
+    t.string "practice_key"
     t.index ["ace_id"], name: "index_game_attempts_on_ace_id"
     t.index ["chosen_entity_type", "chosen_entity_id"], name: "index_game_attempts_on_chosen_entity"
     t.index ["game_round_id", "round_position"], name: "index_game_attempts_on_game_round_id_and_round_position", unique: true
@@ -1422,8 +1424,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
     t.uuid "last_attempt_id", null: false
     t.uuid "subject_id", null: false
     t.uuid "target_id", null: false
+    t.string "context_key", default: "", null: false
     t.index ["ace_id", "due_at"], name: "index_practice_reviews_on_ace_id_and_due_at"
-    t.index ["ace_id", "game_type", "subject_type", "subject_id", "target_type", "target_id"], name: "index_practice_reviews_on_identity", unique: true
+    t.index ["ace_id", "game_type", "subject_type", "subject_id", "target_type", "target_id", "context_key"], name: "index_practice_reviews_on_identity", unique: true
     t.index ["ace_id"], name: "index_practice_reviews_on_ace_id"
     t.index ["last_attempt_id"], name: "index_practice_reviews_on_last_attempt_id"
   end

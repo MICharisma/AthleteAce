@@ -105,7 +105,7 @@ RSpec.describe "Play home and quest browsing" do
     expect(page).to have_button("Start round")
   end
 
-  it "drills unresolved misses, clears a corrected name and links today's player ratings" do
+  it "drills unresolved misses, clears a corrected team and links today's player ratings" do
     player = team.players.first
     create(:game_attempt, ace: ace, subject_entity: player, is_correct: true)
     3.times { create(:game_attempt, ace: ace, subject_entity: player, is_correct: false) }
@@ -119,7 +119,7 @@ RSpec.describe "Play home and quest browsing" do
     expect(page).to have_css(".round-feedback", text: /Correct/i)
     visit strength_path
     expect(page).to have_no_css(".play-misses")
-    expect(page).to have_css(".play-scoreboard > div:last-child strong", text: "1")
+    expect(page).to have_css(".play-scoreboard > div:last-child strong", text: "0")
     within(".play-rate-today") { click_link "Rate" }
     expect(page).to have_css("#player-ratings-title", text: /Player Ratings/i)
   end

@@ -5,6 +5,7 @@ module GameRoundsHelper
 
   def round_question_prompt(round)
     mode = round_question_mode(round)
+    return t("roll_call.prompt") if mode == "connections"
     return "Name the player in this photo." if mode == "image_recognition"
     if mode == "multiple_choice"
       return "Which team is this player listed with for #{round.question["season_name"]}?" if round.question["fact_type"] == "team" && round.question["season_name"]
@@ -25,7 +26,7 @@ module GameRoundsHelper
   end
 
   def round_correct_choice_id(question)
-    question["correct_choice_id"] || question.fetch("target_id")
+    RollCall::Question.new(question).correct_ids.sole
   end
 
   def round_team_badge(team)
@@ -71,7 +72,7 @@ module GameRoundsHelper
     if attempt
       classes << if choice.fetch("id") == round_correct_choice_id(question)
         "round-choice-correct"
-      elsif choice.fetch("id") == attempt.chosen_entity_id
+      elsif choice.fetch("id") == attempt.choice_id
         "round-choice-wrong"
       else
         "round-choice-muted"

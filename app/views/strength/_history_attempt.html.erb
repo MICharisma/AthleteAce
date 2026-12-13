@@ -15,10 +15,11 @@
   <%= tag.div class: "history-answer" do %>
     <% unless attempt.correct? %>
       <%= tag.span "You chose", class: "history-caption" %>
-      <%= history_entity attempt.chosen_entity, attempt.chosen_entity_id ? "Answer no longer available" : "No answer" %>
+      <%= attempt.answer_key&.capitalize || history_entity(attempt.chosen_entity, attempt.chosen_entity_id ? "Answer no longer available" : "No answer") %>
       <%= icon "arrow-right", size: 16 %>
     <% end %>
     <%= tag.span "Answer", class: "history-caption" %>
+    <%= tag.span attempt.game_round.questions.fetch(attempt.round_position).fetch("target_name") if attempt.options_presented.include?("yes") %>
     <%= history_entity attempt.target_entity, "Answer no longer available" %>
   <% end %>
 <% end %>

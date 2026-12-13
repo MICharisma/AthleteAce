@@ -33,16 +33,27 @@ module GameNames
 
       changed = question["subject_name"] != subject.display_name
       question["subject_name"] = subject.display_name
-      question["scrambled_name"] = NameCipherRound.scramble(subject.display_name) if changed && question.key?("scrambled_name")
+      question["scrambled_name"] = RollCall::NameQuiz.scramble(subject.display_name) if changed && question.key?("scrambled_name")
     end
     if question["target_type"] == "Player"
       target = players[question["target_id"]]
       return if target.nil? || target.name_withheld?
 
       question["target_name"] = target.display_name
+      if question["scrambled_name"]
+        return unless RollCall::NameQuiz.scramblable?(target.display_name)
+
+        signature = RollCall::NameQuiz.signature(target.display_name)
+      end
+      seen = Set.new([target.display_name.squish.downcase])
       question["choices"] = question.fetch("choices").filter_map do |choice|
         player = players[choice["id"]]
-        choice.merge("name" => player.display_name) if player && !player.name_withheld?
+        next if player.nil? || player.name_withheld?
+        unless player == target
+          next unless seen.add?(player.display_name.squish.downcase)
+          next if signature && signature == RollCall::NameQuiz.signature(player.display_name)
+        end
+        choice.merge("name" => player.display_name)
       end
       return if question["choices"].size < 2
     end

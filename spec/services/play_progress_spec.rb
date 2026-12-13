@@ -18,19 +18,28 @@ RSpec.describe PlayProgress do
     expect(progress.players_today).to be_empty
   end
 
-  it "requires two correct answers and a correct latest answer to know a name" do
+  it "counts name answers independently of other player facts" do
+    player
+    create(:player, team: team)
+    answer_name = lambda do |correct|
+      game = GameRoundSetup.new(game_type: "name_ciphers", team_id: team.id).start!(ace)
+      if game.question["subject_id"] != player.id
+        game.answer!(at: 0, choice_id: nil)
+        game.advance!(at: 0)
+      end
+      game.answer!(at: game.position, choice_id: correct ? player.id : nil)
+      game
+    end
+    answer_name.call(true)
     attempt(is_correct: true)
     expect(described_class.new(ace: ace).names_known).to eq(0)
-    attempt(is_correct: true)
-    expect(described_class.new(ace: ace).names_known).to eq(1)
+    expect(answer_name.call(true).newly_known_player_ids).to eq([player.id])
     attempt(is_correct: false)
-    progress = described_class.new(ace: ace)
-    expect(progress.names_known).to eq(0)
-    expect(progress.misses.sole[:misses]).to eq(1)
-    attempt(is_correct: true)
-    progress = described_class.new(ace: ace)
-    expect(progress.names_known).to eq(1)
-    expect(progress.misses).to be_empty
+    expect(described_class.new(ace: ace).names_known).to eq(1)
+    answer_name.call(false)
+    expect(described_class.new(ace: ace).names_known).to eq(0)
+    answer_name.call(true)
+    expect(described_class.new(ace: ace).names_known).to eq(1)
   end
 
   it "counts only unresolved misses and orders ties by attempt id" do
