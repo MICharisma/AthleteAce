@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -297,6 +297,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
     t.uuid "observer_id"
     t.uuid "staff_tenure_id"
     t.uuid "topic_id"
+    t.uuid "wire_ace_id"
+    t.string "wire_id"
+    t.string "wire_grant_id"
+    t.string "wire_label"
+    t.string "wire_request_id"
+    t.string "wire_payload_digest"
     t.index ["entity_code"], name: "index_attributed_statements_on_entity_code", unique: true
     t.index ["figure_id"], name: "index_attributed_statements_on_figure_id"
     t.index ["figure_practice_relationship_id"], name: "index_attributed_statements_on_figure_practice_relationship_id"
@@ -304,6 +310,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
     t.index ["observer_id"], name: "index_attributed_statements_on_observer_id"
     t.index ["staff_tenure_id"], name: "index_attributed_statements_on_staff_tenure_id"
     t.index ["topic_id"], name: "index_attributed_statements_on_topic_id"
+    t.index ["wire_ace_id", "wire_id", "wire_request_id"], name: "unique_statement_wire_request", unique: true, where: "(wire_id IS NOT NULL)"
+    t.index ["wire_ace_id"], name: "index_attributed_statements_on_wire_ace_id"
     t.check_constraint "attribution_kind::text = ANY (ARRAY['direct_quote'::character varying::text, 'attributed_paraphrase'::character varying::text, 'self_stated_value'::character varying::text, 'observer_characterization'::character varying::text])", name: "attributed_statements_attribution_kind"
     t.check_constraint "moderation_status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text, 'hidden'::character varying::text])", name: "attributed_statements_moderation_status"
   end
@@ -2087,6 +2095,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
   add_foreign_key "appearances", "stints"
   add_foreign_key "attestations", "aces", column: "entered_by_id"
   add_foreign_key "attestations", "figures", column: "author_id"
+  add_foreign_key "attributed_statements", "aces", column: "wire_ace_id"
   add_foreign_key "attributed_statements", "figure_practice_relationships"
   add_foreign_key "attributed_statements", "figures"
   add_foreign_key "attributed_statements", "figures", column: "observer_id"

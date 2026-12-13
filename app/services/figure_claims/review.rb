@@ -1,7 +1,7 @@
 module FigureClaims
   # Trusted admin publication for phase one: an active admin publishes the
   # exact revision they previewed, or rejects, withdraws or reopens a claim.
-  # Community submissions (AA-219) will need a second reviewer.
+  # Wire statements always require a different reviewer.
   class Review
     class Conflict < StandardError; end
     class Forbidden < StandardError; end
@@ -20,6 +20,9 @@ module FigureClaims
       raise ArgumentError, "The reason is too long." if reason.to_s.length > 2000
 
       claim.with_lock do
+        if claim.is_a?(AttributedStatement) && claim.proposed_by_wire_of?(actor)
+          raise Forbidden, "Another admin must review your Wire’s statement."
+        end
         if claim.moderation_revision != revision.to_i || claim.moderation_status != status
           raise Conflict, "This claim changed or was already decided. Reload before reviewing."
         end
@@ -37,6 +40,11 @@ module FigureClaims
           revision: claim.moderation_revision,
           internal_reason: reason.presence || (action == "publish" ? "Trusted admin publication" : nil),
           snapshot: claim.review_snapshot, created_at: Time.current
+        if claim.is_a?(AttributedStatement) && claim.wire_id? && %w[publish reject].include?(action)
+          InEarMonitor::Outbox.record(claim.wire_ace, "catalog_submission_reviewed",
+            { wire_id: claim.wire_id, statement_code: claim.entity_code, revision: claim.moderation_revision,
+              status: action == "publish" ? "applied" : "rejected" })
+        end
       end
       claim
     end

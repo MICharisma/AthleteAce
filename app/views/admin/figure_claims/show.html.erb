@@ -22,6 +22,9 @@
         <dt>Practices</dt><dd><%= @claim.practices.map(&:name).to_sentence.presence || "None" %></dd>
         <dt>Their explanation</dt><dd><%= @claim.interpretation.presence || "None recorded" %></dd>
       <% when AttributedStatement %>
+        <% if @claim.wire_id? %>
+          <dt>Submitted by</dt><dd>Wire <%= @claim.wire_label %> for <%= @claim.wire_ace.public_name %></dd>
+        <% end %>
         <dt>Attribution</dt><dd><%= @claim.attribution_kind.humanize %><%= " by #{@claim.observer&.name || @claim.observer_name}" if @claim.observer_characterization? %></dd>
         <dt>Text</dt><dd><blockquote><%= @claim.text %></blockquote></dd>
         <dt>Topic</dt><dd><%= @claim.topic&.name || "None" %></dd>
@@ -62,6 +65,10 @@
       <p>Before publishing:</p><ul><% @problems.each do |problem| %><li><%= problem %></li><% end %></ul>
     <% end %>
     <% actions = { "pending" => %w[publish reject], "approved" => %w[withdraw], "rejected" => %w[reopen], "hidden" => %w[reopen] }.fetch(@claim.moderation_status) %>
+    <% if @claim.is_a?(AttributedStatement) && @claim.proposed_by_wire_of?(current_ace) %>
+      <p>Another admin must review your Wire’s statement.</p>
+      <% actions = [] %>
+    <% end %>
     <% actions.each do |action| %>
       <%= form_with url: admin_review_figure_claim_path(kind, @claim), class: "people-actions" do |form| %>
         <%= hidden_field_tag :review_action, action %><%= hidden_field_tag :revision, @claim.moderation_revision %><%= hidden_field_tag :status, @claim.moderation_status %><%= hidden_field_tag :digest, @digest %>

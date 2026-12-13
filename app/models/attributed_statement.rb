@@ -8,6 +8,8 @@ class AttributedStatement < ApplicationRecord
   KINDS = %w[direct_quote attributed_paraphrase self_stated_value observer_characterization].freeze
 
   belongs_to :figure
+  belongs_to :wire_ace, class_name: "Ace", optional: true
+  attr_readonly :wire_ace_id, :wire_id, :wire_grant_id, :wire_label, :wire_request_id, :wire_payload_digest
   belongs_to :topic, optional: true
   belongs_to :figure_practice_relationship, optional: true
   belongs_to :staff_tenure, optional: true
@@ -21,6 +23,10 @@ class AttributedStatement < ApplicationRecord
   validate :attribution_is_consistent
 
   scope :by_recency, -> { order(Arel.sql("statement_date DESC NULLS LAST"), :entity_code) }
+
+  def proposed_by_wire_of?(ace)
+    wire_ace_id.present? && wire_ace_id == ace.id
+  end
 
   # Who said it: the Figure, unless an observer is describing them.
   def speaker_name

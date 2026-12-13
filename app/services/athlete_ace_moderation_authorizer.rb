@@ -3,6 +3,7 @@
 class AthleteAceModerationAuthorizer
   def self.owner_of(subject)
     return subject if subject.is_a?(Ace)
+    return subject.wire_ace if subject.is_a?(AttributedStatement) && subject.wire_ace_id?
 
     subject.try(:created_by) || subject.try(:owner) || subject.try(:ace)
   end

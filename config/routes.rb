@@ -5,6 +5,10 @@
 require_relative 'routes/filterable'
 
 Rails.application.routes.draw do
+  get ".well-known/oauth-protected-resource", to: "mcp/statements#resource"
+  get ".well-known/oauth-protected-resource/mcp", to: "mcp/statements#resource"
+  match "mcp", to: "mcp/statements#handle", via: [ :get, :post, :delete, :options ]
+
   # Load modular route files
   draw :auth          # Authentication (Devise)
   draw :rizz_auth     # Sign in with Rizz, claim handoff, back-channel logout

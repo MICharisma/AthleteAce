@@ -17,9 +17,12 @@ require "action_cable/engine"
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
+require "mixing_board/mcp_request_size_limit"
 
 module AthleteAce
   class Application < Rails::Application
+    config.middleware.insert_before 0, MixingBoard::McpRequestSizeLimit
+
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
