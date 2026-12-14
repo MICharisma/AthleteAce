@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
   let(:author) { create(:ace) }
   let(:reporter) { create(:ace) }
-  let(:moderator) { create(:ace, moderator: true) }
+  let(:moderator) { create(:ace, role: "moderator") }
   let(:admin) { create(:ace, :admin) }
 
   it "populates MixingBoard columns on MixingBoard::Decision and emits transactional signals" do

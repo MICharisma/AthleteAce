@@ -507,7 +507,7 @@ RSpec.describe "Route access", type: :request do
     :reached
   end
 
-  def sign_in_as(role) = sign_in(create(:ace, moderator: role == :moderator, admin: role == :admin))
+  def sign_in_as(role) = sign_in(create(:ace, role: role.to_s.presence_in(%w[moderator admin]) || "fan"))
 
   ACCESS[:everyone].each do |route|
     it("lets a signed-out visitor reach #{route}") { expect(request_route(route)).not_to be_in(%i[login forbidden]) }

@@ -4,7 +4,7 @@ RSpec.describe "Play detail pages" do
 
   it "opens the player's public shout-out list from the Play profile" do
     author = create :ace, display_name: "Avery Morgan"
-    reviewer = create :ace, moderator: true
+    reviewer = create :ace, role: "moderator"
     player = create :player, first_name: "Jordan", last_name: "Reyes"
     buy_credit author
     messages = [ "Always finds the open teammate.", "A calm finish under pressure.", "The extra pass made that play.", "Great energy throughout the game." ]

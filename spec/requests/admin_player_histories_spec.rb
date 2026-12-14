@@ -22,7 +22,7 @@ RSpec.describe "Admin player history", type: :request do
   it "restricts every tab to admins with private no-store responses and Admin side context" do
     get admin_player_history_path(player)
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       %w[stints contracts transactions rosters appearances].each do |tab|
         get admin_player_history_path(player, tab: tab)

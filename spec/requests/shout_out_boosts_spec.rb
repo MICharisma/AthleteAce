@@ -181,7 +181,7 @@ RSpec.describe "Boosting a live shout-out", type: :request do
     reset!
     get feed_path
     reset!
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     get feed_path
     expect(post_record.reload.views_count).to eq(2)
 

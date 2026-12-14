@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Player shout-outs", type: :request do
 
   let(:author) { create :ace }
-  let(:reviewer) { create :ace, moderator: true }
+  let(:reviewer) { create :ace, role: "moderator" }
   let(:player) { create :player, first_name: "Jordan", last_name: "Reyes" }
 
   def publish(target: player, message: "What a finish!", bid: 1)

@@ -3,7 +3,7 @@ require "csv"
 
 RSpec.describe "Formal moderation overturns", type: :request do
   let(:author) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter") }
   let(:admin) { create(:ace, :admin, username: "admin_jordan", display_name: "Jordan Lee") }
   let(:other_admin) { create(:ace, :admin, username: "admin_sam", display_name: "Sam Rivera") }
 
@@ -35,7 +35,7 @@ RSpec.describe "Formal moderation overturns", type: :request do
     overturn_post(quest, target: reject_decision, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     overturn_post(quest, target: reject_decision, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 

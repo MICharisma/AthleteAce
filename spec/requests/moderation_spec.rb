@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Moderation boundaries", type: :request do
   let(:author) { create(:ace) }
   let(:other) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   it "assigns authorship server-side and hides pending content in HTML and JSON from other people" do
     sign_in author

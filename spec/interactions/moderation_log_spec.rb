@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moderation decision history" do
   let(:author) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter") }
 
   before do
     MixingBoard::Review.call(record: create(:quest, created_by: author, name: "Know every Cubs starter"), actor: reviewer, action: "approve", revision: 1, status: "pending", internal_reason: "A clear roster goal.")

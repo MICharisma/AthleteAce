@@ -12,7 +12,7 @@ namespace :moderation do
 
     reviewer = Ace.where("email ILIKE ?", "wayswemage@gmail%").first ||
       abort("Could not find wayswemage@gmail.com in dev database")
-    reviewer.update!(moderator: true, admin: true) unless reviewer.moderator? && reviewer.admin?
+    reviewer.update!(role: "admin") unless reviewer.role == "admin"
 
     fan1 = find_or_create_scenario_ace!(
       email: "scenario.fan1@example.test",
@@ -33,7 +33,7 @@ namespace :moderation do
       email: "scenario.mod@example.test",
       username: "peer_steward",
       display_name: "Peer Steward",
-      moderator: true
+      role: "moderator"
     )
 
     borderline_author = muted_fan.active_posting_mute.present? ? fan1 : muted_fan
@@ -239,7 +239,7 @@ namespace :moderation do
     end
 
     queue = MixingBoard::Queue.page(actor: reviewer)
-    puts "Seeded AthleteAce moderation scenarios for #{reviewer.email} (moderator=#{reviewer.moderator?}, admin=#{reviewer.admin?}):"
+    puts "Seeded AthleteAce moderation scenarios for #{reviewer.email} (role=#{reviewer.role}):"
     puts "  Pending review queue (/moderate): #{queue.total} total — #{queue.counts.map { |type, count| "#{type}: #{count}" }.join(', ')}"
     puts "  Self-authored guard check URL: /moderate/Quest/#{self_quest.id}"
     puts "  Approved / Rejected / Hidden items: #{Quest.where(moderation_status: 'approved').count + Spectrum.where(moderation_status: 'approved').count} approved (sample), " \
@@ -252,19 +252,15 @@ namespace :moderation do
   end
 end
 
-def find_or_create_scenario_ace!(email:, username:, display_name:, moderator: false, admin: false)
+def find_or_create_scenario_ace!(email:, username:, display_name:, role: "fan")
   ace = Ace.find_by(email: email) || FactoryBot.create(:ace,
     email: email,
     password: "ScenarioPassword!2026",
     password_confirmation: "ScenarioPassword!2026",
     username: username,
     display_name: display_name,
-    moderator: moderator,
-    admin: admin)
-  updates = {}
-  updates[:moderator] = true if moderator && !ace.moderator?
-  updates[:admin] = true if admin && !ace.admin?
-  ace.update!(updates) if updates.any?
+    role: role)
+  ace.update!(role: role) unless ace.role == role
   ace
 end
 

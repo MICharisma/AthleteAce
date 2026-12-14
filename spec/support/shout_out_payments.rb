@@ -19,7 +19,7 @@ module ShoutOutPayments
     ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: bid, payment_method: "credit")
   end
 
-  def review_post(post, action:, reviewer: create(:ace, moderator: true))
+  def review_post(post, action:, reviewer: create(:ace, role: "moderator"))
     MixingBoard::Review.call(record: post, actor: reviewer, action: action, revision: post.moderation_revision,
       status: post.moderation_status, internal_reason: %w[reject hide].include?(action) ? "Not about the target" : nil)
   end

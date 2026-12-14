@@ -2,12 +2,12 @@ require "rails_helper"
 require "csv"
 
 RSpec.describe "Shout-out revenue", type: :request do
-  let(:admin) { create(:ace, admin: true) }
+  let(:admin) { create(:ace, role: "admin") }
 
   it "protects HTML and CSV from ordinary aces and moderators" do
     get shout_out_revenue_path
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |ace|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |ace|
       sign_in ace
       [ nil, :csv ].each do |format|
         get shout_out_revenue_path(format: format)

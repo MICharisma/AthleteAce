@@ -10,7 +10,7 @@ RSpec.describe "Ace profiles", type: :request do
 
   it "registers a public identity without granting submitted privileges" do
     post ace_registration_path, params: { ace: { username: "Courtside_Tess", display_name: "Tess Moreno",
-      email: "tess.moreno@example.test", password: "password123", password_confirmation: "password123", admin: true, moderator: true } }
+      email: "tess.moreno@example.test", password: "password123", password_confirmation: "password123", role: "admin" } }
     expect(response).to redirect_to(new_ace_session_path)
     ace = Ace.find_by! email: "tess.moreno@example.test"
     expect(ace.username).to eq("courtside_tess")
@@ -106,7 +106,7 @@ RSpec.describe "Ace profiles", type: :request do
     other = create(:ace)
     sign_in ace
     patch profile_path, params: { id: other.id, ace: { display_name: "Tess Rivera", avatar_color: Ace::AVATAR_COLORS.fetch("Plum"),
-      admin: true, moderator: true, email: other.email, password: "replacement123" } }
+      role: "admin", email: other.email, password: "replacement123" } }
     expect(response).to redirect_to(profile_path)
     expect(ace.reload.display_name).to eq("Tess Rivera")
     expect(ace.avatar_color).to eq(Ace::AVATAR_COLORS.fetch("Plum"))
@@ -130,7 +130,7 @@ RSpec.describe "Ace profiles", type: :request do
 
   it "shows author and decision identities without email addresses" do
     author = create(:ace, username: "wrigley_wes", display_name: "Wes Rivera")
-    reviewer = create(:ace, moderator: true, username: "bleacher_sam", display_name: "Sam Carter")
+    reviewer = create(:ace, role: "moderator", username: "bleacher_sam", display_name: "Sam Carter")
     quest = create(:quest, created_by: author)
     sign_in reviewer
     get moderation_path

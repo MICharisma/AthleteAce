@@ -71,7 +71,7 @@ RSpec.describe "Team wall", type: :request do
 
   it "paginates a stable weighted wall while preserving the nested route and filters" do
     buy_credit(ace)
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     26.times do |index|
       post = submit_credit(ace: ace, target: team, message: "Team highlight #{index}", bid: 1)
       review_post(post, action: "approve", reviewer: reviewer)

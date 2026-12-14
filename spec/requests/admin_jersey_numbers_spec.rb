@@ -17,7 +17,7 @@ RSpec.describe "Admin dated jersey numbers", type: :request do
   it "keeps assignment history and directory numbers private to admins" do
     get admin_player_history_path(player, tab: "numbers")
     expect(response).to redirect_to(new_ace_session_path)
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     get admin_player_history_path(player, tab: "numbers")
     expect(response).to have_http_status(:see_other)
     sign_in admin

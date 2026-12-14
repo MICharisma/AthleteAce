@@ -66,7 +66,7 @@ RSpec.describe "Concurrent credit operations" do
   it "returns the bid only once when report decisions arrive together" do
     post_id, report_id, reviewer_id = committed do
       author = create(:ace)
-      reviewer = create(:ace, moderator: true)
+      reviewer = create(:ace, role: "moderator")
       buy_credit(author)
       post = submit_credit(ace: author, target: create(:player), bid: 125)
       review_post(post, action: "approve", reviewer: reviewer)

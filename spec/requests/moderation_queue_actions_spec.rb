@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moderation queue bulk and edit-and-approve actions", type: :request do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   def token_for(record)
     "#{record.class.name}:#{record.id}:#{record.moderation_revision}:#{record.moderation_status}"

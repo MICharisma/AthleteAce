@@ -14,7 +14,7 @@ RSpec.describe "Admin people", type: :request do
   it "limits private account/email/activity access and actions to admins" do
     get admin_people_path
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       get admin_people_path
       expect(response).to have_http_status(:see_other)

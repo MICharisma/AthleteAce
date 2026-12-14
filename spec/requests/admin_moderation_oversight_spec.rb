@@ -21,7 +21,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
   it "requires admin access and sends private no-store responses without writing decisions" do
     get admin_moderation_oversight_path
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       get admin_moderation_oversight_path
       expect(response).to redirect_to(root_path)
@@ -63,7 +63,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
   end
 
   it "reports linked formal overturn rates, drilldowns, and CSV linkage" do
-    reviewer = create :ace, moderator: true
+    reviewer = create :ace, role: "moderator"
     other_quest = create :quest, name: "Fast break concepts"
     rejected = MixingBoard::Decision.create!(subject: quest, actor: reviewer, actor_kind: "human", decision_mode: "human",
       action: "reject", disposition: "reject_quality", severity: "medium", from_status: "pending", to_status: "rejected",

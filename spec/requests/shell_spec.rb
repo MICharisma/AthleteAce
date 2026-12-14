@@ -35,7 +35,7 @@ RSpec.describe "Application shell", type: :request do
   end
 
   it "remembers a moderator's side on shared pages and at the root" do
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     player = create(:player, first_name: "Jalen", last_name: "Brunson")
     get root_path
     expect(response).to redirect_to(moderation_path)
@@ -56,7 +56,7 @@ RSpec.describe "Application shell", type: :request do
   end
 
   it "keeps JSON and Turbo Frame requests from replacing the saved side" do
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     get moderation_path
     get strength_path, headers: { "Turbo-Frame" => "practice" }
     get root_path
@@ -79,7 +79,7 @@ RSpec.describe "Application shell", type: :request do
     expect(document.at_css("body")["data-side"]).to eq("admin")
     expect(document.css(".shell-browse-link").map { |link| link.text.squish }).to include("Quests", "Spectrums")
     sign_out admin
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     get admin_path
     expect(response).to redirect_to(root_path)
     expect(response.body).not_to include("Application totals")
@@ -89,7 +89,7 @@ RSpec.describe "Application shell", type: :request do
   end
 
   it "counts only reviewable pending items in the Moderate badge" do
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     author = create(:ace)
     create(:quest, created_by: author)
     create(:spectrum, created_by: author)
@@ -109,7 +109,7 @@ RSpec.describe "Application shell", type: :request do
     ace = create(:ace)
     other = create(:ace)
     sign_in ace
-    patch theme_preference_path, params: { theme: "dark", ace_id: other.id, admin: true }, headers: { "Referer" => strength_url }
+    patch theme_preference_path, params: { theme: "dark", ace_id: other.id, role: "admin" }, headers: { "Referer" => strength_url }
     expect(response).to redirect_to(strength_path)
     expect(ace.reload.theme).to eq("dark")
     expect(ace).not_to be_admin

@@ -8,7 +8,7 @@ class Admin::PeopleController < ApplicationController
     @counts = { "aces" => Ace.count, "admins" => Ace.with_role("admin").count,
       "moderators" => Ace.with_role("moderator").count, "suspended" => Ace.suspended.count,
       "muted" => Ace.unsuspended.where(id: Mute.active.select(:ace_id)).count }
-    @pagy, @aces = pagy(@directory.records, limit: 25)
+    @pagy, @aces = pagy(@directory.records.preload(:role_assignment), limit: 25)
     ids = @aces.map(&:id)
     @muted_ids = Mute.active.where(ace_id: ids).pluck(:ace_id)
     @warned_ids = PostingWarning.where(ace_id: ids).distinct.pluck(:ace_id)

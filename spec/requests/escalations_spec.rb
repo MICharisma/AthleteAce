@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moderation escalations", type: :request do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
   let(:admin) { create(:ace, :admin) }
   let(:quest) { create(:quest, created_by: author, name: "Know the Cubs starters") }
 
@@ -103,7 +103,7 @@ RSpec.describe "Moderation escalations", type: :request do
     sign_in author
     get strength_path
     expect(response).to have_http_status(:ok)
-    staff = create(:ace, moderator: true)
+    staff = create(:ace, role: "moderator")
     case_for_staff = escalate(staff)
     sign_in staff
     get escalation_path(case_for_staff)

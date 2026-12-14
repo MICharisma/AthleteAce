@@ -82,7 +82,7 @@ RSpec.describe "Admin selected catalog exports", type: :request do
   it "retains admin authorization for selected downloads" do
     export
     expect(response).to have_http_status(:unauthorized)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       export
       expect(response).to have_http_status(:see_other)

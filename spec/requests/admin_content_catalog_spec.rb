@@ -16,7 +16,7 @@ RSpec.describe "Admin content catalog", type: :request do
     quest = create :quest, name: "Private roster proposal", created_by: author
     get admin_content_catalog_path
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       get admin_content_catalog_path, params: { side: "admin" }
       expect(response).to redirect_to(root_path)
@@ -125,7 +125,7 @@ RSpec.describe "Admin content catalog", type: :request do
   end
 
   it "links only escalation cases the admin can view" do
-    reviewer = create :ace, moderator: true
+    reviewer = create :ace, role: "moderator"
     quest = create :quest, name: "Handed-off roster challenge", created_by: author
     own = create :quest, name: "Admin's collection", created_by: admin
     case_record = MixingBoard::Escalate.call(subject: quest, actor: reviewer, reason: "Needs an admin decision", request_key: "other-case", revision: quest.moderation_revision, status: quest.moderation_status)

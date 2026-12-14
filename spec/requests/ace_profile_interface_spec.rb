@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Ace moderation profile" do
   let(:fan) { create(:ace, username: "bleacher_creature", display_name: "Rosa Diaz") }
-  let(:moderator) { create(:ace, username: "fair_catch", display_name: "Jules Okafor", moderator: true) }
+  let(:moderator) { create(:ace, username: "fair_catch", display_name: "Jules Okafor", role: "moderator") }
   let(:admin) { create(:ace, :admin, username: "front_office", display_name: "Dana Whitfield") }
 
   around { |example| travel_to(Time.utc(2026, 11, 2, 15)) { example.run } }
@@ -45,7 +45,7 @@ RSpec.describe "Ace moderation profile" do
   end
 
   it "sends another moderator's account to an admin" do
-    peer = create(:ace, username: "sixth_man", display_name: "Theo Park", moderator: true)
+    peer = create(:ace, username: "sixth_man", display_name: "Theo Park", role: "moderator")
     expect(outline_of(peer, as: moderator)).to match_snapshot(serializer: :interface)
   end
 

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Moderation queue" do
   it "shows pending content and records a review" do
     author = create(:ace)
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     quest = create(:quest, created_by: author, name: "Know the starting lineup", description: "Learn the players on this season's roster.")
     create(:spectrum, created_by: author, name: "Court vision")
     sign_in reviewer
@@ -24,7 +24,7 @@ RSpec.describe "Moderation queue" do
   end
 
   context "with two quests filtered from the queue" do
-    let(:reviewer) { create(:ace, moderator: true) }
+    let(:reviewer) { create(:ace, role: "moderator") }
     let(:author) { create(:ace) }
     let!(:first) { create(:quest, created_by: author, name: "First queue quest") }
     let!(:second) { create(:quest, created_by: author, name: "Second queue quest") }

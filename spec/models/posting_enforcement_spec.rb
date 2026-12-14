@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Posting access enforcement" do
   let(:ace) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   def mute
     Moderation::PostingAction.call(ace: ace, actor: reviewer, kind: "mute", attributes: {

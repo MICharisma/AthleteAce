@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moderation queue bulk selection and edit-and-approve", type: :interaction do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   before { sign_in reviewer }
 

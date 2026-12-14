@@ -118,7 +118,7 @@ RSpec.describe "Google sign-in", type: :request do
     expect(page.at_css("input[name='ace[email]']")["readonly"]).to be_present
     post ace_registration_path, params: { ace: {
       username: "courtside_tess", display_name: "Tess at the Garden", email: "tampered@example.com",
-      google_uid: "tampered", password: "tampered", admin: true
+      google_uid: "tampered", password: "tampered", role: "admin"
     } }
     expect(response).to redirect_to(destination)
     ace = Ace.find_by!(email: "tess.moreno@gmail.com")

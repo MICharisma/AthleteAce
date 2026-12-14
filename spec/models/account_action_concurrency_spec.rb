@@ -38,7 +38,7 @@ RSpec.describe "Concurrent account administration" do
       end
     end
     expect(results.tally).to eq(changed: 1, forbidden: 1)
-    expect(Ace.where(id: ids, admin: true, suspended_at: nil).count).to eq(1)
+    expect(Ace.where(id: ids).with_role("admin").unsuspended.count).to eq(1)
   end
 
   it "records a retried role request once across independent connections" do
@@ -54,12 +54,12 @@ RSpec.describe "Concurrent account administration" do
 
   it "prevents concurrent account deletions from removing the last active admin" do
     ids = committed do
-      Ace.where(admin: true).update_all(admin: false)
+      MixingBoard::RoleAssignment.active.in_domain(:athlete_ace).update_all(revoked_at: Time.current)
       2.times.map { create(:ace, :admin).id }
     end
     results = race { |index| !!Ace.find(ids[index]).destroy }
     expect(results.tally).to eq(true => 1, false => 1)
-    expect(Ace.where(id: ids, admin: true, suspended_at: nil).count).to eq(1)
+    expect(Ace.where(id: ids).with_role("admin").unsuspended.count).to eq(1)
   end
 
   it "blocks a pending submission after suspension acquires the account lock" do

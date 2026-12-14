@@ -97,7 +97,7 @@ RSpec.describe "Navigation" do
   end
 
   it "keeps the moderation side on shared pages and exposes its queue and log" do
-    reviewer = create(:ace, moderator: true, email: "sam.carter@example.test")
+    reviewer = create(:ace, role: "moderator", email: "sam.carter@example.test")
     player = create(:player, first_name: "Jalen", last_name: "Brunson")
     create(:quest, created_by: create(:ace), name: "Learn the Knicks starting five")
     sign_in reviewer

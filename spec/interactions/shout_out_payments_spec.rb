@@ -14,7 +14,7 @@ RSpec.describe "Shout-out payments and moderation" do
 
   context "with a credit balance" do
     let(:ace) { create(:ace) }
-    let(:reviewer) { create(:ace, moderator: true) }
+    let(:reviewer) { create(:ace, role: "moderator") }
     let(:player) { create(:player, first_name: "Jalen", last_name: "Brunson") }
     let(:post) { ace.shout_outs.sole }
 

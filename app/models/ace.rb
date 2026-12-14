@@ -13,11 +13,6 @@ class Ace < ApplicationRecord
   THEMES = %w[light dark system].freeze
   AVATAR_COLORS = { "Umber" => "#7A4B2A", "Harbor" => "#365A78", "Forest" => "#32634A",
     "Plum" => "#704267", "Slate" => "#485569", "Rust" => "#93452F" }.freeze
-  ROLE_CONDITIONS = {
-    "admin" => { admin: true },
-    "moderator" => { admin: false, moderator: true },
-    "fan" => { admin: false, moderator: false }
-  }.freeze
   RESERVED_USERNAMES = %w[admin administrator moderator athleteace athlete_ace support system staff help rizz micharisma].freeze
 
   attr_accessor :password_digest_supplied
@@ -34,9 +29,13 @@ class Ace < ApplicationRecord
   validates :avatar_color, inclusion: { in: AVATAR_COLORS.values }
   validates :google_uid, uniqueness: true, length: { maximum: 255 }, allow_nil: true
   validate :keep_username
+  after_save :store_assigned_role, if: -> { @assigned_role }
   before_destroy :keep_active_admin, prepend: true
 
-  scope :with_role, ->(role) { where ROLE_CONDITIONS.fetch(role) }
+  scope :with_role, ->(role) {
+    staff = MixingBoard::RoleAssignment.active.in_domain(:athlete_ace).where(actor_type: "Ace").where.not(role: "fan")
+    role.to_s == "fan" ? where.not(id: staff.select(:actor_id)) : where(id: staff.with_role(role).select(:actor_id))
+  }
   scope :suspended, -> { where.not(suspended_at: nil) }
   scope :unsuspended, -> { where(suspended_at: nil) }
 
@@ -44,6 +43,8 @@ class Ace < ApplicationRecord
          :recoverable, :rememberable, :validatable,
          :trackable, :confirmable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
 
+  has_one :role_assignment, -> { active.in_domain(:athlete_ace) }, as: :actor, class_name: "MixingBoard::RoleAssignment"
+  has_many :role_assignments, as: :actor, class_name: "MixingBoard::RoleAssignment", dependent: :delete_all
   has_one :credit_account, dependent: :restrict_with_error
   has_many :stripe_purchases, dependent: :restrict_with_error
   has_many :payment_receipts, dependent: :restrict_with_error
@@ -117,7 +118,20 @@ class Ace < ApplicationRecord
   end
 
   def role
-    self[:admin] ? "admin" : moderator? ? "moderator" : "fan"
+    @assigned_role || role_assignment&.role || "fan"
+  end
+
+  def role=(role)
+    @assigned_role = role.to_s
+  end
+
+  def moderator?
+    role == "moderator"
+  end
+
+  def assign_role!(role, by: nil, reason: nil)
+    MixingBoard::AssignRole.call(actor: self, domain: :athlete_ace, role: role, assigned_by: by, reason: reason)
+    association(:role_assignment).reset
   end
 
   def suspended?
@@ -225,6 +239,11 @@ class Ace < ApplicationRecord
       errors.add :base, :last_active_admin, message: "Keep at least one active admin."
       throw :abort
     end
+  end
+
+  def store_assigned_role
+    role, @assigned_role = @assigned_role, nil
+    assign_role! role
   end
 
   def keep_username

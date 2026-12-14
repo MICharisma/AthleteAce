@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Shout-out reports", type: :request do
   let(:author) { create(:ace) }
   let(:reporter) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
   let(:post_record) do
     buy_credit(author)
     post = submit_credit(ace: author, target: create(:player), bid: 125)
@@ -74,7 +74,7 @@ RSpec.describe "Shout-out reports", type: :request do
     expect(response.body).to include("Repeated promotion", "Harassment", "Spam")
     expect(response.headers["Cache-Control"]).to include("no-store")
     sign_in author
-    author.update!(moderator: true)
+    author.update!(role: "moderator")
     get report_path(first)
     expect(response).to have_http_status(:not_found)
   end
@@ -120,7 +120,7 @@ RSpec.describe "Shout-out reports", type: :request do
     expect(response).to have_http_status(:forbidden)
     patch moderation_item_path(type: "ShoutOut", id: post_record.id), params: { decision: "hide", revision: post_record.moderation_revision, status: "approved", reason: "Spam" }
     expect(response).to have_http_status(:forbidden)
-    author.update!(moderator: true)
+    author.update!(role: "moderator")
     sign_in author
     decide(post_record, report)
     expect(response).to have_http_status(:forbidden)

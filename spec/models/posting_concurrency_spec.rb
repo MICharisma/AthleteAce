@@ -27,7 +27,7 @@ RSpec.describe "Concurrent posting moderation" do
   end
 
   it "serializes different mute requests and never silently extends an active mute" do
-    ace_id, reviewer_id = committed { [ create(:ace).id, create(:ace, moderator: true).id ] }
+    ace_id, reviewer_id = committed { [ create(:ace).id, create(:ace, role: "moderator").id ] }
     results = race do
       begin
         Moderation::PostingAction.call(ace: Ace.find(ace_id), actor: Ace.find(reviewer_id), kind: "mute",
@@ -42,7 +42,7 @@ RSpec.describe "Concurrent posting moderation" do
   end
 
   it "reuses the same warning request across independent connections" do
-    ace_id, reviewer_id = committed { [ create(:ace).id, create(:ace, moderator: true).id ] }
+    ace_id, reviewer_id = committed { [ create(:ace).id, create(:ace, role: "moderator").id ] }
     key = SecureRandom.uuid
     ids = race do
       Moderation::PostingAction.call(ace: Ace.find(ace_id), actor: Ace.find(reviewer_id), kind: "warn",
@@ -57,7 +57,7 @@ RSpec.describe "Concurrent posting moderation" do
       ace = create(:ace)
       buy_credit(ace)
       draft = ace.shout_out_drafts.create!(target: create(:player), message: "A game to remember")
-      [ ace.id, create(:ace, moderator: true).id, draft.id ]
+      [ ace.id, create(:ace, role: "moderator").id, draft.id ]
     end
     muted, release, submitting = Queue.new, Queue.new, Queue.new
     mutator = Thread.new do

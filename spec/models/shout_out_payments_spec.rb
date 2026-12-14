@@ -62,7 +62,7 @@ RSpec.describe "Shout-out credit accounting" do
   it "keeps direct payments unreviewable until confirmed, and refunds them as credit" do
     draft = ace.shout_out_drafts.create!(target: target, message: "Great finish")
     post = ShoutOutSubmission.call(draft: draft, revision: 0, bid_cents: 75, payment_method: "stripe")
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     expect(MixingBoard::Queue.call(actor: reviewer)).not_to include(post)
     expect(post.moderation_decisions).to be_empty
     expect { review_post(post, action: "approve", reviewer: reviewer) }.to raise_error(MixingBoard::Conflict)
@@ -96,7 +96,7 @@ RSpec.describe "Shout-out credit accounting" do
   end
 
   it "cannot self-review, alter funded text, or approve a deleted target" do
-    ace.update!(admin: true)
+    ace.update!(role: "admin")
     account = buy_credit(ace)
     post = submit_credit(ace: ace, target: target)
     expect { review_post(post, action: "approve", reviewer: ace) }.to raise_error(MixingBoard::Unauthorized)
@@ -136,7 +136,7 @@ RSpec.describe "Shout-out credit accounting" do
       buy_credit(ace)
       post = submit_credit(ace: ace, target: target, bid: 100)
       expect {
-        MixingBoard::Review.call(record: post, actor: create(:ace, moderator: true), action: "reject", revision: post.moderation_revision,
+        MixingBoard::Review.call(record: post, actor: create(:ace, role: "moderator"), action: "reject", revision: post.moderation_revision,
           status: post.moderation_status, internal_reason: "Internal note", author_feedback: "Please add context")
       }.to have_enqueued_mail(ShoutOutMailer, :rejected).with(post, reason: "Please add context")
     end

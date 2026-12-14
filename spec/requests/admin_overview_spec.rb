@@ -5,7 +5,7 @@ RSpec.describe "Admin overview", type: :request do
   it "requires an admin and shows private zero-state operational metrics" do
     get admin_path
     expect(response).to redirect_to(new_ace_session_path)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       get admin_path
       expect(response).to redirect_to(root_path)
@@ -32,8 +32,8 @@ RSpec.describe "Admin overview", type: :request do
     today = Time.utc(2026, 10, 24, 12)
     admin = create(:ace, :admin, created_at: today - 2.days)
     author = create(:ace, created_at: today - 2.days)
-    reviewer = create(:ace, moderator: true, display_name: "Rae Carter", created_at: today - 2.days)
-    former = create(:ace, moderator: true, created_at: today - 2.days)
+    reviewer = create(:ace, role: "moderator", display_name: "Rae Carter", created_at: today - 2.days)
+    former = create(:ace, role: "moderator", created_at: today - 2.days)
     create(:ace, created_at: today - 8.days)
     travel_to today.beginning_of_day - 1.second do
       buy_credit(author, amount: 100)
@@ -80,7 +80,7 @@ RSpec.describe "Admin overview", type: :request do
   it "shows the five oldest visible open escalations, including deleted subjects, and excludes own or resolved cases" do
     admin = create(:ace, :admin)
     author = create(:ace)
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     escalate = lambda do |subject, actor = reviewer|
       MixingBoard::Escalate.call(subject: subject, actor: actor, reason: "Private handoff context", request_key: SecureRandom.uuid,
         revision: subject.is_a?(Ace) ? nil : subject.moderation_revision, status: subject.is_a?(Ace) ? nil : subject.moderation_status)
@@ -104,7 +104,7 @@ RSpec.describe "Admin overview", type: :request do
     now = Time.utc(2026, 10, 25, 12)
     admin = create(:ace, :admin, created_at: now - 10.days)
     author = create(:ace, created_at: now - 10.days)
-    reviewer = create(:ace, moderator: true, created_at: now - 10.days)
+    reviewer = create(:ace, role: "moderator", created_at: now - 10.days)
     player = create(:player)
 
     travel_to(now - 5.days) do
