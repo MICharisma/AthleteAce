@@ -31,8 +31,8 @@ class Rating < ApplicationRecord
   scope :positive, -> { where('value > 0') }
   scope :negative, -> { where('value < 0') }
   scope :neutral, -> { where(value: 0) }
-  scope :recent, -> { order(created_at: :desc) }
   scope :active, -> { where(archived: false) }
+  scope :visible_to, ->(ace) { active.where(spectrum: Spectrum.visible_to(ace)) }
   scope :archived, -> { where(archived: true) }
   
   def positive?

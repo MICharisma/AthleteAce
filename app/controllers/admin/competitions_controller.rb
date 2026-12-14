@@ -11,8 +11,8 @@ class Admin::CompetitionsController < ApplicationController
     @game_counts = ContestGame.where(contest_id: ids).group(:contest_id).count
     @title_counts = TitleAward.where(contest_id: ids).group(:contest_id).count
     @kinds = Contest.competitions.where.not(kind: [ nil, "" ]).distinct.order(:kind).pluck(:kind)
-    @seasons = Season.includes(:year, :league).recent
-    @teams = Team.order(:territory, :mascot, :id)
+    @seasons = Season.includes(:year, :league).newest_first
+    @teams = Team.by_name
   rescue ArgumentError => error
     render plain: error.message, content_type: "text/plain", status: :bad_request
   end

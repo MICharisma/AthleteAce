@@ -1,4 +1,6 @@
 class Protocol < ApplicationRecord
+  scope :by_name, -> { order(:name, :entity_code) }
+
   has_many :figure_practice_relationships, dependent: :restrict_with_error
 
   validates :name, :entity_code, presence: true

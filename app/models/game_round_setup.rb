@@ -54,7 +54,7 @@ class GameRoundSetup
     scope = Season.includes(:year, :league)
     scope = scope.where(league_id: league_id) if league_id
     scope = scope.joins(:league).where(leagues: { sport_id: sport_id }) if sport_id
-    scope.recent
+    scope.newest_first
   end
 
   def season_suggestion
@@ -146,7 +146,7 @@ class GameRoundSetup
     if team_query.present?
       scope = scope.matching_name(team_query)
     end
-    scope.includes(league: :sport).order(:territory, :mascot).limit(100)
+    scope.includes(league: :sport).by_name.limit(100)
   end
 
   def selected_team_ids
@@ -154,7 +154,7 @@ class GameRoundSetup
   end
 
   def team_options
-    selected = teams.includes(league: :sport).where(id: selected_team_ids).order(:territory, :mascot).to_a
+    selected = teams.includes(league: :sport).where(id: selected_team_ids).by_name.to_a
     selected + (selectable_teams.to_a - selected)
   end
 
@@ -243,7 +243,7 @@ class GameRoundSetup
     names << competition.name if competition
     names << City.find_by(id: city_id)&.name if city_id
     names << State.find_by(id: state_id)&.name if state_id
-    names << (selected_team_ids.any? ? teams.where(id: selected_team_ids).order(:territory, :mascot).map(&:name).join(" + ") : "Any team")
+    names << (selected_team_ids.any? ? teams.where(id: selected_team_ids).by_name.map(&:name).join(" + ") : "Any team")
     names << PRACTICE_FILTERS[practice_filter] if practice_filter != "all"
     names.compact.join " · "
   end
@@ -280,7 +280,7 @@ class GameRoundSetup
   def preview_question
     return unless valid? && game_type == "player_team_match" && available_count.positive?
 
-    subject = subjects.reorder(Arel.sql("RANDOM()")).first
+    subject = subjects.shuffled.first
     questions_for([ subject ], choice_limit: 3).first.deep_stringify_keys
   end
 
@@ -289,7 +289,7 @@ class GameRoundSetup
     players = if selected_team_ids.size > 1
       RollCall::SubjectPicker.pick(players.to_a, length: length) { |player| team_for(player).id }
     else
-      players.reorder(Arel.sql("RANDOM()")).limit(length).to_a
+      players.shuffled.limit(length).to_a
     end
     players.map { |player| { player: player, team: team_for(player), position: player.current_position.presence } }
   end
@@ -318,7 +318,7 @@ class GameRoundSetup
     end
 
     balanced = game_type == "player_team_match" && (study_scope? || selected_team_ids.size > 1)
-    candidates = balanced ? subjects : subjects.reorder(Arel.sql("RANDOM()")).limit(length)
+    candidates = balanced ? subjects : subjects.shuffled.limit(length)
     candidates = candidates.includes(team: :league, figure: :main_character_names).to_a
     if balanced
       candidates = RollCall::SubjectPicker.pick(candidates, length: length) { |player| season ? season_pool.team_for(player).id : player.team_id }

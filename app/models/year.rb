@@ -4,7 +4,7 @@ class Year < ApplicationRecord
   validates :number, presence: true, uniqueness: true
   validates :number, numericality: { greater_than: 1799, less_than: 3000 }
   
-  scope :recent, -> { order(number: :desc) }
+  scope :newest_first, -> { order(number: :desc) }
   scope :chronological, -> { order(:number) }
   scope :seeded, -> { where.not(seed_version: nil) }
   

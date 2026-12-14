@@ -8,7 +8,7 @@ class FigurePracticeRelationship < ApplicationRecord
   belongs_to :figure
   belongs_to :protocol, optional: true
   has_many :practice_connections, dependent: :delete_all
-  has_many :practices, -> { order(:name, :entity_code) }, through: :practice_connections
+  has_many :practices, -> { by_name }, through: :practice_connections
   has_many :attributed_statements, dependent: :restrict_with_error
 
   enum :predicate, PREDICATES.index_with(&:itself), validate: true

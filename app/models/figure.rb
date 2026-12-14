@@ -37,6 +37,7 @@ class Figure < ApplicationRecord
           WHERE unaccent(form->>'exact_text') ILIKE unaccent(:pattern))))
   SQL
 
+  scope :by_name, -> { order(:sort_name, :entity_code) }
   scope :matching_name, ->(query) {
     pattern = "%#{sanitize_sql_like(query)}%"
     MainCharacterNames.enabled? ? where(MAIN_CHARACTER_SEARCH_SQL, pattern: pattern) : where("#{SEARCH_SQL} ILIKE unaccent(?)", pattern)

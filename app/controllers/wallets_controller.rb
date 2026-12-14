@@ -4,7 +4,7 @@ class WalletsController < ApplicationController
 
   def show
     @account = CreditAccount.for(current_ace)
-    @pagy, @entries = pagy(@account.credit_entries.order(created_at: :desc, id: :desc))
+    @pagy, @entries = pagy(@account.credit_entries.newest_first)
     suggested_dollars = [ 4, 8, 12 ]
     suggested_dollars << ((5..15).to_a - suggested_dollars).sample
     @suggested_amounts_cents = suggested_dollars.map { |amount| amount * 100 }

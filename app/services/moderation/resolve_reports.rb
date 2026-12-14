@@ -16,7 +16,7 @@ module Moderation
         reports = post.shout_out_reports.open
         raise MixingBoard::Unauthorized, "Another reviewer must decide your report." if reports.where(reporter_id: actor.id).exists?
 
-        latest_report_id = reports.order(created_at: :desc, id: :desc).pick(:id)
+        latest_report_id = reports.newest_first.pick(:id)
         unless post.approved? && post.funding_status == "spent" && post.moderation_revision == revision &&
             latest_report_id.present? && latest_report_id == last_report_id.to_s
           raise MixingBoard::Conflict, "The post or its reports changed. Reload before deciding."

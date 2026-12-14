@@ -21,11 +21,11 @@ class ReportsController < ApplicationController
     @post = ShoutOut.where.not(created_by_id: current_ace.id).find(params[:id])
     raise ActiveRecord::RecordNotFound unless @post.shout_out_reports.exists?
     @open_reports = @post.shout_out_reports.open
-    @last_report_id = @open_reports.order(created_at: :desc, id: :desc).pick(:id)
+    @last_report_id = @open_reports.newest_first.pick(:id)
     @own_report = @open_reports.where(reporter_id: current_ace.id).exists?
     @escalation = MixingBoard::Escalation.open.visible_to(current_ace).find_by(subject: @post)
     @reason_counts = @open_reports.group(:reason).count
-    @pagy, @reports = pagy(@post.shout_out_reports.includes(:reporter, :resolved_by).order(created_at: :desc, id: :desc), limit: 25)
+    @pagy, @reports = pagy(@post.shout_out_reports.includes(:reporter, :resolved_by).newest_first, limit: 25)
   end
 
   def update

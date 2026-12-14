@@ -63,12 +63,12 @@ class QuestsController < ApplicationController
     available_quests = Quest.approved.unhidden(current_ace).where.not(id: current_ace_quest_ids)
     
     if available_quests.any?
-      @quest = available_quests.order("RANDOM()").first
+      @quest = available_quests.shuffled.first
       @random_mode = true
       prepare_show_context
       render :show
     else
-      @quest = Quest.approved.unhidden(current_ace).order("RANDOM()").first || Quest.approved.order("RANDOM()").first
+      @quest = Quest.approved.unhidden(current_ace).shuffled.first || Quest.approved.shuffled.first
       @random_mode = true
       
       if @quest

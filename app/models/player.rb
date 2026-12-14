@@ -67,8 +67,8 @@ class Player < ApplicationRecord
     ["birth_city", "birth_country", "position_assignments", "positions", "ratings", "sport", "team"]
   end
   
-  scope :sampled, ->(n = 50) { order(Arel.sql('RANDOM()')).limit(n) }
-  scope :by_name, -> { joins(:figure).merge(Figure.order(:sort_name)).order(:id) }
+  scope :sampled, ->(n = 50) { shuffled.limit(n) }
+  scope :by_name, -> { joins(:figure).merge(Figure.by_name).order(:id) }
   scope :matching_name, ->(query) { joins(:figure).merge(Figure.matching_name(query)) }
   scope :named_in_code, ->(part) {
     code_form = ->(column) { "UPPER(BTRIM(REGEXP_REPLACE(unaccent(figures.#{column}), '[^[:alnum:]]+', '_', 'g'), '_'))" }

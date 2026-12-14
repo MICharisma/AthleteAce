@@ -21,7 +21,7 @@ class GameHistory
   end
 
   def recent_attempts
-    attempts.includes(:subject_entity, :target_entity, :chosen_entity, :game_round).order(created_at: :desc, id: :desc)
+    attempts.includes(:subject_entity, :target_entity, :chosen_entity, :game_round).newest_first
   end
 
   def days

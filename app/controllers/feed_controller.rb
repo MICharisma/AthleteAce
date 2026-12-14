@@ -17,7 +17,7 @@ class FeedController < ApplicationController
     teams = Team.where(id: followed.select(:followable_id)).or(Team.where(id: affinity.select(:rated_id)))
     teams = teams.where(league: @league) if @league
     teams = teams.where(league: League.where(sport: @sport)) if @sport
-    @pagy, @teams = pagy(teams.includes(:league).order(:territory, :mascot, :id))
+    @pagy, @teams = pagy(teams.includes(:league).by_name)
     ids = @teams.map(&:id)
     @followed_ids = followed.where(followable_id: ids).pluck(:followable_id)
     @affinity_ids = affinity.where(rated_id: ids).pluck(:rated_id)

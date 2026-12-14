@@ -3,7 +3,7 @@ class ProtocolsController < ApplicationController
 
   def index
     @people_counts = FigurePracticeRelationship.published.where.not(protocol_id: nil).group(:protocol_id).distinct.count(:figure_id)
-    @pagy, @protocols = pagy(Protocol.where(id: @people_counts.keys).order(:name, :entity_code), limit: 25)
+    @pagy, @protocols = pagy(Protocol.where(id: @people_counts.keys).by_name, limit: 25)
   end
 
   def show

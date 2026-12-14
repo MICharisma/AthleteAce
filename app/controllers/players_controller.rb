@@ -42,7 +42,7 @@ class PlayersController < ApplicationController
   def show
     load_current_filters
     @filtered_breadcrumb = build_filtered_breadcrumb @player, @current_filters
-    @seasons = Season.where(id: @player.campaigns.select(:season_id)).includes(:year, :league).recent
+    @seasons = Season.where(id: @player.campaigns.select(:season_id)).includes(:year, :league).newest_first
     @weekly_shout_out_count = ShoutOutLeaderboard.new.posts_for(@player.id).count
     seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
     @shout_outs = ShoutOutFeed.ranked(ShoutOut.live.placed_in(:player, @player.id), seed: seed).for_cards.limit(3)

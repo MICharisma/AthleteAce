@@ -38,6 +38,7 @@ class Team < ApplicationRecord
   delegate :sport, to: :league
   delegate :city, :state, to: :stadium, allow_nil: true
 
+  scope :by_name, -> { order(:territory, :mascot, :id) }
   scope :national, -> { where.not(represented_country_id: nil) }
   scope :clubs, -> { where(represented_country_id: nil) }
 

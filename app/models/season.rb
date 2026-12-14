@@ -16,7 +16,7 @@ class Season < ApplicationRecord
   validates :playoff_start_date, comparison: { greater_than_or_equal_to: :end_date }, if: -> { end_date.present? && playoff_start_date.present? }
   validates :playoff_end_date, comparison: { greater_than: :playoff_start_date }, if: -> { playoff_start_date.present? && playoff_end_date.present? }
   
-  scope :recent, -> { joins(:year).order("years.number DESC") }
+  scope :newest_first, -> { joins(:year).order("years.number DESC") }
   scope :chronological, -> { joins(:year).order("years.number ASC") }
   scope :seeded, -> { where.not(seed_version: nil) }
   scope :current, -> { where("start_date <= ? AND (end_date IS NULL OR end_date >= ?)", Date.current, Date.current) }

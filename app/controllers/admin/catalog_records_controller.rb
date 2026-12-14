@@ -10,7 +10,7 @@ class Admin::CatalogRecordsController < ApplicationController
       format.html do
         @counts = { players: Player.count, teams: Team.count }
         @leagues = League.order(:name)
-        @teams = Team.order(:territory, :mascot)
+        @teams = Team.by_name
         @pagy, @records = pagy(@directory.records, limit: 25)
         @number_assignments = @directory.number_assignments(@records)
         @edited_ids = @directory.edited_records.where(id: @records.map(&:id)).pluck(:id)

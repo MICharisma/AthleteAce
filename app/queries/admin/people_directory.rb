@@ -37,7 +37,7 @@ module Admin
       end
       records = records.where(created_at: joined_from.in_time_zone..) if joined_from
       records = records.where(created_at: ..joined_to.in_time_zone.end_of_day) if joined_to
-      records.select("aces.*", Arel.sql(<<~SQL.squish)).order(created_at: :desc, id: :desc)
+      records.select("aces.*", Arel.sql(<<~SQL.squish)).newest_first
         COALESCE((SELECT -SUM(credit_entries.available_delta + credit_entries.reserved_delta)
           FROM credit_entries JOIN credit_accounts ON credit_accounts.id = credit_entries.credit_account_id
           WHERE credit_accounts.ace_id = aces.id AND credit_entries.kind IN ('capture', 'refund')), 0) AS spent_cents

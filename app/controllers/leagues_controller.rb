@@ -32,7 +32,7 @@ class LeaguesController < ApplicationController
   def show
     load_current_filters
     logo_files = { asset_representations: { file_attachment: :blob } }
-    @teams = @league.teams.includes(:stadium, primary_logo: logo_files, current_logos: logo_files).order(:territory, :mascot)
+    @teams = @league.teams.includes(:stadium, primary_logo: logo_files, current_logos: logo_files).by_name
     load_filter_options
     @filtered_breadcrumb = build_filtered_breadcrumb @league, @current_filters
   end

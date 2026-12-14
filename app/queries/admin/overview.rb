@@ -66,8 +66,8 @@ module Admin
     private
 
     def build_backup_health(config)
-      latest_run = BackupRun.recent.first
-      latest_success = BackupRun.succeeded.where.not(finished_at: nil).recent.first
+      latest_run = BackupRun.newest_first.first
+      latest_success = BackupRun.succeeded.where.not(finished_at: nil).newest_first.first
       state = backup_health_state(config, latest_run, latest_success)
 
       {

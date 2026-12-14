@@ -8,7 +8,7 @@ class RatingsController < ApplicationController
     @ratings = if params[:spectrum_id].present?
       Spectrum.visible_to(current_ace).find(params[:spectrum_id]).ratings.active.includes(:rated).order(created_at: :desc)
     else
-      current_ace.ratings.active.where(spectrum: Spectrum.visible_to(current_ace)).includes(:spectrum, :rated).order(created_at: :desc)
+      current_ace.ratings.visible_to(current_ace).includes(:spectrum, :rated).order(created_at: :desc)
     end
   end
 

@@ -4,7 +4,7 @@ class PostingStatusesController < ApplicationController
 
   def show
     @posting_mute = current_ace.active_posting_mute
-    @warnings_pagy, @warnings = pagy(current_ace.warnings.order(created_at: :desc, id: :desc), limit: 25, page_key: "warnings_page")
-    @mutes_pagy, @mutes = pagy(current_ace.mutes.order(created_at: :desc, id: :desc), limit: 25, page_key: "mutes_page")
+    @warnings_pagy, @warnings = pagy(current_ace.warnings.newest_first, limit: 25, page_key: "warnings_page")
+    @mutes_pagy, @mutes = pagy(current_ace.mutes.newest_first, limit: 25, page_key: "mutes_page")
   end
 end

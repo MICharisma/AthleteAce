@@ -8,8 +8,8 @@ class PracticesController < ApplicationController
     published = FigurePracticeRelationship.published
     @people_counts = PracticeConnection.joins(:figure_practice_relationship).merge(published)
       .group(:practice_id).distinct.count("figure_practice_relationships.figure_id")
-    @practices = Practice.where(id: @people_counts.keys).order(:name, :entity_code)
-    @protocols = Protocol.where(id: published.select(:protocol_id)).order(:name, :entity_code)
+    @practices = Practice.where(id: @people_counts.keys).by_name
+    @protocols = Protocol.where(id: published.select(:protocol_id)).by_name
     @filtering = @selected_ids.any? || @protocol || @predicate
     group_by_person filtered(published) if @filtering
   end

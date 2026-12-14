@@ -35,8 +35,8 @@ namespace :backup do
   desc "Show latest BackupRun status and last successful backup age"
   task status: :environment do
     config = DatabaseBackup::Config.new
-    latest = BackupRun.recent.first
-    latest_success = BackupRun.succeeded.recent.first
+    latest = BackupRun.newest_first.first
+    latest_success = BackupRun.succeeded.newest_first.first
 
     puts "Configured: #{config.configured?} (prefix=#{config.prefix}, stale_after=#{config.stale_after_hours}h)"
     if latest

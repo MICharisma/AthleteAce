@@ -6,7 +6,7 @@ class BusinessesController < ApplicationController
     ties = FigureBusinessRelationship.published
     ties = ties.where(predicate: @predicate) if @predicate
     @people_counts = ties.group(:business_id).distinct.count(:figure_id)
-    @pagy, @businesses = pagy(Business.where(id: @people_counts.keys).order(:name, :entity_code), limit: 25)
+    @pagy, @businesses = pagy(Business.where(id: @people_counts.keys).by_name, limit: 25)
   end
 
   def show
