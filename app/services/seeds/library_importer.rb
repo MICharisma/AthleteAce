@@ -128,6 +128,12 @@ module Seeds
       raise
     end
 
+    # The values an import would compare a record against: its references
+    # resolved to records, then its cast attributes.
+    def desired_values(record)
+      associations_for(record).merge(desired_attributes(record))
+    end
+
     def resolve_code(type, code)
       model = MODELS.fetch(type) { raise Error, "Unsupported entity type #{type}" }
       binding = EntityCode.find_by(namespace: @namespace, catalog: @catalog, code: local_code(code))
@@ -224,7 +230,7 @@ module Seeds
 
     def import_record(record)
       model = MODELS.fetch(record.type)
-      desired = associations_for(record).merge(desired_attributes(record))
+      desired = desired_values(record)
       codes = ([record.code] + record.aliases).uniq
       bindings = EntityCode.where(namespace: @namespace, catalog: @catalog, code: codes).lock.to_a
       bindings.each do |binding|

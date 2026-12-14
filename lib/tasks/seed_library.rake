@@ -62,6 +62,16 @@ namespace :seeds do
     puts({ games: games.size, changed: changed }.to_json)
   end
 
+  desc "Move team naming starts back where the library now begins them in an earlier season (run after seeds:import)"
+  task apply_earlier_naming_starts: :environment do
+    require Rails.root.join("app/services/seeds/library_importer").to_s
+    paths, registry = library_paths
+    records = Seeds::LibraryImporter.new(registry: registry).read(paths)
+    report = Seeds::NamingStartImporter.new(records: records).call
+    puts({ naming_starts: report.transform_values(&:length) }.to_json)
+    report[:conflicts].each { |conflict| puts conflict.to_json }
+  end
+
   desc "Export the live catalog field contract for portable schema generation (CHECK=1 verifies drift)"
   task schema_contract: :environment do
     require Rails.root.join("app/services/seeds/library_importer").to_s
