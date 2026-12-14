@@ -7,7 +7,7 @@ class TeamsController < ApplicationController
     @current_filters = load_current_filters
     load_filter_options
     
-    base_query = apply_filter(:teams).visible_to(current_ace)
+    base_query = apply_filter(:teams).unhidden(current_ace)
 
     base_query = base_query.includes(:league, :division, :conference)
                        .joins(:league => :sport)

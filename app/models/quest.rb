@@ -7,14 +7,6 @@ class Quest < ApplicationRecord
   has_many :goals, dependent: :destroy
   has_many :aces, through: :goals
 
-  scope :unhidden_for, ->(actor) {
-    if actor
-      where.not(id: actor.engagements.hide.where(engageable_type: polymorphic_name).select(:engageable_id))
-    else
-      all
-    end
-  }
-  
   validates :name, presence: true
 
   def tier_lists_presentation

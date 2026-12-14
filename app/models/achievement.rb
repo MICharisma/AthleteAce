@@ -5,14 +5,6 @@ class Achievement < ApplicationRecord
   ROSTER_LEVELS = { "mastery" => nil, "fluency" => 15, "conversational" => 8, "introductory" => 3 }.freeze
   TARGET_TYPES = %w[Player Team Division Conference League Sport City State Country Federation PlayerGroup].freeze
 
-  scope :unhidden_for, ->(actor) {
-    if actor
-      where.not(id: actor.engagements.hide.where(engageable_type: polymorphic_name).select(:engageable_id))
-    else
-      all
-    end
-  }
-
   def tier_lists_presentation
     level_label = target_type == "Team" ? I18n.t("achievements.roster_levels.#{roster_level || 'mastery'}") : nil
     quest_count = highlights.approved.where(quest: Quest.approved).count

@@ -10,8 +10,6 @@ module Moderatable
     include MixingBoard::Moderatable
     include MixingBoard::Visibility
 
-    singleton_class.remove_method(:visible_to) if singleton_class.instance_methods(false).include?(:visible_to)
-
     around_create :check_posting_access
   end
 

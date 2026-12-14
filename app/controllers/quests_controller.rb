@@ -5,7 +5,7 @@ class QuestsController < ApplicationController
   before_action -> { require_manager! @quest }, only: %i[ edit update destroy ]
 
   def index
-    @quests = Quest.visible_to(current_ace).unhidden_for(current_ace).includes(highlights: :achievement).order(:name)
+    @quests = Quest.visible_to(current_ace).unhidden(current_ace).includes(highlights: :achievement).order(:name)
     @quest_goals = current_ace ? current_ace.goals.where(quest: @quests).includes(quest: { highlights: :achievement }).index_by(&:quest_id) : {}
     @quest_participant_counts = Goal.where(quest: @quests).group(:quest_id).distinct.count(:ace_id)
     @engagement_summary = Engagements::Summary.new(@quests, current_ace)
@@ -60,7 +60,7 @@ class QuestsController < ApplicationController
   
   def random
     current_ace_quest_ids = current_ace.goals.pluck(:quest_id)
-    available_quests = Quest.approved.unhidden_for(current_ace).where.not(id: current_ace_quest_ids)
+    available_quests = Quest.approved.unhidden(current_ace).where.not(id: current_ace_quest_ids)
     
     if available_quests.any?
       @quest = available_quests.order("RANDOM()").first
@@ -68,7 +68,7 @@ class QuestsController < ApplicationController
       prepare_show_context
       render :show
     else
-      @quest = Quest.approved.unhidden_for(current_ace).order("RANDOM()").first || Quest.approved.order("RANDOM()").first
+      @quest = Quest.approved.unhidden(current_ace).order("RANDOM()").first || Quest.approved.order("RANDOM()").first
       @random_mode = true
       
       if @quest

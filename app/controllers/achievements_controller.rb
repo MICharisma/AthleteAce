@@ -5,7 +5,7 @@ class AchievementsController < ApplicationController
   before_action :set_achievement, only: %i[ show edit update destroy ]
 
   def index
-    @achievements = Achievement.visible_to(current_ace).unhidden_for(current_ace).includes(:target, highlights: :quest).order(:name)
+    @achievements = Achievement.visible_to(current_ace).unhidden(current_ace).includes(:target, highlights: :quest).order(:name)
     @engagement_summary = Engagements::Summary.new(@achievements, current_ace)
   end
 

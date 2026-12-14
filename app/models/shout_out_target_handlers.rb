@@ -17,7 +17,7 @@ module ShoutOutTargetHandlers
     end
 
     def selectable_by?(viewer)
-      available? && Player.visible_to(viewer).exists?(target.id)
+      available? && Player.unhidden(viewer).exists?(target.id)
     end
 
     def context(kind)
