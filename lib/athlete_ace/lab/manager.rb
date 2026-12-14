@@ -68,6 +68,8 @@ module AthleteAce
         build_template unless database_exists?(TEMPLATE_DB)
         terminate_connections!(TEMPLATE_DB)
         exec_psql!("CREATE DATABASE #{quote_ident(target_db)} TEMPLATE #{quote_ident(TEMPLATE_DB)}")
+        # The template can predate recent migrations; migrate the clone without rewriting db/schema.rb.
+        run_rails!(target_db, "runner ActiveRecord::Tasks::DatabaseTasks.migrate")
 
         write_db_comment!(target_db, {
           "role" => "lab",
