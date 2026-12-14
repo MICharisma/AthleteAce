@@ -8,10 +8,16 @@ export default class extends Controller {
     this.busy = false
   }
 
-  headingTargetConnected(element) { element.focus({ preventScroll: true }) }
+  headingTargetConnected(element) {
+    element.focus({ preventScroll: true })
+    if (element.matches(".roll-prompt") && !this.hasFeedbackTarget) {
+      this.element.querySelector(".round-game-bar").scrollIntoView?.({ block: "nearest" })
+    }
+  }
   feedbackTargetConnected(element) { element.focus({ preventScroll: true }) }
 
   nextTargetConnected(element) {
+    if (this.element.querySelector(".roll-prompt")) element.scrollIntoView?.({ block: "nearest" })
     if (!this.autoAdvanceValue) return
 
     const elapsed = this.selectedAt === undefined ? 0 : performance.now() - this.selectedAt

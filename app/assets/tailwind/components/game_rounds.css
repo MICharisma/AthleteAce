@@ -140,3 +140,45 @@
 .round-pool-coverage ul { @apply grid sm:grid-cols-2 gap-1 mb-2; }
 
 .round-recognition-photo { @apply block w-64 h-64 max-w-full object-cover object-top mx-auto rounded-tool; }
+
+.round-tools { @apply flex flex-wrap items-center gap-2; }
+.roll-title { @apply font-display text-4xl uppercase font-extrabold mb-4; }
+div.roll-modes .round-game-options { @apply sm:grid-cols-2; }
+div.roll-modes .round-game-option { @apply border-2 min-h-24; }
+div.roll-modes .round-game-option:has(:checked) {
+  @apply bg-accent text-on-accent border-ink shadow-press;
+  .round-caption { color: inherit; }
+}
+details.roll-modes summary { @apply cursor-pointer font-semibold mt-5 py-2; }
+.roll-subject { @apply block; }
+.roll-prompt { @apply grid sm:grid-cols-2 gap-4; }
+.roll-clue { @apply flex items-center gap-4 font-display text-3xl sm:text-4xl font-bold leading-tight min-w-0; overflow-wrap: anywhere; }
+.roll-index { @apply shrink-0 whitespace-nowrap font-mono text-sm bg-accent text-on-accent px-2 py-1 rounded-tool; }
+.roll-subject .round-cipher-name { @apply col-span-full; }
+.roll-guide dialog {
+  @apply m-auto rounded-card bg-surface text-ink w-full max-w-md;
+  &::backdrop { background: rgb(0 0 0 / 55%); }
+  .bare-drawer-panel { @apply p-6; transform: translateY(var(--drawer-swipe-y)); }
+  .bare-drawer-header { @apply flex items-center justify-between gap-4; touch-action: none; }
+  .bare-drawer-body { @apply max-h-[60dvh] overflow-y-auto; }
+  h3 { @apply font-bold mt-5 mb-1; }
+  p { @apply text-sm text-ink-2; }
+  @media (width < 48rem) {
+    @apply max-w-none mt-auto mb-0 rounded-b-none;
+    .bare-drawer-handle-bar { @apply h-7 -mt-3 mx-auto w-16; touch-action: none; }
+    .bare-drawer-handle-bar::before { @apply block rounded-full h-1 bg-line-2; content: ""; }
+    &[data-closing] .bare-drawer-panel { transform: translateY(100%); }
+    &:not([data-swiping]) .bare-drawer-panel { @apply motion-safe:transition-transform; }
+  }
+}
+
+@media (max-width: 800px) {
+  body:has(.round-page) .tier-builder-fab { position: static; margin: 0 1rem calc(5rem + env(safe-area-inset-bottom)); }
+  .round-start-dock { @apply p-3 gap-2; }
+  .round-start-dock > div { @apply flex-1 min-w-36; }
+}
+
+.round-play-page:has(.roll-prompt) {
+  .round-game-bar { scroll-margin-top: 5rem; }
+  .round-next { scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}

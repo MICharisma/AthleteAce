@@ -8,3 +8,13 @@ en:
     born: "Born in %{year}"
     jersey: "Jersey number · %{number}"
     known: "Choose the right name twice, including your latest name attempt."
+    guide: How to play
+    close: Close
+    cipher: Same letters. A familiar name.
+    other: More games
+    title: Roll Call
+    tips:
+      Connections: Both clues describe the same player. Pick the name that fits both.
+      Name Ciphers: Unscramble the letters in your head, then choose the matching name.
+      Keyboard: Use the arrow keys to move between teams or answers. Space selects a team. Enter submits a focused answer.
+      Review: Missed a connection? Review brings that particular question back, even if you know the name.

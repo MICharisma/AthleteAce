@@ -32,7 +32,8 @@
         <%= link_to "Back to Play", strength_path, class: "tool-link", data: { turbo_frame: "_top" } %>
       <% end %>
     <% else %>
-      <%= tag.section class: "round-subject" do %>
+      <% roll_call = %w[connections name_ciphers].include?(mode) %>
+      <%= tag.section class: ["round-subject", ("roll-subject" if roll_call)] do %>
         <%= tag.p round_question_prompt(@round), class: "round-question-prompt" %>
         <% if mode == "image_recognition" %>
           <div data-controller="photo-question">
@@ -40,11 +41,8 @@
             <%= image_tag @round.question.fetch("subject_photo_url"), alt: "Player to identify", class: "round-recognition-photo", data: {action: "error->photo-question#failed"} %>
             <p hidden data-photo-question-target="error" role="alert">This photo could not load. Pause this round and try another game.</p>
           </div>
-        <% elsif mode == "connections" %>
-          <%= tag.h1 @round.question.fetch("clues").join(" · "), class: "page-title", tabindex: -1, data: { round_target: "heading" } %>
-        <% elsif mode == "name_ciphers" %>
-          <%= tag.h1 @round.question.fetch("scrambled_name"), class: "round-cipher-name", tabindex: -1, data: { round_target: "heading" } %>
-          <%= tag.p "Same letters. A familiar name.", class: "round-caption" %>
+        <% elsif roll_call %>
+          <%= render RollCallPrompt.new(@round.question) %>
         <% else %>
           <% if mode == "player_team_match" %>
             <%= round_player_portrait @round.question, @subject %>
@@ -69,7 +67,7 @@
       <% end %>
       <%= form_with url: answer_game_round_path(@round) do |form| %>
         <%= form.hidden_field :position, value: @round.position %>
-        <%= tag.div class: ["round-choices", ("round-name-choices" if mode == "name_ciphers"), ("round-boolean-choices" if mode == "on_the_team")] do %>
+        <%= tag.div class: ["round-choices", ("round-name-choices" if roll_call), ("round-boolean-choices" if mode == "on_the_team")], data: (roll_call ? { controller: "spatial", action: "keydown->spatial#move" } : {}) do %>
           <% @round.question.fetch("choices").each_with_index do |choice, index| %>
             <%= button_tag type: "submit", name: "choice_id", value: choice.fetch("id"), disabled: @attempt.present?,
               class: round_choice_class(choice, @attempt, @round.question), data: { round_target: "choice" } do %>

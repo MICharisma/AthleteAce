@@ -1,7 +1,11 @@
 {
   "private": true,
   "devDependencies": {
+    "@ui-sdk/core": "0.1.0-beta.24",
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.0"
+  },
+  "scripts": {
+    "build:spatial": "echo \"export { nearestInDirection } from \\\"@ui-sdk/core\\\"\" | esbuild --bundle --format=esm --outfile=app/javascript/lib/spatial.js"
   }
 }
