@@ -1,6 +1,4 @@
 module Moderation
-  # Internal moderation policy constants and turnaround benchmarks.
-  # Turnaround targets are internal benchmarks only and are not public SLAs.
   module Policy
     QUEUE_TYPES = {
       "Quest" => Quest,

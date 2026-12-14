@@ -75,7 +75,7 @@ RSpec.describe "Moderation queue" do
     it "approves with A once focus leaves the reason field" do
       click_link "First queue quest"
       fill_in "Reason or note", with: "A useful learning quest."
-      execute_script("document.activeElement.blur()") # Leave the reason field so shortcuts resume.
+      execute_script("document.activeElement.blur()")
       send_keys("a")
       expect(page).to have_content("Decision recorded.")
       expect(page).to have_button("Hide")

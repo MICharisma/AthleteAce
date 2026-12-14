@@ -1,5 +1,3 @@
-# Practices and the people whose own sourced associations name them. A
-# combined filter shows each association once, with every Practice it names.
 class PracticesController < ApplicationController
   include FigureConnectionBrowsing
 

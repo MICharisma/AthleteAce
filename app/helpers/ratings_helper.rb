@@ -1,5 +1,4 @@
 module RatingsHelper
-  # Display ratings count for a record
   def ratings_count_display(record)
     if record.ratings.active.where(spectrum: Spectrum.visible_to(current_ace)).any?
       tag.div class: "record-stats-count" do
@@ -8,7 +7,6 @@ module RatingsHelper
     end
   end
   
-  # Display ratings details (top 3 spectrums with percentages)
   def ratings_details_display(record)
     return unless record.ratings.active.where(spectrum: Spectrum.visible_to(current_ace)).any?
     
@@ -23,12 +21,10 @@ module RatingsHelper
     content
   end
   
-  # Display empty ratings message
   def empty_ratings_display
     tag.div "No ratings yet", class: "record-stats-empty"
   end
   
-  # Combine all ratings display elements
   def ratings_stats_display(record)
     if record.ratings.active.where(spectrum: Spectrum.visible_to(current_ace)).any?
       ratings_count_display(record) + ratings_details_display(record)

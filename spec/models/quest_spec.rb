@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe Quest, type: :model do
-  # Associations
   describe 'associations' do
     it { should have_many(:highlights).dependent(:destroy) }
     it { should have_many(:achievements).through(:highlights) }
@@ -9,12 +8,10 @@ RSpec.describe Quest, type: :model do
     it { should have_many(:aces).through(:goals) }
   end
 
-  # Validations
   describe 'validations' do
     it { should validate_presence_of(:name) }
   end
 
-  # Factory
   describe 'factory' do
     it 'has a valid factory' do
       expect(build(:quest)).to be_valid
@@ -34,7 +31,6 @@ RSpec.describe Quest, type: :model do
     end
   end
 
-  # Methods
   describe '#add_achievement' do
     let(:quest) { create(:quest) }
     let(:achievement) { create(:achievement) }
@@ -74,7 +70,6 @@ RSpec.describe Quest, type: :model do
     end
   end
 
-  # Participant count
   describe '#participant_count' do
     let(:quest) { create(:quest) }
     

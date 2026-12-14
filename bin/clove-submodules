@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Give a clove clone its own git directory for each submodule.
-#
 # A clone is a copy of clove's golden image, so each submodule's .git file still names the
 # golden image's module directory, by a relative path that only resolves from the golden
 # image. Copy that directory into the clone's own worktree git dir (an APFS clonefile copy,

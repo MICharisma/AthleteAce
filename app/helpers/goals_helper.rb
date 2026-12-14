@@ -1,8 +1,4 @@
 module GoalsHelper
-  # Renders a goal status badge with icon and text
-  # @param goal [Goal] The goal object
-  # @param size [Symbol] Size variant (:small, :medium, :large)
-  # @return [String] HTML for the status badge
   def goal_status_badge(goal, size: :medium)
     status_config = {
       'not_started' => {
@@ -31,11 +27,6 @@ module GoalsHelper
     end
   end
 
-  # Renders a progress bar for a goal
-  # @param goal [Goal] The goal object
-  # @param show_percentage [Boolean] Whether to show percentage inside bar
-  # @param size [Symbol] Size variant (:small, :medium, :large)
-  # @return [String] HTML for the progress bar
   def goal_progress_bar(goal, show_percentage: true, size: :medium)
     size_class = "goal-progress-bar-#{size}"
 
@@ -54,10 +45,6 @@ module GoalsHelper
     end
   end
 
-  # Renders goal action buttons
-  # @param goal [Goal] The goal object
-  # @param layout [Symbol] Layout variant (:horizontal, :vertical)
-  # @return [String] HTML for action buttons
   def goal_action_buttons(goal, layout: :horizontal)
     view_quest_button = link_to "View Quest", goal.quest, class: "goal-action-button goal-action-secondary"
     view_goal_button = link_to "View Goal", goal, class: "goal-action-button goal-action-primary"
@@ -76,16 +63,11 @@ module GoalsHelper
     end
   end
 
-  # Renders a notice/alert message
-  # @param message [String] The message text
-  # @param type [Symbol] Message type (:notice, :alert, :error)
-  # @return [String] HTML for the message
   def goal_notice(message, type: :notice)
     return "" unless message.present?
     tag.p message.html_safe, class: "goal-notice goal-notice-#{type}", id: "notice"
   end
 
-  # Renders the goal container wrapper
   def goal_container(**options, &block)
     default_options = { class: "goal-container" }
     merged_options = default_options.merge(options)
@@ -93,7 +75,6 @@ module GoalsHelper
     tag.div **merged_options, &block
   end
 
-  # Renders a complete goals index page structure
   def goals_index_page(title, notice: nil, &block)
     goal_container do
       (goal_notice(notice) +
@@ -104,7 +85,6 @@ module GoalsHelper
     end
   end
 
-  # Renders a goals group section for status-based grouping
   def goals_group_section(status, goals, &block)
     tag.div class: "goals-group" do
       tag.h2(class: "goals-group-title") do
@@ -114,7 +94,6 @@ module GoalsHelper
     end
   end
 
-  # Renders goals collection with status grouping
   def goals_collection_with_grouping(goals)
     if goals.any?
       goals.group_by(&:status).map do |status, grouped_goals|
@@ -127,7 +106,6 @@ module GoalsHelper
     end
   end
 
-  # Renders empty state for goals
   def goals_empty_state
     tag.div class: "goals-empty-state" do
       (tag.div(class: "goals-empty-icon") do
@@ -139,7 +117,6 @@ module GoalsHelper
     end
   end
 
-  # Renders a complete goal detail page structure
   def goal_detail_page(goal, notice: nil, &block)
     goal_container do
       (goal_notice(notice) +
@@ -151,7 +128,6 @@ module GoalsHelper
     end
   end
 
-  # Renders goal status section for detail page
   def goal_status_section(goal)
     tag.div class: "goal-detail-card" do
       (tag.div(class: "goal-detail-header") do
@@ -171,7 +147,6 @@ module GoalsHelper
     end
   end
 
-  # Renders quest description section
   def quest_description_section(quest)
     tag.div class: "goal-detail-card" do
       (tag.h2("Quest Description", class: "goal-detail-title") +
@@ -179,7 +154,6 @@ module GoalsHelper
     end
   end
 
-  # Renders abandon quest section if applicable
   def abandon_quest_section(goal)
     return unless goal.status != 'completed'
 
@@ -194,10 +168,6 @@ module GoalsHelper
     end
   end
 
-  # Renders a goal card wrapper
-  # @param goal [Goal] The goal object
-  # @param options [Hash] Additional HTML options
-  # @return [String] HTML for goal card
   def goal_card(goal, **options, &block)
     default_options = {
       id: dom_id(goal),
@@ -208,10 +178,6 @@ module GoalsHelper
     tag.div **merged_options, &block
   end
 
-  # Renders page header with title and actions
-  # @param title [String] Page title
-  # @param subtitle [String] Optional subtitle
-  # @return [String] HTML for page header
   def goal_page_header(title, subtitle: nil, &block)
     tag.div class: "goal-page-header" do
       header_content = tag.div(class: "goal-page-header-content") do
@@ -228,10 +194,6 @@ module GoalsHelper
     end
   end
 
-  # Renders achievement item
-  # @param highlight [Highlight] The highlight/achievement object
-  # @param required [Boolean] Whether this achievement is required
-  # @return [String] HTML for achievement item
   def achievement_item(highlight, required: true, goal: nil, earned: nil, engagement_summary: nil)
     achievement = highlight.achievement
     completed = earned&.completed_at.present?
@@ -285,11 +247,6 @@ module GoalsHelper
     end
   end
 
-  # Renders achievement list section
-  # @param highlights [ActiveRecord::Relation, Array<Highlight>] Collection of highlights
-  # @param title [String] Section title
-  # @param required [Boolean] Whether these are required achievements
-  # @return [String] HTML for achievements section
   def achievements_section(highlights, title, required: true, goal: nil, goal_entries: {}, engagement_summary: nil)
     items = highlights.respond_to?(:includes) ? highlights.includes(achievement: :target).to_a : highlights.to_a
 

@@ -1,15 +1,10 @@
-# UGC Restore Service Template
-# Imports UGC data from YAML files with intelligent FK remapping
-#
-# Safe to run more than once: records that already exist are matched and skipped.
-
 class UgcRestoreService
   def initialize(backup_dir)
     @backup_dir = backup_dir
     @restoration_log = []
     @failed_mappings = []
-    @ace_ids = {}      # backup ace id => current ace id, matched by email
-    @spectrum_ids = {} # backup spectrum id => current spectrum id, matched by name
+    @ace_ids = {}
+    @spectrum_ids = {}
   end
 
   def restore_all
@@ -27,8 +22,6 @@ class UgcRestoreService
 
   private
 
-  # === ACES AND RATINGS RESTORATION ===
-
   def restore_aces_and_ratings
     Rails.logger.info "Restoring aces and ratings..."
     data = load_yaml_file("aces_and_ratings.yml")
@@ -45,7 +38,6 @@ class UgcRestoreService
       if ace
         log_success("Ace (existing)", ace_attrs["email"], ace.id)
       else
-        # Skip validations since we're restoring encrypted passwords
         ace = Ace.new(ace_attrs.except("exported_at", "id").slice(*Ace.column_names))
         ace.save!(validate: false)
         log_success("Ace", ace_attrs["email"], ace.id)
@@ -92,7 +84,6 @@ class UgcRestoreService
         next
       end
 
-      # Only one rating per ace, spectrum, and target can be active; keep the one already here
       archived = rating_attrs["archived"] || existing.active.exists?
 
       rating = Rating.create!(
@@ -110,8 +101,6 @@ class UgcRestoreService
     end
   end
 
-  # === QUEST SYSTEM RESTORATION ===
-
   def restore_quest_system
     Rails.logger.info "Restoring quest system..."
     data = load_yaml_file("quest_system.yml")
@@ -126,13 +115,11 @@ class UgcRestoreService
       if quest
         log_success("Quest (existing)", quest_data["name"], quest.id)
       else
-        # Backups made before the creator columns merged record creator_id.
         quest_attrs = quest_data.except("id", "created_by_id", "creator_id", "achievements", "highlights", "goals").slice(*Quest.column_names)
         quest = Quest.create!(quest_attrs.merge("created_by_id" => @ace_ids[quest_data["created_by_id"] || quest_data["creator_id"]]))
         log_success("Quest", quest_data["name"], quest.id)
       end
 
-      # Map the backup's achievement ids to current ones for this quest's highlights
       achievement_ids = {}
       quest_data["achievements"].each do |achievement_data|
         achievement = restore_achievement(achievement_data, "Achievement")
@@ -176,7 +163,6 @@ class UgcRestoreService
     end
   end
 
-  # Finds or creates the achievement, matching on name and target
   def restore_achievement(achievement_data, log_label)
     target = find_target_by_identifiers(
       achievement_data["target_type"],
@@ -212,21 +198,16 @@ class UgcRestoreService
     achievement
   end
 
-  # === GAME ATTEMPTS RESTORATION ===
-
   def restore_game_attempts
     Rails.logger.info "Restoring game attempts..."
     data = load_yaml_file("game_attempts.yml")
 
-    # Game attempts are optional - skip if restoration seems too fragile
     return unless should_restore_game_attempts?
 
     restore_game_attempts_data(data[:game_attempts] || data["game_attempts"])
   end
 
   def should_restore_game_attempts?
-    # Could implement logic to decide whether game attempts are worth restoring
-    # For now, default to true but make it configurable
     ENV.fetch("RESTORE_GAME_ATTEMPTS", "true") == "true"
   end
 
@@ -238,7 +219,7 @@ class UgcRestoreService
         attempt_data["subject_entity_type"],
         attempt_data["subject_identifier"],
         attempt_data["subject_sport_identifier"],
-        nil, # league not needed for subject
+        nil,
         attempt_data["subject_team_identifier"],
         code: attempt_data["subject_code"]
       )
@@ -267,7 +248,6 @@ class UgcRestoreService
       missing_entities << "ace" unless ace_id
       missing_entities << "subject" unless subject_entity
       missing_entities << "target" unless target_entity
-      # A timed-out attempt has no chosen entity; only report one that couldn't be found
       missing_entities << "chosen" if attempt_data["chosen_entity_type"] && chosen_entity.nil?
 
       if missing_entities.any?
@@ -297,10 +277,6 @@ class UgcRestoreService
     end
   end
 
-  # === IDENTIFIER-BASED TARGET FINDING ===
-
-  # An entity code is authoritative when the backup has one; name identifiers
-  # are only used for records exported without a code.
   def find_target_by_identifiers(target_type, identifier, sport_id = nil, league_id = nil, team_id = nil, conference_id = nil, code: nil)
     return find_target_by_code(target_type, code) if target_type && code.present?
     return nil unless target_type && identifier
@@ -343,7 +319,6 @@ class UgcRestoreService
   def find_player_by_identifier(identifier, sport_identifier = nil, team_identifier = nil)
     words = identifier.split(" ")
 
-    # The identifier is "first last", and either part can have spaces, so try each split point
     (1...words.size).each do |split_at|
       query = Player.joins(:figure).where(figures: { first_name: words[0...split_at].join(" "), last_name: words[split_at..].join(" ") })
 
@@ -352,7 +327,6 @@ class UgcRestoreService
       end
 
       if team_identifier
-        # Use CONCAT for team name since teams have territory + mascot
         query = query.joins(:team).where("CONCAT(teams.territory, ' ', teams.mascot) = ?", team_identifier)
       end
 
@@ -364,21 +338,17 @@ class UgcRestoreService
   end
 
   def find_team_by_identifier(identifier, sport_identifier = nil, league_identifier = nil)
-    # Try full team name match by combining territory + mascot
     query = Team.where("CONCAT(territory, ' ', mascot) = ?", identifier)
     
-    # Fall back to mascot-only match if no exact match
     if query.empty?
       mascot = identifier.split.last
       query = Team.where(mascot: mascot)
     end
     
-    # Apply sport filter if provided
     if sport_identifier && !query.empty?
       query = query.joins(league: :sport).where(sports: { name: sport_identifier })
     end
     
-    # Apply league filter if provided
     if league_identifier && !query.empty?
       query = query.joins(:league).where(leagues: { name: league_identifier })
     end
@@ -437,8 +407,6 @@ class UgcRestoreService
     
     query.first
   end
-
-  # === UTILITY METHODS ===
 
   def load_yaml_file(filename)
     file_path = @backup_dir.join(filename)

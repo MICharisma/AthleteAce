@@ -3,7 +3,7 @@ require "tmpdir"
 
 RSpec.describe "Past NHL season rosters", :seed_library do
   before(:context) do
-    @rows = Seeds::BatchClosure.new.rows("nhl_rosters/2015_2016") # The batch plus the catalog records it references.
+    @rows = Seeds::BatchClosure.new.rows("nhl_rosters/2015_2016")
   end
 
   def import
@@ -26,7 +26,7 @@ RSpec.describe "Past NHL season rosters", :seed_library do
     expect(rosters.map { [ it.kind, it.coverage ] }.uniq).to eq([ %w[season_appearance_union complete] ])
     expect(rosters.count).to eq(30)
     expect(campaign("TOR").roster_entries.count).to eq(46)
-    reimer = player("HCK-NHL-PLAYER-REIMER_JAMES") # Traded from Toronto to San Jose in February 2016.
+    reimer = player("HCK-NHL-PLAYER-REIMER_JAMES")
     expect(reimer.campaigns.where(season: season).map { it.team.abbreviation }).to contain_exactly("TOR", "SJS")
   end
 

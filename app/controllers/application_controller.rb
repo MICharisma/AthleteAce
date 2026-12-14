@@ -3,14 +3,12 @@ class ApplicationController < ActionController::Base
   include ShellNavigation
   include AnalyticsTracking
   include ShoutOuts::ViewRecording
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
   include SpectrumsHelper
   helper Engagements::EngagementsHelper
   helper ShoutOutsHelper
 
-  # Configure permitted parameters for Devise
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :reject_suspended_account, unless: :devise_controller?
   before_action :require_ace_identity, unless: :devise_controller?
@@ -47,8 +45,6 @@ class ApplicationController < ActionController::Base
     current_ace.ensure_posting_access!
   end
 
-  # Remember a page the visitor actually viewed, not a background request or an auth form.
-  # Devise consumes this local path after a successful sign-in or password reset.
   def store_browsing_location
     return if ace_signed_in? || !request.get? || !request.format.html?
     return if request.xhr? || turbo_frame_request? || !response.successful?
@@ -69,7 +65,6 @@ class ApplicationController < ActionController::Base
     redirect_to edit_profile_path, status: :see_other
   end
 
-  # Page size from ?per_page=, capped so one request can't load a whole table
   def per_page(default = Pagy::OPTIONS[:limit])
     requested = params[:per_page].to_i
     requested.positive? ? [ requested, MAX_PER_PAGE ].min : default
@@ -79,17 +74,14 @@ class ApplicationController < ActionController::Base
     ace_signed_in? && current_ace.admin?
   end
 
-  # Admins can manage anything; other aces can manage the records they created
   def can_manage?(record)
     admin_signed_in? || (ace_signed_in? && record.respond_to?(:created_by) && record.created_by == current_ace)
   end
 
-  # Use after authenticate_ace! to limit an action to admins
   def require_admin!
     deny_access "Only admins can do that." unless admin_signed_in?
   end
 
-  # Use after authenticate_ace! to limit an action to the record's creator and admins
   def require_manager!(record)
     deny_access "Only its creator or an admin can do that." unless can_manage?(record)
   end

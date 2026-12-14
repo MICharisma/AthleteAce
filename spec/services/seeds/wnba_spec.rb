@@ -3,7 +3,7 @@ require "tmpdir"
 
 RSpec.describe "WNBA seasons", :seed_library do
   before(:context) do
-    @rows = Seeds::BatchClosure.new.rows("wnba/2026") # The batch plus the catalog records it references.
+    @rows = Seeds::BatchClosure.new.rows("wnba/2026")
   end
 
   def import

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module DatabaseBackup
-  # Reads BACKUP_* environment settings and builds the S3-compatible bucket client.
   class Config
     class ConfigurationError < StandardError; end
 

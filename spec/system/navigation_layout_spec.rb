@@ -5,8 +5,6 @@ RSpec.describe "Navigation layout", type: :system do
     page.driver.browser.execute_cdp "Emulation.setDeviceMetricsOverride", width: width, height: 800, deviceScaleFactor: 1, mobile: false
   end
 
-  # Left and right edges of the brand, each side switch, and the account
-  # controls, in the order they sit across the header.
   def header_edges
     page.evaluate_script(<<~JS)
       Array.from(document.querySelectorAll(".ace-brand, .shell-side, .nav-account")).map(element => {

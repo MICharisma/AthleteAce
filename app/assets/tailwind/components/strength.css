@@ -1,6 +1,3 @@
-/* Strength game components */
-
-/* Player card components */
 .player-info {
   @apply mb-6 text-center;
 }
@@ -43,7 +40,7 @@
     text-shadow: none;
   }
   50% {
-    color: #3b82f6; /* blue-500 */
+    color: #3b82f6;
     text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
     transform: scale(1.05);
   }
@@ -53,7 +50,6 @@
   @apply text-gray-600;
 }
 
-/* Team choice components */
 .team-choices-container {
   @apply max-w-2xl mx-auto;
 }
@@ -98,7 +94,6 @@
   @apply text-lg font-medium text-center;
 }
 
-/* Game layout components */
 .game-layout {
   @apply flex flex-col lg:flex-row lg:gap-x-8;
 }
@@ -116,20 +111,16 @@
 }
 
 .team-match-game-container {
-  /* Container for the game */
 }
 
 .team-match-game {
-  /* Game content */
 }
 
-/* Controls */
 .controls {
   @apply flex justify-between items-center mt-8;
 }
 
 .pause-button-container {
-  /* Container for pause button */
 }
 
 .pause-button {
@@ -144,16 +135,6 @@
   @apply mr-2;
 }
 
-/* Team name overlay */
-.team-name-overlay {
-  @apply fixed inset-0 flex flex-col items-center justify-center pointer-events-none opacity-0 z-50;
-  transition: opacity 0.3s ease-in-out;
-}
-
-.team-name-overlay.visible {
-  @apply opacity-100;
-}
-
 .player-name-content {
   @apply text-5xl font-bold text-center text-white text-shadow-md mb-4;
 }
@@ -162,11 +143,6 @@
   @apply text-8xl font-extrabold text-center text-white text-shadow-lg;
 }
 
-.team-name-text {
-  /* Text styling */
-}
-
-/* Progress indicator */
 .progress-indicator {
   @apply mt-4 text-center;
 }
@@ -179,7 +155,6 @@
   @apply font-bold;
 }
 
-/* Attempts history */
 .attempts-container {
   @apply mt-8 p-4 border border-gray-200 rounded-lg shadow-sm;
 }

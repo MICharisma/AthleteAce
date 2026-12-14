@@ -1,10 +1,5 @@
-# UGC Reset Service Template
-# Safely clears core sports hierarchy models while preserving UGC data
-
 class UgcResetService
-  # Define core models that will be reset (seeded data)
   CORE_MODELS = [
-    # Sports hierarchy (top to bottom)
     Country, State, City, Stadium,
     Sport, League, Conference, Division, Team, Player,
     JerseyNumberAssignment, PlayerGroup, PlayerGroupMembership, Figure, StaffTenure,
@@ -12,37 +7,28 @@ class UgcResetService
     Topic, AttributedStatement, Attestation,
     Logo, Uniform, UniformPiece, UniformCampaign, AssetRepresentation,
     
-    # Organizational structure
     Organization, OrganizationAffiliation, Membership, Position,
     
-    # Time-based models
     Year, Season, Campaign, Contest, Contestant, ContestGame, TitleAward,
     
-    # Contract system  
     Contract, Activation, Transaction, TransactionPlayer, Stint, Roster, RosterEntry, Appearance, PositionAssignment,
     
-    # Other seeded models
     Federation
   ].freeze
 
-  # UGC models that should NOT be reset
   UGC_MODELS = [
-    Ace,           # User accounts
-    Spectrum,      # Rating dimensions (could be core, but safer to preserve)
-    Rating,        # User ratings
-    Quest,         # User quests
-    Achievement,   # Quest achievements
-    Highlight,     # Quest-achievement relationships
-    Goal,          # User quest progress
-    GameAttempt    # Game interaction data
+    Ace,
+    Spectrum,
+    Rating,
+    Quest,
+    Achievement,
+    Highlight,
+    Goal,
+    GameAttempt
   ].freeze
 
-  # UGC that points at core records by id. With UUIDv7 primary keys, reseeded records
-  # receive fresh UUIDs, so dependent UGC is cleared and restored by identifier.
   DEPENDENT_UGC_MODELS = [Highlight, Achievement, Rating, GameAttempt].freeze
 
-  # Reset modes:
-  #   clear - delete dependent UGC with the core data so ugc:restore can recreate them against the right records
   MODES = %w[clear].freeze
 
   def initialize(mode: "clear")
@@ -64,7 +50,6 @@ class UgcResetService
       clear_core_models
       enable_foreign_key_checks
       
-      # Run standard seeding
       run_seeding
     end
     
@@ -75,13 +60,11 @@ class UgcResetService
   private
 
   def validate_model_separation
-    # Ensure no overlap between core and UGC models
     overlap = CORE_MODELS & UGC_MODELS
     if overlap.any?
       raise "Model classification conflict: #{overlap.join(', ')} appear in both CORE_MODELS and UGC_MODELS"
     end
     
-    # Warn about models not explicitly classified
     all_models = ApplicationRecord.descendants.select { |model| model.table_exists? }.map(&:base_class).uniq
     unclassified = all_models - CORE_MODELS - UGC_MODELS
     
@@ -91,7 +74,6 @@ class UgcResetService
   end
 
   def disable_foreign_key_checks
-    # Temporarily disable foreign key constraints for bulk deletion
     case ActiveRecord::Base.connection.adapter_name.downcase
     when 'postgresql'
       ActiveRecord::Base.connection.execute("SET session_replication_role = 'replica';")
@@ -103,7 +85,6 @@ class UgcResetService
   end
 
   def enable_foreign_key_checks
-    # Re-enable foreign key constraints
     case ActiveRecord::Base.connection.adapter_name.downcase
     when 'postgresql'
       ActiveRecord::Base.connection.execute("SET session_replication_role = 'origin';")
@@ -114,7 +95,6 @@ class UgcResetService
     end
   end
 
-  # Clear mode deletes user data, so only proceed if a backup already holds all of it
   def ensure_recent_backup!
     latest_change = DEPENDENT_UGC_MODELS.filter_map { |model| model.maximum(:updated_at) }.max
     return unless latest_change
@@ -136,7 +116,6 @@ class UgcResetService
   end
 
   def clear_core_models
-    # Clear models in reverse dependency order to minimize FK constraint issues
     CORE_MODELS.reverse.each do |model|
       begin
         record_count = model.count
@@ -153,7 +132,6 @@ class UgcResetService
   def run_seeding
     Rails.logger.info "Running database seeding..."
     
-    # Capture seeding output
     original_stdout = $stdout
     seed_output = StringIO.new
     $stdout = seed_output
@@ -182,7 +160,6 @@ class UgcResetService
   def generate_reset_report
     report_path = Rails.root.join("tmp", "core_model_reset_#{Time.current.strftime('%Y%m%d_%H%M%S')}.yml")
     
-    # Calculate new record counts after seeding
     new_counts = CORE_MODELS.map do |model|
       { model.name => model.count }
     end.reduce(&:merge)
@@ -208,7 +185,6 @@ class UgcResetService
     File.write(report_path, report.to_yaml)
     Rails.logger.info "Reset report written to #{report_path}"
     
-    # Log summary
     Rails.logger.info "Reset Summary:"
     Rails.logger.info "  - Core models reset: #{CORE_MODELS.size}"
     Rails.logger.info "  - UGC models preserved: #{UGC_MODELS.size}"
@@ -217,20 +193,16 @@ class UgcResetService
     Rails.logger.info "  - New records seeded: #{new_counts.values.sum}"
   end
 
-  # === VALIDATION HELPERS ===
-
   def self.validate_dependencies
     puts "Analyzing UGC model dependencies..."
     puts ""
     
-    # Find polymorphic associations that will need identifier-based remapping
     polymorphic_dependencies = []
     direct_fk_dependencies = []
     
     UGC_MODELS.each do |ugc_model|
       ugc_model.reflect_on_all_associations(:belongs_to).each do |association|
         if association.polymorphic?
-          # Get actual target types from database
           target_types = get_polymorphic_target_types(ugc_model, association)
           core_target_types = target_types.select { |type| 
             begin
@@ -251,7 +223,6 @@ class UgcResetService
             }
           end
         else
-          # Regular association - check if it points to core model
           begin
             target_class = association.klass
             if CORE_MODELS.include?(target_class)
@@ -263,14 +234,12 @@ class UgcResetService
               }
             end
           rescue NameError
-            # Skip associations that can't be resolved
             next
           end
         end
       end
     end
     
-    # Report polymorphic associations (these are expected and handled)
     if polymorphic_dependencies.any?
       puts "🔗 Polymorphic associations requiring identifier-based remapping:"
       polymorphic_dependencies.each do |dep|
@@ -284,7 +253,6 @@ class UgcResetService
       puts ""
     end
     
-    # Report direct FK dependencies (these are higher risk)
     if direct_fk_dependencies.any?
       puts "⚠️  Direct FK dependencies to core models:"
       direct_fk_dependencies.each do |dep|
@@ -297,14 +265,12 @@ class UgcResetService
       puts ""
     end
     
-    # Validate identifier coverage
     validate_identifier_coverage(polymorphic_dependencies, direct_fk_dependencies)
     
     { polymorphic: polymorphic_dependencies, direct: direct_fk_dependencies }
   end
 
   def self.get_polymorphic_target_types(model, association)
-    # Query the database to see what types are actually used
     type_column = "#{association.name}_type"
     model.distinct.pluck(type_column).compact.sort
   end
@@ -312,7 +278,6 @@ class UgcResetService
   def self.validate_identifier_coverage(polymorphic_deps, direct_deps)
     puts "🔍 Validating identifier remapping coverage..."
     
-    # Get all target types that need identifier support
     all_target_types = Set.new
     
     polymorphic_deps.each do |dep|
@@ -323,12 +288,10 @@ class UgcResetService
       all_target_types.add(dep[:core_model])
     end
     
-    # Check if UgcBackupService can handle each target type
     missing_identifier_support = []
     missing_remapping_support = []
     
     all_target_types.each do |target_type|
-      # Check if build_target_identifier handles this type
       has_identifier_support = check_identifier_support(target_type)
       has_remapping_support = check_remapping_support(target_type)
       
@@ -352,7 +315,6 @@ class UgcResetService
   end
 
   def self.check_identifier_support(target_type)
-    # Check if UgcBackupService.build_target_identifier has a case for this type
     service_file = Rails.root.join("app/services/ugc_backup_service.rb")
     return false unless File.exist?(service_file)
     
@@ -361,7 +323,6 @@ class UgcResetService
   end
 
   def self.check_remapping_support(target_type)
-    # Check if UgcRestoreService.find_target_by_identifiers has a case for this type
     service_file = Rails.root.join("app/services/ugc_restore_service.rb")
     return false unless File.exist?(service_file)
     
@@ -378,7 +339,6 @@ class UgcResetService
   end
 
   def self.preview_reset(mode = "clear")
-    # Show what would be reset without actually doing it
     puts "Core models that would be reset:"
     CORE_MODELS.each do |model|
       count = model.count rescue 0

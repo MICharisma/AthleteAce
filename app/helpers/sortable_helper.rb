@@ -1,5 +1,4 @@
 module SortableHelper
-  # Lookup table for sort attributes by resource type
   SORT_ATTRIBUTES_BY_RESOURCE = {
     'players' => {
       'first_name' => 'First Name',
@@ -180,7 +179,6 @@ module SortableHelper
   private
 
   def infer_resource_type(collection)
-    # Try to infer from the collection variable name or class
     case collection
     when /players/i
       'players'
@@ -189,7 +187,6 @@ module SortableHelper
     when /divisions/i
       'divisions'
     else
-      # Try to infer from controller
       controller_name = params[:controller]
       controller_name&.singularize&.pluralize || 'unknown'
     end
@@ -245,7 +242,6 @@ module SortableHelper
   end
 
   def determine_sort_resource(attribute, resource_type)
-    # Map sort attributes to their corresponding resource types
     case attribute.to_s
     when 'sport_name'
       'sport'
@@ -270,7 +266,6 @@ module SortableHelper
     when 'stadium_name'
       'stadium'
     else
-      # Default to the resource type being sorted if no specific mapping
       case resource_type
       when 'players'
         'player'

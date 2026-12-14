@@ -1,6 +1,3 @@
-# A Figure's sourced connection to a Protocol and/or Practices: doing,
-# recommending, teaching or endorsing it. The Practices named here are this
-# Figure's interpretation in this source, not a classification of the Protocol.
 class FigurePracticeRelationship < ApplicationRecord
   include TemporalClaim
   include Attested
@@ -16,14 +13,12 @@ class FigurePracticeRelationship < ApplicationRecord
 
   enum :predicate, PREDICATES.index_with(&:itself), validate: true
 
-  # A claim needs a Protocol or at least one Practice before it can publish.
   def targeted?
     protocol_id.present? || practice_connections.exists?
   end
 
   private
 
-  # The reviewed method and the full Practice set belong to this claim.
   def review_targets
     { "protocol" => identity(protocol, "description", "routine"),
       "practices" => practices.reload.map { identity(it) } }

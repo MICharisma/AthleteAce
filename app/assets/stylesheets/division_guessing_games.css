@@ -1,5 +1,3 @@
-/* Division Guessing Game Styles */
-
 .division-guess-container {
   @apply max-w-4xl mx-auto;
 }
@@ -98,7 +96,6 @@
   100% { transform: scale(1); }
 }
 
-/* Pause button styles */
 .pause-button {
   @apply transition-all duration-200;
 }
@@ -107,7 +104,6 @@
   @apply bg-yellow-200 hover:bg-yellow-300;
 }
 
-/* Progress indicator styles */
 .progress-indicator {
   @apply text-gray-600;
 }
@@ -116,7 +112,6 @@
   @apply font-bold text-blue-600;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .division-guess-container {
     @apply px-2;

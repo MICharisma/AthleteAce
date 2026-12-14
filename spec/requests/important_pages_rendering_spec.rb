@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Important Pages Rendering", type: :request do
-  # Set up minimal test data for request specs
   let!(:sport) { create(:sport) }
   let!(:country) { create(:country) }
   let!(:state) { create(:state, country: country) }
@@ -161,7 +160,6 @@ RSpec.describe "Important Pages Rendering", type: :request do
 
   describe "Game Play Pages" do
     before do
-      # The division game needs the team in a division with at least one other division to choose from
       create(:division, conference: conference)
       create(:membership, team: team, division: division)
       sign_in create(:ace)
@@ -294,7 +292,7 @@ RSpec.describe "Important Pages Rendering", type: :request do
     it "includes filterable UI in filterable pages" do
       get teams_path
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("filter") # Some filter-related content should be present
+      expect(response.body).to include("filter")
     end
   end
 end

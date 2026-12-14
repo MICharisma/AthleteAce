@@ -76,13 +76,12 @@ RSpec.describe "Game pages" do
       expect(page).to have_css(".incorrect-choice .choice-status-incorrect", text: "Incorrect")
       expect(page).to have_css(".correct-answer .choice-status-correct", text: "Correct")
 
-      travel 3.seconds # The next question follows the answer overlay.
+      travel 3.seconds
       find("[data-game-target='answerChoice'][data-correct=true]").click
       expect(page).to have_css("[data-game-target='progressCounter']", text: "1")
       expect(page).to have_css(".correct-choice .choice-status-correct", text: "Correct")
     end
 
-    # Answers the question on screen and returns the player it asked about.
     def answer_current_question
       player = Player.find(find("[data-game-target='questionCard']")["data-player-id"])
       first("[data-game-target='answerChoice']").click

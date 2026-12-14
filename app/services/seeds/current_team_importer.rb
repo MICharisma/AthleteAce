@@ -1,9 +1,4 @@
 module Seeds
-  # Give each player the club they are listed with in their league's latest
-  # rostered season. National-team squads are left out, since a player keeps
-  # their club while called up. Full-season rosters keep departed players, so a player
-  # listed with several teams that season stays unassigned. Existing teams are
-  # preserved and differences reported, like the rest of the seed replay.
   class CurrentTeamImporter
     def call
       report = { updated: [], unchanged: [], ambiguous: [], conflicts: [] }

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# A metered AI call. LoudSpeakingModule hands each one to `record!` (see
-# config/initializers/loud_speaking_module.rb); rows are written once and never changed.
 class AiUse < ApplicationRecord
   belongs_to :actor, polymorphic: true, optional: true
 

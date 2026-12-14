@@ -1,7 +1,4 @@
 module Seeds
-  # Fills each bound game's venue and its entries' home/away sides from a
-  # generated bindings file. Like the rest of the seed replay, existing
-  # different values are preserved and reported rather than overwritten.
   class GameVenueImporter
     def initialize(source:, resolver: LibraryImporter.new)
       @source = Pathname.new(source)

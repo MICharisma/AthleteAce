@@ -6,7 +6,6 @@ class TeamPalette
     value.is_a?(String) && value.match?(/\A#[0-9a-f]{6}\z/i)
   end
 
-  # Compare contrast in linear sRGB once when saving a palette, not while rendering it.
   def self.text_color(background)
     return unless valid_color?(background)
 

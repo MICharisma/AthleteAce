@@ -1,6 +1,3 @@
-# Anti-phishing claim: the Speaker hands the browser here with a signed handoff; the browser must prove it
-# controls a local Ace (fresh password or fresh claim-only Google), see both the Ace and the requesting
-# Speaker, and confirm before a single-use receipt is minted for the Speaker's server-to-server exchange.
 class RizzAuth::ClaimsController < ApplicationController
   include RizzAuth::CookieHelper
 
@@ -8,7 +5,7 @@ class RizzAuth::ClaimsController < ApplicationController
 
   skip_before_action :require_ace_identity
   skip_after_action :store_browsing_location
-  skip_forgery_protection only: %i[start google_failure] # start is entered from the Speaker; its JWT is the credential
+  skip_forgery_protection only: %i[start google_failure]
   before_action -> { response.headers["Cache-Control"] = "no-store" }
   before_action :load_handoff, except: %i[start google_failure]
   before_action :require_proof, only: %i[confirm connect]
@@ -21,7 +18,7 @@ class RizzAuth::ClaimsController < ApplicationController
     return claim_rejected unless RizzClaimHandoff.acceptable?(claims)
 
     handoff, token = RizzClaimHandoff.start!(claims)
-    delete_rizz_cookie RizzAuth::CreationsController::COOKIE # a browser never holds both flows' cookies
+    delete_rizz_cookie RizzAuth::CreationsController::COOKIE
     write_rizz_cookie COOKIE, { "handoff_id" => handoff.id, "token" => token }, expires_in: RizzClaimHandoff::LIFETIME
     redirect_to rizz_claim_prove_path, status: :see_other
   rescue RizzSignIn::InvalidToken, ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
@@ -43,9 +40,6 @@ class RizzAuth::ClaimsController < ApplicationController
     redirect_to rizz_claim_confirm_path, status: :see_other
   end
 
-  # OmniAuth (the claim-only Google strategy, never Devise's) lands here. Only an Ace already linked to this
-  # Google subject counts; no email matching and no account creation. A browser in the Create flow reuses this
-  # callback to optionally prove its Google account (see #create_google_callback).
   def google_callback
     auth = request.env["omniauth.auth"]
     uid = RizzAuth::GoogleProof.verified_uid(auth)
@@ -95,7 +89,6 @@ class RizzAuth::ClaimsController < ApplicationController
 
   private
 
-  # The Claim cookie first. Only the Google callback also accepts the Create cookie, for the optional "Link Google now".
   def load_handoff
     if (handoff = cookie_handoff(COOKIE))&.claim_intent?
       @handoff = handoff
@@ -106,15 +99,12 @@ class RizzAuth::ClaimsController < ApplicationController
     end
   end
 
-  # The usable handoff whose browser token matches the named cookie, whatever its intent.
   def cookie_handoff(cookie)
     data = read_rizz_cookie(cookie)
     handoff = RizzClaimHandoff.find_by(id: data["handoff_id"]) if data.is_a?(Hash) && data["token"].is_a?(String)
     handoff if handoff&.usable? && ActiveSupport::SecurityUtils.secure_compare(handoff.browser_token_digest, RizzClaimHandoff.digest(data["token"]))
   end
 
-  # Create flow: Google only proves control of the verified email's Google account so it can be linked once the
-  # Ace is created. It never signs in, links by email, calls Ace.from_google, or creates an Ace.
   def create_google_callback(auth, uid)
     unless uid && auth.dig("info", "email_verified") == true
       return create_google_rejected "Google couldn't verify that account. Try again, or create your account without linking Google now."

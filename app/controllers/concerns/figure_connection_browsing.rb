@@ -1,5 +1,3 @@
-# Reverse pages (a Business, Practice, Protocol or Topic) list the people with
-# published claims about it once each, alphabetically, with their claims.
 module FigureConnectionBrowsing
   extend ActiveSupport::Concern
 

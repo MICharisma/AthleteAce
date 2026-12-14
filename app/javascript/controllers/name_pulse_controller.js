@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Pulses each segment of a name in display order (Yao, then Ming; Elly, then
-// De La Cruz; Vitinha once), holding the final segment longest, then repeats.
 export default class extends Controller {
   static targets = ["segment"]
   static values = {

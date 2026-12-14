@@ -1,13 +1,4 @@
 module Seeds
-  # Moves a team naming's start back when the library now begins it in an
-  # earlier season. The library import keeps existing values, so a database
-  # seeded before those seasons were added keeps the later start and reports
-  # the naming as a conflict on every import.
-  #
-  # A naming is changed only when the library lists its earlier code as an
-  # alias, the existing start is later than the library's, and every other
-  # value matches apart from details.first_season. Anything else is reported
-  # and left as it is.
   class NamingStartImporter
     FIELDS = %w[start_date details].freeze
 

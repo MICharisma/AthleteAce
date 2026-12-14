@@ -10,7 +10,6 @@ class Ahoy::Event < ApplicationRecord
 
   extend InEarMonitor::AhoyEvents
 
-  # Browser event names are untrusted, even when they match a real accomplishment.
   after_create do
     InEarMonitor::Outbox.record(user, "ahoy_event", attributes.slice("id", "name", "time", "visit_id", "properties")) if user_id
   end

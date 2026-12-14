@@ -27,9 +27,6 @@ class Campaign < ApplicationRecord
   validate :division_matches_season_context
   validate :preserve_contest_seasons, on: :update
 
-  # A value recorded on the campaign wins; otherwise the team's naming or home
-  # tenancy in force when the season started. Only the name falls back to the
-  # team's current value.
   def name
     display_name.presence || [territory, mascot].compact_blank.join(" ").presence || team.name_on(season&.start_date)
   end

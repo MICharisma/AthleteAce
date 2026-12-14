@@ -3,8 +3,6 @@ require "tmpdir"
 
 RSpec.describe "Formula One seeds", :seed_library do
   before(:context) do
-    # The season batches plus the catalog records they reference.
-    # The full history is replayed by db:seed; these seasons cover each kind of reviewed decision.
     @rows = Seeds::BatchClosure.new.rows("f1/1954", "f1/1958", "f1/1963", "f1/1980", "f1/2006", "f1/2009", "f1/2025", "f1/2026")
   end
 
@@ -88,15 +86,14 @@ RSpec.describe "Formula One seeds", :seed_library do
     french = Game.find_by!(entity_code: "MOT-F1-SEASON_1958-ROUND_06-RACE")
     expect([ french.venue.name, french.venue.country.name ]).to eq([ "Reims-Gueux", "France" ])
     vanwall = french.appearances.joins(:player).where(players: { entity_code: %w[MOT-F1-PLAYER-BROOKS_TONY MOT-F1-PLAYER-LEWIS_EVANS_STUART] })
-    # Brooks shared #12 with Lewis-Evans and also drove #10; his better-placed car is the appearance.
     expect(vanwall.map { [ it.player.entity_code.delete_prefix("MOT-F1-PLAYER-"), it.jersey_number, it.statistics["finish_position"] ] })
       .to contain_exactly([ "BROOKS_TONY", "12", 14 ], [ "LEWIS_EVANS_STUART", "12", 14 ])
     expect(vanwall.find_by!(player: Player.find_by!(entity_code: "MOT-F1-PLAYER-BROOKS_TONY")).statistics["additional_cars"].map { it["car_number"] }).to eq(%w[10])
 
     championship = Contest.find_by!(entity_code: "MOT-F1-SEASON_1958-CHAMPIONSHIP")
     drivers, constructors = %w[f1_drivers_championship f1_constructors_championship].map { championship.title_awards.find_by!(key: it) }
-    expect([ drivers.player.entity_code, drivers.details["points"] ]).to eq([ "MOT-F1-PLAYER-HAWTHORN_MIKE", 42 ]) # 49 scored; the best six results counted.
+    expect([ drivers.player.entity_code, drivers.details["points"] ]).to eq([ "MOT-F1-PLAYER-HAWTHORN_MIKE", 42 ])
     expect([ constructors.name, constructors.team.entity_code ]).to eq([ "International Cup for F1 Constructors", "MOT-F1-TEAM-VANWALL" ])
-    expect(JerseyNumberAssignment.where(start_date: ...Date.new(2014))).to be_empty # Numbers belonged to cars before 2014.
+    expect(JerseyNumberAssignment.where(start_date: ...Date.new(2014))).to be_empty
   end
 end

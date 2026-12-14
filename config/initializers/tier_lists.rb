@@ -24,7 +24,6 @@ TierLists.configure do |config|
   config.authenticate_owner = ->(controller) { controller.authenticate_ace! }
   config.default_owner = -> { Ace.first }
   config.default_item_classes = %w[Team Player League Sport Quest Achievement]
-  # A playbook's owner gets one-click tibs for the newest things they've saved, favorited or followed.
   config.shelf_label = "From your saved items"
   config.shelf_resolver = ->(ace) {
     sections = Engagements::EngagementsHelper::SECTIONS
@@ -140,7 +139,6 @@ end
 Rails.application.config.to_prepare do
   TierLists::List.normalizes :name, :description, with: PlainText::NORMALIZER
   TierLists::ApplicationController.before_action do
-    # A signed-out visitor goes on to the gem's sign-in redirect.
     require_posting_access! if current_ace && !request.get? && !request.head?
   end
   TierLists::ApplicationController.helper(TierListsMainAppRouteFallback)

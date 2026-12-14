@@ -1,6 +1,4 @@
 module Seeds
-  # The older JSON catalog owns palette metadata. Only enrich coded teams already
-  # imported from YAML; never create teams or match identities by name alone.
   class TeamPaletteImporter
     SOURCES = {
       "basketball/USA/NBA/teams.json" => "BKT-NBA",

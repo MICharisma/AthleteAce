@@ -1,7 +1,3 @@
-# A position observed for one subject: what a roster listed for a season
-# (RosterEntry), what a player did in a game in order (Appearance), or a
-# curated career summary (Player). Sequence orders positions within a game
-# and lets one position recur (LF, then 1B, then LF).
 class PositionAssignment < ApplicationRecord
   include SeedObservation
 
@@ -22,7 +18,6 @@ class PositionAssignment < ApplicationRecord
 
   scope :in_order, -> { order(Arel.sql("position_assignments.primary DESC, position_assignments.sequence ASC NULLS LAST, position_assignments.id ASC")) }
 
-  # Every assignment that describes this player, at any scope.
   def self.for_player(player)
     where(subject: player)
       .or(where(subject_type: "RosterEntry", subject_id: player.roster_entries.select(:id)))

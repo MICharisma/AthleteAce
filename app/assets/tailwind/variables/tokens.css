@@ -1,17 +1,8 @@
-/* AthleteAce design tokens (AA-168), ported from the redesign canvas's ace.css.
- *
- * Colors are light-dark() pairs, so each one follows the nearest color-scheme:
- *   data-theme="light" or "dark" pins a theme, data-theme="system" follows the OS.
- *   The shell sets data-theme on <html> from the account or visitor preference.
- * data-side="play" | "feed" | "mod" | "admin" sets the accent for everything inside it.
- * data-entity="<model>" sets --entity-color to that model's family. */
-
 @theme static {
   --font-sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "Big Shoulders", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Type roles. Display and section pair with font-display and uppercase */
   --text-display: 1.875rem;
   --text-display--line-height: 0.92;
   --text-display--letter-spacing: 0.01em;
@@ -36,7 +27,6 @@
   --text-eyebrow--letter-spacing: 0.09em;
   --text-eyebrow--font-weight: 700;
 
-  /* Ground */
   --color-ground: light-dark(#F2F1ED, #0C0E12);
   --color-surface: light-dark(#FFFFFF, #14171D);
   --color-surface-2: light-dark(#ECEBE6, #1B1F26);
@@ -49,7 +39,6 @@
   --color-edge: light-dark(#131418, #000000);
   --color-scrim: light-dark(rgb(11 12 15 / 0.52), rgb(0 0 0 / 0.62));
 
-  /* The shell stays dark in both themes */
   --color-shell: light-dark(#0B0C0F, #07080A);
   --color-shell-2: light-dark(#16181D, #111318);
   --color-shell-3: light-dark(#22252C, #1C1F25);
@@ -57,7 +46,6 @@
   --color-shell-ink: #F2F1EC;
   --color-shell-ink-2: #A9ADB7;
 
-  /* Sides. accent, accent-text and accent-tint follow data-side (Play by default) */
   --color-play: #D4FF3A;
   --color-feed: #FF5A36;
   --color-mod: #9DB9D6;
@@ -67,7 +55,6 @@
   --color-accent-text: light-dark(#4A6500, #D4FF3A);
   --color-accent-tint: light-dark(#EEF8CC, #232A0B);
 
-  /* Status, always shown with an icon and words */
   --color-ok: light-dark(#0F7A42, #34C27A);
   --color-on-ok: light-dark(#FFFFFF, #06140C);
   --color-ok-ink: light-dark(#0B5E33, #7CDDA8);
@@ -83,7 +70,6 @@
   --color-info-ink: light-dark(#164C88, #A6C9F6);
   --color-info-tint: light-dark(#DEE8F5, #10243F);
 
-  /* Entity families. The color names the family, the glyph names the exact type */
   --color-entity-people: light-dark(#9658EE, #A47AFF);
   --color-entity-clubs: light-dark(#1450BE, #3372EA);
   --color-entity-competition: light-dark(#D0306A, #EA5A93);
@@ -92,7 +78,6 @@
   --color-entity-quest: light-dark(#4A6500, #B8E82A);
   --color-entity-achievement: light-dark(#B45309, #F5B041);
 
-  /* Charts */
   --color-chart-1: light-dark(#2A78D6, #3987E5);
   --color-chart-2: light-dark(#EB6834, #D95926);
   --color-chart-3: light-dark(#1BAF7A, #199E70);
@@ -103,13 +88,11 @@
   --color-shadow-near: light-dark(rgb(19 20 24 / 0.06), rgb(0 0 0 / 0.5));
   --color-shadow-far: light-dark(rgb(19 20 24 / 0.1), rgb(0 0 0 / 0.45));
 
-  /* Radii: md (6) and lg (8) come from Tailwind; pills use rounded-full */
   --radius-tool: 12px;
   --radius-card: 16px;
   --radius-panel: 22px;
 
   --shadow-card: 0 1px 2px var(--color-shadow-near), 0 12px 32px var(--color-shadow-far);
-  /* The game button's hard shadow, like pressing a scoreboard key */
   --shadow-press: 0 4px 0 var(--color-edge);
   --shadow-press-sm: 0 3px 0 var(--color-edge);
 }
@@ -168,7 +151,6 @@
     --color-accent-tint: light-dark(#E4E2DA, #23262D);
   }
 
-  /* Each model's family */
   :is([data-entity="player"], [data-entity="position"], [data-entity="role"], [data-entity="contract"]) {
     --entity-color: var(--color-entity-people);
   }

@@ -15,7 +15,6 @@ RSpec.describe DatabaseBackup::Retention do
   end
 
   it "retains daily, weekly, and monthly GFS anchors while ignoring non-backup keys and protecting current key" do
-    # Build 2 same-day runs plus daily/weekly/monthly history spanning 8 months
     same_day_early = key_for(Time.utc(2026, 12, 6, 1, 0, 0))
     same_day_latest = key_for(Time.utc(2026, 12, 6, 4, 15, 0))
     dec5 = key_for(Time.utc(2026, 12, 5, 4, 15, 0))
@@ -23,17 +22,17 @@ RSpec.describe DatabaseBackup::Retention do
     dec3 = key_for(Time.utc(2026, 12, 3, 4, 15, 0))
     dec2 = key_for(Time.utc(2026, 12, 2, 4, 15, 0))
     dec1 = key_for(Time.utc(2026, 12, 1, 4, 15, 0))
-    nov30 = key_for(Time.utc(2026, 11, 30, 4, 15, 0)) # 7th distinct day
-    nov29 = key_for(Time.utc(2026, 11, 29, 4, 15, 0)) # Sunday of prior ISO week (kept via weekly)
-    nov25 = key_for(Time.utc(2026, 11, 25, 4, 15, 0)) # extra day in same week (pruned)
-    nov22 = key_for(Time.utc(2026, 11, 22, 4, 15, 0)) # weekly anchor 3
-    nov15 = key_for(Time.utc(2026, 11, 15, 4, 15, 0)) # weekly anchor 4
-    nov08 = key_for(Time.utc(2026, 11, 8, 4, 15, 0))  # 5th week (pruned: Nov already has nov30 as monthly!)
-    oct31 = key_for(Time.utc(2026, 10, 31, 4, 15, 0)) # Oct monthly anchor
-    sep30 = key_for(Time.utc(2026, 9, 30, 4, 15, 0))  # Sep monthly anchor
-    aug31 = key_for(Time.utc(2026, 8, 31, 4, 15, 0))  # Aug monthly anchor
-    jul31 = key_for(Time.utc(2026, 7, 31, 4, 15, 0))  # Jul monthly anchor
-    jun30 = key_for(Time.utc(2026, 6, 30, 4, 15, 0))  # 7th month (pruned: Dec/Nov/Oct/Sep/Aug/Jul = 6)
+    nov30 = key_for(Time.utc(2026, 11, 30, 4, 15, 0))
+    nov29 = key_for(Time.utc(2026, 11, 29, 4, 15, 0))
+    nov25 = key_for(Time.utc(2026, 11, 25, 4, 15, 0))
+    nov22 = key_for(Time.utc(2026, 11, 22, 4, 15, 0))
+    nov15 = key_for(Time.utc(2026, 11, 15, 4, 15, 0))
+    nov08 = key_for(Time.utc(2026, 11, 8, 4, 15, 0))
+    oct31 = key_for(Time.utc(2026, 10, 31, 4, 15, 0))
+    sep30 = key_for(Time.utc(2026, 9, 30, 4, 15, 0))
+    aug31 = key_for(Time.utc(2026, 8, 31, 4, 15, 0))
+    jul31 = key_for(Time.utc(2026, 7, 31, 4, 15, 0))
+    jun30 = key_for(Time.utc(2026, 6, 30, 4, 15, 0))
     manual_note = "pg/staging/readme.txt"
 
     objects = [

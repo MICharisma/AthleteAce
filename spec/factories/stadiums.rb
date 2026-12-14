@@ -4,7 +4,6 @@ FactoryBot.define do
     sequence(:capacity) { |n| 20000 + (n * 1000) }
     association :city
     
-    # Add optional attributes that might be useful in tests
     opened_year { rand(1950..2020) }
     address { "123 Stadium Way" }
     

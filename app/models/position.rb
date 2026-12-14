@@ -15,19 +15,16 @@ class Position < ApplicationRecord
     name
   end
 
-  # Define which attributes can be searched via Ransack
   def self.ransackable_attributes(auth_object = nil)
     [ "abbreviation", "created_at", "description", "id", "kind", "name", "parent_id", "sport_id", "updated_at" ]
   end
 
-  # Define which associations can be searched via Ransack
   def self.ransackable_associations(auth_object = nil)
     [ "children", "parent", "position_assignments", "sport" ]
   end
 
   private
 
-  # Groups may nest (Offense > OL > LT) but never loop back to the position.
   def parent_in_same_sport
     return unless parent
     errors.add :parent, "must belong to the same sport" unless parent.sport_id == sport_id

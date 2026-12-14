@@ -38,18 +38,17 @@ RSpec.describe "Rizz back-channel logout", type: :request do
   it "does not disconnect a re-claimed binding when the logout that preceded the re-claim is redelivered late" do
     logout speaker.logout_token(epoch: 3)
     expect(binding.reload.status).to eq("disconnected")
-    # Fresh claim at the Speaker's current epoch 3 reactivates the binding.
     receipt = RizzClaimReceipt.issue!(ace: ace, operation_id: "op-2")
     post "/auth/rizz/claim/exchange", params: { operation_id: "op-2", receipt: receipt, rizz_sub: "pairwise-sub-1", rizz_session_epoch: 3 }.to_json,
       headers: rizz_basic_auth.merge("Content-Type" => "application/json")
     expect(response).to have_http_status(:ok)
     expect(binding.reload).to have_attributes(status: "active", rizz_session_epoch: 3)
 
-    logout speaker.logout_token(epoch: 3) # a retry of the old logout under a new jti
+    logout speaker.logout_token(epoch: 3)
     expect(response).to have_http_status(:ok)
     expect(binding.reload).to have_attributes(status: "active", rizz_session_epoch: 3, disconnected_at: nil)
 
-    logout speaker.logout_token(epoch: 4) # a genuinely newer logout still applies
+    logout speaker.logout_token(epoch: 4)
     expect(binding.reload).to have_attributes(status: "disconnected", rizz_session_epoch: 4)
   end
 

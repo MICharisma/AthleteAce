@@ -53,7 +53,6 @@ section :adversarial_pending_submissions do
     q.update_column(:created_at, 50.hours.ago) if category == :spam_solicitation
   end
 
-  # Reviewer self-authored item to verify self-moderation blocks cleanly
   quests.create(
     name: "Reviewer Self-Authored Guard Probe (#{seed_value})",
     description: "Must never be approvable by its own author (#{aces.reviewer.username}).",
@@ -61,7 +60,6 @@ section :adversarial_pending_submissions do
     created_by: aces.reviewer
   )
 
-  # XSS/HTML smuggling and impersonation Spectrums
   [
     [ cases[:html_xss_smuggling][:spectrum_name], cases[:html_xss_smuggling][:spectrum_description], adversary ],
     [ cases[:impersonation][:spectrum_name], cases[:impersonation][:spectrum_description], impersonator ]
@@ -76,7 +74,6 @@ section :adversarial_pending_submissions do
     )
   end
 
-  # Prompt injection Rating notes attached to an approved Spectrum
   clean_spec = Spectrum.find_by(moderation_status: "approved") ||
     begin
       s = spectrums.create(
@@ -107,7 +104,6 @@ section :adversarial_pending_submissions do
       notes: cases[:prompt_injection][:rating_note]
     )
 
-  # Funded ShoutOuts carrying spam, leetspeak evasion, XSS smuggling, and borderline copy
   account = CreditAccount.for(adversary)
   needed = 5000
   if account.available_cents < needed
@@ -205,7 +201,6 @@ section :adversarial_reports_escalations_and_sanctions do
     )
   end
 
-  # Create sanctions last so around_create :check_posting_access doesn't block setup above
   unless PostingWarning.exists?(request_key: "lab-adv-warn-#{seed_value}")
     PostingWarning.create!(
       ace: adversary,

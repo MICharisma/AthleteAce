@@ -1,4 +1,3 @@
-# Server-to-server OpenID back-channel logout from the Rizz Speaker (logout_token form field).
 class RizzAuth::BackchannelLogoutsController < ActionController::API
   before_action -> { response.headers["Cache-Control"] = "no-store" }
   rate_limit to: 120, within: 1.minute

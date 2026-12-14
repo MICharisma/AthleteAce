@@ -52,8 +52,6 @@ module QuestsHelper
     scope&.merge(game_type: "on_the_team", length: length)
   end
 
-  # Renders a button for an ace to begin a quest
-  # If the ace is already on the quest, shows a different button
   def begin_quest_button(quest, options = {})
     return unless ace_signed_in? && quest.approved?
 
@@ -106,12 +104,10 @@ module QuestsHelper
     end
   end
 
-  # Returns the number of aces currently on a quest
   def quest_participants_count(quest)
     @quest_participant_counts ? @quest_participant_counts.fetch(quest.id, 0) : quest.goals.distinct.count(:ace_id)
   end
 
-  # Displays the number of participants on a quest with appropriate styling
   def quest_participants_badge(quest)
     count = quest_participants_count(quest)
     return if count.zero?

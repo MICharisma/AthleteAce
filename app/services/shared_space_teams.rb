@@ -1,9 +1,5 @@
 require "set"
 
-# Segments AthleteAce teams by the eras (homes and trips) a speaker has shared
-# from Rizz. Teams are matched geographically to each era's city/metro (direct)
-# and state/division (regional fallback), ready to layer historical tenancy
-# dates on top as historical venue timelines are populated.
 class SharedSpaceTeams
   MAIN_CHARACTER_LOC_PREFIX = "MIC-MAIN-LOC-".freeze
   MAIN_CHARACTER_DIV_PREFIX = "MIC-MAIN-DIV-".freeze
@@ -374,8 +370,6 @@ class SharedSpaceTeams
       return false unless matchers[:country_codes].include?(entry.country_code)
     end
 
-    # Guard against homonymous cities in different states (e.g. Portland, OR vs Portland, ME)
-    # while still allowing suburban/cross-state metro teams (e.g. NY Giants in East Rutherford, NJ).
     if matchers[:state_codes].any? && entry.state_codes.any? && (entry.state_codes & matchers[:state_codes]).empty?
       return false if entry.city_name_key == entry.territory_key
     end

@@ -1,8 +1,4 @@
 module Seeds
-  # Fills missing regular-season dates on existing seasons from Season seed
-  # records (Reader rows) and reports recorded dates that differ. The library
-  # import preserves existing values, so it would only report a date that a
-  # season gained after it was first imported.
   class SeasonDateImporter
     FIELDS = %w[start_date end_date].freeze
 

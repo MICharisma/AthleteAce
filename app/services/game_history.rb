@@ -13,7 +13,6 @@ class GameHistory
     @attempts = attempts.where(game_type: @game_type) if @game_type
     if team
       cipher_ids = cipher_attempts.where("#{CIPHER_TEAM} = :id OR jsonb_exists(game_rounds.questions -> game_attempts.round_position -> 'team_ids', :id)", id: team.id).select("game_attempts.id")
-      # Attribute Team Match to the recorded answer, even if the player later moves teams.
       @attempts = attempts.where(game_type: "player_team_match", target_entity_type: "Team", target_entity_id: team.id)
         .or(attempts.where(game_type: "on_the_team", target_entity_type: "Team", target_entity_id: team.id))
         .or(attempts.where(game_type: "guess_the_division", subject_entity_type: "Team", subject_entity_id: team.id))

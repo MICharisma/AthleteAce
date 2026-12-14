@@ -1,6 +1,5 @@
 require 'rails_helper'
 
-# Pages that used to raise before the review fixes
 RSpec.describe "Page regressions", type: :request do
   it "renders states with their association links" do
     create(:state)

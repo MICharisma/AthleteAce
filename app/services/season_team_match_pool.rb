@@ -1,4 +1,3 @@
-# Seasonal membership is independent of a player's current team or active status.
 class SeasonTeamMatchPool
   attr_reader :season, :team_ids
 
@@ -44,7 +43,6 @@ class SeasonTeamMatchPool
       membership = Activation.joins(:campaign).where(campaigns: { season_id: season.id })
         .select("activations.player_id, campaigns.team_id").to_sql
       connection = ApplicationRecord.connection
-      # Newer catalogs can contain roster observations without a legacy Activation.
       if connection.data_source_exists?("roster_entries") && connection.data_source_exists?("rosters")
         roster = "SELECT roster_entries.player_id, campaigns.team_id FROM roster_entries " \
           "INNER JOIN rosters ON rosters.id = roster_entries.roster_id " \

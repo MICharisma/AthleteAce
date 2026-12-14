@@ -17,7 +17,6 @@ class Rating < ApplicationRecord
   after_update :record_revision, if: -> { saved_changes.keys.intersect? %w[value notes archived spectrum_id rated_type rated_id] }
   before_destroy { RatingRevision.record! reload, operation: "remove" }
   
-  # Validations
   validates :notes, length: { maximum: 2000 }, allow_nil: true
   validates :value, presence: true, 
                    numericality: { 
@@ -26,7 +25,6 @@ class Rating < ApplicationRecord
                      less_than_or_equal_to: SCALE.maximum
                    }
   
-  # Scopes
   scope :by_ace, ->(ace) { where(ace: ace) }
   scope :by_spectrum, ->(spectrum) { where(spectrum: spectrum) }
   scope :for_rated, ->(rated) { where(rated: rated) }
@@ -37,7 +35,6 @@ class Rating < ApplicationRecord
   scope :active, -> { where(archived: false) }
   scope :archived, -> { where(archived: true) }
   
-  # Methods
   def positive?
     value > 0
   end
@@ -50,12 +47,10 @@ class Rating < ApplicationRecord
     value == 0
   end
   
-  # Normalized value between 0 and 1 for display purposes
   def normalized_value
     SCALE.position value
   end
   
-  # Percentage value (0-100) for display purposes
   def percentage_value
     (normalized_value * 100).round
   end
@@ -86,7 +81,6 @@ class Rating < ApplicationRecord
   private
 
   def review_note
-    # A trusted UGC snapshot can already contain a decision for this revision.
     return if new_record? && will_save_change_to_moderation_status?
 
     self.moderation_revision += 1 if persisted?

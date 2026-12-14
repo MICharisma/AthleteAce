@@ -10,7 +10,6 @@ RSpec.describe "Group practice from Play home" do
     ])
   end
 
-  # Plays a round on the group: the first name right, the second skipped.
   def play_round(correct: [ true, false ])
     round = GameRoundSetup.new(game_type: "name_ciphers", player_group_id: group.id).start!(ace)
     correct.each_with_index do |right, position|

@@ -1,13 +1,10 @@
 class StrengthController < ApplicationController
   before_action :authenticate_ace!, except: [:index]
-  # Main dashboard for strength training
   def index
-    # Load all sports, leagues, and teams for the filter dropdowns
     @sports = Sport.all
     @leagues = League.all
     @teams = Team.all
     
-    # Preserve filter parameters from the form submission
     @team_id = params[:team_id]
     @sport_id = params[:sport_id]
     @league_id = params[:league_id]
@@ -26,7 +23,6 @@ class StrengthController < ApplicationController
     redirect_to new_game_round_path(strength_filter_params.merge(game_type: "image_recognition"))
   end
 
-  # Team matching game
   def team_match
     id_collect
 
@@ -39,12 +35,9 @@ class StrengthController < ApplicationController
     
     @parent = parent_scope
 
-    # If we have a specific scope (team, league, conference, etc)
     if @parent.present?
       Rails.logger.debug { "TEAM MATCH: Parent scope found: #{@parent.class.name} ##{@parent.id}" }
       
-      # Get teams based on the parent scope
-      # Convert to array immediately to avoid readonly association issues
       if @parent.is_a?(Team)
         teams_pool = @parent.league.teams.to_a
       elsif @parent.is_a?(Conference) || @parent.is_a?(League)
@@ -55,7 +48,6 @@ class StrengthController < ApplicationController
       
       return redirect_back(fallback_location: root_path, alert: "No teams found in this scope.") if teams_pool.empty?
       
-      # Important: Restrict to ONLY these teams
       filter_params[:team_ids] = teams_pool.map(&:id)
       Rails.logger.debug { "TEAM MATCH: Restricting to teams: #{filter_params[:team_ids]}" }
     elsif filter_params[:team_ids].present?
@@ -65,7 +57,6 @@ class StrengthController < ApplicationController
       filter_params[:team_ids] = teams_pool.map &:id
     elsif ace_signed_in? && no_scope_specified? &&
           filter_params[:team_id].blank? && filter_params[:sport_id].blank? && filter_params[:league_id].blank?
-      # No scope specified, use quest teams for logged-in users
       quest_teams = current_ace.active_goals.with_approved_quest.flat_map { |g| g.quest.associated_teams }.uniq
       unless quest_teams.empty?
         cross_sport = params[:cross_sport] == 'true'
@@ -75,7 +66,6 @@ class StrengthController < ApplicationController
       end
     end
 
-    # Fetch players based on the filters
     players = PlayerSearch.new(filter_params).call
     Rails.logger.debug { "TEAM MATCH: Found #{players.size} players with filter params: #{filter_params}" }
 
@@ -87,63 +77,46 @@ class StrengthController < ApplicationController
       players = Player.sampled(50)
     end
     
-    # Select a random player for the quiz
     @current_player = players.sample
     return redirect_to(strength_path, alert: "No players are available for this game yet.") unless @current_player
     Rails.logger.debug { "TEAM MATCH: Selected player: #{@current_player.name} (Team: #{@current_player.team.mascot})" }
     
-    # Double-check that the player's team is in our pool
     unless filter_params[:team_ids].present? && filter_params[:team_ids].include?(@current_player.team_id)
       Rails.logger.error "TEAM MATCH: Player's team not in teams_pool! Re-selecting a player."
       
-      # Instead of modifying the teams_pool, we'll re-select a player from the filtered pool
       filtered_players = filter_params[:team_ids].present? ? Player.where(team_id: filter_params[:team_ids]).sampled(50) : []
       
       if filtered_players.any?
-        # If we have players in the filtered pool, select one of those
         @current_player = filtered_players.sample
         Rails.logger.debug { "TEAM MATCH: Re-selected player: #{@current_player.name} (Team: #{@current_player.team.mascot})" }
       else
-        # As a fallback, keep the current player but create a new teams_pool that includes their team
         Rails.logger.debug { "TEAM MATCH: No players in filtered pool, keeping current player and adjusting pool" }
         
-        # If we have a specific parent scope, respect it when building the pool
         if @parent.is_a?(Conference)
-          # For conference, use only teams from that conference plus the player's team
           pool = @parent.teams.to_a
           pool << @current_player.team unless pool.include?(@current_player.team)
         elsif @parent.is_a?(League)
-          # For league, use only teams from that league plus the player's team
           pool = @parent.teams.to_a
           pool << @current_player.team unless pool.include?(@current_player.team)
         else
-          # Default: use teams from the player's league
           pool = @current_player.team.league.teams.to_a
         end
         
-        # Update the teams_pool
         teams_pool = pool
       end
     end
     
-    # Define the pool of teams to choose from for the quiz
-    # If we have a teams_pool and the player's team is in it, use that pool
-    # Otherwise, ensure we at least restrict to teams in the same league as the player
     if teams_pool.present? && teams_pool.map(&:id).include?(@current_player.team_id)
       pool = teams_pool
       Rails.logger.debug { "TEAM MATCH: Using existing teams_pool for choices" }
     else
-      # If the player doesn't belong to our filter, make sure we at least stay in the same league/conference
       if @parent.is_a?(Conference)
-        # If we're filtering by conference, ensure we only show teams from that conference
         pool = @parent.teams
         Rails.logger.debug { "TEAM MATCH: Restricting pool to conference teams: #{pool.map(&:mascot)}" }
       elsif @parent.is_a?(League)
-        # If we're filtering by league, ensure we only show teams from that league
         pool = @parent.teams
         Rails.logger.debug { "TEAM MATCH: Restricting pool to league teams: #{pool.map(&:mascot)}" }
       else
-        # Default fallback - use teams from the player's league
         pool = @current_player.team.league.teams
         Rails.logger.debug { "TEAM MATCH: Using player's league teams for pool" }
       end
@@ -153,7 +126,6 @@ class StrengthController < ApplicationController
     @team_choices = round.choices
     @correct_team = @current_player.team
     
-    # Debug the final choices
     Rails.logger.debug { "TEAM MATCH: Final team choices: #{@team_choices.map(&:mascot)}" }
     Rails.logger.debug { "TEAM MATCH: Correct team: #{@correct_team.mascot}" }
     
@@ -163,14 +135,12 @@ class StrengthController < ApplicationController
     end
   end
 
-  # Cipher-based learning (scrambled names)
   def ciphers
     scope = params.permit(:length, :sport_id, :league_id, :season_id, :conference_id, :division_id,
       :city_id, :state_id, :team_id, :include_inactive, team_ids: [])
     redirect_to new_game_round_path(scope.merge(game_type: "name_ciphers"))
   end
   
-  # Method to handle quiz submissions
   def check_answer
     @player = Player.find(params[:player_id])
     @selected_id = params[:selected_id].to_s
@@ -204,7 +174,6 @@ class StrengthController < ApplicationController
     params[:division_id].blank? && params[:conference_id].blank? && params[:league_id].blank? && params[:city_id].blank? && params[:state_id].blank? && params[:team_id].blank?
   end
 
-  # Strong parameter helper
   def strength_filter_params
     params.permit(:team_id, :conference_id, :division_id, :sport_id, :league_id, :season_id, :length, :include_inactive, :cross_sport, team_ids: [])
   end
@@ -220,7 +189,6 @@ class StrengthController < ApplicationController
     team_id:       Team
   }.freeze
 
-  # Determine the parent scope (division, conference, etc.) from params
   def parent_scope
     FILTER_PARENTS.each do |param, model|
       return model.find(params[param]) if params[param].present?
@@ -228,70 +196,57 @@ class StrengthController < ApplicationController
     nil
   end
 
-  # Return param value when it is a valid UUID, else nil
   def uuid_param(value)
     str = value.to_s.presence
     str if str&.match?(ApplicationRecord::UUID_FORMAT)
   end
 
   def id_collect
-    # Collect and normalize filter parameters
     @team_id = uuid_param(params[:team_id])
     @sport_id = uuid_param(params[:sport_id])
     @league_id = uuid_param(params[:league_id])
     @include_inactive = params[:include_inactive].presence
     
-    # Log the collected parameters for debugging
     Rails.logger.debug { "ID COLLECT: team_id=#{@team_id.inspect}, sport_id=#{@sport_id.inspect}, league_id=#{@league_id.inspect}" }
     
-    # Verify team exists if team_id is provided
     if @team_id.present?
       team = Team.find_by(id: @team_id)
       if team
         Rails.logger.debug { "Found team: #{team.name}" }
       else
         Rails.logger.warn "Team with ID #{@team_id} not found!"
-        @team_id = nil # Reset if team doesn't exist
+        @team_id = nil
       end
     end
   end
   
-  # Fetch players using explicit filter parameters
   def fetch_players_with_params(filter_params)
-    # Start with all players but eager load associations for better performance
     players = Player.includes(:team, team: :league)
     
-    # Apply team filter if provided
     if (team_id = uuid_param(filter_params[:team_id]))
       players = players.where(team_id: team_id)
       Rails.logger.debug { "EXPLICIT FILTER: team_id=#{team_id}, found #{players.count} players" }
     end
     
-    # Apply sport filter if provided
     if (sport_id = uuid_param(filter_params[:sport_id]))
       players = players.joins(team: :league).where(leagues: { sport_id: sport_id })
     end
     
-    # Apply league filter if provided
     if (league_id = uuid_param(filter_params[:league_id]))
       players = players.joins(team: :league).where(leagues: { id: league_id })
     end
     
-    # Limit to active players by default unless specifically requesting inactive
     unless filter_params[:include_inactive] == 'true'
       players = players.where(active: true).or(players.where(active: nil))
     end
     
-    # Make sure we're getting a collection, not a relation
     players = players.to_a
     
-    # If no players found after filtering, return an empty array
     if players.empty?
       Rails.logger.warn "No players found with filters: #{filter_params.inspect}"
       return []
     end
     
-    # Return a reasonable number of players (max 50)
     players.sample([players.count, 50].min)
   end
 end

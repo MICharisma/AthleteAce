@@ -1,7 +1,3 @@
-# Single-use, 60 second proof that a browser confirmed a local Ace for a claim
-# operation, or finished onboarding a new one (then it points at the create handoff and
-# the Ace does not exist until the exchange spends it). Only the SHA-256 digest of the
-# receipt is stored.
 class RizzClaimReceipt < ApplicationRecord
   LIFETIME = 60.seconds
 

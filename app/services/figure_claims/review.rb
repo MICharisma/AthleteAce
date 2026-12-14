@@ -1,7 +1,4 @@
 module FigureClaims
-  # Trusted admin publication for phase one: an active admin publishes the
-  # exact revision they previewed, or rejects, withdraws or reopens a claim.
-  # Wire statements always require a different reviewer.
   class Review
     class Conflict < StandardError; end
     class Forbidden < StandardError; end

@@ -1,4 +1,3 @@
-# Read learning progress from saved attempts; correcting a miss clears it immediately.
 class PlayProgress
   attr_reader :ace, :now, :time_zone
 

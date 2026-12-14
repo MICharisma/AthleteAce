@@ -1,5 +1,4 @@
 module IconHelper
-  # Only trusted, vendored SVG contents can be rendered. A caller cannot supply a file path.
   ICON_CONTENTS = Rails.root.glob("vendor/tabler/icons/*.svg").to_h do |path|
     [ path.basename(".svg").to_s, Nokogiri::XML(path.read).at_css("svg").inner_html.freeze ]
   end.freeze

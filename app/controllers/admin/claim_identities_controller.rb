@@ -1,6 +1,3 @@
-# Minimal creation of the identities claims point at. There is no edit: a
-# materially different Protocol method gets a new record so approved claims
-# keep the meaning they were reviewed with.
 class Admin::ClaimIdentitiesController < ApplicationController
   include FigureClaimAdmin
 

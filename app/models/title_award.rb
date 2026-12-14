@@ -1,5 +1,3 @@
-# A title from a competition. The recipient is a team's entry (winner), a
-# person (player), or a person representing an entry (both).
 class TitleAward < ApplicationRecord
   include SeedObservation
   belongs_to :contest
@@ -20,7 +18,6 @@ class TitleAward < ApplicationRecord
     errors.add :player, "must play the competition's sport" if player && contest_sport && player.sport != contest_sport
   end
 
-  # The person when there is one, otherwise the winning team.
   def recipient
     player || team
   end
@@ -33,7 +30,7 @@ class TitleAward < ApplicationRecord
     when Sport then context
     when League then context.sport
     when Conference, Division then context.league&.sport
-    else contest&.season&.league&.sport # Federations and organizations can span sports.
+    else contest&.season&.league&.sport
     end
   end
 end

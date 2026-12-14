@@ -1,11 +1,7 @@
-/* Goals Component Styles */
-
-/* Goal container */
 .goal-container {
   @apply w-full;
 }
 
-/* Notice/Alert messages */
 .goal-notice {
   @apply py-2 px-3 mb-5 font-medium rounded-md inline-block;
 }
@@ -22,7 +18,6 @@
   @apply bg-red-50 text-red-500;
 }
 
-/* Page headers */
 .goal-page-header {
   @apply flex flex-wrap justify-between items-center gap-4 mb-6;
 }
@@ -43,12 +38,10 @@
   @apply flex flex-wrap items-center gap-3;
 }
 
-/* Goal cards */
 .goal-card {
   @apply w-full bg-surface border border-line rounded-card p-6   transition-shadow;
 }
 
-/* Goal status badges */
 .goal-status-badge {
   @apply inline-flex items-center rounded-full font-medium;
 }
@@ -85,7 +78,6 @@
   @apply mr-2;
 }
 
-/* Progress bars */
 .goal-progress-container {
   @apply space-y-2;
 }
@@ -118,7 +110,6 @@
   @apply text-sm text-ink-2;
 }
 
-/* Action buttons */
 .goal-actions {
   @apply flex space-x-2;
 }
@@ -151,7 +142,6 @@
   @apply bg-bad-tint border-bad text-bad-ink hover:bg-bad hover:text-surface;
 }
 
-/* Achievement components */
 .achievements-section {
   @apply bg-surface border border-line rounded-card p-6  mb-8;
 }
@@ -252,7 +242,6 @@
   }
 }
 
-/* Goal list styles */
 .goals-collection {
   @apply min-w-full divide-y divide-line space-y-5;
 }
@@ -273,7 +262,6 @@
   @apply space-y-4;
 }
 
-/* Empty state */
 .goals-empty-state {
   @apply text-center my-16;
 }
@@ -290,7 +278,6 @@
   @apply text-ink-3 mb-6;
 }
 
-/* Goal detail styles */
 .goal-detail-card {
   @apply bg-surface border border-line rounded-card p-6  mb-8;
 }
@@ -315,7 +302,6 @@
   @apply font-semibold;
 }
 
-/* Goal card content layout */
 .goal-card-header {
   @apply flex;
   @apply flex-col;
@@ -362,7 +348,6 @@
   @apply sm:space-x-2;
 }
 
-/* Higher-level page structures */
 .goal-detail-sections {
   @apply space-y-6;
 }

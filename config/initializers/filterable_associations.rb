@@ -1,5 +1,4 @@
 module FilterableAssociations
-  # Define associations that can be used for filtering
   ASSOCIATIONS = {
     players: [:sport, :league, :stadium, :team, :state, :city],
     divisions: [:conference, :league, :country, :sport, :contest],
@@ -19,7 +18,6 @@ module FilterableAssociations
     activations: [:contract, :campaign, :player, :team, :season, :league, :sport, :state, :city, :stadium]
   }.freeze
 
-  # Get filterable associations for a controller
   def self.for(controller_name)
     model_name = controller_name.to_s.sub('Controller', '').underscore.to_sym
     ASSOCIATIONS[model_name] || []

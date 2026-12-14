@@ -1,7 +1,4 @@
 module RizzSignIn
-  # Server-to-server step of a claim or create: spend the browser's receipt and bind the Ace to the Rizz subject.
-  # A create receipt also builds the Ace from its onboarded handoff, in the same transaction.
-  # Repeating an operation_id for the same subject returns the same success.
   class ClaimExchange
     Result = Struct.new(:status, :ace)
     Conflict = Class.new(StandardError)
@@ -17,8 +14,6 @@ module RizzSignIn
       @operation_id, @receipt, @rizz_sub, @epoch = operation_id, receipt, rizz_sub, rizz_session_epoch
     end
 
-    # status: :ok, :invalid (bad or spent receipt), :conflict (already bound elsewhere, or the new Ace's handle is taken),
-    # :email_taken (a create receipt's email now belongs to an Ace)
     def call
       ApplicationRecord.transaction { bind }
     rescue ActiveRecord::RecordNotUnique
@@ -56,7 +51,6 @@ module RizzSignIn
       Result.new(:ok, ace)
     end
 
-    # The unsaved Ace a create receipt stands for, once its handoff still holds the onboarded password.
     def new_ace_for(receipt)
       handoff = receipt.handoff
       return unless handoff&.create_intent? && handoff.encrypted_password.present?
@@ -64,8 +58,6 @@ module RizzSignIn
       handoff.build_ace
     end
 
-    # Email, handle or Google account taken since onboarding: nothing is created or linked, and the whole transaction
-    # rolls back. A Google account that now belongs to an Ace is reported like a taken email.
     def create_ace!(ace, receipt)
       ace.transaction(requires_new: true) { ace.save! }
       receipt.handoff.discard_draft!

@@ -1,14 +1,10 @@
 require "rails_jsdom"
 
-# Interaction specs drive real pages, with their Stimulus controllers and Turbo,
-# in jsdom instead of a browser. rails-jsdom ships a Minitest base class; this
-# module gives an RSpec request example group the same setup and teardown.
 module InteractionExampleGroup
   extend ActiveSupport::Concern
   include ActiveSupport::Testing::TimeHelpers
   include RailsJsdom::TestHelper
 
-  # An app without Action Cable configured has no pubsub to take over.
   CABLE = ActionCable.server.config.cable.present?
 
   included do
@@ -31,9 +27,6 @@ module InteractionExampleGroup
   def travel(duration, with_usec: true, &) = super
 end
 
-# `expect(page).to have_css(...)` and friends, read from the settled page by
-# rails-jsdom's own assertions so failures keep its messages. `not_to` uses the
-# matching `assert_no_*`. They work on `page` and on found elements.
 module InteractionMatchers
   ASSERTIONS = {
     have_css: :selector, have_selector: :selector, have_content: :text, have_text: :text,
@@ -66,7 +59,6 @@ module InteractionMatchers
       if actual.respond_to?(assertion)
         actual.public_send(assertion, *@arguments, **@options)
       else
-        # Elements answer only text and selector assertions; scope the rest.
         test = actual.instance_variable_get(:@test)
         test.within(actual) { test.public_send(assertion, *@arguments, **@options) }
       end
@@ -77,7 +69,6 @@ module InteractionMatchers
     end
   end
 
-  # `have_select "League", selected: "MLB", options: [...]`, by option text.
   # rails-jsdom's `have_field ..., with:` compares the select's value instead.
   def have_select(locator, selected: nil, options: nil, with_options: nil)
     RSpec::Matchers::BuiltIn::Satisfy.new("have select #{locator.inspect}") do |actual|

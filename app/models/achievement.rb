@@ -1,5 +1,4 @@
 class Achievement < ApplicationRecord
-  # Included before Moderatable so Moderatable's visible_to stays the moderation boundary.
   include Engagements::Engageable
   include Moderatable
   normalizes :name, :description, with: PlainText::NORMALIZER
@@ -76,7 +75,6 @@ class Achievement < ApplicationRecord
   validates :target_type, inclusion: { in: TARGET_TYPES }
   validates :target, presence: { message: :required }, if: -> { TARGET_TYPES.include?(target_type) }
   
-  # Add this achievement to a quest
   def add_to_quest(quest, position: nil, required: true)
     highlights.create(
       quest: quest,
@@ -85,7 +83,6 @@ class Achievement < ApplicationRecord
     )
   end
   
-  # Remove this achievement from a quest
   def remove_from_quest(quest)
     highlights.where(quest: quest).destroy_all
   end

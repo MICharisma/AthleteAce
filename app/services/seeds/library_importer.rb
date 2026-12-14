@@ -74,8 +74,6 @@ module Seeds
       paths.flat_map { |path| reader.read(path) }
     end
 
-    # A read-only preflight: validates the envelope, model attributes, and selected
-    # sequences. Model/database constraints are also checked during atomic import.
     def validate(paths)
       records = read(paths)
       validate_records!(records)
@@ -128,8 +126,6 @@ module Seeds
       raise
     end
 
-    # The values an import would compare a record against: its references
-    # resolved to records, then its cast attributes.
     def desired_values(record)
       associations_for(record).merge(desired_attributes(record))
     end
@@ -240,8 +236,6 @@ module Seeds
       raise Error, "#{record.location}: aliases identify different #{record.type} records" if targets.length > 1
       target = targets.first || natural_target(model, desired)
       canonical_code = target&.entity_code.presence || bindings.first&.canonical_code || record.code
-      # A canonical code from another catalog (a figure's MIC-MAIN code) is bound
-      # there; this catalog keeps only the record's own codes as aliases.
       codes |= [canonical_code] unless foreign_code?(canonical_code)
       if target.nil?
         target = model.create!(desired.merge(entity_code: canonical_code))
@@ -252,7 +246,6 @@ module Seeds
           incoming = comparison_value(model, key, value)
           result[key] = { existing: current, incoming: incoming } unless current == incoming
         end
-        # Adoption via a strong natural key does not change catalog fields.
         target.update!(entity_code: canonical_code) if target.entity_code.blank?
         if differences.empty?
           report[:unchanged] << canonical_code
@@ -409,7 +402,6 @@ module Seeds
         return model.find_by(team: desired["team"], league: desired["league"],
           conference: desired["conference"], division: desired["division"], start_date: desired["start_date"])
       end
-      # A sequenced slot is held by one position; an unsequenced one is the pair.
       if model == PositionAssignment && desired["subject"] && desired["position"]
         slot = desired["sequence"] ? { sequence: desired["sequence"] } : { position: desired["position"], sequence: nil }
         return model.find_by(subject: desired["subject"], **slot)
@@ -421,7 +413,6 @@ module Seeds
       if model == Nickname && desired["text"]
         return model.find_by("lower(text) = lower(?)", desired["text"].squish)
       end
-      # A dated team record matches the one already in force on its start date.
       if model < TeamDateRange && desired["team"]
         scope = model.where(team: desired["team"])
         scope = scope.where(stadium: desired["stadium"], role: desired["role"] || "home") if model == Tenancy

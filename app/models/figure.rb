@@ -22,17 +22,11 @@ class Figure < ApplicationRecord
   has_one :main_character_sync, dependent: :delete
   has_many :main_character_names, dependent: :delete_all
 
-  # Name forms by purpose. A source such as MainCharacter may set them directly; when it
-  # doesn't, they are built from first_name and last_name.
   before_validation :fill_name_forms
 
   validates :name, :short_name, :sort_name, :entity_code, presence: true
   validates :entity_code, uniqueness: true
 
-  # With MainCharacter enabled, a Figure MainCharacter has answered for matches only the names
-  # MainCharacter lets AthleteAce search (its search forms, nicknames included), and one
-  # whose name MainCharacter withholds matches nothing. Figures MainCharacter hasn't been asked
-  # about yet match their own name columns.
   MAIN_CHARACTER_SEARCH_SQL = <<~SQL.squish.freeze
     (NOT EXISTS (SELECT 1 FROM main_character_names WHERE main_character_names.figure_id = figures.id AND main_character_names.purpose = 'referring')
       AND #{SEARCH_SQL} ILIKE unaccent(:pattern))
@@ -48,10 +42,6 @@ class Figure < ApplicationRecord
     MainCharacterNames.enabled? ? where(MAIN_CHARACTER_SEARCH_SQL, pattern: pattern) : where("#{SEARCH_SQL} ILIKE unaccent(?)", pattern)
   }
 
-  # The name to show for this figure. With MainCharacter enabled, that is the name MainCharacter
-  # authorizes (main_character_names): a neutral label when MainCharacter has none AthleteAce may
-  # show, and the figure's own name until MainCharacter has been asked. The name columns
-  # stay AthleteAce's source data and are never overwritten from MainCharacter.
   def display_name(purpose: "referring")
     own = purpose == "short" ? short_name : name
     return own unless MainCharacterNames.enabled?
@@ -60,8 +50,6 @@ class Figure < ApplicationRecord
     row ? row.label || MainCharacterNames::NEUTRAL : own
   end
 
-  # MainCharacter has no name AthleteAce may show for this figure. Games leave such
-  # figures out, since a neutral label can't be an answer.
   def name_withheld?(purpose: "referring")
     return false unless MainCharacterNames.enabled?
 
@@ -79,7 +67,6 @@ class Figure < ApplicationRecord
     errors.add :primary_portrait, "must belong to this Figure" if primary_portrait && primary_portrait.subject != self
   end
 
-  # Changing a name part rebuilds every form that the same change didn't set.
   def fill_name_forms
     rebuild = will_save_change_to_first_name? || will_save_change_to_last_name?
     parts = [first_name, last_name].map { it.to_s.strip }

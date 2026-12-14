@@ -8,7 +8,6 @@ export default class extends Controller {
 
   connect() {
     this.updateRosterLevel()
-    // Load options when the controller connects, if a target_type is selected
     if (this.targetTypeTarget.value) {
       this.loadOptionsForType(this.targetTypeTarget.value);
     }
@@ -28,7 +27,6 @@ export default class extends Controller {
   }
 
   loadOptionsForType(type) {
-    // Show loading state
     this.targetIdSelectTarget.disabled = true;
     
     fetch(`/achievements/target_options?type=${type}`)
@@ -41,19 +39,16 @@ export default class extends Controller {
       .then(data => {
         this.targetIdSelectTarget.innerHTML = "";
         
-        // Add a blank option first
         const blankOpt = document.createElement("option");
         blankOpt.value = "";
         blankOpt.text = "Select...";
         this.targetIdSelectTarget.appendChild(blankOpt);
         
-        // Add all options from the response
         data.forEach(option => {
           const opt = document.createElement("option");
           opt.value = option.id;
           opt.text = option.name;
           
-          // If we have a previously selected ID, select it
           if (this.hasSelectedIdValue && this.selectedIdValue && String(option.id) === this.selectedIdValue) {
             opt.selected = true;
           }
@@ -61,7 +56,6 @@ export default class extends Controller {
           this.targetIdSelectTarget.appendChild(opt);
         });
         
-        // Re-enable the select
         this.targetIdSelectTarget.disabled = false;
       })
       .catch(error => {

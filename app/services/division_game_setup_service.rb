@@ -1,31 +1,20 @@
 class DivisionGameSetupService
-  MINIMUM_VIABLE_GAME_CHOICES = 2 # Absolute minimum choices for a game to be playable
+  MINIMUM_VIABLE_GAME_CHOICES = 2
   GameSetup = Data.define(:team, :choices, :correct_division, :sport)
   attr_reader :difficulty, :num_choices
 
-  # Initializes the service with a difficulty level and number of choices.
-  # difficulty: :conference or :league
-  # num_choices: Total number of division options to present to the user.
   def initialize(difficulty:, num_choices: 4)
     @difficulty = difficulty.to_sym
     @num_choices = num_choices
     raise ArgumentError, 'Number of choices must be at least 2' if @num_choices < 2
   end
 
-  # Sets up a new round for the 'Guess the Division' game.
-  # Returns a GameSetup containing:
-  #   - team: The Team object for the question.
-  #   - choices: An array of Division objects to be presented as choices.
-  #   - correct_division: The correct Division object for the team.
-  #   - sport: The Sport object for the team (for display purposes).
-  # Returns nil if a valid game setup cannot be achieved (e.g., no suitable teams).
   def call
     team = select_team_for_game
     return nil unless team
 
-    correct_division = team.division # Relies on has_one :division, through: :active_membership
+    correct_division = team.division
     
-    # Ensure all required associations are present
     unless correct_division && team.league && (difficulty != :conference || team.conference)
       Rails.logger.error "Game setup failed: Team #{team.id} (#{team.name}) missing required associations."
       Rails.logger.error "  - Division: #{correct_division&.id}"
@@ -34,7 +23,6 @@ class DivisionGameSetupService
       return nil
     end
 
-    # Log the sport for debugging purposes
     sport = team.sport
     Rails.logger.info "Setting up game for team #{team.name} in sport #{sport&.name || 'unknown'}"
 
@@ -47,7 +35,6 @@ class DivisionGameSetupService
       return nil
     end
 
-    # Log the choices for debugging
     Rails.logger.info "Generated #{choices.length} choices for team #{team.name}:"
     choices.each do |div|
       Rails.logger.info "  - #{div.name} (Conference: #{div.conference&.name}, League: #{div.league.name})"
@@ -77,16 +64,12 @@ class DivisionGameSetupService
                           if team.conference && team_league
                             team.conference.divisions.where(league: team_league)
                           else
-                            # Fallback or error if essential associations are missing
                             Rails.logger.error "Team #{team.id} is missing conference or league for conference-difficulty game setup."
-                            Division.none # Return an empty scope to prevent errors
+                            Division.none
                           end
                         when :league
-                          # Get divisions directly from the team's league.
-                          # This should inherently be sport-correct.
                           team_league&.divisions || Division.none
                         else
-                          # Default to league difficulty if an unknown difficulty is passed.
                           Rails.logger.warn "Unknown difficulty: #{difficulty}, defaulting to league."
                           team_league&.divisions || Division.none
                         end

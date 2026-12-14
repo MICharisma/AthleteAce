@@ -1,6 +1,4 @@
-# Routes for game-related functionality
 Rails.application.routes.draw do
-  # Strength training routes for learning athlete names
   get "play/preview", to: "play_previews#show", as: :play_preview
   post "play/preview", to: "play_previews#answer"
   get "strength" => "play#index"
@@ -28,6 +26,5 @@ Rails.application.routes.draw do
 
   get "play/guess-the-division", to: redirect("/play/rounds/new?game_type=guess_the_division")
   
-  # Route for submitting game attempt results and retrieving game attempts
   resources :game_attempts, only: [:index, :create]
 end

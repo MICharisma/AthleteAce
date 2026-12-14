@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Seeds
-  # Export only the fields accepted by the live adapter. Required associations
-  # stay semantic checks because they may arrive through inherited scope.
   class CatalogContract
     def self.document
       entities = LibraryImporter::MODELS.sort.to_h do |name, model|
@@ -34,7 +32,7 @@ module Seeds
                  when :boolean then { "type" => "boolean" }
                  when :date then { "type" => "string", "format" => "date" }
                  when :datetime, :timestamp then { "type" => "string", "format" => "date-time" }
-                 when :json, :jsonb then {} # Models may impose a more specific semantic shape.
+                 when :json, :jsonb then {}
                  else { "type" => "string" }
                  end
                end

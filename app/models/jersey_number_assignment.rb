@@ -9,8 +9,6 @@ class JerseyNumberAssignment < ApplicationRecord
   validate :nonoverlapping_period
   validate :metadata_is_mapping
 
-  # Bounds are inclusive. Missing bounds deliberately mean an open-ended
-  # assignment; an isolated roster observation does not assert such a period.
   scope :overlapping, ->(from, through) {
     where("(end_date IS NULL OR end_date >= ?) AND (start_date IS NULL OR start_date <= ?)", from, through)
   }

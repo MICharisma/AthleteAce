@@ -31,8 +31,6 @@ class Ace < ApplicationRecord
   validate :keep_username
   before_destroy :keep_active_admin, prepend: true
 
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
          :trackable, :confirmable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
@@ -93,7 +91,6 @@ class Ace < ApplicationRecord
     raise GoogleAuthenticationError, "Your Google account could not be linked. Please try signing in again."
   end
 
-  # A confirmed Ace whose password was chosen earlier and is held only as a bcrypt digest.
   def self.build_with_password_digest(digest, **attributes)
     new(attributes).tap do |ace|
       ace.encrypted_password = digest
@@ -192,27 +189,14 @@ class Ace < ApplicationRecord
     goals.where(quest: quest).destroy_all
   end
 
-  # Rating methods (RatingService.replace records new ratings)
-
-  # Get all ratings for a specific entity
-  # @param rated [Object] The entity to get ratings for
-  # @return [ActiveRecord::Relation] The ratings for the entity
   def ratings_for(rated)
     ratings.where(rated: rated, archived: false)
   end
 
-  # Get the rating for a specific entity on a specific spectrum
-  # @param rated [Object] The entity to get the rating for
-  # @param spectrum [Spectrum] The spectrum to get the rating on
-  # @return [Rating, nil] The rating or nil if not rated
   def rating_for(rated, spectrum)
     ratings.find_by(rated: rated, spectrum: spectrum, archived: false)
   end
 
-  # Check if the ace has rated an entity on a spectrum
-  # @param rated [Object] The entity to check
-  # @param spectrum [Spectrum] The spectrum to check
-  # @return [Boolean] Whether the ace has rated the entity on the spectrum
   def rated?(rated, spectrum)
     ratings.active.exists?(rated: rated, spectrum: spectrum)
   end

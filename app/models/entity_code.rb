@@ -14,8 +14,6 @@ class EntityCode < ApplicationRecord
   end
   alias_method :resolved_record, :record
 
-  # Finds the record a code or one of its aliases names, or nil when the code
-  # names a different kind of record.
   def self.resolve(model, code, namespace: "MIC", catalog: "ALA")
     binding = find_by(namespace: namespace, catalog: catalog, code: code)
     if binding

@@ -10,13 +10,11 @@ class LeaguesController < ApplicationController
     
     @sort_service = HierarchicalSortService.from_params(params)
     
-    # Add joins based on what sorting requires
     required_joins = @sort_service.required_joins(:leagues)
     if required_joins.any?
       base_query = base_query.joins(required_joins)
     end
     
-    # Always include for display purposes
     logo_files = { asset_representations: { file_attachment: :blob } }
     base_query = base_query.preload(:sport, :jurisdiction, primary_logo: logo_files, current_logos: logo_files)
     

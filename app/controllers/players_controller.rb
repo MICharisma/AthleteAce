@@ -39,7 +39,6 @@ class PlayersController < ApplicationController
     @engagement_summary = Engagements::Summary.new(@players, current_ace)
   end
 
-  # GET /players/1 or /players/1.json
   def show
     load_current_filters
     @filtered_breadcrumb = build_filtered_breadcrumb @player, @current_filters
@@ -65,7 +64,6 @@ class PlayersController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_player
       @player = Player.find(params.expect(:id))
     end

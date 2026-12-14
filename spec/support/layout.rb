@@ -1,5 +1,3 @@
-# System specs exist for layout: what only a real browser's CSS can show.
-# Behavior belongs in interaction specs (spec/interactions).
 module LayoutHelpers
   def phone_viewport
     page.driver.browser.execute_cdp "Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: false
@@ -9,7 +7,6 @@ module LayoutHelpers
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true), "#{page.current_path} scrolls sideways"
   end
 
-  # Visits each page, in light and dark themes, and checks it fits the viewport.
   def expect_pages_to_fit(*paths)
     paths.each do |path|
       visit path

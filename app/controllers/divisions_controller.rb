@@ -26,7 +26,6 @@ class DivisionsController < ApplicationController
     end
     
     
-    # Set current spectrum ID if provided in params
     set_current_spectrum_id params[:spectrum_id] if params[:spectrum_id].present?
   end
 

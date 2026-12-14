@@ -47,30 +47,24 @@ RSpec.describe HierarchicalSortService do
     end
 
     it 'cycles through sort states for regular attributes' do
-      # Start with asc
       service1 = service.toggle_sort('team_name')
       expect(service1.direction_for('team_name')).to eq('asc')
 
-      # Toggle to desc
       service2 = service1.toggle_sort('team_name')
       expect(service2.direction_for('team_name')).to eq('desc')
 
-      # Toggle to inactive (removes from chain)
       service3 = service2.toggle_sort('team_name')
       expect(service3.direction_for('team_name')).to eq('inactive')
       expect(service3.sort_params).to eq([])
     end
 
     it 'cycles through random states for random attributes' do
-      # Start with random
       service1 = service.toggle_sort('random')
       expect(service1.direction_for('random')).to eq('random')
 
-      # Toggle to shuffle
       service2 = service1.toggle_sort('random')
       expect(service2.direction_for('random')).to eq('shuffle')
 
-      # Toggle to inactive
       service3 = service2.toggle_sort('random')
       expect(service3.direction_for('random')).to eq('inactive')
     end
@@ -78,33 +72,28 @@ RSpec.describe HierarchicalSortService do
     it 'respects max_levels limit' do
       service = HierarchicalSortService.new([], 2)
       
-      # Add first sort
       service = service.toggle_sort('team_name')
-      # Add second sort
       service = service.toggle_sort('position_name')
-      # Add third sort (should remove last item to make room)
       service = service.toggle_sort('first_name')
       
       expect(service.sort_params.length).to eq(2)
-      expect(service.sort_params[0][:attribute]).to eq('team_name')  # First remains first
-      expect(service.sort_params[1][:attribute]).to eq('first_name') # Last added replaces position_name
+      expect(service.sort_params[0][:attribute]).to eq('team_name')
+      expect(service.sort_params[1][:attribute]).to eq('first_name')
     end
 
     it 'maintains hierarchy order when toggling existing sorts' do
       service = HierarchicalSortService.new
       
-      # Build a hierarchy: team -> position -> first_name
-      service = service.toggle_sort('team_name')      # 1st level
-      service = service.toggle_sort('position_name')  # 2nd level  
-      service = service.toggle_sort('first_name')     # 3rd level
+      service = service.toggle_sort('team_name')
+      service = service.toggle_sort('position_name')
+      service = service.toggle_sort('first_name')
       
-      # Toggle team direction (should stay in 1st position)
       service = service.toggle_sort('team_name')
       
       expect(service.sort_params).to eq([
-        { attribute: 'team_name', direction: 'desc' },     # Still 1st, now desc
-        { attribute: 'position_name', direction: 'asc' },  # Still 2nd
-        { attribute: 'first_name', direction: 'asc' }      # Still 3rd
+        { attribute: 'team_name', direction: 'desc' },
+        { attribute: 'position_name', direction: 'asc' },
+        { attribute: 'first_name', direction: 'asc' }
       ])
     end
   end
@@ -207,9 +196,9 @@ RSpec.describe HierarchicalSortService do
     it 'returns correct priority order' do
       service = HierarchicalSortService.new('team_name asc,position_name desc,first_name asc')
       
-      expect(service.priority_for('team_name')).to eq(1)      # First clicked = highest priority
-      expect(service.priority_for('position_name')).to eq(2)  # Second clicked = refines first
-      expect(service.priority_for('first_name')).to eq(3)     # Third clicked = refines second
+      expect(service.priority_for('team_name')).to eq(1)
+      expect(service.priority_for('position_name')).to eq(2)
+      expect(service.priority_for('first_name')).to eq(3)
       expect(service.priority_for('last_name')).to be_nil
     end
   end

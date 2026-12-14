@@ -1,14 +1,6 @@
-# The player names games show. With MainCharacter on, that is the name MainCharacter authorizes
-# (Figure#display_name), and a player MainCharacter has no name for is left out of
-# games, since a neutral label can't be an answer.
-#
-# Rounds save their questions, names included, when they start, and answers
-# are checked by ID. Questions that reviews and missed-name drills reuse from
-# earlier rounds get current names before they are asked again.
 module GameNames
   module_function
 
-  # The players a game may name.
   def playable(scope)
     return scope unless MainCharacterNames.enabled?
 
@@ -16,9 +8,6 @@ module GameNames
     scope.where.not(figure_id: withheld)
   end
 
-  # Saved or new questions with current player names. A question whose
-  # subject or answer is a player MainCharacter now withholds is dropped, and so is a
-  # withheld player among the choices. A changed name is scrambled afresh.
   def refresh(questions)
     questions = questions.map(&:deep_stringify_keys)
     ids = questions.flat_map { player_ids(it) }.uniq

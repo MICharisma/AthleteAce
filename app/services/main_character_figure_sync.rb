@@ -1,15 +1,3 @@
-# Sends a Figure's names to MainCharacter and takes up the code MainCharacter assigns. Seeding
-# never calls MainCharacter; this runs as its own step (rake main_character:sync_figures).
-#
-# Each Figure's snapshot gets a revision from its contents, so an unchanged
-# figure is skipped and a retry of the same snapshot is idempotent. When MainCharacter
-# places the figure in an entity, the figure adopts its MIC-MAIN code and keeps
-# its provisional code as an alias. When MainCharacter holds the figure for an identity
-# review, the sync records the review; syncing again after the decision
-# completes it. When MainCharacter places two local figures in one entity, the second is
-# left for a local merge rather than given a code another figure holds.
-#
-# Needs the main_character-client gem, MAIN_CHARACTER_ENDPOINT and MAIN_CHARACTER_API_TOKEN.
 class MainCharacterFigureSync
   def self.client
     require "main_character-client"
@@ -52,7 +40,6 @@ class MainCharacterFigureSync
 
     place(sync, figure, result, revision)
   rescue MainCharacter::Error => error
-    # Another source record may have changed the entity since the last sync.
     raise unless error.status == 409 && sync.main_character_entity_id && !retried
     sync.main_character_version = client.entity(sync.main_character_entity_id).fetch("version")
     attempt(sync, figure, record, evidence, revision, retried: true)

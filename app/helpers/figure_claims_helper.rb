@@ -5,7 +5,6 @@ module FigureClaimsHelper
     STATUS_LABELS.fetch(claim_or_status.is_a?(String) ? claim_or_status : claim_or_status.moderation_status)
   end
 
-  # One line naming who, how and what, e.g. "Jordan Reyes · Invests in · Harbor Coffee".
   def figure_claim_summary(claim)
     target = case claim
     when FigureBusinessRelationship then claim.business.name

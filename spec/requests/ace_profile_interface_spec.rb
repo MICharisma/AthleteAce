@@ -1,8 +1,5 @@
 require "rails_helper"
 
-# Each example records what one reviewer sees on an ace's moderation profile.
-# The snapshots in spec/snapshots/ace_moderation_profile/ are the reviewed
-# record of every permutation; `bundle exec insta review` shows what changed.
 RSpec.describe "Ace moderation profile" do
   let(:fan) { create(:ace, username: "bleacher_creature", display_name: "Rosa Diaz") }
   let(:moderator) { create(:ace, username: "fair_catch", display_name: "Jules Okafor", moderator: true) }

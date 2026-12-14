@@ -2,7 +2,6 @@ class ShoutOutBoostsController < ApplicationController
   before_action :authenticate_ace!
   before_action :require_posting_access!, only: :create
 
-  # A post that isn't live is visible only to its creator, so anyone else gets a 404 for it.
   def create
     post = ShoutOut.live.or(current_ace.shout_outs).find(params[:shout_out_id])
     boost = ShoutOutBoost.purchase!(post: post, booster: current_ace, amount_cents: UsdAmount.parse(params[:amount]),

@@ -21,7 +21,6 @@ class Player < ApplicationRecord
   after_save :save_photo_urls, if: -> { @pending_photo_urls }
 
   has_many :player_groups, through: :player_group_memberships
-  # Career-summary positions; rosters and appearances carry observed ones.
   has_many :position_assignments, as: :subject, dependent: :destroy
   has_many :jersey_number_assignments, dependent: :destroy
   has_many :positions, through: :position_assignments
@@ -36,29 +35,22 @@ class Player < ApplicationRecord
   has_many :title_awards, dependent: :restrict_with_error
   has_many :campaigns, -> { distinct }, through: :activations
   
-  # Ransack configuration
-  # Define searchable attributes and associations
-  # Allow searching and sorting by team name
   ransacker :team_name do
     Arel.sql("teams.mascot")
   end
   
-  # Allow searching and sorting by team territory
   ransacker :team_territory do
     Arel.sql("teams.territory")
   end
   
-  # Allow searching and sorting by league name
   ransacker :league_name do
     Arel.sql("leagues.name")
   end
   
-  # Allow searching and sorting by sport name
   ransacker :sport_name do
     Arel.sql("sports.name")
   end
   
-  # Allow searching and sorting by position name
   ransacker :position_name do
     Arel.sql("positions.name")
   end
@@ -78,7 +70,6 @@ class Player < ApplicationRecord
   scope :sampled, ->(n = 50) { order(Arel.sql('RANDOM()')).limit(n) }
   scope :by_name, -> { joins(:figure).merge(Figure.order(:sort_name)).order(:id) }
   scope :matching_name, ->(query) { joins(:figure).merge(Figure.matching_name(query)) }
-  # A code part names a player by short name (HART) or sort name (HART_JOSH, DE_LA_CRUZ_ELLY).
   scope :named_in_code, ->(part) {
     code_form = ->(column) { "UPPER(BTRIM(REGEXP_REPLACE(unaccent(figures.#{column}), '[^[:alnum:]]+', '_', 'g'), '_'))" }
     joins(:figure).where("#{code_form.call('short_name')} = ? OR #{code_form.call('sort_name')} = ?", part.upcase, part.upcase)
@@ -87,7 +78,6 @@ class Player < ApplicationRecord
   delegate :name, :short_name, :sort_name, :name_segments, :alternate_names,
     *NAME_ATTRIBUTES, *NAME_ATTRIBUTES.map { "#{it}=" }, to: :identity
   alias_method :full_name, :name
-  # The name to show: MainCharacter's when the integration is on (Figure#display_name).
   delegate :display_name, :name_withheld?, to: :identity
 
   def sport
@@ -125,7 +115,6 @@ class Player < ApplicationRecord
     candidates.find { |_, weight| (pick -= weight).negative? }.first
   end
 
-  # Existing catalog forms, exports, and seed manifests still exchange URL lists.
   def photo_urls
     @pending_photo_urls || shots.where.not(external_url: nil).order("captures.weight DESC", "shots.external_url").pluck(:external_url)
   end
@@ -136,14 +125,11 @@ class Player < ApplicationRecord
   end
   alias_method :logo_url, :photo_url
 
-  # Prefer a curated career primary, then the latest roster listing, then the
-  # position played most often in recorded games.
   def primary_position
     career_primary_position || latest_roster_position || most_played_position
   end
   alias_method :position, :primary_position
 
-  # Every distinct position recorded for this player at any scope.
   def observed_positions
     Position.where(id: PositionAssignment.for_player(self).select(:position_id)).order(:name)
   end

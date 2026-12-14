@@ -64,7 +64,7 @@ RSpec.describe "Account and history pages" do
       click_button "Start round"
       expect(all(".round-choice").map { |choice| choice[:value] }).to contain_exactly(team.id, rival.id)
       first(".round-choice").click
-      travel 2.seconds # Team Match advances 1.5 seconds after showing the answer.
+      travel 2.seconds
       expect(page).to have_css(".round-game-progress", text: "2 / 2")
       expect(page).to have_css(".round-choice:not([disabled])", count: 2)
       expect(all(".round-choice").map { |choice| choice[:value] }).to contain_exactly(team.id, rival.id)

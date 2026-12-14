@@ -1,6 +1,3 @@
-<%# Shared game frame structure that can be used by both game types %>
-<%# Usage: render 'shared/game_frame', game_type: 'division_guess|team_match', subject: @team|@current_player, content_partial: 'path/to/content' %>
-
 <%= tag.div id: "#{game_type}_page_root", class: "relative", data: {
       controller: "game",
       game_game_type_value: game_type,

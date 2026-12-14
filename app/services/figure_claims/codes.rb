@@ -1,5 +1,4 @@
 module FigureClaims
-  # Entity codes for admin-entered records, in the seed catalog's format.
   module Codes
     FORMAT = /\A[A-Z0-9]+(?:[-_][A-Z0-9]+)*\z/
 

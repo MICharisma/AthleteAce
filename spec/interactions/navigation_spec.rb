@@ -70,7 +70,6 @@ RSpec.describe "Navigation" do
         expect(page).to have_link("Settings")
         expect(page).to have_link("Begin Quest")
       end
-      # The browser closes a modal dialog on Escape; the app returns focus.
       execute_script("document.querySelector('dialog[open]').close()")
       expect(page).to have_no_css("dialog[open]")
       expect(evaluate_script("document.activeElement.getAttribute('aria-label')")).to eq("Account menu")

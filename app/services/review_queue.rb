@@ -24,13 +24,11 @@ class ReviewQueue
         ids = candidates.flat_map do |review|
           ids_for(review, model.name)
         end
-        # A player MainCharacter now withholds a name for can't be asked about or offered as a choice.
         scope = model.where(id: ids)
         scope = GameNames.playable(scope) if model == Player
         scope.pluck(:id).to_set
       end
       candidates.select do |review|
-        # Team games once asked for a team's sport, league or division; they now give that context as a clue.
         next false if GameRoundSetup::TEAM_GAMES.include?(review.game_type) && !review.question.key?("clues")
 
         review.question.fetch("choices").size >= 2 &&

@@ -112,7 +112,6 @@ RSpec.describe "Authorization for shared content", type: :request do
     end
 
     it "can't change quests someone else created" do
-      # Approved, so it is visible to other aces but still not theirs to manage
       someone_elses = create(:quest, created_by: create(:ace))
       someone_elses.update_columns(moderation_status: "approved")
 

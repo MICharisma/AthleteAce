@@ -59,7 +59,7 @@ RSpec.describe PlayProgress do
         [ 7, 6, 5, 4, 2, 1 ].each { |days| attempt(created_at: days.days.ago, is_correct: true) }
         progress = described_class.new(ace: ace)
         expect(progress.streaks).to eq(current: 2, best: 4)
-        attempt(created_at: 15.minutes.ago, is_correct: false) # still yesterday locally
+        attempt(created_at: 15.minutes.ago, is_correct: false)
         expect(described_class.new(ace: ace).streaks[:current]).to eq(2)
         expect(described_class.new(ace: ace).players_today).to be_empty
         attempt(is_correct: true)

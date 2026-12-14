@@ -1,5 +1,3 @@
-# Something a Figure said, or something an observer said about them. The kind
-# keeps quotes, paraphrases, self-stated values and characterizations apart.
 class AttributedStatement < ApplicationRecord
   include PartialDates
   include Attested
@@ -28,7 +26,6 @@ class AttributedStatement < ApplicationRecord
     wire_ace_id.present? && wire_ace_id == ace.id
   end
 
-  # Who said it: the Figure, unless an observer is describing them.
   def speaker_name
     observer_characterization? ? observer&.name || observer_name : figure.name
   end

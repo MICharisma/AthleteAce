@@ -1,5 +1,4 @@
 class GameAttempt < ApplicationRecord
-  # game_type => [subject type, answer type]
   GAME_TYPES = {
     "player_team_match" => [ "Player", "Team" ],
     "on_the_team" => [ "Player", "Team" ],
@@ -48,7 +47,6 @@ class GameAttempt < ApplicationRecord
     chosen_entity_id.present? && chosen_entity_type == target_entity_type && chosen_entity_id == target_entity_id
   end
 
-  # The right answer for this attempt's subject, e.g. a player's team
   def expected_target_entity
     return unless entity_types_valid? && subject_entity
 

@@ -38,10 +38,6 @@ namespace :shout_outs do
     end
     rosa, julian, reviewer = aces.fetch("rosa_on_the_road"), aces.fetch("julian_box_score"), aces.fetch("morgan_feed_review")
 
-    # Regulars around the leagues keep several pages of live posts in the Feed.
-    # Rows are [ handle, team or [first, last] player, bid cents, message, days
-    # since approval ]. Spread bids and ages so the weighted draw has room to
-    # work: fresh big bids feature, old small ones sink.
     crowd = [
       [ "rosa_on_the_road", "Cubs", 5000, "Wrigley on a Friday with the wind blowing out is as good as sports gets.", 0 ],
       [ "deshawn_the_kid", [ "Gerrit", "Cole" ], 4000, "Cole pounding the zone on three days rest is old-school pitching and I am here for it.", 0 ],
@@ -125,7 +121,6 @@ namespace :shout_outs do
         submitted = published - (message.size % 30 + 1).minutes
         post.update_column :created_at, submitted
         draft.update_columns created_at: submitted, updated_at: submitted
-        # Published styles are read-only, so the demo sets them below the model.
         style = { blast: ShoutOutStyle::BLASTS[index % ShoutOutStyle::BLASTS.size], boom: ShoutOutStyle::BOOMS[index % ShoutOutStyle::BOOMS.size] }
         draft.update_columns style
         ShoutOut.where(id: post.id).update_all style
@@ -133,7 +128,6 @@ namespace :shout_outs do
       end
     end
 
-    # Rosa boosts a few of her posts: [ message start, cents, how far through its time live ].
     boosts = [ [ "Wrigley on a Friday", 1500, 0.4 ], [ "Petco in the late innings", 400, 0.7 ], [ "A shootout winner", 900, 0.5 ] ]
     ShoutOut.transaction do
       unless rosa.stripe_purchases.exists?(request_key: "demo-feed-boosts")
@@ -147,7 +141,6 @@ namespace :shout_outs do
           .update_columns created_at: boosted_at, updated_at: boosted_at
       end
 
-      # Other fans boost Rosa's posts too: [ booster handle, message start, cents, how far through its time live ].
       fan_boosts = [ [ "julian_box_score", "Wrigley on a Friday", 800, 0.55 ], [ "priya_bullpen", "Wrigley on a Friday", 350, 0.8 ],
         [ "nina_ninth_inning", "Petco in the late innings", 600, 0.75 ] ]
       fan_boosts.each do |handle, message, amount, through|
@@ -162,7 +155,6 @@ namespace :shout_outs do
       end
     end
 
-    # Simulated readers: bigger bids reach more of them, spread across the days each post has been live.
     read = ShoutOut.live.where(id: posts + crowd_posts).to_a
     published = MixingBoard::Decision.where(subject: read, action: "approve").group(:subject_id).minimum(:created_at)
     views = read.sort_by(&:created_at).each_with_index.flat_map do |post, index|

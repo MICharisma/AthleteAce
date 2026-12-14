@@ -4,13 +4,8 @@ require "tmpdir"
 RSpec.describe "Expanded seasonal seed catalog", :seed_library do
   let(:root) { Rails.root.join("db/seeds/athlete_ace_data") }
   let(:capture) { JSON.parse(File.read(root.join("sources/coverage_2025.json"))) }
-  # The 2025 coverage library: the pilot sample, 2025 coverage, participation
-  # and play roster batches, with the catalog records they use, one manifest
-  # per original file.
   BATCHES = %w[nba_hart_2022_2023.yaml nfl_sanders_2019.yaml nhl_leddy_2021_2022.yaml figures player_groups
     coverage_2025 participation play_roster_expansion].freeze
-  # Import once for the group. It commits outside the per-example transactions,
-  # which still roll back each example's edits and replays.
   before(:context) do
     @directory = Dir.mktmpdir("catalog-coverage")
     @paths = Seeds::BatchClosure.write_files(Seeds::BatchClosure.new.rows(*BATCHES), @directory)

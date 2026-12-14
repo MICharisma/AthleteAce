@@ -1,14 +1,7 @@
 require "insta/rspec"
 
-# bin/insta, which reviews and accepts snapshots, sets the same path.
 Insta.configure { |config| config.snapshot_path = "spec/snapshots" }
 
-# Turns a rendered page into an outline of what a visitor can read and do: the
-# headings, text, links, controls, and the regions that group them, in page
-# order. Snapshot the outline with `match_snapshot(name, serializer: :interface)`
-# to record each permutation of a page (role, settings, empty states) in one
-# reviewable file. Styling and markup structure are left out, so restyling
-# a page doesn't change its snapshots.
 class InterfaceOutline < Insta::Serializers::Base
   REGIONS = %w[header nav main section article aside footer form fieldset details dialog ol ul table].freeze
   SKIPPED = %w[script style template noscript svg].freeze
@@ -35,7 +28,6 @@ class InterfaceOutline < Insta::Serializers::Base
   def outline(node, depth)
     return [] if SKIPPED.include?(node.name) || node["hidden"] || node["aria-hidden"] == "true"
     return [] if node.name == "dialog" && !node.has_attribute?("open")
-    # A label's text already names its field, so only fields inside it remain.
     return node.element_children.flat_map { |child| outline(child, depth) } if node.name == "label"
 
     entry = describe(node)
@@ -78,8 +70,6 @@ class InterfaceOutline < Insta::Serializers::Base
     [ role, (quote_text(name) if name), (node["open"] ? "[open]" : nil) ].compact.join(" ")
   end
 
-  # A text block becomes one line when it holds only text and inline styling;
-  # otherwise its children are outlined in its place.
   def text_block(node)
     return if node.css("a, button, input, select, textarea, img, " + TEXT_BLOCKS.join(", ")).any?
 
@@ -87,7 +77,6 @@ class InterfaceOutline < Insta::Serializers::Base
     "text #{quote_text text}" if text.present?
   end
 
-  # Separate inline pieces with spaces, as a reader would hear them.
   def visible_text(node)
     node.xpath(".//text()[not(ancestor::*[@aria-hidden='true'])]").map { |piece| squish(piece.text) }.reject(&:empty?).join(" ")
   end

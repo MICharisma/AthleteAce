@@ -1,5 +1,3 @@
-# A sourced relationship with a date range and a reported state. A missing end
-# date never implies current: only reported_current with an as-of date does.
 module TemporalClaim
   extend ActiveSupport::Concern
   include PartialDates
@@ -14,7 +12,6 @@ module TemporalClaim
     validates :entity_code, presence: true, uniqueness: true
     validate :temporal_state_is_supported
 
-    # Most recent known start first, unknown dates last, codes breaking ties.
     scope :by_recency, -> { order(Arel.sql("start_date DESC NULLS LAST"), :entity_code) }
     scope :in_period, ->(period) { period.in?(STATES) ? where(temporal_state: period) : all }
   end

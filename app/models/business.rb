@@ -1,6 +1,3 @@
-# A business, foundation, school or similar institution that Figures found,
-# own, invest in, endorse, promote or are sponsored by. Separate from
-# Organization, which keeps its sports-side meaning.
 class Business < ApplicationRecord
   include SeedObservation
 

@@ -22,7 +22,6 @@ class ShotUpload
 
   def call
     Shot.transaction do
-      # Serialize retries of this key while allowing other uploads to proceed.
       lock_id = Digest::SHA256.digest("#{@token.id}:#{@key}").unpack1("q>")
       Shot.connection.execute("SELECT pg_advisory_xact_lock(#{lock_id})")
       existing = Shot.find_by(shot_upload_token: @token, upload_key: @key)

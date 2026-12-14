@@ -1,7 +1,3 @@
-# Sign in with Rizz, the claim and create handoffs, and back-channel logout.
-# Everything but back-channel logout is present only while RizzSignIn is enabled; back-channel logout stays mounted
-# whenever Rizz is configured, so turning the feature off still ends Rizz-opened sessions.
-# POST /auth/rizz/claim/google is the claim-only Google OmniAuth request path (see config/initializers/rizz_sign_in.rb).
 Rails.application.routes.draw do
   constraints ->(_request) { RizzSignIn.enabled? } do
     post "auth/rizz", to: "rizz_auth/sessions#create", as: :rizz_auth

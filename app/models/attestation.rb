@@ -1,6 +1,3 @@
-# Text, a link, an image or a video that supports one claim. The claim's
-# Figure, the material's original author, its publisher and the Ace who entered
-# it are kept apart; an Attestation is attributed evidence, not a verdict.
 class Attestation < ApplicationRecord
   include PartialDates
 
@@ -19,7 +16,6 @@ class Attestation < ApplicationRecord
   validates :url, :media_url, format: { with: %r{\Ahttps?://\S+\z}, message: "must be an http(s) URL" }, allow_blank: true
   validate :payload_is_present
 
-  # Evidence changes send the claim back to review.
   after_create { claim.note_material_change! "#{entity_code} added" }
   after_update :note_changed_evidence
   after_destroy { claim.note_material_change! "#{entity_code} removed" }
@@ -28,7 +24,6 @@ class Attestation < ApplicationRecord
     where(CLAIM_TYPES.map { |type| "(attestations.claim_type = '#{type}' AND attestations.claim_id IN (#{type.constantize.published.select(:id).to_sql}))" }.join(" OR "))
   }
 
-  # Enough to assess support: a traceable source and the context it supports.
   def complete?
     valid? && (url.present? || media_url.present? || source_title.present?) && context.present?
   end

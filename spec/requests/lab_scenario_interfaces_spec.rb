@@ -1,16 +1,8 @@
 require "rails_helper"
 
-# Records what each role sees when the app holds one of the local lab's Oaken
-# scenarios (db/oaken/cases), the same data `bin/lab use <profile>` serves at
-# athleteace.test. A change to any of these pages shows up in `bin/insta review`
-# as a diff against the scenario it affects. Time and SCENARIO_SEED are fixed so
-# the scenario copy and every relative date are the same on each run.
 RSpec.describe "Lab scenario interfaces", :oaken do
   around { |example| travel_to(Time.utc(2026, 12, 6, 15)) { example.run } }
 
-  # The feed's weighted draw hashes each post's random id, so its order differs
-  # on every run. These snapshots record what the cards show, not the ranking,
-  # so list the posts in a fixed order.
   before do
     allow(ShoutOutFeed).to receive(:ranked) { |scope, **| scope.reorder bid_cents: :desc, message: :asc }
   end
@@ -22,8 +14,6 @@ RSpec.describe "Lab scenario interfaces", :oaken do
     response.body
   end
 
-  # Interface outlines leave out script elements, so a payload that renders as
-  # markup would only show up as missing text. Check for it directly as well.
   def expect_no_rendered_payloads(html)
     document = Nokogiri::HTML(html)
     expect(document.css("[onmouseover], a[href^='javascript:']")).to be_empty

@@ -3,7 +3,6 @@ namespace :test do
   task :important_pages => :environment do
     puts "Running important pages rendering tests..."
     
-    # Run the specific test files for important pages
     test_files = [
       "spec/system/important_pages_spec.rb",
       "spec/requests/important_pages_rendering_spec.rb", 
@@ -30,7 +29,6 @@ namespace :test do
   task :quick_render_check => :environment do
     puts "Running quick rendering check for critical pages..."
     
-    # Just run the request specs for faster feedback
     system("bundle exec rspec spec/requests/important_pages_rendering_spec.rb")
   end
 
@@ -38,7 +36,6 @@ namespace :test do
   task :comprehensive_pages => :environment do
     puts "Running comprehensive page tests with JavaScript..."
     
-    # Run all page-related tests
     system("bundle exec rspec spec/system/important_pages_spec.rb spec/features/game_pages_spec.rb")
   end
 end

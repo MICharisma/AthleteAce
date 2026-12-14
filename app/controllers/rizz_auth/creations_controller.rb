@@ -1,7 +1,3 @@
-# Account creation from the Rizz Speaker: it hands the browser here with a signed handoff carrying a verified
-# Google email. The browser chooses a username, display name and local password; nothing is created in AthleteAce
-# until the Speaker spends the receipt (RizzSignIn::ClaimExchange). An email that already has an Ace continues
-# as an ordinary Claim, which this controller never proves, links or modifies.
 class RizzAuth::CreationsController < ApplicationController
   include RizzAuth::CookieHelper
 
@@ -9,7 +5,7 @@ class RizzAuth::CreationsController < ApplicationController
 
   skip_before_action :require_ace_identity
   skip_after_action :store_browsing_location
-  skip_forgery_protection only: :start # start is entered from the Speaker; its JWT is the credential
+  skip_forgery_protection only: :start
   before_action -> { response.headers["Cache-Control"] = "no-store" }
   before_action :load_handoff, except: :start
   before_action :load_signed_in_ace, only: %i[new create]
@@ -28,7 +24,7 @@ class RizzAuth::CreationsController < ApplicationController
       continue_as_claim handoff, token
     else
       handoff, token = RizzClaimHandoff.start!(claims, intent: "create", expires_at: expires_at)
-      delete_rizz_cookie RizzAuth::ClaimsController::COOKIE # a browser never holds both flows' cookies
+      delete_rizz_cookie RizzAuth::ClaimsController::COOKIE
       write_rizz_cookie COOKIE, { "handoff_id" => handoff.id, "token" => token }, expires_in: RizzClaimHandoff::LIFETIME
       redirect_to rizz_create_path, status: :see_other
     end
@@ -82,12 +78,10 @@ class RizzAuth::CreationsController < ApplicationController
     @signed_in_ace = current_ace
   end
 
-  # The password fields are optional: both blank (or omitted) means a passwordless create.
   def ace_params
     params.expect(ace: %i[username display_name password password_confirmation]).to_h.with_defaults("password" => "", "password_confirmation" => "")
   end
 
-  # The handoff is now an ordinary claim handoff, so hand the browser to the Claim proof with its own cookie.
   def continue_as_claim(handoff, token)
     delete_rizz_cookie COOKIE
     write_rizz_cookie RizzAuth::ClaimsController::COOKIE, { "handoff_id" => handoff.id, "token" => token }, expires_in: RizzClaimHandoff::LIFETIME

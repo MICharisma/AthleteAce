@@ -1,6 +1,4 @@
-# Helper methods for page rendering tests
 module PageRenderingHelper
-  # Helper to create a complete data hierarchy for testing
   def create_complete_test_data
     sport = create(:sport)
     country = create(:country)
@@ -16,7 +14,6 @@ module PageRenderingHelper
     spectrum = create(:spectrum)
     achievement = create(:achievement)
     
-    # Create membership to link team to division
     create(:membership, team: team, division: division, active: true)
     
     {
@@ -36,31 +33,26 @@ module PageRenderingHelper
     }
   end
 
-  # Verify that a page contains expected navigation elements
   def expect_standard_navigation
     expect(page).to have_css(".navigation-container")
   end
 
-  # Verify that a page contains expected index structure
   def expect_index_structure
     expect(page).to have_css(".index-collection")
   end
 
-  # Verify that a filterable page shows filter context
   def expect_filter_context(filter_names)
     Array(filter_names).each do |name|
       expect(page).to have_content(name)
     end
   end
 
-  # Check that game pages have required elements
   def expect_game_structure
     expect(page).to have_css(".game-container")
     expect(page).to have_css(".subject-card")
     expect(page).to have_css(".choices-grid")
   end
 
-  # Verify error pages render appropriately
   def expect_error_handling(status_code)
     expect(page).to have_http_status(status_code)
   end

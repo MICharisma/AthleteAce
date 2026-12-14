@@ -1,5 +1,3 @@
-# A team's record that holds for an inclusive date range, like a Stint.
-# Missing bounds are open-ended.
 module TeamDateRange
   extend ActiveSupport::Concern
 

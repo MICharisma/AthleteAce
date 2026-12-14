@@ -3,14 +3,12 @@ module PlayersHelper
     player.figure.display_name
   end
 
-  # Display player name with logo
   def player_name_display player
     tag.div class: "record-name" do
       record_identity player
     end
   end
 
-  # One pulse target per name segment, in the person's own name order
   def name_pulse_segments player
     segments = player.name_segments
     safe_join(segments.each_with_index.map do |segment, index|
@@ -21,21 +19,18 @@ module PlayersHelper
     end)
   end
 
-  # Display player metadata (team, league, sport)
   def player_metadata_display player
     tag.div class: "record-metadata" do
       safe_join [player.team, player.current_organization, player.league, player.sport].compact.map { |record| entity_link record }
     end
   end
 
-  # Display player position tag if available
   def player_position_display player
     if player.primary_position
       tag.div player.primary_position.name, class: "record-tag"
     end
   end
 
-  # Combine all player info elements
   def player_info_display player
     player_name_display(player) +
     player_metadata_display(player) +

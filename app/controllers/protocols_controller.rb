@@ -1,5 +1,3 @@
-# A Protocol's method and the Practices each person connects it with in their
-# own sourced association. There is no global list of purposes.
 class ProtocolsController < ApplicationController
   include FigureConnectionBrowsing
 

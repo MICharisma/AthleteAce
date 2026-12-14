@@ -40,7 +40,6 @@ class PlayerFactRound
 
   private
 
-  # Players go by the name MainCharacter authorizes; teams, cities and countries by their own.
   def name_of(record)
     record.respond_to?(:display_name) ? record.display_name : record.name
   end

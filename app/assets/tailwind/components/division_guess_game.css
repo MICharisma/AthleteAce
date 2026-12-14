@@ -1,6 +1,3 @@
-/* Division Guessing Games Styles */
-
-/* Common flex layouts */
 .team-logo-container,
 .attempt-team-logo-container,
 .attempt-division-icon-container,
@@ -18,7 +15,6 @@
   @apply flex flex-col items-center;
 }
 
-/* Grid layouts */
 .attempts-grid {
   @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4;
 }
@@ -31,7 +27,6 @@
   @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4;
 }
 
-/* Main containers */
 .attempts-container {
   @apply mt-8 p-4 border border-gray-200 rounded-lg shadow-sm;
 }
@@ -44,7 +39,6 @@
   @apply mt-6;
 }
 
-/* Headings */
 .attempts-heading {
   @apply text-lg font-semibold mb-3 text-center text-gray-700;
 }
@@ -53,7 +47,6 @@
   @apply text-lg font-semibold mb-3;
 }
 
-/* Attempt cards template */
 .attempt-card {
   @apply border rounded-md overflow-hidden;
 }
@@ -86,7 +79,6 @@
   @apply text-xs font-medium mt-1 truncate w-full;
 }
 
-/* Team components */
 .team-logo-container {
   @apply h-32 mb-4;
 }
@@ -115,7 +107,6 @@
   @apply text-gray-600;
 }
 
-/* Division choices */
 .division-choice {
   @apply justify-center w-full h-32 p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 border-2 border-transparent hover:border-blue-300;
 }
@@ -132,7 +123,6 @@
   @apply text-lg font-medium text-center;
 }
 
-/* Recent attempts */
 .recent-attempt-card {
   @apply border rounded-lg overflow-hidden;
   

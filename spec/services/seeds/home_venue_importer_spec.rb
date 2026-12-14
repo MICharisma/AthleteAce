@@ -37,8 +37,6 @@ RSpec.describe Seeds::HomeVenueImporter do
     catalog = Seeds::LibraryImporter.new(registry: registry)
     paths = Dir.glob(library.join("**/*.{yaml,yml}")).reject { |path| path.end_with?("entity_sequences.yaml") }
     campaign_codes = bindings.map { |entry| entry.fetch("campaign") }
-    # Home-venue geography only: the places these bindings use. Game-venue and
-    # F1 batches add other places to the same catalog files.
     rows = catalog.read(paths)
     by_code = rows.index_by(&:code)
     places = Set.new

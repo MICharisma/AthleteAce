@@ -5,7 +5,6 @@ RSpec.describe GameRound do
   let(:team) { create(:team) }
   let!(:rival) { create(:team, league: team.league) }
   let!(:player) { create(:player, team: team) }
-  # Legacy saved rounds can still contain repeats; they must remain resumable.
   let(:round) do
     saved = GameRoundSetup.new(team_id: team.id).start!(ace)
     saved.update!(length: 10, questions: Array.new(10) { saved.question.deep_dup })

@@ -45,8 +45,6 @@ module ShoutOutTargetHandlers
     end
   end
 
-  # A player's season with one team. Its team and league stay with the campaign
-  # after the player moves on.
   class ActivationTarget < ShoutOuts::TargetHandler
     def self.contexts(kind)
       case kind

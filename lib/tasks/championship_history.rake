@@ -3,8 +3,6 @@ require "tmpdir"
 namespace :seeds do
   desc "Import championship history and fill missing annual campaign classifications"
   task championship_history: :environment do
-    # The batch's observations plus its catalog identities (its anchors and
-    # annual campaigns, and everything they reference).
     rows = Seeds::BatchClosure.new.rows("championship_history")
     campaigns = rows.select { |row| row.type == "Campaign" }
     observations = rows.reject { |row| row.type == "Campaign" || Seeds::BatchClosure::IDENTITY_TYPES.include?(row.type) }
@@ -17,7 +15,6 @@ namespace :seeds do
       validation = importer.validate([ anchors_path, history_path ])
       ApplicationRecord.transaction do
         anchor_report = importer.call([ anchors_path ])
-        # Fill missing classifications first, so existing campaigns do not report them as conflicts.
         alignments = Seeds::CampaignAlignmentImporter.new(records: campaigns).call
         raise Seeds::LibraryImporter::Error, "Recorded campaign alignments differ: #{alignments[:conflicts].to_json}" if alignments[:conflicts].any?
 

@@ -6,8 +6,6 @@ require "open3"
 require "tmpdir"
 
 module DatabaseBackup
-  # Creates a compressed PostgreSQL custom dump, uploads it to the backup bucket,
-  # enforces GFS retention, and records a BackupRun audit row.
   class Runner
     def initialize(
       config: Config.new,

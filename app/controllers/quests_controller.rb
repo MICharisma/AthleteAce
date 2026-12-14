@@ -4,7 +4,6 @@ class QuestsController < ApplicationController
   before_action :set_quest, only: %i[ show edit update destroy ]
   before_action -> { require_manager! @quest }, only: %i[ edit update destroy ]
 
-  # GET /quests or /quests.json
   def index
     @quests = Quest.visible_to(current_ace).unhidden_for(current_ace).includes(highlights: :achievement).order(:name)
     @quest_goals = current_ace ? current_ace.goals.where(quest: @quests).includes(quest: { highlights: :achievement }).index_by(&:quest_id) : {}
@@ -12,21 +11,17 @@ class QuestsController < ApplicationController
     @engagement_summary = Engagements::Summary.new(@quests, current_ace)
   end
 
-  # GET /quests/1 or /quests/1.json
   def show
     prepare_show_context
   end
 
-  # GET /quests/new
   def new
     @quest = Quest.new
   end
 
-  # GET /quests/1/edit
   def edit
   end
 
-  # POST /quests or /quests.json
   def create
     @quest = current_ace.created_quests.new(quest_params)
 
@@ -41,7 +36,6 @@ class QuestsController < ApplicationController
     end
   end
 
-  # PATCH/PUT /quests/1 or /quests/1.json
   def update
     @quest.moderation_editor = current_ace
     respond_to do |format|
@@ -55,7 +49,6 @@ class QuestsController < ApplicationController
     end
   end
 
-  # DELETE /quests/1 or /quests/1.json
   def destroy
     @quest.destroy
 
@@ -65,20 +58,16 @@ class QuestsController < ApplicationController
     end
   end
   
-  # GET /quests/random
   def random
-    # Find quests the current ace hasn't started yet
     current_ace_quest_ids = current_ace.goals.pluck(:quest_id)
     available_quests = Quest.approved.unhidden_for(current_ace).where.not(id: current_ace_quest_ids)
     
     if available_quests.any?
-      # Get a random quest
       @quest = available_quests.order("RANDOM()").first
       @random_mode = true
       prepare_show_context
       render :show
     else
-      # If the ace has started all quests, just show a random one
       @quest = Quest.approved.unhidden_for(current_ace).order("RANDOM()").first || Quest.approved.order("RANDOM()").first
       @random_mode = true
       
@@ -97,12 +86,10 @@ class QuestsController < ApplicationController
       @engagement_summary = Engagements::Summary.new([ @quest, *@highlights.map(&:achievement) ], current_ace)
     end
 
-    # Use callbacks to share common setup or constraints between actions.
     def set_quest
       @quest = Quest.visible_to(current_ace).find(params.require(:id))
     end
 
-    # Only allow a list of trusted parameters through.
     def quest_params
       params.require(:quest).permit(:name, :description)
     end

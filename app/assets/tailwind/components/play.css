@@ -70,7 +70,6 @@
 .training-filters h2, .training-explainer h2 { @apply font-display text-2xl font-bold text-ink mb-4; }
 .training-filters label { @apply text-sm font-semibold text-ink-2; }
 .training-explainer { @apply bg-accent-tint text-ink-2; }
-/* Quiz controls use the same visual language as the training and browse screens. */
 .game-container { @apply bg-transparent shadow-none p-0; }
 .game-container .game-header { @apply mb-6; }
 .game-container .game-title { @apply font-display text-4xl font-extrabold uppercase text-left text-ink; }

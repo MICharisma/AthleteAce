@@ -8,7 +8,6 @@ RSpec.configure do |config|
   end
 end
 
-# Configure Capybara
 Capybara.default_max_wait_time = 5
 Capybara.server = :puma, { Silent: true }
 

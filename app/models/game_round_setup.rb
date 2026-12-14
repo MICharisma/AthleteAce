@@ -24,7 +24,6 @@ class GameRoundSetup
   attribute :delay, :integer, default: 0
   attr_accessor :ace
 
-  # Flash cards share the round setup but play without saving a round.
   GAMES = GameRound::GAMES.merge("flash_cards" => "Flash Cards").freeze
   DELAYS = [ 0, 2, 5 ].freeze
   TEAM_GAMES = %w[guess_the_sport guess_the_league guess_the_division].freeze
@@ -188,7 +187,6 @@ class GameRoundSetup
       team_choices: study_team_fact? ? study_team_choices : nil, mix_sports: study_team_fact? && city_id.present?)
   end
 
-  # The context comes from every recorded team; the filters choose the teams asked about.
   def team_round
     @team_round ||= begin
       scope = scoped_teams
@@ -335,7 +333,6 @@ class GameRoundSetup
 
     recorded = misses.filter_map { |miss| [ miss.fetch(:player).id, miss[:question] ] if miss[:question] }.to_h
     questions = questions_for(players, recorded_questions: recorded).map { |question| question.deep_stringify_keys.reverse_merge("game_type" => "player_team_match") }
-    # Drills reuse questions from earlier rounds; ask them with current names.
     questions = GameNames.refresh(questions)
     raise GameRound::InvalidAction, "There are no playable missed names to drill right now." if questions.empty?
     ace.game_rounds.create! game_type: "phased_repetition", length: questions.size, questions: questions,
@@ -385,7 +382,6 @@ class GameRoundSetup
   end
 
   def save_round!(ace, questions, scope: scope_params, label: scope_label)
-    # Reviews reuse questions from earlier rounds; every round is asked with current names.
     questions = GameNames.refresh(questions)
     if questions.empty?
       errors.add :base, "No playable questions in this scope. Try another team or league."

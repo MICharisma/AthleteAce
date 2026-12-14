@@ -1,6 +1,3 @@
-/* Game Helper Styles */
-
-/* Common flex layouts */
 .game-progress,
 .progress-controls,
 .controls,
@@ -31,7 +28,6 @@
   @apply justify-center;
 }
 
-/* Grid layouts */
 .choices-grid {
   @apply grid gap-4 mb-6;
   
@@ -56,7 +52,6 @@
   @apply space-y-2;
 }
 
-/* Main containers */
 .game-container {
   @apply p-4 bg-white rounded-lg shadow-md;
 }
@@ -73,7 +68,6 @@
   @apply mt-6 bg-white rounded-lg shadow-md p-4;
 }
 
-/* Headers and titles */
 .game-header {
   @apply mb-4;
 }
@@ -94,7 +88,6 @@
   @apply text-lg font-bold mb-2;
 }
 
-/* Progress components */
 .game-progress {
   @apply my-3;
 }
@@ -119,7 +112,6 @@
   @apply font-bold;
 }
 
-/* Pause buttons */
 .pause-button {
   @apply px-3 py-1 text-sm rounded-md;
 }
@@ -137,7 +129,6 @@
   @apply mr-2;
 }
 
-/* Choice items */
 .choice-item {
   @apply p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200;
 }
@@ -162,7 +153,6 @@
   @apply text-center font-medium;
 }
 
-/* Entity components */
 .entity-image-container {
   @apply mb-4;
 }
@@ -195,7 +185,6 @@
   @apply text-center text-gray-600;
 }
 
-/* Answer overlay - clean style for memory reinforcement */
 .answer-overlay {
   @apply fixed inset-0 flex items-center justify-center z-50 pointer-events-none opacity-0 transition-opacity duration-300 ease-in-out;
   backdrop-filter: blur(2px);
@@ -213,45 +202,6 @@
   line-height: 1.2;
 }
 
-/* Legacy overlay styles (can be removed eventually) */
-.correct-answer-overlay {
-  @apply fixed inset-0 flex items-center justify-center z-50 pointer-events-none opacity-0 transition-opacity duration-300 ease-in-out backdrop-blur-sm;
-}
-
-.overlay-content {
-  @apply p-6 bg-white rounded-lg shadow-xl text-center max-w-md transform transition-all duration-300 ease-in-out border-4;
-}
-
-.team-match-overlay .overlay-content {
-  @apply border-blue-500 scale-100 hover:scale-105;
-}
-
-.result-title {
-  @apply mb-3 text-2xl font-bold;
-}
-
-.overlay-text {
-  @apply text-xl font-bold text-gray-800 px-4;
-}
-
-/* Team name overlay - the old clean style (for backward compatibility) */
-.team-name-overlay {
-  @apply fixed inset-0 flex items-center justify-center z-50 pointer-events-none opacity-0 transition-opacity duration-300 ease-in-out;
-  backdrop-filter: blur(2px);
-  
-  &.visible {
-    @apply opacity-100;
-  }
-}
-
-.team-name-text {
-  @apply text-6xl font-bold text-white;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-  font-family: 'Arial Black', Arial, sans-serif;
-  letter-spacing: 2px;
-}
-
-/* Attempt items */
 .attempt-item {
   @apply justify-between p-2 border-b border-gray-100;
   
@@ -288,12 +238,10 @@
   @apply text-red-600 mr-2;
 }
 
-/* No attempts message */
 .no-attempts-message {
   @apply text-gray-500 italic text-sm;
 }
 
-/* Choice states and animations */
 .choice-item {
   &.correct-choice {
     @apply bg-green-500 text-white;
@@ -312,7 +260,6 @@
   }
 }
 
-/* Attempt templates and cards */
 .attempt-template {
   @apply hidden;
 }
@@ -329,12 +276,10 @@
   }
 }
 
-/* Recent attempts container */
 .recent-attempts-container {
   @apply mt-6;
 }
 
-/* Shared template structure from game_frame */
 .attempt-subject-part {
   @apply p-3 bg-gray-50;
 }
@@ -375,7 +320,6 @@
   @apply text-xs p-2 bg-gray-50 text-gray-500 text-right;
 }
 
-/* Attempt entity parts */
 .attempt-entity-part {
   @apply mb-2;
 }
@@ -388,7 +332,6 @@
   @apply text-xs text-gray-600;
 }
 
-/* Attempt team parts */
 .attempt-team-part {
   @apply w-full p-2 text-center;
 }
@@ -396,7 +339,6 @@
 .attempt-team-logo {
   @apply max-h-16 max-w-full object-contain;
 }
-/* Attempt player parts */
 .attempt-player-part {
   @apply w-full p-2 text-center border-t;
 }
@@ -404,7 +346,6 @@
 .attempt-player-photo {
   @apply max-h-16 max-w-full object-cover rounded-full;
 }
-/* Result indicators */
 .result-indicator {
   @apply text-sm font-semibold;
 }
@@ -421,18 +362,6 @@
   @apply text-red-600;
 }
 
-/* Overlay animations and states */
-.overlay-content {
-  &.scale-105 {
-    transform: scale(1.05);
-  }
-  
-  &.scale-100 {
-    transform: scale(1.0);
-  }
-}
-
-/* Pulse animation for correct answers */
 @keyframes pulse {
   0%, 100% {
     opacity: 1;
@@ -442,12 +371,10 @@
   }
 }
 
-/* Hidden utility */
 .hidden {
   @apply hidden;
 }
 
-/* Opacity utilities for overlay */
 .opacity-0 {
   opacity: 0;
 }

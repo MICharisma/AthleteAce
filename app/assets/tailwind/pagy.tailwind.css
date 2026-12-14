@@ -1,4 +1,3 @@
-/* Pagy 43: the current page is aria-current; disabled links have no href. */
 .pagy {
   @apply flex flex-wrap gap-1 font-mono text-sm text-ink-2 my-4;
   a:not([role="separator"]) {
