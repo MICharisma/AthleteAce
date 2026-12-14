@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1922,9 +1922,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
     t.uuid "league_id", null: false
     t.uuid "primary_logo_id"
     t.uuid "stadium_id"
+    t.uuid "represented_country_id", comment: "The country a national team represents; blank for clubs"
     t.index ["entity_code"], name: "index_teams_on_entity_code", unique: true
     t.index ["league_id"], name: "index_teams_on_league_id"
     t.index ["primary_logo_id"], name: "index_teams_on_primary_logo_id"
+    t.index ["represented_country_id"], name: "index_teams_on_represented_country_id"
     t.index ["seed_version"], name: "index_teams_on_seed_version"
     t.index ["stadium_id"], name: "index_teams_on_stadium_id"
   end
@@ -2242,6 +2244,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
   add_foreign_key "stripe_purchases", "shout_outs"
   add_foreign_key "team_namings", "nicknames"
   add_foreign_key "team_namings", "teams"
+  add_foreign_key "teams", "countries", column: "represented_country_id"
   add_foreign_key "teams", "leagues"
   add_foreign_key "teams", "logos", column: "primary_logo_id", on_delete: :nullify
   add_foreign_key "teams", "stadiums"

@@ -9,6 +9,7 @@ class Team < ApplicationRecord
 
   belongs_to :league
   belongs_to :stadium, optional: true
+  belongs_to :represented_country, class_name: "Country", optional: true, inverse_of: :national_teams
   has_many :players
   has_many :jersey_number_assignments, dependent: :destroy
   has_many :uniforms, dependent: :destroy
@@ -35,7 +36,10 @@ class Team < ApplicationRecord
   has_many :tenancies, dependent: :destroy
 
   delegate :sport, to: :league
-  delegate :city, :state, :country, to: :stadium, allow_nil: true
+  delegate :city, :state, to: :stadium, allow_nil: true
+
+  scope :national, -> { where.not(represented_country_id: nil) }
+  scope :clubs, -> { where(represented_country_id: nil) }
 
   scope :matching_name, ->(query) {
     where("CONCAT_WS(' ', teams.territory, teams.mascot, teams.abbreviation) ILIKE ?", "%#{sanitize_sql_like(query)}%")
@@ -66,6 +70,11 @@ class Team < ApplicationRecord
     [ territory, mascot ].compact_blank.join(" ")
   end
   alias :full_name :name
+
+  # A national team's country is the one it represents; a club's is its stadium's.
+  def country
+    represented_country || stadium&.country
+  end
 
   def league_sport_label(style: :full, include_sport: true)
     league&.context_label(style: style, include_sport: include_sport)

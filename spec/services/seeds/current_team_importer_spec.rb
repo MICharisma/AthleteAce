@@ -40,4 +40,18 @@ RSpec.describe Seeds::CurrentTeamImporter do
     expect(replay[:updated]).to be_empty
     expect(replay[:unchanged]).to eq([ moved.id ])
   end
+
+  it "keeps a called-up player with their club rather than their national team" do
+    spain = create(:team, territory: "Spain", mascot: nil, represented_country: create(:country))
+    world_cup = create(:season, year: latest.year)
+    called_up = create(:player, team: nil)
+    list called_up, reds, latest
+    list called_up, spain, world_cup, roster: true
+    squad_only = create(:player, team: nil)
+    list squad_only, spain, world_cup, roster: true
+
+    report = described_class.new.call
+    expect([ called_up, squad_only ].map { |player| player.reload.team_id }).to eq([ reds.id, nil ])
+    expect(report[:ambiguous]).to be_empty
+  end
 end

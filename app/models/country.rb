@@ -5,6 +5,7 @@ class Country < ApplicationRecord
   has_many :cities, through: :states
   has_many :stadiums, through: :cities
   has_many :leagues, as: :jurisdiction
+  has_many :national_teams, class_name: "Team", foreign_key: :represented_country_id, inverse_of: :represented_country, dependent: :restrict_with_error
   has_many :sports, through: :leagues
   has_many :teams, through: :leagues
   has_many :players, through: :teams

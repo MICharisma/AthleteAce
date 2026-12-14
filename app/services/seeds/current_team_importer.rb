@@ -1,6 +1,7 @@
 module Seeds
-  # Give each player the team they are listed with in their league's latest
-  # rostered season. Full-season rosters keep departed players, so a player
+  # Give each player the club they are listed with in their league's latest
+  # rostered season. National-team squads are left out, since a player keeps
+  # their club while called up. Full-season rosters keep departed players, so a player
   # listed with several teams that season stays unassigned. Existing teams are
   # preserved and differences reported, like the rest of the seed replay.
   class CurrentTeamImporter
@@ -38,7 +39,7 @@ module Seeds
           "#{RosterEntry.joins(roster: :campaign).select('roster_entries.player_id, campaigns.team_id, campaigns.season_id').to_sql}"
         latest = Season.joins(:year).where("seasons.id IN (SELECT season_id FROM (#{listed}) AS listed)")
           .select("DISTINCT ON (seasons.league_id) seasons.id").order("seasons.league_id, years.number DESC, seasons.id DESC")
-        ApplicationRecord.connection.select_rows("SELECT DISTINCT player_id, team_id FROM (#{listed}) AS listed WHERE season_id IN (#{latest.to_sql}) ORDER BY player_id, team_id")
+        ApplicationRecord.connection.select_rows("SELECT DISTINCT player_id, team_id FROM (#{listed}) AS listed WHERE season_id IN (#{latest.to_sql}) AND team_id IN (#{Team.clubs.select(:id).to_sql}) ORDER BY player_id, team_id")
           .group_by(&:first).transform_values { |rows| rows.map(&:last) }
       end
     end
