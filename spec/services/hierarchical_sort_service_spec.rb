@@ -26,6 +26,11 @@ RSpec.describe HierarchicalSortService do
       ])
     end
 
+    it 'keeps only max_levels sorts' do
+      service = HierarchicalSortService.new('team_name asc,position_name desc,first_name asc,last_name asc', 3)
+      expect(service.sort_params.map { it[:attribute] }).to eq(%w[team_name position_name first_name])
+    end
+
     it 'parses random sorts correctly' do
       service = HierarchicalSortService.new('team_name asc,random,shuffle')
       expect(service.sort_params).to eq([
@@ -157,6 +162,12 @@ RSpec.describe HierarchicalSortService do
     it 'drops unknown prefixed columns' do
       service = HierarchicalSortService.new('league_bogus asc,player_id/**/+1 asc,league_year_of_origin desc')
       expect(service.to_sql_order(:leagues)).to eq('leagues.year_of_origin DESC')
+    end
+
+    it 'drops attributes whose table the context does not join' do
+      expect(HierarchicalSortService.new('first_name asc,team_name asc,player_id desc').to_sql_order(:leagues)).to be_nil
+      expect(HierarchicalSortService.new('country_name asc,alphabetical asc').to_sql_order(:players)).to be_nil
+      expect(HierarchicalSortService.new('team_name asc,league_name asc').to_sql_order(:divisions)).to be_nil
     end
 
     it 'maps player attributes correctly' do

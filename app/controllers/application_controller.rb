@@ -29,6 +29,7 @@ class ApplicationController < ActionController::Base
   end
 
   MAX_PER_PAGE = 100
+  MAX_RETURN_PATH_BYTES = 2048
 
   protected
 
@@ -49,8 +50,13 @@ class ApplicationController < ActionController::Base
     return if ace_signed_in? || !request.get? || !request.format.html?
     return if request.xhr? || turbo_frame_request? || !response.successful?
     return unless response.media_type == "text/html"
+    return unless returnable_path?
 
     store_location_for :ace, request.fullpath
+  end
+
+  def returnable_path?
+    request.fullpath.bytesize <= MAX_RETURN_PATH_BYTES
   end
 
   def configure_permitted_parameters
@@ -61,7 +67,7 @@ class ApplicationController < ActionController::Base
   def require_ace_identity
     return unless current_ace && current_ace.username.blank?
 
-    session[:profile_return_to] ||= request.fullpath if request.get? && request.format.html? && !request.xhr? && !turbo_frame_request?
+    session[:profile_return_to] ||= request.fullpath if request.get? && request.format.html? && !request.xhr? && !turbo_frame_request? && returnable_path?
     redirect_to edit_profile_path, status: :see_other
   end
 

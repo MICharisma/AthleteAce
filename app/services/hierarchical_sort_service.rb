@@ -7,8 +7,8 @@ class HierarchicalSortService
   attr_reader :sort_params, :max_levels
   
   def initialize(sort_params = [], max_levels = 3)
-    @sort_params = parse_sort_params(sort_params)
     @max_levels = max_levels
+    @sort_params = parse_sort_params(sort_params).first(max_levels)
   end
   
   def parse_sort_params(params)
@@ -178,36 +178,29 @@ class HierarchicalSortService
   def map_sort_attribute_to_column(attribute, context = nil)
     context = sortable_context(context).to_sym
 
-    legacy_mapping(attribute) || default_column_mapping(attribute, context)
+    if attribute_columns.key?(attribute.to_s)
+      attribute_columns[attribute.to_s] if attribute_joins.dig(attribute.to_s, context)
+    else
+      default_column_mapping(attribute, context)
+    end
   end
 
   private
 
   def get_required_joins_for_attribute(attribute, context)
-    legacy_joins = legacy_joins_mapping[attribute.to_s]
-    if legacy_joins.is_a?(Hash)
-      legacy_joins[context] || []
-    else
-      legacy_joins || []
-    end
+    attribute_joins.dig(attribute.to_s, context.to_sym) || []
   end
 
-  def legacy_mapping(attribute)
-    all_legacy_mappings[attribute.to_s]
-  end
-
-  def legacy_joins_mapping
+  def attribute_joins
     {
-      'team_name' => { players: [:team], leagues: [] },
+      'team_name' => { players: [:team] },
       'league_name' => { players: [team: :league], leagues: [] },
       'sport_name' => { players: [team: [league: :sport]], leagues: [:sport] },
-      'position_name' => { players: [:positions], leagues: [] },
-      'country_name' => { players: [], leagues: [COUNTRY_JURISDICTION_JOIN] },
-      'alphabetical' => { players: [], leagues: [] },
-      'first_name' => { players: [:figure], leagues: [] },
-      'last_name' => { players: [:figure], leagues: [] },
-      'random' => { players: [], leagues: [] },
-      'shuffle' => { players: [], leagues: [] }
+      'position_name' => { players: [:positions] },
+      'country_name' => { leagues: [COUNTRY_JURISDICTION_JOIN] },
+      'alphabetical' => { leagues: [] },
+      'first_name' => { players: [:figure] },
+      'last_name' => { players: [:figure] }
     }
   end
 
@@ -221,6 +214,8 @@ class HierarchicalSortService
       [context.to_s, attribute]
     end
 
+    return unless table == context.to_s
+
     model = HIERARCHICAL_SORT_MODELS[table.to_sym]&.safe_constantize
     "#{table}.#{column}" if model&.column_names&.include?(column)
   end
@@ -231,8 +226,8 @@ class HierarchicalSortService
   end
 
   def infer_table_context
-    league_keys = all_legacy_mappings.keys.select { |k| k.match?(/league|country|sport|alphabetical/) }
-    player_keys = all_legacy_mappings.keys.select { |k| k.match?(/team|position|first_name|last_name/) }
+    league_keys = attribute_columns.keys.select { |k| k.match?(/league|country|sport|alphabetical/) }
+    player_keys = attribute_columns.keys.select { |k| k.match?(/team|position|first_name|last_name/) }
     
     has_league_attrs = sort_params.any? { |p| league_keys.include?(p[:attribute]) }
     has_player_attrs = sort_params.any? { |p| player_keys.include?(p[:attribute]) }
@@ -246,7 +241,7 @@ class HierarchicalSortService
     end
   end
 
-  def all_legacy_mappings
+  def attribute_columns
     {
       'team_name' => 'teams.mascot',
       'first_name' => 'figures.first_name',
