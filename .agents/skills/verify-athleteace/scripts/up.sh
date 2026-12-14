@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Start an isolated AthleteAce server on a disposable lab database cloned from the seed template.
-# Usage: up.sh [run-name] [port]   (defaults: verify_<timestamp>, 3311; PROFILE=happy_path)
+# Usage: up.sh [run-name] [port]   (defaults: verify_<timestamp>; PROFILE=happy_path)
+# Without a port it takes the first free one from 3311 plus the clove clone's port offset.
 set -euo pipefail
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 NAME="${1:-verify_$(date +%Y%m%d%H%M%S)}"
-PORT="${2:-3311}"
+PORT="${2:-}"
 PROFILE="${PROFILE:-happy_path}"
 DB="athlete_ace_lab_${NAME}"
 RUN_DIR="$ROOT/tmp/verify/$NAME"
@@ -12,6 +13,10 @@ EVIDENCE="$ROOT/tmp/verify-evidence/$NAME"
 cd "$ROOT"
 
 [[ "$NAME" =~ ^[a-z0-9_]+$ ]] || { echo "run name must match [a-z0-9_]+" >&2; exit 2; }
+if [[ -z "$PORT" ]]; then
+  PORT=$((3311 + ${CLOVE_PORT_OFFSET:-0}))
+  while lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; do PORT=$((PORT + 1)); done
+fi
 if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "port $PORT is already in use; pass another port" >&2; exit 1
 fi

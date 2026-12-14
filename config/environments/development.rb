@@ -13,6 +13,8 @@ Rails.application.configure do
   config.consider_all_requests_local = false
   config.hosts << "ace.mikeymicrophone.fun"
   config.hosts << "build.athleteace.win"
+  # clove clones are served by puma-dev at <clone>.athleteace.test.
+  config.hosts << ".athleteace.test"
 
   # Enable server timing.
   config.server_timing = true

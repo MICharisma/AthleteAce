@@ -15,12 +15,13 @@ Every command below runs from the repository root.
 
 - **Never use `http://athleteace.test` for proof.** puma-dev serves the developer's own instance and their own database there.
 - **Never run `bin/lab use`.** It switches the database behind the developer's puma-dev server.
+- In a clove clone, the default port starts at 3311 plus `CLOVE_PORT_OFFSET`, so clones don't race for the same port. A clone also has its own development database (see `.clove.toml`), but verify runs still make their own lab database.
 - Each verify run has its own name (`[a-z0-9_]+`), port, Postgres database `athlete_ace_lab_<name>`, and server process. You can run several side by side with different names and ports.
 
 ## Launch
 
 ```sh
-.agents/skills/verify-athleteace/scripts/up.sh <run-name> [port]   # defaults: verify_<timestamp>, 3311
+.agents/skills/verify-athleteace/scripts/up.sh <run-name> [port]   # defaults: verify_<timestamp>, first free port from 3311
 PROFILE=layout_stress .agents/skills/verify-athleteace/scripts/up.sh <run-name> 3312
 ```
 
@@ -134,4 +135,5 @@ It keeps `tmp/verify-evidence/<run-name>/`. Run it after every run, including fa
 - **Stale styles:** CSS comes from `app/assets/builds/tailwind.css`, which the `bin/dev` watcher rebuilds. If a styling change doesn't appear, run `mise exec -- bin/rails tailwindcss:build`.
 - **Banner in screenshots:** every page shows the brown `LAB DB:` banner, and it appears in screenshots. Before you call a layout change wrong, compare it against the same page without your change.
 - **Random preview question:** `/play/preview` picks a random player on each load. Assert the answer shape, not a specific name.
+- **Evidence in a clove clone:** the evidence folder is inside the clone, and `clove rm` takes it to the trash with the clone. Copy it out first.
 - **Shared code on disk:** the server reads the working tree. Another agent's uncommitted edits are live in your instance too. `doctor.sh` prints how many paths are dirty.

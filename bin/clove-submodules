@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Give a clove clone its own git directory for each submodule.
+#
+# A clone is a copy of clove's golden image, so each submodule's .git file still names the
+# golden image's module directory, by a relative path that only resolves from the golden
+# image. Copy that directory into the clone's own worktree git dir (an APFS clonefile copy,
+# so it costs no disk until it diverges) and point the submodule at the copy.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
+own="$(git rev-parse --absolute-git-dir)/modules"
+
+git config --file .gitmodules --get-regexp '\.path$' | while read -r _ path; do
+  [ -f "$path/.git" ] || continue
+  target="$own/$path"
+  grep -qxF "gitdir: $target" "$path/.git" && continue
+
+  source="$common/$(sed -n 's#^gitdir: .*\.git/##p' "$path/.git")"
+  [ -d "$source" ] || { echo "no git dir for $path at $source" >&2; exit 1; }
+  mkdir -p "$(dirname "$target")"
+  rm -rf "$target"
+  cp -cR "$source" "$target"
+  git config --file "$target/config" core.worktree "$PWD/$path"
+  echo "gitdir: $target" > "$path/.git"
+  echo "$path: own git dir"
+done
