@@ -6,9 +6,10 @@ class RollCallPrompt < Phlex::HTML
   def view_template
     h1(class: "roll-prompt", tabindex: -1, data: { round_target: "heading" }) do
       if @question.key? "clues"
-        @question.fetch("clues").each_with_index do |clue, index|
+        clues = @question.fetch("clues")
+        clues.each_with_index do |clue, index|
           span(class: "roll-clue") do
-            span(class: "roll-index") { "0#{index + 1}" }
+            span(class: "roll-index") { "0#{index + 1}" } if clues.many?
             span { clue }
           end
         end

@@ -15,7 +15,7 @@
   <% end %>
   <%= tag.fieldset class: "round-panel" do %>
     <%= tag.legend "01 · Pick a game", class: "round-step" %>
-    <% name_games, other_games = [["player_team_match", "Player → team", "shield"], ["on_the_team", "Yes or no for one team", "shield-check"], ["guess_the_division", "Team → division", "target"], ["guess_the_league", "Team → league", "tournament"], ["guess_the_sport", "Team → sport", "target"], ["connections", t("roll_call.description"), "target"], ["name_ciphers", "Unscramble the player’s name", "bolt"], ["multiple_choice", "Four choices about a player", "target"], ["phased_repetition", "Review names when they are due", "history"], ["image_recognition", "Name the face", "shirt-sport"], ["flash_cards", "See each player’s team", "stack-2"]].partition { |value,| %w[connections name_ciphers].include?(value) } %>
+    <% name_games, other_games = [["player_team_match", "Player → team", "shield"], ["on_the_team", "Yes or no for one team", "shield-check"], ["guess_the_sport", t("roll_call.team_games.guess_the_sport"), "target"], ["guess_the_league", t("roll_call.team_games.guess_the_league"), "tournament"], ["guess_the_division", t("roll_call.team_games.guess_the_division"), "target"], ["connections", t("roll_call.description"), "target"], ["name_ciphers", "Unscramble the player’s name", "bolt"], ["multiple_choice", "Four choices about a player", "target"], ["phased_repetition", "Review names when they are due", "history"], ["image_recognition", "Name the face", "shirt-sport"], ["flash_cards", "See each player’s team", "stack-2"]].partition { |value,| %w[connections name_ciphers].include?(value) } %>
     <%= tag.h2 t("roll_call.title"), class: "roll-title" %>
     <% [name_games, other_games].each_with_index do |games, index| %>
       <%= tag.public_send(index.zero? ? :div : :details, class: "roll-modes", open: (index == 1 && other_games.assoc(@setup.game_type).present?)) do %>
@@ -167,10 +167,8 @@
       <% end %>
     <% end %>
     <%= tag.p "#{pluralize available, @setup.team_game? ? 'team' : 'player'} available.", class: "round-caption" %>
-    <% if @setup.game_type == "guess_the_league" %>
-      <p class="round-caption">Filters choose the teams to ask about. Answer choices are recorded leagues with teams in the same sport. At least two distinct league names are needed.</p>
-    <% elsif @setup.game_type == "guess_the_sport" %>
-      <p class="round-caption">Filters choose the teams to ask about. Answer choices are recorded sports with teams. At least two distinct sport names are needed.</p>
+    <% if @setup.team_game? %>
+      <%= tag.p t("roll_call.team_setup.#{@setup.game_type}"), class: "round-caption" %>
     <% elsif @setup.game_type == "on_the_team" %>
       <p class="round-caption">Pick one team. Questions mix that roster with other players from the same league. Answer yes or no.</p>
     <% end %>

@@ -172,12 +172,6 @@ RSpec.describe "Important Pages Rendering", type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).to include("game-container")
     end
-
-    it "GET /play/guess-the-division renders successfully" do
-      get new_division_game_path
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include("game-container")
-    end
   end
 
   describe "Game Review Pages" do

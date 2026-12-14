@@ -18,7 +18,7 @@ RSpec.describe "Play layout", type: :system do
   it "fits Play pages on a phone" do
     sign_in fan
     expect_pages_to_fit strength_path, player_path(player), team_path(team), players_path, teams_path, quests_path, quest_path(quest),
-      player_groups_path, player_group_path(group), strength_team_match_path(league_id: league.id), new_division_game_path,
+      player_groups_path, player_group_path(group), strength_team_match_path(league_id: league.id), new_game_round_path(game_type: "guess_the_division"),
       new_player_rating_path(player, spectrum_id: Spectrum.first.id), profile_path
   end
 

@@ -265,6 +265,7 @@ RSpec.describe "Route access", type: :request do
       GET /strength
       GET /play/flash-cards
       GET /play/rounds/new
+      GET /play/guess-the-division
       GET /design/tokens
       GET /feed
       GET /feed/leaders
@@ -358,9 +359,6 @@ RSpec.describe "Route access", type: :request do
       GET /strength/game_attempts
       GET /strength/teams/:team_id/game_attempts
       POST /strength/check_answer
-      GET /play/guess-the-division
-      POST /play/guess-the-division
-      PATCH /play/guess-the-division
       GET /game_attempts
       POST /game_attempts
       GET /wallet

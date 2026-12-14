@@ -40,7 +40,7 @@ RSpec.describe "Group learning progress" do
     answer(outsider)
     answer(jalen, created_at: 1.day.from_now)
     create(:game_attempt, subject_entity: josh, is_correct: true)
-    create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: create(:division))
+    create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: team)
     progress = PlayProgress.new(ace: ace, players: group.players)
     expect(progress.correct_player_ids).to be_empty
     expect(progress.missed_player_ids).to be_empty

@@ -12,9 +12,7 @@ module GameRoundsHelper
       return { "team" => "Which team is this player on?", "birth_city" => "Which city was this player born in?", "birth_country" => "Which country was this player born in?" }.fetch(round.question.fetch("fact_type"))
     end
     return "Unscramble this player’s name. Choose the original below." if mode == "name_ciphers"
-    return "Which division is this team in?" if mode == "guess_the_division"
-    return "Which league is this team in?" if mode == "guess_the_league"
-    return "Which sport does this team play?" if mode == "guess_the_sport"
+    return t("roll_call.team_prompts.#{mode}") if GameRoundSetup::TEAM_GAMES.include?(mode)
     if mode == "on_the_team"
       team = round.question.fetch("focus_team_name")
       context = round.question["focus_team_context"]

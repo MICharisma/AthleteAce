@@ -26,10 +26,7 @@ Rails.application.routes.draw do
   get "strength/teams/:team_id/game_attempts" => "strength#team_game_attempts", as: :team_strength_game_attempts
   post "strength/check_answer" => "strength#check_answer", as: :check_answer
 
-  # Division Guessing Game
-  get "play/guess-the-division" => "division_guessing_games#new", as: :new_division_game
-  post "play/guess-the-division" => "division_guessing_games#create", as: :create_division_game_attempt
-  patch "play/guess-the-division" => "division_guessing_games#update", as: :update_division_game
+  get "play/guess-the-division", to: redirect("/play/rounds/new?game_type=guess_the_division")
   
   # Route for submitting game attempt results and retrieving game attempts
   resources :game_attempts, only: [:index, :create]

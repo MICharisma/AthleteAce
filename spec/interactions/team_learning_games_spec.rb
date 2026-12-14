@@ -12,7 +12,7 @@ RSpec.describe "Team learning games" do
     sign_in ace
   end
 
-  { "guess_the_league" => /Which league is this team in\?/i, "guess_the_sport" => /Which sport does this team play\?/i }.each do |mode, prompt|
+  { "guess_the_league" => /Which team plays in this league\?/i, "guess_the_sport" => /Which team plays this sport\?/i }.each do |mode, prompt|
     context GameRound::GAMES.fetch(mode) do
       let(:round) { ace.game_rounds.last }
 
@@ -37,7 +37,8 @@ RSpec.describe "Team learning games" do
         click_button "Start round"
         expect(page).to have_css(".round-game-progress", text: "1 / 2")
         expect(page).to have_css(".round-question-prompt", text: prompt)
-        expect(page).to have_css(".round-choice-name", count: 2)
+        expect(page).to have_css(".round-choice", count: 2)
+        expect(page).to have_css(".roll-clue", text: mode == "guess_the_sport" ? "Baseball" : /Baseball/)
       end
 
       it "answers with a number key, keeps the feedback through a refresh and advances with Enter" do
@@ -69,7 +70,7 @@ RSpec.describe "Team learning games" do
         expect(page).to have_css(".round-result", count: 2)
         click_button "Drill misses"
         expect(page).to have_css(".round-game-progress", text: "1 / 1")
-        expect(page).to have_css(".round-subject h1", text: /#{Regexp.escape(round.questions.last.fetch('subject_name'))}/i)
+        expect(page).to have_css(".roll-clue", text: round.questions.last.fetch("clues").sole)
         expect(ace.game_attempts.count).to eq(2)
       end
     end

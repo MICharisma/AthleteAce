@@ -66,12 +66,6 @@ RSpec.describe "Page regressions", type: :request do
       expect(response).to have_http_status(:see_other)
     end
 
-    it "shows a message instead of redirecting when no division game can be set up" do
-      get new_division_game_path
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include("Unable to start a new game")
-    end
-
     it "sends HTML requests for game attempts to the stats page" do
       get game_attempts_path
       expect(response).to redirect_to(strength_game_attempts_path)

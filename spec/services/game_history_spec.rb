@@ -54,11 +54,10 @@ RSpec.describe GameHistory do
 
   it "attributes Team Match to the recorded team after a transfer and includes division-game teams" do
     wrong_team = create(:team)
-    division = create(:division)
     attempt(is_correct: true)
     attempt(chosen_entity: wrong_team, is_correct: false)
     division_attempt = create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: wrong_team,
-      target_entity: division, chosen_entity: division, is_correct: true)
+      target_entity: wrong_team, is_correct: true)
     player.update! team: wrong_team
 
     history = described_class.new ace: ace

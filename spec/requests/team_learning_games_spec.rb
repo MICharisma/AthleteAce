@@ -12,7 +12,7 @@ RSpec.describe "Team learning games", type: :request do
     sign_in ace
   end
 
-  { "guess_the_league" => "Which league is this team in?", "guess_the_sport" => "Which sport does this team play?" }.each do |mode, prompt|
+  { "guess_the_league" => "Which team plays in this league?", "guess_the_sport" => "Which team plays this sport?" }.each do |mode, prompt|
     it "plays #{mode} with server scoring, saved misses, replay and team history" do
       get strength_path
       expect(response.body).to include(new_game_round_path(game_type: mode))
@@ -50,8 +50,7 @@ RSpec.describe "Team learning games", type: :request do
     it "rejects #{mode} on the legacy attempt endpoint" do
       expect {
         post game_attempts_path, params: { game_attempt: { game_type: mode, subject_entity_type: "Team",
-          subject_entity_id: team.id, chosen_entity_type: mode == "guess_the_league" ? "League" : "Sport",
-          chosen_entity_id: mode == "guess_the_league" ? mlb.id : baseball.id } }, as: :json
+          subject_entity_id: team.id, chosen_entity_type: "Team", chosen_entity_id: team.id } }, as: :json
       }.not_to change(GameAttempt, :count)
       expect(response).to have_http_status(:unprocessable_content)
     end

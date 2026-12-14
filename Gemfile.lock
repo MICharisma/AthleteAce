@@ -62,8 +62,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/roll_call.git
-  revision: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
-  ref: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
+  revision: dfb2b4b96549034c58fbf4d60d88072711987325
+  ref: dfb2b4b96549034c58fbf4d60d88072711987325
   specs:
     roll_call (0.1.0)
       rails (>= 8.1)

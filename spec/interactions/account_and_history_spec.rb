@@ -27,7 +27,6 @@ RSpec.describe "Account and history pages" do
 
   context "with a week of Team Match history" do
     let(:rival) { create(:team, territory: "Boston", mascot: "Red Sox", league: team.league) }
-    let(:division) { create(:division, name: "American League East") }
 
     before do
       create(:player, team: create(:team, league: team.league))
@@ -37,7 +36,7 @@ RSpec.describe "Account and history pages" do
       end
       create(:game_attempt, ace: ace, subject_entity: create(:player, team: rival), chosen_entity: team, is_correct: false)
       create(:game_attempt, ace: ace, subject_entity: player, created_at: 8.days.ago)
-      create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: division, chosen_entity: division)
+      create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: team)
       sign_in ace
       visit strength_game_attempts_path
     end

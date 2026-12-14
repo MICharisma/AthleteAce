@@ -27,11 +27,10 @@ RSpec.describe "Game pages" do
       expect(page).to have_css("[data-game-target='progressCounter']", text: "0")
     end
 
-    it "asks which division a team is in" do
-      visit new_division_game_path
+    it "sends the old division game address to the Guess the Division round setup" do
+      visit "/play/guess-the-division"
 
-      expect(page).to have_content("Which division")
-      expect(page).to have_css("[data-game-target='answerChoice']", minimum: 2)
+      expect(page).to have_css("input[value='guess_the_division'][checked]")
     end
 
     it "links from a team to its quiz" do

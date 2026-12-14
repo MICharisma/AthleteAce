@@ -1,6 +1,22 @@
 en:
   roll_call:
     prompt: Which player matches both clues?
+    team_prompts:
+      guess_the_sport: Which team plays this sport?
+      guess_the_league: Which team plays in this league?
+      guess_the_division: Which team plays in this division?
+    team_games:
+      guess_the_sport: Sport → team
+      guess_the_league: League → team
+      guess_the_division: Division → team
+    team_play:
+      guess_the_sport: Find the team that plays each sport.
+      guess_the_league: Find the team in each league.
+      guess_the_division: Find the team in each division.
+    team_setup:
+      guess_the_sport: Filters choose the teams to ask about. Wrong answers are teams from other sports.
+      guess_the_league: Filters choose the teams to ask about. Wrong answers are teams from other leagues in the same sport, so a sport with one recorded league has nothing to ask.
+      guess_the_division: Filters choose the teams to ask about. Wrong answers are teams from other divisions in the same league.
     description: Identify a player from two clues
     roster: "Roster · %{team}"
     city: "Birth city · %{city}"

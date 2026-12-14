@@ -35,16 +35,13 @@ RSpec.describe "GameAttempts", type: :request do
       expect(attempt).not_to be_correct
     end
 
-    it "scores the division game against the team's current division" do
-      membership = create(:membership, team: other_team, active: true)
-
-      post_attempt game_type: "guess_the_division",
-                   subject_entity_type: "Team", subject_entity_id: other_team.id,
-                   chosen_entity_type: "Division", chosen_entity_id: membership.division_id
-
-      expect(response).to have_http_status(:created)
-      expect(GameAttempt.last.target_entity).to eq(membership.division)
-      expect(GameAttempt.last).to be_correct
+    it "leaves the division game to saved rounds" do
+      expect {
+        post_attempt game_type: "guess_the_division",
+                     subject_entity_type: "Team", subject_entity_id: other_team.id,
+                     chosen_entity_type: "Team", chosen_entity_id: other_team.id
+      }.not_to change(GameAttempt, :count)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "rejects entity types that don't belong to the game" do

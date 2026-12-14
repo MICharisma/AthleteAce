@@ -90,17 +90,19 @@ RSpec.describe GameRoundSetup do
     expect(setup.scope_params).not_to have_key("team_id")
   end
 
-  it "builds division questions only for teams with a playable division in the chosen scope" do
+  it "asks which team is in a division, offering teams from the league's other divisions" do
     conference = create(:conference, league: league)
     divisions = create_list(:division, 2, conference: conference)
     create(:membership, team: team, division: divisions.first)
     create(:membership, team: other_team, division: divisions.last)
+    outsider = create(:team)
+    create(:membership, team: outsider, division: create(:division, league: outsider.league, conference: nil))
     setup = described_class.new game_type: "guess_the_division", team_id: team.id
     expect(setup.available_count).to eq(1)
-    round = setup.start! ace
-    expect(round.questions.map { |q| q.fetch("subject_id") }.uniq).to eq([ team.id ])
-    expect(round.questions.map { |q| q.fetch("target_id") }.uniq).to eq([ divisions.first.id ])
-    expect(round.questions.flat_map { |q| q.fetch("choices").map { |c| c.fetch("id") } }.uniq).to match_array(divisions.map(&:id))
+    question = setup.start!(ace).question
+    expect(question).to include("subject_id" => team.id, "target_type" => "Team", "target_id" => team.id,
+      "clues" => [ "#{league.short_name} · #{divisions.first.name}" ], "clue_keys" => [ "division/#{divisions.first.id}" ])
+    expect(question.fetch("choices").map { |choice| choice.fetch("id") }).to contain_exactly(team.id, other_team.id)
   end
 
   it "rejects unsupported games, lengths, incompatible filters, and missing or duplicate drill teams" do
@@ -130,7 +132,7 @@ RSpec.describe GameRoundSetup do
 
     expect(setup.subjects).to contain_exactly(team, other_team)
     round = setup.start!(ace)
-    expect(round.questions.flat_map { |question| question.fetch("choices").map { |choice| choice.fetch("id") } }.uniq).to match_array(divisions.map(&:id))
+    expect(round.questions.flat_map { |question| question.fetch("clue_keys") }).to match_array(divisions.map { "division/#{it.id}" })
   end
 
   it "reports empty scopes without substituting unrelated questions" do

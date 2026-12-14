@@ -30,6 +30,9 @@ class ReviewQueue
         scope.pluck(:id).to_set
       end
       candidates.select do |review|
+        # Team games once asked for a team's sport, league or division; they now give that context as a clue.
+        next false if GameRoundSetup::TEAM_GAMES.include?(review.game_type) && !review.question.key?("clues")
+
         review.question.fetch("choices").size >= 2 &&
           [review.subject_type, review.target_type].uniq.all? do |type|
             ids_for(review, type).all? { existing.fetch(type).include?(it) }

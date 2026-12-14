@@ -116,7 +116,7 @@ RSpec.describe "Saved rounds" do
     visit new_game_round_path(game_type: "guess_the_division", league_id: league.id)
     expect(page).to have_content("2 teams available")
     click_button "Start round"
-    expect(page).to have_content(/Which division is this team in\?/i)
+    expect(page).to have_content(/Which team plays in this division\?/i)
     answer 0
     click_button "Next"
     answer 1

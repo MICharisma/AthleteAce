@@ -8,23 +8,21 @@ RSpec.describe "Game history", type: :request do
   it "shows recent answers across games without exposing other aces' history" do
     other_team = create(:team)
     wrong = create(:game_attempt, ace: ace, subject_entity: player, chosen_entity: other_team, is_correct: false)
-    division = create(:division)
-    right = create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: other_team, target_entity: division, chosen_entity: division)
+    right = create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: other_team, target_entity: other_team)
     hidden = create(:game_attempt)
     get strength_game_attempts_path
 
     expect(response).to have_http_status(:ok)
     document = Nokogiri::HTML(response.body)
     expect(document.css(".history-attempt").map { |row| row["id"] }).to eq(["history_game_attempt_#{right.id}", "history_game_attempt_#{wrong.id}"])
-    expect(document.css(".history-attempt").text).to include("Incorrect", "You chose", other_team.name, "Guess the Division", "Correct", division.name)
+    expect(document.css(".history-attempt").text).to include("Incorrect", "You chose", other_team.name, "Guess the Division", "Correct")
     expect(response.body).not_to include(hidden.subject_entity.name)
   end
 
   it "keeps game filters across tabs, team links and the legacy index" do
     team = player.team
-    division = create(:division)
     create(:game_attempt, ace: ace, subject_entity: player)
-    create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: division, chosen_entity: division)
+    create(:game_attempt, ace: ace, game_type: "guess_the_division", subject_entity: team, target_entity: team)
     get strength_game_attempts_path, params: { game_type: "guess_the_division", view: "teams" }
     document = Nokogiri::HTML(response.body)
     expect(document.css(".history-attempt").size).to eq(1)

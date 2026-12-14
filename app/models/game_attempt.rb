@@ -3,9 +3,9 @@ class GameAttempt < ApplicationRecord
   GAME_TYPES = {
     "player_team_match" => [ "Player", "Team" ],
     "on_the_team" => [ "Player", "Team" ],
-    "guess_the_division" => [ "Team", "Division" ],
-    "guess_the_league" => [ "Team", "League" ],
-    "guess_the_sport" => [ "Team", "Sport" ],
+    "guess_the_division" => [ "Team", "Team" ],
+    "guess_the_league" => [ "Team", "Team" ],
+    "guess_the_sport" => [ "Team", "Team" ],
     "connections" => [ "Player", "Player" ],
     "name_ciphers" => [ "Player", "Player" ],
     "multiple_choice" => [ "Player", %w[Team City Country] ],
@@ -52,10 +52,7 @@ class GameAttempt < ApplicationRecord
   def expected_target_entity
     return unless entity_types_valid? && subject_entity
 
-    case game_type
-    when "player_team_match" then subject_entity.team
-    when "guess_the_division" then subject_entity.division
-    end
+    subject_entity.team if game_type == "player_team_match"
   end
 
   private
