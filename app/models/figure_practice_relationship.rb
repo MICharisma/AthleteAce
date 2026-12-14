@@ -13,6 +13,8 @@ class FigurePracticeRelationship < ApplicationRecord
 
   enum :predicate, PREDICATES.index_with(&:itself), validate: true
 
+  scope :with_predicate, ->(predicate) { where(predicate: predicate) if predicate }
+
   def targeted?
     protocol_id.present? || practice_connections.exists?
   end

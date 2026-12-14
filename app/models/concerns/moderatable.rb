@@ -10,6 +10,8 @@ module Moderatable
     include MixingBoard::Moderatable
     include MixingBoard::Visibility
 
+    scope :pending_review, -> { where(moderation_status: "pending") }
+
     around_create :check_posting_access
   end
 

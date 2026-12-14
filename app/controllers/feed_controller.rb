@@ -12,7 +12,7 @@ class FeedController < ApplicationController
     load_posts unless @view == "my_teams" && !current_ace
     return unless @view == "my_teams" && current_ace
 
-    followed = current_ace.follows.where(followable_type: "Team")
+    followed = current_ace.follows.teams
     affinity = high_affinity_team_ratings
     teams = Team.where(id: followed.select(:followable_id)).or(Team.where(id: affinity.select(:rated_id)))
     teams = teams.where(league: @league) if @league
@@ -37,7 +37,7 @@ class FeedController < ApplicationController
     end
     posts = posts.matching_text(@query) if @query.present?
     if @view == "my_teams"
-      followed = current_ace.follows.where(followable_type: "Team").select(:followable_id)
+      followed = current_ace.follows.teams.select(:followable_id)
       affinity = high_affinity_team_ratings.select(:rated_id)
       posts = posts.placed_in(:team, followed).or(posts.placed_in(:team, affinity))
     end

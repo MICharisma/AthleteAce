@@ -13,6 +13,11 @@ class Ace < ApplicationRecord
   THEMES = %w[light dark system].freeze
   AVATAR_COLORS = { "Umber" => "#7A4B2A", "Harbor" => "#365A78", "Forest" => "#32634A",
     "Plum" => "#704267", "Slate" => "#485569", "Rust" => "#93452F" }.freeze
+  ROLE_CONDITIONS = {
+    "admin" => { admin: true },
+    "moderator" => { admin: false, moderator: true },
+    "fan" => { admin: false, moderator: false }
+  }.freeze
   RESERVED_USERNAMES = %w[admin administrator moderator athleteace athlete_ace support system staff help rizz micharisma].freeze
 
   attr_accessor :password_digest_supplied
@@ -30,6 +35,10 @@ class Ace < ApplicationRecord
   validates :google_uid, uniqueness: true, length: { maximum: 255 }, allow_nil: true
   validate :keep_username
   before_destroy :keep_active_admin, prepend: true
+
+  scope :with_role, ->(role) { where ROLE_CONDITIONS.fetch(role) }
+  scope :suspended, -> { where.not(suspended_at: nil) }
+  scope :unsuspended, -> { where(suspended_at: nil) }
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
@@ -190,11 +199,11 @@ class Ace < ApplicationRecord
   end
 
   def ratings_for(rated)
-    ratings.where(rated: rated, archived: false)
+    ratings.active.where(rated: rated)
   end
 
   def rating_for(rated, spectrum)
-    ratings.find_by(rated: rated, spectrum: spectrum, archived: false)
+    ratings.active.find_by(rated: rated, spectrum: spectrum)
   end
 
   def rated?(rated, spectrum)
@@ -212,7 +221,7 @@ class Ace < ApplicationRecord
   def keep_active_admin
     self.class.connection.execute("SELECT pg_advisory_xact_lock(194191, 1)")
     lock!
-    if admin? && !suspended? && !self.class.where(admin: true, suspended_at: nil).where.not(confirmed_at: nil).where.not(id: id).exists?
+    if admin? && !suspended? && !self.class.with_role("admin").unsuspended.where.not(confirmed_at: nil).where.not(id: id).exists?
       errors.add :base, :last_active_admin, message: "Keep at least one active admin."
       throw :abort
     end

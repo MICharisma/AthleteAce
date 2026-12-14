@@ -52,8 +52,8 @@ class PlayersController < ApplicationController
     if ace_signed_in?
       attempts = current_ace.game_attempts.where subject_entity: @player
       seen = attempts.count
-      right = attempts.where(is_correct: true).count
-      last_miss = attempts.where(is_correct: false).maximum :created_at
+      right = attempts.correct.count
+      last_miss = attempts.missed.maximum :created_at
       @memory_stats = {
         seen: seen,
         accuracy: seen.positive? ? "#{(right.fdiv(seen) * 100).round}%" : "—",

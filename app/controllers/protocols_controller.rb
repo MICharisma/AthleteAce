@@ -9,8 +9,7 @@ class ProtocolsController < ApplicationController
   def show
     @protocol = Protocol.find(params.expect(:id))
     @predicate = params[:predicate].presence_in(FigurePracticeRelationship::PREDICATES)
-    ties = @protocol.figure_practice_relationships.published.in_period(period_filter)
-    ties = ties.where(predicate: @predicate) if @predicate
+    ties = @protocol.figure_practice_relationships.published.in_period(period_filter).with_predicate(@predicate)
     group_by_person ties.includes(:protocol, :practices, attestations: :author).by_recency
   end
 end

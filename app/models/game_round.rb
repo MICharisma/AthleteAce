@@ -24,8 +24,8 @@ class GameRound < ApplicationRecord
       subject_entity_id: attempt.subject_entity_id, target_entity_type: attempt.target_entity_type,
       target_entity_id: attempt.target_entity_id)
       .where("created_at < :at OR (created_at = :at AND id <= :id)", at: attempt.created_at, id: attempt.id)
-    last_correct = history.where(is_correct: true).newest_first.pick(:created_at, :id)
-    scope = history.where(is_correct: false)
+    last_correct = history.correct.newest_first.pick(:created_at, :id)
+    scope = history.missed
     scope = scope.where("created_at > :at OR (created_at = :at AND id > :id)", at: last_correct[0], id: last_correct[1]) if last_correct
     scope.count
   end

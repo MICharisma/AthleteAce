@@ -98,8 +98,7 @@ class GameHistory
   private
 
   def mixup_counts(type)
-    attempts.where(subject_entity_type: "Player", is_correct: false,
-      target_entity_type: type, chosen_entity_type: type).where.not(chosen_entity_id: nil)
+    attempts.on_players.missed.where(target_entity_type: type, chosen_entity_type: type).where.not(chosen_entity_id: nil)
       .where("target_entity_id != chosen_entity_id")
       .group(Arel.sql("LEAST(target_entity_id, chosen_entity_id)"), Arel.sql("GREATEST(target_entity_id, chosen_entity_id)")).count
   end

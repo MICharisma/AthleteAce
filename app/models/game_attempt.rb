@@ -19,6 +19,10 @@ class GameAttempt < ApplicationRecord
   belongs_to :target_entity, polymorphic: true, optional: true
   belongs_to :chosen_entity, polymorphic: true, optional: true
 
+  scope :correct, -> { where(is_correct: true) }
+  scope :missed, -> { where(is_correct: false) }
+  scope :on_players, -> { where(subject_entity_type: "Player") }
+
   validates :game_type, inclusion: { in: GAME_TYPES.keys }
   validate :round_matches_attempt
   validate { errors.add(:game_round, "is required for this game") if %w[connections name_ciphers multiple_choice image_recognition phased_repetition guess_the_league guess_the_sport on_the_team].include?(game_type) && !game_round }

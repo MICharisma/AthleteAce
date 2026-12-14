@@ -29,7 +29,7 @@ module Admin
       @oversight_filters = oversight.log.filters
       @pending_targets = Moderation::Policy::QUEUE_TYPES.map do |type_name, model|
         reg = MixingBoard.configuration.subject_for(model)
-        scope = model.where(moderation_status: "pending").where(created_at: ..@as_of)
+        scope = model.pending_review.where(created_at: ..@as_of)
         scope = reg.queue_scope.call(scope) if reg&.queue_scope
         scope = scope.where.not(id: MixingBoard::Escalation.open.where(subject_type: type_name).select(:subject_id))
         target = Moderation::Policy.turnaround_target_for(type_name)

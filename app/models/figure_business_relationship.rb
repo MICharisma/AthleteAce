@@ -11,6 +11,8 @@ class FigureBusinessRelationship < ApplicationRecord
   belongs_to :business
 
   enum :predicate, PREDICATES.index_with(&:itself), validate: true
+
+  scope :with_predicate, ->(predicate) { where(predicate: predicate) if predicate }
   enum :compensation, COMPENSATIONS.index_with(&:itself), prefix: true, validate: true
 
   validate :predicate_fits_details

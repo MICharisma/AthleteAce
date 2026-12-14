@@ -44,7 +44,7 @@ namespace :moderation do
 
     visible_pending = ->(model) {
       escalated_ids = MixingBoard::Escalation.open.where(subject_type: model.name).select(:subject_id)
-      scope = model.where(moderation_status: "pending").where.not(id: escalated_ids)
+      scope = model.pending_review.where.not(id: escalated_ids)
         .where.not(created_by_id: reviewer.id)
       scope = scope.where.not(funding_status: "unfunded") if model == ShoutOut
       scope
@@ -78,7 +78,7 @@ namespace :moderation do
         created_by: fan1,
         reviewer: peer_mod)
 
-    approved_achievement = Achievement.where(moderation_status: "approved")
+    approved_achievement = Achievement.approved
       .where.not(id: Highlight.where(quest: approved_quest).select(:achievement_id))
       .first ||
       FactoryBot.create(:achievement, :approved_by_reviewer,

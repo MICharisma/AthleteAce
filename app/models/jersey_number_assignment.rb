@@ -1,4 +1,6 @@
 class JerseyNumberAssignment < ApplicationRecord
+  include DateRanged
+
   belongs_to :player
   belongs_to :team
 
@@ -9,9 +11,6 @@ class JerseyNumberAssignment < ApplicationRecord
   validate :nonoverlapping_period
   validate :metadata_is_mapping
 
-  scope :overlapping, ->(from, through) {
-    where("(end_date IS NULL OR end_date >= ?) AND (start_date IS NULL OR start_date <= ?)", from, through)
-  }
 
   def covers?(from, through)
     (!start_date || start_date <= from) && (!end_date || end_date >= through)
@@ -33,9 +32,7 @@ class JerseyNumberAssignment < ApplicationRecord
     return unless player_id && team_id
     return if start_date && end_date && end_date < start_date
 
-    others = self.class.where(player_id: player_id, team_id: team_id).where.not(id: id)
-    others = others.where("end_date IS NULL OR end_date >= ?", start_date) if start_date
-    others = others.where("start_date IS NULL OR start_date <= ?", end_date) if end_date
+    others = self.class.where(player_id: player_id, team_id: team_id).where.not(id: id).overlapping(start_date, end_date)
     errors.add :base, "Number assignments for this player and team cannot overlap" if others.exists?
   end
 

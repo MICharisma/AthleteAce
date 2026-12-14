@@ -5,9 +5,9 @@ class Admin::PeopleController < ApplicationController
 
   def index
     @directory = Admin::PeopleDirectory.new(params)
-    @counts = { "aces" => Ace.count, "admins" => Ace.where(admin: true).count,
-      "moderators" => Ace.where(admin: false, moderator: true).count, "suspended" => Ace.where.not(suspended_at: nil).count,
-      "muted" => Ace.where(suspended_at: nil, id: Mute.active.select(:ace_id)).count }
+    @counts = { "aces" => Ace.count, "admins" => Ace.with_role("admin").count,
+      "moderators" => Ace.with_role("moderator").count, "suspended" => Ace.suspended.count,
+      "muted" => Ace.unsuspended.where(id: Mute.active.select(:ace_id)).count }
     @pagy, @aces = pagy(@directory.records, limit: 25)
     ids = @aces.map(&:id)
     @muted_ids = Mute.active.where(ace_id: ids).pluck(:ace_id)

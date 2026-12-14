@@ -83,7 +83,7 @@ class PlayProgress
 
   def players_today
     since = now.in_time_zone(time_zone).beginning_of_day
-    ids = attempts.where(subject_entity_type: "Player", created_at: since..now).select(:subject_entity_id)
+    ids = attempts.on_players.where(created_at: since..now).select(:subject_entity_id)
     Player.where(id: ids).includes(:team, figure: :main_character_names).by_name.limit(4)
   end
 
@@ -91,12 +91,12 @@ class PlayProgress
 
   def attempts
     scope = ace.game_attempts.where(game_type: GameRound::GAMES.keys, created_at: ..now)
-    scope = scope.where(subject_entity_type: "Player", subject_entity_id: @players.select(:id)) if @players
+    scope = scope.on_players.where(subject_entity_id: @players.select(:id)) if @players
     scope
   end
 
   def player_attempts
-    attempts.where(subject_entity_type: "Player", subject_entity_id: Player.select(:id))
+    attempts.on_players.where(subject_entity_id: Player.select(:id))
   end
 
   def memories
