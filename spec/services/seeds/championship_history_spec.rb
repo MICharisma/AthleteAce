@@ -22,15 +22,15 @@ RSpec.describe "Championship history seeds", :seed_library do
     end
   end
 
-  it "imports fifty-five sourced titles and finalists, annual classifications, and replays without changes" do
+  it "imports fifty-eight sourced titles and finalists, annual classifications, and replays without changes" do
     import_history do |path|
-      expect(TitleAward.count).to eq(55)
-      expect(Contestant.count).to eq(110)
+      expect(TitleAward.count).to eq(58)
+      expect(Contestant.count).to eq(116)
       expect(Campaign.count).to be >= 1232
       expect(Game.count).to eq(0)
       expect(Appearance.count).to eq(0)
       expect(Membership.count).to eq(0)
-      { "NBA" => 2001, "NFL" => 2016, "NHL" => 2016, "MLB" => 2016 }.each do |league, first_year|
+      { "NBA" => 2001, "NFL" => 2015, "NHL" => 2015, "MLB" => 2015 }.each do |league, first_year|
         titles = TitleAward.joins(:contest).where(contests: { context: League.find_by!(abbreviation: league) })
         expect(titles.map { |award| award.contest.details.fetch("championship_year") }.sort).to eq((first_year..2025).to_a)
         expect(titles.all? { |award| award.source.fetch("url").start_with?("https://") }).to be(true)
@@ -41,6 +41,12 @@ RSpec.describe "Championship history seeds", :seed_library do
       expect(super_bowl.team.name).to eq("Denver Broncos")
       expect(super_bowl.awarded_on).to eq(Date.new(2016, 2, 7))
       expect(super_bowl.contest.season.year.number).to eq(2015)
+      xlix = TitleAward.find_by!(entity_code: "FTB-NFL-SEASON_2014-CHAMPIONSHIP-TITLE")
+      expect([ xlix.team.name, xlix.awarded_on, xlix.contest.runner_up.campaign.name ]).to eq([ "New England Patriots", Date.new(2015, 2, 1), "Seattle Seahawks" ])
+      expect(TitleAward.find_by!(entity_code: "HCK-NHL-SEASON_2014_2015-CHAMPIONSHIP-TITLE").team.name).to eq("Chicago Blackhawks")
+      expect(TitleAward.find_by!(entity_code: "BSB-MLB-SEASON_2015-CHAMPIONSHIP-TITLE").team.name).to eq("Kansas City Royals")
+      expect(Campaign.find_by!(entity_code: "FTB-NFL-SEASON_2014-TEAM-LAC").name).to eq("San Diego Chargers")
+      expect(Campaign.find_by!(entity_code: "HCK-NHL-SEASON_2014_2015-TEAM-ARI").name).to eq("Arizona Coyotes")
       expect(Campaign.find_by!(entity_code: "FTB-NFL-SEASON_2015-TEAM-LAR").name).to eq("St. Louis Rams")
       expect(Campaign.find_by!(entity_code: "BSB-MLB-SEASON_2016-TEAM-CLE").name).to eq("Cleveland Indians")
       expect(Campaign.find_by!(entity_code: "BSB-MLB-SEASON_2025-TEAM-ATH").name).to eq("Athletics")
