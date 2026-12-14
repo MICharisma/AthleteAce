@@ -58,7 +58,7 @@ RSpec.describe "Navigation" do
     it "lands on Play with six tabs" do
       visit root_path
       expect(page).to have_current_path(strength_path)
-      within('[aria-label="Play navigation mobile"]') { expect(all("a").map(&:text)).to eq(%w[Home Games Quests History Playbooks Browse]) }
+      within('[aria-label="Play navigation"]') { expect(all("a").map(&:text)).to eq(%w[Home Games Quests History Playbooks Browse]) }
     end
 
     it "opens an account sheet that returns focus to its button when closed" do
@@ -82,7 +82,7 @@ RSpec.describe "Navigation" do
       within("dialog[open]") { click_button "Dark" }
       expect(page).to have_css('html[data-theme="dark"]')
       expect(ace.reload.theme).to eq("dark")
-      within('[aria-label="Play navigation mobile"]') { click_link "Browse" }
+      within('[aria-label="Play navigation"]') { click_link "Browse" }
       expect(page).to have_css('html[data-theme="dark"]')
     end
 
@@ -103,7 +103,7 @@ RSpec.describe "Navigation" do
     create(:quest, created_by: create(:ace), name: "Learn the Knicks starting five")
     sign_in reviewer
     visit moderation_path
-    expect(page).to have_css(".shell-sidebar")
+    expect(page).to have_css("#side-navigation")
     visit player_path(player)
     expect(page).to have_css('body[data-side="mod"]')
     within('[aria-label="Switch sides"]') { click_link "Play" }
@@ -111,7 +111,7 @@ RSpec.describe "Navigation" do
     visit player_path(player)
     expect(page).to have_css('body[data-side="play"]')
     within('[aria-label="Switch sides"]') { click_link "Moderate" }
-    within('[aria-label="Moderate navigation mobile"]') { click_link "Decision log" }
+    within('[aria-label="Moderate navigation"]') { click_link "Decision log" }
     expect(page).to have_current_path(moderation_log_path)
   end
 
@@ -120,11 +120,11 @@ RSpec.describe "Navigation" do
     visit root_path
     expect(page).to have_current_path(admin_path)
     within('[aria-label="Switch sides"]') { expect(all("a").size).to eq(4) }
-    within(".shell-sidebar") { click_link "Sports data" }
+    within("#side-navigation") { click_link "Sports data" }
     click_link "Other sports data"
     within("#browse-sports") { click_link "Teams" }
     expect(page).to have_css('body[data-side="admin"]')
-    within('[aria-label="Admin navigation mobile"]') { click_link "Content catalog" }
+    within('[aria-label="Admin navigation"]') { click_link "Content catalog" }
     expect(page).to have_current_path(admin_content_catalog_path)
     expect(page).to have_content("Manage quests, achievements, and rating spectrums.")
     expect(page).to have_css('body[data-side="admin"]')

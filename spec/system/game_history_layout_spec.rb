@@ -21,6 +21,6 @@ RSpec.describe "Game history layout", type: :system do
     visit strength_game_attempts_path
     find("a[aria-label='Drill New York Yankees and Boston Red Sox']").click
     page.scroll_to find_button("Start round"), align: :center
-    expect(rect("input[value='Start round']")["bottom"]).to be <= rect(".shell-tabs-mobile")["top"]
+    expect(rect("input[value='Start round']")["bottom"]).to be <= rect("#side-navigation")["top"]
   end
 end

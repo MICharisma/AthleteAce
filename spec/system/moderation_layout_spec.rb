@@ -15,9 +15,10 @@ RSpec.describe "Moderation layout", type: :system do
       escalations_path, ace_profile_path(author)
   end
 
-  it "hides the desktop sidebar on a phone" do
+  it "uses the bottom navigation on a phone" do
     visit moderation_path
-    expect(page).to have_no_css(".shell-sidebar")
+    expect(page).to have_no_css(".rail-toggle")
+    expect(page).to have_css("#side-navigation a", count: 5)
   end
 
   it "keeps the decision log's date filter wide enough to use" do

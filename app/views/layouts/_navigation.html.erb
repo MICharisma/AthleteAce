@@ -22,16 +22,6 @@
       </button>
     </div>
   </div>
-  <% if %w[play feed].include?(current_side) %>
-    <div class="shell-tab-row">
-      <%= render "layouts/side_links", location: "desktop" %>
-      <% if current_side == "play" && current_ace %>
-        <div class="shell-play-actions"><span class="shell-streak"><%= icon "bolt", size: 16 %><%= shell_streak %> day streak</span>
-          <%= button_to "Quick round", play_quick_path, class: "shell-quick-round" %>
-        </div>
-      <% elsif current_side == "feed" && !current_ace %><p class="shell-reading-note">Reading is open to everyone</p><% end %>
-    </div>
-  <% end %>
   <%= render "layouts/account_menu" %>
   <%= render "searches/palette" %>
 </header>

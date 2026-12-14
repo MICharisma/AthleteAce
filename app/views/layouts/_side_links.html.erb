@@ -1,8 +1,23 @@
-<nav class="shell-tabs shell-tabs-<%= location %>" aria-label="<%= { 'play' => 'Play', 'feed' => 'Feed', 'mod' => 'Moderate', 'admin' => 'Admin' }.fetch(current_side) %> navigation<%= ' mobile' if location == 'mobile' %>">
-  <% shell_tabs.each do |label, glyph, path| %>
-    <%= link_to path, class: "shell-tab", aria: { current: active_shell_tab == label ? "page" : nil } do %>
-      <%= icon glyph, size: 20 %><span><%= label %></span>
-      <% if current_side == "mod" && label == "Queue" && shell_pending_count.positive? %><span class="shell-badge"><%= shell_pending_count %></span><% end %>
+<% label = shell_sides.assoc(current_side).second %>
+<%= tag.aside class: "side-rail" do %>
+  <%= tag.div class: "rail-heading" do %>
+    <%= tag.span label %>
+    <%= tag.button type: "button", class: "rail-toggle", aria: { label: t("shell.compact"), pressed: false, controls: "side-navigation" },
+        data: { action: "rail#toggle", rail_target: "toggle" }, title: t("shell.compact") do %>
+      <%= render NitroKit::Icon.new(:panel_left_close) %>
     <% end %>
   <% end %>
-</nav>
+  <%= render SideNavigation.new(label: label, tabs: shell_tabs, active: active_shell_tab,
+    pending: current_side == "mod" ? shell_pending_count : 0) %>
+  <% if current_side == "play" && current_ace %>
+    <%= tag.div class: "shell-play-actions" do %>
+      <%= button_to play_quick_path, class: "shell-quick-round", title: t("shell.quick_round"), aria: { label: t("shell.quick_round") } do %>
+        <%= icon "bolt", size: 20 %><%= tag.span t("shell.quick_round") %>
+      <% end %>
+      <%= tag.span t("shell.streak", count: shell_streak), class: "shell-streak" %>
+    <% end %>
+  <% elsif current_side == "feed" && !current_ace %>
+    <%= tag.p t("shell.reading"), class: "shell-reading-note" %>
+  <% end %>
+  <%= tier_lists_builder_tray %>
+<% end %>

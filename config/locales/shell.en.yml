@@ -1,0 +1,9 @@
+en:
+  shell:
+    navigation: "%{side} navigation"
+    compact: Compact navigation
+    quick_round: Quick round
+    reading: Reading is open to everyone
+    streak:
+      one: "%{count} day streak"
+      other: "%{count} day streak"

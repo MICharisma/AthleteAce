@@ -173,7 +173,6 @@ details.roll-modes summary { @apply cursor-pointer font-semibold mt-5 py-2; }
 }
 
 @media (max-width: 800px) {
-  body:has(.round-page) .tier-builder-fab { position: static; margin: 0 1rem calc(5rem + env(safe-area-inset-bottom)); }
   .round-start-dock { @apply p-3 gap-2; }
   .round-start-dock > div { @apply flex-1 min-w-36; }
 }

@@ -49,10 +49,8 @@
     <% end %>
     <%= link_to "Skip to content", "#main-content", class: "shell-skip-link" %>
     <%= render "layouts/navigation" %>
-    <div class="shell-layout <%= 'shell-tool-layout' if %w[mod admin].include?(current_side) %>">
-    <% if %w[mod admin].include?(current_side) %>
-      <aside class="shell-sidebar"><p class="eyebrow"><%= current_side == "mod" ? "Moderate" : "Admin" %></p><%= render "layouts/side_links", location: "sidebar" %></aside>
-    <% end %>
+    <div class="shell-layout" data-controller="rail">
+    <%= render "layouts/side_links" %>
     <main id="main-content" tabindex="-1" class="app-main min-w-0 px-4">
       <%= render_floating_spectrum_picker if content_for?(:rating_sliders) %>
       <% if notice %>
@@ -69,8 +67,6 @@
       <%= yield %>
     </main>
     </div>
-    <%= render "layouts/side_links", location: "mobile" %>
-    <%= tier_lists_builder_tray %>
     <%#= browser_sync_initializer %>
   </body>
 </html>

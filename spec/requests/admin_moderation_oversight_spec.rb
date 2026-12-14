@@ -31,7 +31,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to include("private", "no-store")
     expect(document.at_css("body")["data-side"]).to eq("admin")
-    expect(document.css('.shell-sidebar a[aria-current="page"]').text).to include("Overview")
+    expect(document.css('#side-navigation a[aria-current="page"]').text).to include("Overview")
     expect(document.at_css('[data-oversight="total"]').text).to eq("0")
     expect(document.at_css('[data-oversight="wait"]').text).to eq("Not recorded")
     expect(document.at_css('[data-oversight="overturn-rate"]').text).to eq("Not recorded")

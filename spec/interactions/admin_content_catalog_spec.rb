@@ -20,7 +20,7 @@ RSpec.describe "Admin content catalog workflow" do
 
     it "filters content by text, type, status and creator" do
       visit admin_path
-      within('[aria-label="Admin navigation mobile"]') { click_link "Content catalog" }
+      within('[aria-label="Admin navigation"]') { click_link "Content catalog" }
       expect(page).to have_css('body[data-side="admin"]')
       fill_in "Search content", with: "Northern"
       select "Quests", from: "Content type"
@@ -36,7 +36,7 @@ RSpec.describe "Admin content catalog workflow" do
       visit admin_content_catalog_path
       within("#content_quest_#{quest.id}") { click_link "Edit" }
       expect(page).to have_current_path(edit_quest_path(quest, side: "admin"))
-      within('[aria-label="Admin navigation mobile"]') { expect(page).to have_css('a[aria-current="page"]', text: "Content catalog") }
+      within('[aria-label="Admin navigation"]') { expect(page).to have_css('a[aria-current="page"]', text: "Content catalog") }
       fill_in "Name", with: "Know the Northern backcourt"
       click_button "Update Quest"
       expect(page).to have_content(/Know the Northern backcourt/i)
@@ -65,7 +65,7 @@ RSpec.describe "Admin content catalog workflow" do
     sign_in admin
     visit admin_content_catalog_path
     expect(page).to have_css(".data-table tbody tr", count: 3)
-    expect(page).to have_css('a.shell-tab[aria-current="page"]', text: "Content catalog")
+    expect(page).to have_css('#side-navigation a[aria-current="page"]', text: "Content catalog")
     expect(page).to have_link("Edit", href: edit_spectrum_path(spectrum, side: "admin"))
     fill_in "Search content", with: "No matching roster"
     click_button "Filter content"

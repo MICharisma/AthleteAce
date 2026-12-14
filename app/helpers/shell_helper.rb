@@ -8,17 +8,17 @@ module ShellHelper
   def shell_tabs
     case current_side
     when "play"
-      [ [ "Home", "home", strength_path ], [ "Games", "player-play", new_game_round_path ],
-        [ "Quests", "script", quests_path(side: "play") ], [ "History", "history", strength_game_attempts_path ],
-        [ "Playbooks", "list-numbers", tier_lists_path ], [ "Browse", "layout-grid", browse_path(side: "play") ] ]
+      [ [ "Home", "house", strength_path ], [ "Games", "play", new_game_round_path ],
+        [ "Quests", "scroll-text", quests_path(side: "play") ], [ "History", "history", strength_game_attempts_path ],
+        [ "Playbooks", "list-ordered", tier_lists_path ], [ "Browse", "layout-grid", browse_path(side: "play") ] ]
     when "feed"
-      [ [ "Latest", "star", feed_path ], [ "Leaders", "tournament", shout_out_leaderboard_path ], [ "Players", "shirt-sport", players_path(side: "feed") ],
-        [ "Teams", "shield", teams_path(side: "feed") ], [ "Playbooks", "list-numbers", tier_lists_path ] ]
+      [ [ "Latest", "star", feed_path ], [ "Leaders", "trophy", shout_out_leaderboard_path ], [ "Players", "shirt", players_path(side: "feed") ],
+        [ "Teams", "shield", teams_path(side: "feed") ], [ "Playbooks", "list-ordered", tier_lists_path ] ]
     when "mod"
-      [ [ "Queue", "shield-check", moderation_path ], [ "Reports", "flag", reports_path ], [ "Content reports", "flag", moderate_content_reports_path ], [ "Escalations", "shield", escalations_path ], [ "Decision log", "history", moderation_log_path ] ]
+      [ [ "Queue", "shield-check", moderation_path ], [ "Reports", "flag", reports_path ], [ "Content reports", "file-warning", moderate_content_reports_path ], [ "Escalations", "shield", escalations_path ], [ "Decision log", "history", moderation_log_path ] ]
     when "admin"
-      [ [ "Overview", "home", admin_path ], [ "People", "id-badge-2", admin_people_path ], [ "Revenue", "list-numbers", shout_out_revenue_path ], [ "Sports data", "layout-grid", admin_catalog_records_path ],
-        [ "Content catalog", "script", admin_content_catalog_path ], [ "Figure claims", "file-certificate", admin_figure_claims_path ] ]
+      [ [ "Overview", "house", admin_path ], [ "People", "users", admin_people_path ], [ "Revenue", "list-ordered", shout_out_revenue_path ], [ "Sports data", "layout-grid", admin_catalog_records_path ],
+        [ "Content catalog", "scroll-text", admin_content_catalog_path ], [ "Figure claims", "file-check", admin_figure_claims_path ] ]
     end
   end
 
