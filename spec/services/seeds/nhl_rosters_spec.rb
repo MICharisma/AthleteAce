@@ -8,11 +8,24 @@ RSpec.describe "Past NHL season rosters", :seed_library do
     "2017_2018" => { player: "HCK-NHL-PLAYER-DUCHENE_MATT", clubs: %w[COL OTT] },
     "2018_2019" => { player: "HCK-NHL-PLAYER-FIALA_KEVIN", clubs: %w[MIN NSH] },
     "2019_2020" => { player: "HCK-NHL-PLAYER-GOODROW_BARCLAY", clubs: %w[SJS TBL] },
-    "2020_2021" => { player: "HCK-NHL-PLAYER-MANTHA_ANTHONY", clubs: %w[DET WSH] }
+    "2020_2021" => { player: "HCK-NHL-PLAYER-MANTHA_ANTHONY", clubs: %w[DET WSH] },
+    "2021_2022" => { player: "HCK-NHL-PLAYER-HAGEL_BRANDON", clubs: %w[CHI TBL] },
+    "2022_2023" => { player: "HCK-NHL-PLAYER-BARBASHEV_IVAN", clubs: %w[STL VGK] },
+    "2023_2024" => { player: "HCK-NHL-PLAYER-HENRIQUE_ADAM", clubs: %w[ANA EDM] },
+    "2024_2025" => { player: "HCK-NHL-PLAYER-CARLO_BRANDON", clubs: %w[BOS TOR] },
+    "2025_2026" => { player: "HCK-NHL-PLAYER-WEEGAR_MACKENZIE", clubs: %w[CGY UTA] }
+  }.freeze
+
+  REUSED_ACTIVATION_BATCHES = {
+    "2021_2022" => %w[nhl_leddy_2021_2022.yaml],
+    "2022_2023" => %w[participation/nhl_leddy_history.yaml],
+    "2025_2026" => %w[coverage_2025/nhl.yaml play_roster_expansion/nhl.yaml]
   }.freeze
 
   before(:context) do
-    @rows_by_season = TRADED.keys.to_h { |season| [ season, Seeds::BatchClosure.new.rows("nhl_rosters/#{season}") ] }
+    @rows_by_season = TRADED.keys.to_h do |season|
+      [ season, Seeds::BatchClosure.new.rows("nhl_rosters/#{season}", *REUSED_ACTIVATION_BATCHES.fetch(season, [])) ]
+    end
   end
 
   def import(season)
