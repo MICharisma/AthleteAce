@@ -16,8 +16,16 @@ RSpec.describe "Past NHL season rosters", :seed_library do
     "2025_2026" => { player: "HCK-NHL-PLAYER-WEEGAR_MACKENZIE", clubs: %w[CGY UTA] }
   }.freeze
 
+  REUSED_ACTIVATION_BATCHES = {
+    "2021_2022" => %w[nhl_leddy_2021_2022.yaml],
+    "2022_2023" => %w[participation/nhl_leddy_history.yaml],
+    "2025_2026" => %w[coverage_2025/nhl.yaml play_roster_expansion/nhl.yaml]
+  }.freeze
+
   before(:context) do
-    @rows_by_season = TRADED.keys.to_h { |season| [ season, Seeds::BatchClosure.new.rows("nhl_rosters/#{season}") ] }
+    @rows_by_season = TRADED.keys.to_h do |season|
+      [ season, Seeds::BatchClosure.new.rows("nhl_rosters/#{season}", *REUSED_ACTIVATION_BATCHES.fetch(season, [])) ]
+    end
   end
 
   def import(season)
