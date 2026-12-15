@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Playbook review", type: :request do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   it "keeps a submission private until a different moderator approves both the list and its contents" do
     sign_in author

@@ -6,6 +6,8 @@ class ApplicationRecord < ActiveRecord::Base
   before_create :assign_uuid_v7
 
   scope :seeded, -> { where.not(seed_version: nil) }
+  scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :shuffled, -> { reorder(Arel.sql("RANDOM()")) }
   
   def self.is_ratable?
     false

@@ -7,8 +7,8 @@ class Admin::GamesController < ApplicationController
     @directory = Admin::GameDirectory.new(params)
     @pagy, @games = pagy(@directory.records, limit: 25)
     @competitions = Contest.competitions.order(:name, :id)
-    @seasons = Season.includes(:year, :league).recent
-    @teams = Team.order(:territory, :mascot, :id)
+    @seasons = Season.includes(:year, :league).newest_first
+    @teams = Team.by_name
     @appearance_counts = Appearance.joins(:contestant).where(contestants: { contest_id: @games.map(&:id) }).group("contestants.contest_id").count
   rescue ArgumentError => error
     render plain: error.message, content_type: "text/plain", status: :bad_request

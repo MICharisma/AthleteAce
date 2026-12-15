@@ -97,7 +97,8 @@ RSpec.describe "Analytics tracking", type: :request do
   end
 
   it "excludes admins, moderators, and opt-out cookies while keeping cross-actor fan events" do
-    moderator = create(:ace, moderator: true)
+    moderator = create(:ace, role: "moderator")
+    visits, events = Ahoy::Visit.count, Ahoy::Event.count
     sign_in moderator
     get feed_path
     expect(JSON.parse(Nokogiri::HTML(response.body).at_css('meta[name="app-analytics"]')["content"])["enabled"]).to be(false)
@@ -106,8 +107,8 @@ RSpec.describe "Analytics tracking", type: :request do
          params: { visit_token: SecureRandom.uuid, visitor_token: SecureRandom.uuid, events: [ { name: "page_viewed", properties: {} } ] },
          as: :json
     expect(response).to have_http_status(:ok)
-    expect(Ahoy::Visit.count).to eq(0)
-    expect(Ahoy::Event.count).to eq(0)
+    expect(Ahoy::Visit.count).to eq(visits)
+    expect(Ahoy::Event.count).to eq(events)
 
     Current.ahoy_tracker = Ahoy::Tracker.new(request: ActionDispatch::Request.empty, user: moderator)
     Ahoy::Event.track("shout_out_published", user: ace, shout_out_id: SecureRandom.uuid)

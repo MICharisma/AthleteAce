@@ -38,6 +38,7 @@ class Team < ApplicationRecord
   delegate :sport, to: :league
   delegate :city, :state, to: :stadium, allow_nil: true
 
+  scope :by_name, -> { order(:territory, :mascot, :id) }
   scope :national, -> { where.not(represented_country_id: nil) }
   scope :clubs, -> { where(represented_country_id: nil) }
 
@@ -71,7 +72,6 @@ class Team < ApplicationRecord
   end
   alias :full_name :name
 
-  # A national team's country is the one it represents; a club's is its stadium's.
   def country
     represented_country || stadium&.country
   end
@@ -100,9 +100,6 @@ class Team < ApplicationRecord
     end
   end
 
-  # The territory, mascot, abbreviation and stadium columns cache the current
-  # values. A name falls back to that cache, since it still identifies the
-  # franchise; a stadium does not, since today's venue would misstate history.
   def name_on(date)
     (date && team_namings.in_force_on(date).first&.name.presence) || name
   end
@@ -126,12 +123,10 @@ class Team < ApplicationRecord
   end
 
 
-  # Define which attributes can be searched via Ransack
   def self.ransackable_attributes(auth_object = nil)
     [ "created_at", "id", "league_id", "mascot", "stadium_id", "territory", "updated_at" ]
   end
 
-  # Define which associations can be searched via Ransack
   def self.ransackable_associations(auth_object = nil)
     [ "active_membership", "campaigns", "conference", "current_organization", "current_organization_affiliation", "division", "league", "memberships", "organization_affiliations", "organizations", "players", "ratings", "stadium" ]
   end

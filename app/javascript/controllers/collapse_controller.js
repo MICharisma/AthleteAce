@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Handles collapsible sections
 export default class extends Controller {
   static targets = ["content", "icon"]
 

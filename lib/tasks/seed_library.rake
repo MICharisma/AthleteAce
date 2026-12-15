@@ -62,6 +62,16 @@ namespace :seeds do
     puts({ games: games.size, changed: changed }.to_json)
   end
 
+  desc "Move team naming starts back where the library now begins them in an earlier season (run after seeds:import)"
+  task apply_earlier_naming_starts: :environment do
+    require Rails.root.join("app/services/seeds/library_importer").to_s
+    paths, registry = library_paths
+    records = Seeds::LibraryImporter.new(registry: registry).read(paths)
+    report = Seeds::NamingStartImporter.new(records: records).call
+    puts({ naming_starts: report.transform_values(&:length) }.to_json)
+    report[:conflicts].each { |conflict| puts conflict.to_json }
+  end
+
   desc "Export the live catalog field contract for portable schema generation (CHECK=1 verifies drift)"
   task schema_contract: :environment do
     require Rails.root.join("app/services/seeds/library_importer").to_s
@@ -97,13 +107,10 @@ namespace :seeds do
     require Rails.root.join("app/services/seeds/library_importer").to_s
     paths, registry = library_paths
     root = Pathname.new(ENV.fetch("SEED_LIBRARY_ROOT", Rails.root.join("db/seeds/athlete_ace_data/yaml").to_s))
-    # Fill photos on existing players before the library compares values, then
-    # again for players the library has just created.
     photos = Seeds::PlayerPhotoImporter.new(source: root.parent.join("sources/nba_player_photos.json"))
     puts({ player_photos: photos.call.transform_values(&:length) }.to_json)
     importer = Seeds::LibraryImporter.new(registry: registry)
     records = importer.read(paths)
-    # Likewise fill season dates that existing seasons lack.
     season_dates = Seeds::SeasonDateImporter.new(records: records).call
     puts({ season_dates: season_dates.transform_values(&:length) }.to_json)
     season_dates[:conflicts].each { |conflict| puts conflict.to_json }
@@ -111,8 +118,6 @@ namespace :seeds do
     puts report.transform_values(&:length).to_json
     report[:conflicts].each { |conflict| puts conflict.to_json }
     puts({ new_player_photos: photos.call.transform_values(&:length) }.to_json)
-    # A custom YAML library may have its own sibling sports catalog. Do not apply
-    # the default catalog's palettes to an unrelated library.
     palettes = Seeds::TeamPaletteImporter.new(root: root.parent.join("sports")).call
     puts({ team_palettes: palettes.transform_values(&:length) }.to_json)
     venues = Seeds::HomeVenueImporter.new(source: root.parent.join("sources/geography_2026/bindings.json")).call

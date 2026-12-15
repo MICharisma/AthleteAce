@@ -18,11 +18,11 @@ FactoryBot.define do
     end
 
     trait :admin do
-      admin { true }
+      role { "admin" }
     end
 
     trait :moderator do
-      moderator { true }
+      role { "moderator" }
     end
 
     trait :suspended do

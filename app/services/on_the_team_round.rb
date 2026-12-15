@@ -1,5 +1,3 @@
-# True/false: is this player on the focus team? Mixes roster members with
-# league decoys so the answer is not the same every time.
 class OnTheTeamRound
   attr_reader :focus_team, :members, :decoys
 

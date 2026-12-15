@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe PlainText do
-  # Every field an ace writes that other people read.
   let(:fields) do
     {
       Quest => %i[name description],

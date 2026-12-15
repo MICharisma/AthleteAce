@@ -3,7 +3,7 @@ require "csv"
 
 RSpec.describe "Formal moderation overturns", type: :request do
   let(:author) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter") }
   let(:admin) { create(:ace, :admin, username: "admin_jordan", display_name: "Jordan Lee") }
   let(:other_admin) { create(:ace, :admin, username: "admin_sam", display_name: "Sam Rivera") }
 
@@ -28,7 +28,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
       internal_reason: "Needs clearer wording"
     )
 
-    # Signed-out, fan, and non-admin moderator are rejected
     overturn_post(quest, target: reject_decision, outcome: "approve")
     expect(response).to redirect_to(new_ace_session_path)
 
@@ -36,11 +35,10 @@ RSpec.describe "Formal moderation overturns", type: :request do
     overturn_post(quest, target: reject_decision, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     overturn_post(quest, target: reject_decision, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 
-    # Author who is admin cannot overturn their own submission
     own_quest = create(:quest, created_by: admin, moderation_status: "pending")
     own_reject = MixingBoard::Review.call(
       record: own_quest,
@@ -56,7 +54,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     overturn_post(own_quest, target: own_reject, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 
-    # Original reviewer who is admin cannot overturn their own decision
     self_decided = create(:quest, created_by: author, name: "Self decided quest")
     admin_reject = MixingBoard::Review.call(
       record: self_decided,
@@ -71,7 +68,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     overturn_post(self_decided, target: admin_reject, outcome: "approve")
     expect(response).to have_http_status(:forbidden)
 
-    # Reporting admin cannot overturn live ShoutOut while their report is open
     buy_credit(author)
     shout_out = submit_credit(ace: author, target: create(:team), bid: 125)
     approved_decision = review_post(shout_out, action: "approve", reviewer: reviewer)
@@ -81,7 +77,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     overturn_post(shout_out, target: approved_decision, outcome: "hide")
     expect(response).to have_http_status(:forbidden)
 
-    # Open escalation freezes direct overturns
     MixingBoard::Escalate.call(
       subject: quest,
       actor: reviewer,
@@ -118,20 +113,17 @@ RSpec.describe "Formal moderation overturns", type: :request do
     expect(reject_decision.reload).to be_overturned
     expect(overturn_decision.signals.pluck(:signal_kind)).to include("author_overturned", "reviewer_overturned_on_appeal")
 
-    # Overturning the same decision twice fails with 409 Conflict
     sign_in other_admin
     overturn_post(quest, target: reject_decision, outcome: "reopen", reason: "Second attempt")
     expect(response).to have_http_status(:conflict)
     expect(quest.reload).to be_approved
 
-    # Reopening / hiding an approved quest with a new decision works
     second_quest = create(:quest, created_by: author, name: "Approved trivia")
     approve_decision = MixingBoard::Review.call(record: second_quest, actor: reviewer, action: "approve", revision: 1, status: "pending")
     overturn_post(second_quest, target: approve_decision, outcome: "reopen", reason: "Needs another look")
     expect(response).to have_http_status(:see_other)
     expect(second_quest.reload.moderation_status).to eq("pending")
 
-    # Highlight dependency guard applies during formal overturn to approved
     pending_quest = create(:quest, created_by: author)
     approved_achievement = create(:achievement)
     highlight = create(:highlight, quest: pending_quest, achievement: approved_achievement, created_by: author)
@@ -160,7 +152,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     get shout_out_path(live_post)
     expect(response.body).not_to include("Overturned after report review")
 
-    # Refunded rejected ShoutOut stays rejected and refunded, forbidding approve/reopen tampering
     refunded_post = submit_credit(ace: author, target: create(:team), bid: 200)
     reject_decision = review_post(refunded_post, action: "reject", reviewer: reviewer)
     expect(CreditAccount.for(author).available_cents).to eq(1000)
@@ -210,7 +201,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
       status: "rejected"
     )
 
-    # Original reviewer who is also admin cannot resolve via overturn
     other_quest = create(:quest, created_by: author, name: "Admin self overturn check")
     admin_reject = MixingBoard::Review.call(record: other_quest, actor: admin, action: "reject", revision: 1, status: "pending", internal_reason: "Strict reject")
     other_esc = MixingBoard::Escalate.call(subject: other_quest, actor: reviewer, reason: "Recheck", request_key: "esc-overturn-self-1", revision: 1, status: "rejected")
@@ -219,7 +209,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     expect(response).to have_http_status(:forbidden)
     expect(admin_reject.reload).not_to be_overturned
 
-    # Admin resolves escalation via overturn:approve with idempotent replay
     2.times do
       patch escalation_path(escalation), params: { resolution: "overturn:approve", reason: "Policy supports this quest", version: 0 }
     end
@@ -231,7 +220,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     get escalation_path(escalation)
     expect(response.body).to include("Formal overturn", "Overturns reject decision")
 
-    # Refunded ShoutOut escalation resolves via overturn:record_only without credit mutation
     buy_credit(author)
     shout_out = submit_credit(ace: author, target: create(:team), bid: 150)
     so_reject = review_post(shout_out, action: "reject", reviewer: reviewer)
@@ -249,7 +237,6 @@ RSpec.describe "Formal moderation overturns", type: :request do
     expect(shout_out.funding_status).to eq("refunded")
     expect(so_esc.reload.resolution_decision.supersedes_decision).to eq(so_reject)
 
-    # Decision log HTML & CSV surface formal overturns and superseded decision linkage
     get moderation_log_path, params: { decision_action: "overturn" }
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Overturn", "Overturns reject decision", "audit record", "Policy supports this quest")

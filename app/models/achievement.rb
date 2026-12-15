@@ -1,18 +1,9 @@
 class Achievement < ApplicationRecord
-  # Included before Moderatable so Moderatable's visible_to stays the moderation boundary.
   include Engagements::Engageable
   include Moderatable
   normalizes :name, :description, with: PlainText::NORMALIZER
   ROSTER_LEVELS = { "mastery" => nil, "fluency" => 15, "conversational" => 8, "introductory" => 3 }.freeze
   TARGET_TYPES = %w[Player Team Division Conference League Sport City State Country Federation PlayerGroup].freeze
-
-  scope :unhidden_for, ->(actor) {
-    if actor
-      where.not(id: actor.engagements.hide.where(engageable_type: polymorphic_name).select(:engageable_id))
-    else
-      all
-    end
-  }
 
   def tier_lists_presentation
     level_label = target_type == "Team" ? I18n.t("achievements.roster_levels.#{roster_level || 'mastery'}") : nil
@@ -76,7 +67,6 @@ class Achievement < ApplicationRecord
   validates :target_type, inclusion: { in: TARGET_TYPES }
   validates :target, presence: { message: :required }, if: -> { TARGET_TYPES.include?(target_type) }
   
-  # Add this achievement to a quest
   def add_to_quest(quest, position: nil, required: true)
     highlights.create(
       quest: quest,
@@ -85,7 +75,6 @@ class Achievement < ApplicationRecord
     )
   end
   
-  # Remove this achievement from a quest
   def remove_from_quest(quest)
     highlights.where(quest: quest).destroy_all
   end

@@ -11,12 +11,10 @@ namespace :players do
     base_dir = Rails.root.join('db/seeds/athlete_ace_data/sports/hockey/USA/NHL/players')
     FileUtils.mkdir_p(base_dir) unless File.directory?(base_dir)
     
-    # Load teams from the teams.json file
     teams_file = Rails.root.join('db/seeds/athlete_ace_data/sports/hockey/USA/NHL/teams.json')
     teams_data = JSON.parse(File.read(teams_file))
     teams = teams_data['teams']
     
-    # Map NHL team abbreviations to ESPN team IDs
     nhl_team_ids = {
       'ANA' => '25', 'ARI' => '53', 'BOS' => '1', 'BUF' => '2',
       'CGY' => '3', 'CAR' => '4', 'CHI' => '5', 'COL' => '6',
@@ -35,11 +33,9 @@ namespace :players do
       
       puts "Fetching players for #{territory} #{mascot}..."
       
-      # Create filename based on mascot
       filename = "#{mascot.downcase.gsub(' ', '_')}.json"
       filepath = File.join(base_dir, filename)
       
-      # Try to fetch from ESPN API using team ID instead of abbreviation
       begin
         team_id = nhl_team_ids[abbr]
         uri = URI("https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/#{team_id}/roster")
@@ -68,7 +64,6 @@ namespace :players do
             end
           end
           
-          # If we got players, write them to the file
           if players.any?
             File.write(filepath, JSON.pretty_generate({
               'team_name' => mascot,
@@ -76,18 +71,15 @@ namespace :players do
             }))
             puts "  Created #{filepath} with #{players.count} players"
           else
-            # Try fallback to NHL.com
             puts "  No players found in ESPN API, trying NHL.com..."
             fetch_from_nhl_website(filepath, team)
           end
         else
           puts "  Error fetching data: #{res.code} #{res.message}"
-          # Try fallback to NHL.com
           fetch_from_nhl_website(filepath, team)
         end
       rescue => e
         puts "  Error with ESPN API: #{e.message}"
-        # Try fallback to NHL.com
         fetch_from_nhl_website(filepath, team)
       end
     end
@@ -95,7 +87,6 @@ namespace :players do
     puts "Completed NHL player fetch"
   end
   
-  # Fallback method to scrape NHL.com roster pages
   def fetch_from_nhl_website(filepath, team)
     begin
       mascot = team['mascot']
@@ -106,17 +97,11 @@ namespace :players do
       
       players = []
       
-      # Try multiple selectors to handle different NHL.com page structures
       selectors = [
-        # Current structure
         '.nhl-roster__table tr td:nth-child(2) a',
-        # Alternate structure
         '.roster-table tr td.name a',
-        # Legacy structure
         '.roster__table tbody tr .roster__player-name',
-        # Very generic fallback
         'table tr td a[href*="/player/"]',
-        # Additional selectors for potential new structures
         '.player-name a',
         '.roster-list .player-info .name'
       ]
@@ -139,7 +124,7 @@ namespace :players do
           }
         end
         
-        break if players.any? # Stop if we found players with this selector
+        break if players.any?
       end
       
       if players.any?
@@ -163,12 +148,10 @@ namespace :players do
     base_dir = Rails.root.join('db/seeds/athlete_ace_data/sports/basketball/USA/NBA/players')
     FileUtils.mkdir_p(base_dir) unless File.directory?(base_dir)
     
-    # Load teams from the teams.json file
     teams_file = Rails.root.join('db/seeds/athlete_ace_data/sports/basketball/USA/NBA/teams.json')
     teams_data = JSON.parse(File.read(teams_file))
     teams = teams_data['teams']
     
-    # Map NBA team abbreviations to ESPN team IDs
     nba_team_ids = {
       'ATL' => '1', 'BOS' => '2', 'BKN' => '17', 'CHA' => '30',
       'CHI' => '4', 'CLE' => '5', 'DAL' => '6', 'DEN' => '7',
@@ -187,11 +170,9 @@ namespace :players do
       
       puts "Fetching players for #{territory} #{mascot}..."
       
-      # Create filename based on mascot
       filename = "#{mascot.downcase.gsub(' ', '_')}.json"
       filepath = File.join(base_dir, filename)
       
-      # Try to fetch from ESPN API using team ID instead of abbreviation
       begin
         team_id = nba_team_ids[abbr]
         uri = URI("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/#{team_id}/roster")
@@ -220,7 +201,6 @@ namespace :players do
             end
           end
           
-          # If we got players, write them to the file
           if players.any?
             File.write(filepath, JSON.pretty_generate({
               'team_name' => mascot,
@@ -228,18 +208,15 @@ namespace :players do
             }))
             puts "  Created #{filepath} with #{players.count} players"
           else
-            # Try fallback to NBA.com
             puts "  No players found in ESPN API, trying NBA.com..."
             fetch_from_nba_website(filepath, team)
           end
         else
           puts "  Error fetching data: #{res.code} #{res.message}"
-          # Try fallback to NBA.com
           fetch_from_nba_website(filepath, team)
         end
       rescue => e
         puts "  Error with ESPN API: #{e.message}"
-        # Try fallback to NBA.com
         fetch_from_nba_website(filepath, team)
       end
     end
@@ -247,7 +224,6 @@ namespace :players do
     puts "Completed NBA player fetch"
   end
   
-  # Fallback method to scrape NBA.com roster pages
   def fetch_from_nba_website(filepath, team)
     begin
       mascot = team['mascot']
@@ -258,15 +234,10 @@ namespace :players do
       
       players = []
       
-      # Try multiple selectors to handle different NBA.com page structures
       selectors = [
-        # Current structure
         '.nba-player-index__name a',
-        # Alternate structure
         'table.roster tbody tr td.name',
-        # Legacy structure
         '.roster__table tbody tr .roster__player-name',
-        # Very generic fallback
         'a[href*="/player/"]'
       ]
       
@@ -286,7 +257,7 @@ namespace :players do
           }
         end
         
-        break if players.any? # Stop if we found players with this selector
+        break if players.any?
       end
       
       if players.any?
@@ -309,12 +280,10 @@ namespace :players do
     base_dir = Rails.root.join('db/seeds/athlete_ace_data/sports/hockey/USA/NHL/players')
     FileUtils.mkdir_p(base_dir) unless File.directory?(base_dir)
     
-    # Load teams from the teams.json file
     teams_file = Rails.root.join('db/seeds/athlete_ace_data/sports/hockey/USA/NHL/teams.json')
     teams_data = JSON.parse(File.read(teams_file))
     teams = teams_data['teams']
     
-    # Sample players for each team (just to get started)
     nhl_players = {
       'Ducks' => [
         {"first_name" => "John", "last_name" => "Gibson"}, 
@@ -343,20 +312,17 @@ namespace :players do
       ]
     }
     
-    # Add a few default players for each team
     teams.each do |team|
       mascot = team['mascot']
       filename = "#{mascot.downcase.gsub(' ', '_')}.json"
       filepath = File.join(base_dir, filename)
       
-      # Get team-specific players or use defaults
       players = nhl_players[mascot] || [
         {"first_name" => "Player", "last_name" => "One"}, 
         {"first_name" => "Player", "last_name" => "Two"},
         {"first_name" => "Player", "last_name" => "Three"}
       ]
       
-      # Write to file
       File.write(filepath, JSON.pretty_generate({
         'team_name' => mascot,
         'players' => players

@@ -2,7 +2,6 @@ class Contest < ApplicationRecord
   belongs_to :context, polymorphic: true
   belongs_to :champion, class_name: 'Team', optional: true
   belongs_to :season, optional: true
-  # Where it was played, when a source names it. See #venue.
   belongs_to :stadium, optional: true
   has_one :championship_season, class_name: "Season", foreign_key: :championship_contest_id
 
@@ -44,25 +43,21 @@ class Contest < ApplicationRecord
     contestants.loaded? ? contestants.find { it.side == "away" } : contestants.find_by(side: "away")
   end
 
-  # The home entry's venue for that season, falling back to the team's.
   def home_venue
     campaign = home_entry&.campaign
     campaign&.home_stadium || campaign&.team&.stadium
   end
 
-  # Where the contest was played: the recorded venue, else the home venue.
   def venue
     stadium || home_venue
   end
 
-  # :recorded when a source named the venue, :home_venue when inferred, nil when unknown.
   def venue_basis
     if stadium then :recorded
     elsif home_venue then :home_venue
     end
   end
 
-  # A recorded venue other than the home entry's: abroad, neutral sites, outdoor games.
   def away_from_home_venue?
     stadium.present? && home_venue.present? && stadium != home_venue
   end

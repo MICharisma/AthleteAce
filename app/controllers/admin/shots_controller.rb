@@ -41,7 +41,7 @@ class Admin::ShotsController < ApplicationController
 
   def load_library
     @tag = params.permit(:tag)[:tag].to_s.strip
-    shots = Shot.with_attached_image.order(created_at: :desc, id: :desc)
+    shots = Shot.with_attached_image.newest_first
     shots = shots.tagged(@tag) if @tag.present?
     shots = shots.without_captures if params[:unassigned] == "1"
     @pagy, @shots = pagy(shots, limit: 24)

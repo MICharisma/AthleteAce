@@ -1,4 +1,3 @@
-# Show each player's team without scoring answers or saving a round.
 class FlashCardsController < ApplicationController
   def show
     @setup = GameRoundSetup.new setup_params.merge(game_type: "flash_cards", ace: current_ace)

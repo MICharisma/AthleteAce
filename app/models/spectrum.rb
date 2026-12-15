@@ -14,7 +14,6 @@ class Spectrum < ApplicationRecord
   validates :low_label, presence: true
   validates :high_label, presence: true
   
-  # Find or create default spectrums
   def self.defaults
     [
       { name: 'Familiarity', description: 'How familiar you are with this entity', low_label: 'Unfamiliar', high_label: 'Very Familiar' },

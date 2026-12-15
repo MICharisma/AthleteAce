@@ -122,7 +122,7 @@ RSpec.describe "AthleteAce statement MCP", type: :request do
   end
 
   it "accepts a sourced paraphrase from an ordinary Ace and keeps rejection reasons private" do
-    ace.update!(admin: false)
+    ace.update!(role: "fan")
     receipt = result_of("submit_statement", statement.merge("attribution_kind" => "attributed_paraphrase",
       "text" => "Reyes practices footwork to salsa."))
     claim = AttributedStatement.sole

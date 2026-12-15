@@ -1,5 +1,3 @@
-/* Game Attempts Component Styles */
-
 .game-attempts-container {
   @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
 }
@@ -44,7 +42,6 @@
   @apply w-full p-2 text-center;
 }
 
-/* Use nested selectors for team part */
 .correct-attempt .attempt-team-part {
   @apply bg-green-50;
 }
@@ -61,7 +58,6 @@
   @apply w-full p-2 text-center border-t;
 }
 
-/* Use nested selectors for player part */
 .correct-attempt .attempt-player-part {
   @apply bg-green-50;
 }
@@ -94,7 +90,6 @@
   @apply mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500;
 }
 
-/* Team attempts filter button */
 .sport-section {
   @apply mb-4;
 }

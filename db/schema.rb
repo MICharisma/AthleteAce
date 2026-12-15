@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -64,8 +64,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.string "unconfirmed_email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "admin", default: false, null: false
-    t.boolean "moderator", default: false, null: false
     t.string "theme", default: "system", null: false
     t.string "username"
     t.string "display_name"
@@ -1152,6 +1150,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.datetime "updated_at", null: false
     t.index ["resolved_at", "subject_type", "subject_id"], name: "idx_moderation_reports_resolved_subject"
     t.index ["subject_type", "subject_id", "reporter_type", "reporter_id"], name: "idx_moderation_reports_open_reporter", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_role_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "actor_type", null: false
+    t.uuid "actor_id", null: false
+    t.string "domain", null: false
+    t.string "role", null: false
+    t.string "assigned_by_type"
+    t.uuid "assigned_by_id"
+    t.text "reason"
+    t.string "revoked_by_type"
+    t.uuid "revoked_by_id"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_type", "actor_id", "domain"], name: "idx_moderation_role_assignments_one_active_per_domain", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["domain", "role"], name: "idx_moderation_role_assignments_active_roles", where: "(revoked_at IS NULL)"
   end
 
   create_table "moderation_screenings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

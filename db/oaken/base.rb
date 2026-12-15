@@ -51,10 +51,9 @@ section :actors do
       username: "athleteace_steward",
       display_name: "AthleteAce Steward",
       confirmed_at: Time.current,
-      moderator: true,
-      admin: true
+      role: "admin"
     )
-  reviewer.update!(moderator: true, admin: true) unless reviewer.moderator? && reviewer.admin?
+  reviewer.update!(role: "admin") unless reviewer.role == "admin"
   aces.label reviewer: reviewer
 
   steward = Ace.find_by(email: "lab.steward@example.test") ||
@@ -65,9 +64,9 @@ section :actors do
       username: "lab_steward",
       display_name: "Lab Steward",
       confirmed_at: Time.current,
-      moderator: true
+      role: "moderator"
     )
-  steward.update!(moderator: true) unless steward.moderator?
+  steward.update!(role: "moderator") unless steward.moderator?
   aces.label steward: steward
 
   fan_specs = [

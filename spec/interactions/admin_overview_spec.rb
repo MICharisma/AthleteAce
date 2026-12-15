@@ -4,7 +4,7 @@ RSpec.describe "Admin operational overview" do
 
   it "shows recorded cash, reviews and a case link" do
     admin = create(:ace, :admin, display_name: "Rae Carter", theme: "light")
-    reviewer = create(:ace, moderator: true, display_name: "Morgan Price")
+    reviewer = create(:ace, role: "moderator", display_name: "Morgan Price")
     author = create(:ace)
     buy_credit(author, amount: 1234)
     post = submit_credit(ace: author, target: create(:player), bid: 250)

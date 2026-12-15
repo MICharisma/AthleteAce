@@ -3,7 +3,6 @@
 require "set"
 
 module DatabaseBackup
-  # Plans Grandfather-Father-Son (GFS) retention over UTC-timestamped .dump keys.
   module Retention
     TIMESTAMP_PATTERN = /_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})Z\.dump\z/
 

@@ -79,7 +79,7 @@ RSpec.describe CatalogEdit do
     other_admin = create(:ace, :admin)
     expect { edit.supply_reason!(actor: other_admin, reason: "My explanation") }.to raise_error(Admin::EditCatalog::Forbidden)
     [ "  ", "é" * 2001 ].each { |reason| expect { edit.supply_reason!(actor: admin, reason: reason) }.to raise_error(ArgumentError) }
-    admin.update!(admin: false)
+    admin.update!(role: "fan")
     expect { edit.supply_reason!(actor: admin, reason: "Official roster") }.to raise_error(Admin::EditCatalog::Forbidden)
     expect { edit_player }.to raise_error(Admin::EditCatalog::Forbidden)
     expect(edit.reload.reason).to be_nil

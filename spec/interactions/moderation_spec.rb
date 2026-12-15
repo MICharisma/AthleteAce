@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Moderation queue" do
   it "shows pending content and records a review" do
     author = create(:ace)
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     quest = create(:quest, created_by: author, name: "Know the starting lineup", description: "Learn the players on this season's roster.")
     create(:spectrum, created_by: author, name: "Court vision")
     sign_in reviewer
@@ -24,7 +24,7 @@ RSpec.describe "Moderation queue" do
   end
 
   context "with two quests filtered from the queue" do
-    let(:reviewer) { create(:ace, moderator: true) }
+    let(:reviewer) { create(:ace, role: "moderator") }
     let(:author) { create(:ace) }
     let!(:first) { create(:quest, created_by: author, name: "First queue quest") }
     let!(:second) { create(:quest, created_by: author, name: "Second queue quest") }
@@ -75,7 +75,7 @@ RSpec.describe "Moderation queue" do
     it "approves with A once focus leaves the reason field" do
       click_link "First queue quest"
       fill_in "Reason or note", with: "A useful learning quest."
-      execute_script("document.activeElement.blur()") # Leave the reason field so shortcuts resume.
+      execute_script("document.activeElement.blur()")
       send_keys("a")
       expect(page).to have_content("Decision recorded.")
       expect(page).to have_button("Hide")

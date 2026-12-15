@@ -6,7 +6,7 @@ class PlayersController < ApplicationController
   def index
     load_current_filters
     
-    base_query = apply_filter(:players).visible_to(current_ace)
+    base_query = apply_filter(:players).unhidden(current_ace)
     
     @sort_service = HierarchicalSortService.from_params(params)
     
@@ -39,11 +39,10 @@ class PlayersController < ApplicationController
     @engagement_summary = Engagements::Summary.new(@players, current_ace)
   end
 
-  # GET /players/1 or /players/1.json
   def show
     load_current_filters
     @filtered_breadcrumb = build_filtered_breadcrumb @player, @current_filters
-    @seasons = Season.where(id: @player.campaigns.select(:season_id)).includes(:year, :league).recent
+    @seasons = Season.where(id: @player.campaigns.select(:season_id)).includes(:year, :league).newest_first
     @weekly_shout_out_count = ShoutOutLeaderboard.new.posts_for(@player.id).count
     seed = session[:shout_out_feed_seed] ||= SecureRandom.hex(16)
     @shout_outs = ShoutOutFeed.ranked(ShoutOut.live.placed_in(:player, @player.id), seed: seed).for_cards.limit(3)
@@ -53,8 +52,8 @@ class PlayersController < ApplicationController
     if ace_signed_in?
       attempts = current_ace.game_attempts.where subject_entity: @player
       seen = attempts.count
-      right = attempts.where(is_correct: true).count
-      last_miss = attempts.where(is_correct: false).maximum :created_at
+      right = attempts.correct.count
+      last_miss = attempts.missed.maximum :created_at
       @memory_stats = {
         seen: seen,
         accuracy: seen.positive? ? "#{(right.fdiv(seen) * 100).round}%" : "—",
@@ -65,7 +64,6 @@ class PlayersController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_player
       @player = Player.find(params.expect(:id))
     end

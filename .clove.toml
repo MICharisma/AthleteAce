@@ -1,0 +1,46 @@
+copy = [".env", ".pumaenv", "config/master.key"]
+
+[[add_step]]
+name = "submodule-gitdirs"
+setup = "bin/clove-submodules"
+
+[[add_step]]
+name = "submodules"
+warm = "git submodule update --init db/seeds/athlete_ace_data lib/micharisma_seeders engines/shout_outs"
+setup = "git submodule update --init db/seeds/athlete_ace_data lib/micharisma_seeders engines/shout_outs"
+watch = [".gitmodules", "db/seeds/athlete_ace_data", "lib/micharisma_seeders", "engines/shout_outs"]
+
+[[add_step]]
+name = "tailwind"
+warm = "bin/rails tailwindcss:build"
+setup = "bin/rails tailwindcss:build"
+watch = ["app/assets/tailwind", "app/views", "app/helpers", "app/javascript", "app/components"]
+
+[[add_step]]
+name = "databases"
+setup = """
+set -e
+dev="athlete_ace_lab_clove_$CLOVE_ID"
+psql -Atqc "select 1 from pg_database where datname = '$dev'" postgres | grep -q 1 ||
+  bin/lab create ingest_lab --name "clove_$CLOVE_ID"
+echo "$dev" > tmp/lab_database
+echo "athlete_ace_test_clove_$CLOVE_ID" > tmp/test_database
+RAILS_ENV=test bin/rails db:create db:schema:load
+"""
+teardown = """
+RAILS_ENV=test bin/rails db:drop
+bin/lab drop "clove_$CLOVE_ID"
+"""
+
+[[add_step]]
+name = "puma-dev"
+setup = """
+link="$CLOVE_CLONE.athleteace"
+ln -sfn "$CLOVE_PATH" "$HOME/.puma-dev/$link"
+echo "$link" > tmp/puma_dev_link
+"""
+teardown = """
+link="$(cat tmp/puma_dev_link 2>/dev/null)"
+[ -n "$link" ] && [ "$(readlink "$HOME/.puma-dev/$link")" = "$CLOVE_PATH" ] && rm "$HOME/.puma-dev/$link"
+true
+"""

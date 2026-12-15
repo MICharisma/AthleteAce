@@ -54,7 +54,7 @@ RSpec.describe "People and staff appointments", type: :request do
   end
 
   it "preserves the browsing side for public figure pages even for administrators" do
-    sign_in create(:ace, admin: true)
+    sign_in create(:ace, role: "admin")
     get figure_path(figure, side: "feed")
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('data-side="feed"')

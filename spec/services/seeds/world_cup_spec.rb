@@ -3,7 +3,7 @@ require "tmpdir"
 
 RSpec.describe "FIFA World Cup", :seed_library do
   before(:context) do
-    @rows = Seeds::BatchClosure.new.rows("world_cup.yaml") # The batch plus the catalog records it references.
+    @rows = Seeds::BatchClosure.new.rows("world_cup.yaml")
   end
 
   def import

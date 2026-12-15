@@ -1,5 +1,3 @@
-# Links one Ace to one Rizz subject. rizz_session_epoch only moves forward; a
-# Rizz-opened session older than it (or any session once disconnected) is ended.
 class AceRizzBinding < ApplicationRecord
   STATUSES = %w[active disconnected].freeze
 

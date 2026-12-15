@@ -12,8 +12,6 @@ class Tenancy < ApplicationRecord
 
   private
 
-  # A temporary or shared tenancy may sit inside a home range, and different
-  # teams may share a stadium at the same time.
   def nonoverlapping_home_period
     return unless role == "home" && team_id && ordered_range?
 

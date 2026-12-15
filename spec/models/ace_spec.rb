@@ -1,14 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Ace, type: :model do
-  # Associations
   describe 'associations' do
     it { should have_many(:goals).dependent(:destroy) }
     it { should have_many(:quests).through(:goals) }
     it { should have_many(:ratings).dependent(:destroy) }
   end
 
-  # Factory
   describe 'factory' do
     it 'has a valid factory' do
       expect(build(:ace)).to be_valid
@@ -21,7 +19,6 @@ RSpec.describe Ace, type: :model do
     end
   end
 
-  # Methods
   describe '#adopt_quest' do
     let(:ace) { create(:ace) }
     let(:quest) { create(:quest) }

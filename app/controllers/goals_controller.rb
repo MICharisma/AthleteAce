@@ -3,12 +3,10 @@ class GoalsController < ApplicationController
   before_action :set_goal, only: [:show, :update, :destroy]
   before_action :set_quest, only: [:create]
 
-  # GET /goals
   def index
     @goals = current_ace.goals.with_approved_quest.includes(:quest)
   end
 
-  # GET /goals/:id
   def show
     @goal.goal_achievements.load
     @goal_entries = @goal.goal_achievements.index_by(&:achievement_id)
@@ -17,7 +15,6 @@ class GoalsController < ApplicationController
     @engagement_summary = Engagements::Summary.new([ @goal.quest, *@required_highlights.map(&:achievement), *@optional_highlights.map(&:achievement) ], current_ace)
   end
 
-  # POST /quests/:quest_id/goals
   def create
     @goal = current_ace.adopt_quest(@quest)
 
@@ -32,7 +29,6 @@ class GoalsController < ApplicationController
     end
   end
 
-  # PATCH/PUT /goals/:id
   def update
     respond_to do |format|
       if @goal.update(goal_params)
@@ -45,7 +41,6 @@ class GoalsController < ApplicationController
     end
   end
 
-  # DELETE /goals/:id
   def destroy
     quest = @goal.quest
     @goal.destroy

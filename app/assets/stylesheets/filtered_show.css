@@ -1,10 +1,7 @@
-/* Filtered Show Header Styles */
-
 .show-header {
   margin-bottom: 1.5rem;
 }
 
-/* Breadcrumb styles */
 .breadcrumb {
   margin-bottom: 1rem;
 }
@@ -48,7 +45,6 @@
   color: var(--color-ink-2);
 }
 
-/* Metadata styles */
 .metadata {
   display: flex;
   flex-direction: column;
@@ -73,7 +69,6 @@
   color: var(--color-ink-2);
 }
 
-/* Resource metadata tags */
 .league-metadata,
 .team-metadata,
 .player-metadata {
@@ -106,7 +101,6 @@
   text-decoration: underline;
 }
 
-/* Specific resource types can customize further */
 .league-header .title {
   color: var(--color-ink);
 }

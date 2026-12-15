@@ -1,16 +1,3 @@
-# Keeps main_character_names in step with MainCharacter, using the client's projection sync
-# (MainCharacter::Projection::Sync) against AthleteAce's own tables. Each Figure is
-# referred to by its MainCharacter person binding, "<MAIN_CHARACTER_SCOPE>:person" and its ID.
-#
-#   refresh(figures)  fetch these Figures' names now
-#   poll              read the event feed; clear changed rows, then refetch them
-#   revalidate        refetch every Figure with an athletic profile (daily),
-#                     which also adds rows for newly synced Figures
-#
-# Each returns { "referring" => :ok | :unavailable | :reset, "short" => ... }.
-# An outage changes nothing: pages keep showing the stored names.
-#
-# Needs the main_character-client gem, MAIN_CHARACTER_ENDPOINT, MAIN_CHARACTER_API_TOKEN and MAIN_CHARACTER_SCOPE.
 class MainCharacterNames
   NEUTRAL = "Player".freeze
 
@@ -55,8 +42,6 @@ class MainCharacterNames
     @syncs.transform_values { yield it }
   end
 
-  # The store interface MainCharacter::Projection::Sync expects, over main_character_names and
-  # main_character_feed_cursors for one purpose.
   class Store
     def initialize(purpose)
       @purpose = purpose
@@ -115,7 +100,6 @@ class MainCharacterNames
       MainCharacter::Projection.key MainCharacterNames.reference(figure_id)
     end
 
-    # MainCharacter may still hold bindings made with pre-UUID integer Figure IDs; they match no Figure, so skip them.
     def figure_id(key)
       reference = JSON.parse key
       raise ArgumentError, "not an AthleteAce Figure reference: #{key}" unless reference["namespace"] == MainCharacterNames.namespace

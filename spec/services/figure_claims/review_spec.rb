@@ -10,7 +10,7 @@ RSpec.describe FigureClaims::Review do
   end
 
   it "lets only active admins publish, including their own entries" do
-    [ create(:ace), create(:ace, moderator: true), create(:ace, :admin, suspended_at: Time.current), nil ].each do |actor|
+    [ create(:ace), create(:ace, role: "moderator"), create(:ace, :admin, suspended_at: Time.current), nil ].each do |actor|
       expect { review("publish", actor: actor) }.to raise_error(described_class::Forbidden)
     end
     claim.attestations.first.update! entered_by: admin

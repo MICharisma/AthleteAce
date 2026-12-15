@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Content moderation" do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   it "holds fan content, trusts catalog and admin creation, and records initial decisions" do
     [ create(:quest, created_by: author), create(:achievement, created_by: author),

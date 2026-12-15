@@ -1,9 +1,5 @@
 require "rails_helper"
 
-# Fits the pages that show user-written text against the lab's layout_stress
-# scenario: one-character and maximum-length names, 80-character unbroken
-# tokens, diacritics, non-Latin and right-to-left scripts, emoji-dense
-# shout-outs, a top bid, and quests with 0, 1 and 25 achievements.
 RSpec.describe "Lab layout_stress layout", :oaken, type: :system do
   let(:layout) { AthleteAce::Lab::Corpus::LAYOUT_CASES }
 

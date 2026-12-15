@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe MixingBoard::BulkReview do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   def token_for(record)
     described_class.selection_token(record)
@@ -61,7 +61,7 @@ RSpec.describe MixingBoard::BulkReview do
     escalated_quest = create(:quest, created_by: author, name: "Escalated quest")
     MixingBoard::Escalate.call(
       subject: escalated_quest,
-      actor: create(:ace, moderator: true),
+      actor: create(:ace, role: "moderator"),
       reason: "Needs admin review",
       request_key: SecureRandom.uuid,
       revision: escalated_quest.moderation_revision,

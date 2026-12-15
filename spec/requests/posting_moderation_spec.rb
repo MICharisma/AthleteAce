@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Warnings and posting mutes", type: :request do
   let(:ace) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   def act(kind, target: ace, **attributes)
     post ace_profile_posting_actions_path(target), params: { kind: kind, posting_action: { request_key: SecureRandom.uuid }.merge(attributes) }
@@ -50,7 +50,7 @@ RSpec.describe "Warnings and posting mutes", type: :request do
     sign_in reviewer
     act("mute", target: reviewer, reason: "Self", duration_hours: 24)
     expect(response).to have_http_status(:forbidden)
-    peer = create(:ace, moderator: true)
+    peer = create(:ace, role: "moderator")
     act("warn", target: peer, reason: "Needs an admin")
     expect(response).to have_http_status(:forbidden)
     admin = create(:ace, :admin)

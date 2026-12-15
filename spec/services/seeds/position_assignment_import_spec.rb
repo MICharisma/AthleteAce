@@ -2,7 +2,6 @@ require "rails_helper"
 require "tmpdir"
 
 RSpec.describe "Position assignment seed import" do
-  # Polymorphic references are typed by their catalog binding.
   def bind(*records)
     records.each { |record| EntityCode.create!(namespace: "MIC", catalog: "ALA", code: record.entity_code, canonical_code: record.entity_code, record: record) }
   end
@@ -41,7 +40,7 @@ RSpec.describe "Position assignment seed import" do
       path = File.join(directory, "positions.json")
       File.write(path, JSON.generate(document))
       first = Seeds::LibraryImporter.new.call([ path ])
-      expect(first[:created].size).to eq(5) # the legacy Outfield is adopted, not created
+      expect(first[:created].size).to eq(5)
       expect(first[:conflicts]).to be_empty
       expect(legacy.reload.entity_code).to eq("BSB-POSITION-OF")
 

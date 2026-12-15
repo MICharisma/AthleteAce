@@ -1,9 +1,7 @@
-<%# Every token in one theme: light, dark, or system %>
 <%= tag.section id: "#{theme}_token_sheet", data: { theme: theme }, aria: { label: "#{theme.capitalize} theme" },
                 class: "flex flex-col gap-8 rounded-panel bg-ground p-6 text-ink" do %>
   <%= tag.header class: "flex items-center justify-between gap-4" do %>
     <%= tag.span theme.capitalize, class: "font-display text-display uppercase" %>
-    <%# [display:none] rather than hidden: game_styles.css redefines .hidden outside Tailwind's layers, so dark:inline can't override it %>
     <%= tag.span "dark: variant on", class: "rounded-full bg-surface-3 px-2.5 py-1 font-mono text-xs [display:none] dark:inline" %>
     <%= tag.span "dark: variant off", class: "rounded-full bg-surface-3 px-2.5 py-1 font-mono text-xs dark:hidden" %>
   <% end %>

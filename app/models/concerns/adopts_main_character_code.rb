@@ -1,7 +1,3 @@
-# Lets a record take a MainCharacter code (MIC-MAIN-..., a figure's person code or a
-# place's code such as MIC-MAIN-LOC-US-NY-NEW_YORK) as its canonical
-# entity_code. The provisional code and every earlier alias stay bound to the
-# record, so seed files, UGC exports and links that use them keep resolving.
 module AdoptsMainCharacterCode
   extend ActiveSupport::Concern
 

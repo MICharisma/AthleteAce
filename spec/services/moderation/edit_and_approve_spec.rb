@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe MixingBoard::EditAndApprove do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
 
   it "atomically saves edits, increments revision, approves, and records MixingBoard edit signal" do
     quest = create(:quest, created_by: author, name: "Starting linup", description: "Original text")
@@ -97,7 +97,7 @@ RSpec.describe MixingBoard::EditAndApprove do
 
     MixingBoard::Escalate.call(
       subject: quest,
-      actor: create(:ace, moderator: true),
+      actor: create(:ace, role: "moderator"),
       reason: "Needs admin",
       request_key: SecureRandom.uuid,
       revision: 1,

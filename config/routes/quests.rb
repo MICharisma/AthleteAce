@@ -1,4 +1,3 @@
-# Routes for quest and achievement system
 Rails.application.routes.draw do
   resources :achievements do
     collection do

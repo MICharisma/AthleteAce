@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Server-to-server: Rizz checks whether a candidate handle is available on AthleteAce (HTTP Basic client credentials).
 class RizzAuth::UsernamesController < ActionController::API
   include ActionController::HttpAuthentication::Basic::ControllerMethods
 

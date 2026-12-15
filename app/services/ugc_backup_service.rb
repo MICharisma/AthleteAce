@@ -1,11 +1,7 @@
-# UGC Backup Service Template
-# Exports UGC data to YAML files with smart identifiers for FK remapping
-
 class UgcBackupService
   BACKUP_ROOT = Pathname.new(ENV.fetch("UGC_BACKUP_ROOT", Rails.root.join("db", "seeds", "athlete_ace_ugc", "backups")))
   METADATA_FILE = "backup_metadata.yml".freeze
 
-  # Restore doesn't need these, and tokens and IPs shouldn't sit in backup files
   EXCLUDED_ACE_ATTRIBUTES = %w[reset_password_token reset_password_sent_at confirmation_token current_sign_in_ip last_sign_in_ip].freeze
 
   def self.backup_dirs
@@ -16,7 +12,6 @@ class UgcBackupService
     path = Pathname.new(backup_dir).join(METADATA_FILE)
     return unless path.exist?
 
-    # Older backups stored rails_env as an ActiveSupport::EnvironmentInquirer
     permitted_classes = [ActiveSupport::TimeWithZone, ActiveSupport::TimeZone, Time, Symbol, ActiveSupport::EnvironmentInquirer]
     YAML.load_file(path, permitted_classes: permitted_classes).with_indifferent_access
   end
@@ -78,8 +73,6 @@ class UgcBackupService
     Rails.logger.info "Exported #{data[:game_attempts].size} game attempts"
   end
 
-  # === ACES AND RATINGS EXPORT ===
-
   def export_aces
     Ace.all.map do |ace|
       ace.attributes.except(*EXCLUDED_ACE_ATTRIBUTES).merge(
@@ -106,8 +99,6 @@ class UgcBackupService
     end
   end
 
-  # === QUEST SYSTEM EXPORT ===
-
   def export_quests_with_children
     Quest.includes(:achievements, :highlights, :goals).map do |quest|
       quest.attributes.merge(
@@ -119,7 +110,6 @@ class UgcBackupService
   end
 
   def export_orphaned_achievements
-    # Achievements not associated with any quest via highlights
     achievement_ids_in_quests = Highlight.pluck(:achievement_id).uniq
     orphaned_achievements = Achievement.where.not(id: achievement_ids_in_quests)
     
@@ -137,18 +127,14 @@ class UgcBackupService
     )
   end
 
-  # === GAME ATTEMPTS EXPORT ===
-
   def export_game_attempts
     GameAttempt.includes(:subject_entity, :target_entity, :chosen_entity).map do |attempt|
       attempt.attributes.merge(
-        # Subject entity identifiers
         "subject_code" => entity_code_for(attempt.subject_entity),
         "subject_identifier" => build_target_identifier(attempt.subject_entity),
         "subject_sport_identifier" => extract_sport_identifier(attempt.subject_entity),
         "subject_team_identifier" => extract_team_identifier(attempt.subject_entity),
         
-        # Target entity identifiers  
         "target_code" => entity_code_for(attempt.target_entity),
         "target_identifier" => build_target_identifier(attempt.target_entity),
         "target_sport_identifier" => extract_sport_identifier(attempt.target_entity),
@@ -156,7 +142,6 @@ class UgcBackupService
         "target_team_identifier" => extract_team_identifier(attempt.target_entity),
         "target_conference_identifier" => extract_conference_identifier(attempt.target_entity),
         
-        # Chosen entity identifiers
         "chosen_code" => entity_code_for(attempt.chosen_entity),
         "chosen_identifier" => build_target_identifier(attempt.chosen_entity),
         "chosen_sport_identifier" => extract_sport_identifier(attempt.chosen_entity),
@@ -167,10 +152,6 @@ class UgcBackupService
     end
   end
 
-  # === IDENTIFIER BUILDING HELPERS ===
-
-  # The stable identity restore looks up first; the name identifiers below are
-  # readable labels and the fallback for records without a code.
   def entity_code_for(target)
     target.try(:entity_code).presence
   end
@@ -274,8 +255,6 @@ class UgcBackupService
     end
   end
 
-  # === FILE OPERATIONS ===
-
   def write_yaml_file(filename, data)
     file_path = @backup_dir.join(filename)
     File.write(file_path, data.to_yaml)
@@ -294,7 +273,6 @@ class UgcBackupService
   end
 
   def get_current_seed_version
-    # Get the most recent seed version from seeded models
     seeded_models = [Sport, League, Conference, Division, Team, Player, Stadium, Country, State, City]
     seeded_models.map do |model|
       model.seeded.maximum(:seed_version)

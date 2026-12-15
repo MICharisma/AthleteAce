@@ -45,7 +45,7 @@ RSpec.describe BackupRun, type: :model do
       finished_at: 59.minutes.ago
     )
 
-    expect(described_class.recent).to eq([ newer, older ])
+    expect(described_class.newest_first).to eq([ newer, older ])
     expect(described_class.succeeded).to eq([ newer ])
     expect(described_class.failed).to eq([ older ])
   end

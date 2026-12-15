@@ -4,22 +4,16 @@ module SeasonsHelper
 
     case season.league.sport.name.downcase
     when 'baseball'
-      # MLB uses single year for season name
       season.year.number.to_s
     when 'basketball'
-      # NBA uses hyphenated format like "2023-24"
       "#{season.year.number}-#{(season.year.number + 1).to_s.last(2)}"
     when 'football'
-      # NFL uses single year
       season.year.number.to_s
     when 'hockey'
-      # NHL uses hyphenated format like "2023-24"
       "#{season.year.number}-#{(season.year.number + 1).to_s.last(2)}"
     when 'soccer'
-      # MLS uses single year
       season.year.number.to_s
     else
-      # Default to single year
       season.year.number.to_s
     end
   end
@@ -191,7 +185,6 @@ module SeasonsHelper
     end
   end
 
-  # Each team appears under the name it used that season.
   def season_team_bank(campaigns)
     tag.div class: "season-link-bank" do
       tag.div(class: "season-link-bank-header") do

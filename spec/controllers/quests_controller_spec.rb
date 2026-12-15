@@ -35,7 +35,6 @@ RSpec.describe QuestsController, type: :controller do
         context "when user has already started some quests" do
           before do
             quests = Quest.all.to_a
-            # Start 3 of the 5 quests
             quests.take(3).each do |quest|
               ace.adopt_quest(quest)
             end

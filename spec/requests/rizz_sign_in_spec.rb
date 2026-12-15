@@ -8,7 +8,6 @@ RSpec.describe "Sign in with Rizz", type: :request do
 
   before { speaker.issue_id_tokens_with(epoch: 2) }
 
-  # Drives POST /auth/rizz, the Speaker's authorize step, and the callback; returns the callback response.
   def sign_in_with_rizz(code_tamper: nil)
     post rizz_auth_path
     expect(response).to have_http_status(:see_other)
@@ -220,8 +219,6 @@ RSpec.describe "Sign in with Rizz", type: :request do
     let(:old_ace) { create(:ace) }
     let!(:old_binding) { AceRizzBinding.create!(ace: old_ace, rizz_sub: "old-sub", operation_id: "old-op", rizz_session_epoch: 1, connected_at: Time.current) }
 
-    # Opens a Rizz session for old_ace, drops the Warden user without resetting the session (so the Rizz marker
-    # survives), then disconnects that binding: the state a later sign-in must not be punished for.
     def leave_stale_marker
       speaker.issue_id_tokens_with(sub: "old-sub", epoch: 1)
       sign_in_with_rizz

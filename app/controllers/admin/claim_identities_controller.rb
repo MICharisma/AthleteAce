@@ -1,6 +1,3 @@
-# Minimal creation of the identities claims point at. There is no edit: a
-# materially different Protocol method gets a new record so approved claims
-# keep the meaning they were reviewed with.
 class Admin::ClaimIdentitiesController < ApplicationController
   include FigureClaimAdmin
 
@@ -10,7 +7,7 @@ class Admin::ClaimIdentitiesController < ApplicationController
   PREFIXES = { "business" => "BUSINESS", "practice" => "PRACTICE", "protocol" => "PROTOCOL", "topic" => "TOPIC" }.freeze
 
   def index
-    @records = MODELS.transform_values { it.order(:name, :entity_code).to_a }
+    @records = MODELS.transform_values { it.by_name.to_a }
   end
 
   def new

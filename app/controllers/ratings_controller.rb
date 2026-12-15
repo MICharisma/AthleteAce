@@ -4,24 +4,18 @@ class RatingsController < ApplicationController
   before_action :set_rated, only: [:new, :create, :for_spectrums, :dimension, :suggest_dimensions]
   before_action :authorize_rating, only: [:edit, :update, :destroy]
 
-  # GET /ratings
   def index
     @ratings = if params[:spectrum_id].present?
       Spectrum.visible_to(current_ace).find(params[:spectrum_id]).ratings.active.includes(:rated).order(created_at: :desc)
     else
-      current_ace.ratings.active.where(spectrum: Spectrum.visible_to(current_ace)).includes(:spectrum, :rated).order(created_at: :desc)
+      current_ace.ratings.visible_to(current_ace).includes(:spectrum, :rated).order(created_at: :desc)
     end
   end
 
-  # GET /ratings/1
   def show
   end
 
-  # GET /ratings/new
-  # GET /players/1/ratings/new
-  # GET /teams/1/ratings/new
   def new
-    # Find existing rating or initialize a new one
     @spectrum_id = params[:spectrum_id]
     
     if @spectrum_id.present?
@@ -33,16 +27,11 @@ class RatingsController < ApplicationController
     end
   end
 
-  # GET /ratings/1/edit
   def edit
     @spectrum = @rating.spectrum
   end
 
-  # POST /ratings
-  # POST /players/1/ratings
-  # POST /teams/1/ratings
   def create
-    # The rated always comes from the URL (e.g. /players/1/ratings), never from the form
     require_posting_access! if rating_attributes[:notes].present?
     @rating = RatingService.replace(ace: current_ace, rated: @rated, **rating_attributes)
 
@@ -69,8 +58,6 @@ class RatingsController < ApplicationController
     end
   end
 
-  # PATCH/PUT /ratings/1
-  # Ratings are versioned: the edited rating is archived and a new one takes its place
   def update
     original = @rating
     @rated = original.rated
@@ -81,7 +68,6 @@ class RatingsController < ApplicationController
 
     redirect_to after_rating_path
   rescue ActiveRecord::RecordInvalid => e
-    # Re-render the form for the rating being edited, with the attempted values and errors
     @rating = original
     @rating.assign_attributes(rating_attributes.except(:spectrum_id))
     @rating.errors.merge!(e.record.errors)
@@ -89,27 +75,21 @@ class RatingsController < ApplicationController
     render :edit, status: :unprocessable_content
   end
 
-  # DELETE /ratings/1
   def destroy
     @rating.destroy
     redirect_to ratings_url, notice: 'Rating was successfully removed.'
   end
 
-  # GET /players/1/ratings/for_spectrums
-  # GET /teams/1/ratings/for_spectrums
-  # Returns existing ratings for the current ace and rated for the given spectrum IDs
   def for_spectrums
     spectrum_ids = params[:spectrum_ids].presence || []
     spectrum_ids = spectrum_ids.split(',') if spectrum_ids.is_a?(String)
     spectrum_ids = Array(spectrum_ids).map(&:to_s).select { |id| id.match?(ApplicationRecord::UUID_FORMAT) }
     
-    # Find existing ratings for this ace, rated, and spectrums
     ratings = current_ace ? current_ace.ratings.active
                          .where(rated: @rated)
                          .where(spectrum_id: Spectrum.visible_to(current_ace).where(id: spectrum_ids).select(:id))
                          .includes(:spectrum) : Rating.none
     
-    # Build response hash with spectrum_id as key and rating data as value
     ratings_hash = {}
     ratings.each do |rating|
       ratings_hash[rating.spectrum_id] = {
@@ -141,14 +121,11 @@ class RatingsController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_rating
       @rating = Rating.where(spectrum: Spectrum.visible_to(current_ace)).find(params[:id])
     end
     
-    # Set the rated for the rating based on the ratable_models configuration
     def set_rated
-      # Look for any valid rated ID parameter
       target_param = find_rated_param
       
       if target_param
@@ -157,12 +134,10 @@ class RatingsController < ApplicationController
         @rated = model_class.find(id)
         @rated_type = model_name.singularize
       else
-        # No valid rated type found
         redirect_to root_path, alert: 'Invalid rated for rating.'
       end
     end
     
-    # Find the first valid rated parameter in the request
     def find_rated_param
       Rails.application.config.ratable_models.each do |model_name|
         param_name = "#{model_name.underscore}_id"
@@ -171,7 +146,6 @@ class RatingsController < ApplicationController
       nil
     end
     
-    # Only allow a list of trusted parameters through.
     def rating_params
       params.require(:rating).permit(:spectrum_id, :value, :notes)
     end
@@ -180,17 +154,14 @@ class RatingsController < ApplicationController
       rating_params.to_h.symbolize_keys.slice(:spectrum_id, :value, :notes)
     end
     
-    # Ensure the current ace can only modify their own ratings
     def authorize_rating
       unless @rating.ace == current_ace
         redirect_to ratings_path, alert: "You can only modify your own ratings."
       end
     end
     
-    # Determine where to redirect after rating based on rated type
     def after_rating_path
       if @rated && @rated_type && Rails.application.config.ratable_models_hash[@rated_type.classify]
-        # Dynamically generate the path helper name and call it
         send("#{@rated_type}_path", @rated)
       else
         ratings_path

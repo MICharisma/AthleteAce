@@ -5,10 +5,10 @@ class Admin::PeopleController < ApplicationController
 
   def index
     @directory = Admin::PeopleDirectory.new(params)
-    @counts = { "aces" => Ace.count, "admins" => Ace.where(admin: true).count,
-      "moderators" => Ace.where(admin: false, moderator: true).count, "suspended" => Ace.where.not(suspended_at: nil).count,
-      "muted" => Ace.where(suspended_at: nil, id: Mute.active.select(:ace_id)).count }
-    @pagy, @aces = pagy(@directory.records, limit: 25)
+    @counts = { "aces" => Ace.count, "admins" => Ace.with_role("admin").count,
+      "moderators" => Ace.with_role("moderator").count, "suspended" => Ace.suspended.count,
+      "muted" => Ace.unsuspended.where(id: Mute.active.select(:ace_id)).count }
+    @pagy, @aces = pagy(@directory.records.preload(:role_assignment), limit: 25)
     ids = @aces.map(&:id)
     @muted_ids = Mute.active.where(ace_id: ids).pluck(:ace_id)
     @warned_ids = PostingWarning.where(ace_id: ids).distinct.pluck(:ace_id)
@@ -19,12 +19,12 @@ class Admin::PeopleController < ApplicationController
   def show
     @ace = Ace.find(params[:id])
     @active_mute = @ace.active_posting_mute
-    @credit_grants = CreditGrant.where(ace: @ace).includes(:actor).order(created_at: :desc, id: :desc).limit(10)
+    @credit_grants = CreditGrant.where(ace: @ace).includes(:actor).newest_first.limit(10)
     @warning_count = @ace.warnings.count
     @submission_count = Moderation::Policy::QUEUE_TYPES.values.sum { |model| model.where(created_by: @ace).count }
     @spent_cents = Admin::PeopleDirectory.new({}).records.find(@ace.id).spent_cents
-    @events_pagy, @events = pagy(SignInEvent.where(ace: @ace).order(created_at: :desc, id: :desc), limit: 25, page_key: "events_page")
-    @actions_pagy, @actions = pagy(AccountAction.where(ace: @ace).includes(:actor).order(created_at: :desc, id: :desc), limit: 25, page_key: "actions_page")
+    @events_pagy, @events = pagy(SignInEvent.where(ace: @ace).newest_first, limit: 25, page_key: "events_page")
+    @actions_pagy, @actions = pagy(AccountAction.where(ace: @ace).includes(:actor).newest_first, limit: 25, page_key: "actions_page")
   end
 
   def grant_credit

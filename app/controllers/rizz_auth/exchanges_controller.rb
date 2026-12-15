@@ -1,4 +1,3 @@
-# Server-to-server: the Rizz Speaker spends a browser's claim receipt (HTTP Basic client credentials).
 class RizzAuth::ExchangesController < ActionController::API
   include ActionController::HttpAuthentication::Basic::ControllerMethods
 

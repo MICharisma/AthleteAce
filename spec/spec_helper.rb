@@ -9,9 +9,6 @@ RSpec.configure do |config|
   end
   config.shared_context_metadata_behavior = :apply_to_host_groups
 
-  # Examples that import the real seed library take minutes and check data
-  # rather than code. Run them with `--tag seed_library` when the data or the
-  # importer changes.
   config.filter_run_excluding :seed_library
   config.filter_run_excluding :integration, :system if ENV["FAST_SPECS"] == "1"
   config.filter_run_when_matching :focus

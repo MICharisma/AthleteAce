@@ -37,7 +37,6 @@ export default class extends Controller {
       this.answerTypeValue = this.gameTypeValue === "team_match" ? "Team" : "Division"
     }
 
-    // Keep the bound handler so disconnect can remove the same function
     this.boundHandleFrameRender = this.handleFrameRender.bind(this)
     document.addEventListener("turbo:frame-render", this.boundHandleFrameRender)
 
@@ -73,7 +72,6 @@ export default class extends Controller {
     this.handleAnswerUI(button, isCorrect, chosenName)
   }
 
-  // Read the subject from the question on screen; the server works out the right answer from it
   currentSubjectId() {
     const card = this.questionCardTarget
     const subjectId = this.gameTypeValue === "team_match" ? card.dataset.playerId : card.dataset.guessableId

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Weekly shout-out leaderboard", type: :request do
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
   let(:team) { create(:team, league: create(:mlb)) }
   let(:first) { create(:player, team: team) }
   let(:second) { create(:player, team: team) }

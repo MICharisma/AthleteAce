@@ -1,6 +1,3 @@
-/* Activation Components */
-
-/* Index Record Components */
 .activation-name {
   @apply text-lg font-semibold text-ink mb-1;
 }
@@ -25,7 +22,6 @@
   @apply inline-block;
 }
 
-/* Show Page Components */
 .activation-show {
   @apply w-full;
 }
@@ -34,7 +30,6 @@
   @apply grid grid-cols-1 lg:grid-cols-2 gap-8;
 }
 
-/* Section Components */
 .activation-basic-info,
 .activation-context,
 .activation-details-section {
@@ -45,7 +40,6 @@
   @apply text-xl font-semibold text-ink mb-4;
 }
 
-/* Info Grid Components */
 .activation-info-grid,
 .activation-context-grid {
   @apply space-y-3;
@@ -67,7 +61,6 @@
   @apply text-ink hover:text-ink transition-colors;
 }
 
-/* Details Section */
 .activation-details-content {
   @apply bg-surface-2 rounded-md p-4;
 }
@@ -76,7 +69,6 @@
   @apply text-sm text-ink-2 whitespace-pre-wrap font-mono;
 }
 
-/* Actions */
 .activation-show-actions {
   @apply mt-8 col-span-full;
 }
@@ -85,7 +77,6 @@
   @apply inline-flex items-center px-4 py-2 border border-line rounded-md  text-sm font-medium text-ink-2 bg-surface hover:bg-surface-2 transition-colors;
 }
 
-/* Responsive adjustments */
 @media (max-width: 640px) {
   .activation-show-content {
     @apply grid-cols-1;

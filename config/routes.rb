@@ -1,7 +1,3 @@
-# AthleteAce Routes
-# Routes are split into modular files for better organization
-
-# Load filterable route helper
 require_relative 'routes/filterable'
 
 Rails.application.routes.draw do
@@ -9,15 +5,14 @@ Rails.application.routes.draw do
   get ".well-known/oauth-protected-resource/mcp", to: "mcp/statements#resource"
   match "mcp", to: "mcp/statements#handle", via: [ :get, :post, :delete, :options ]
 
-  # Load modular route files
-  draw :auth          # Authentication (Devise)
-  draw :rizz_auth     # Sign in with Rizz, claim handoff, back-channel logout
-  draw :sports        # Core sports resources (index/show only)
-  draw :locations     # Filterable location resources (auto-generated)
-  draw :ratings       # Rating system
-  draw :quests        # Quest and achievement system
-  draw :games         # Strength training and games
-  draw :design        # Design reference pages (not in production)
+  draw :auth
+  draw :rizz_auth
+  draw :sports
+  draw :locations
+  draw :ratings
+  draw :quests
+  draw :games
+  draw :design
 
   ShoutOuts::Routes.draw(self, feed_controller: "feed", permalink_controller: "feed_posts", submissions_controller: "shout_outs", checkout: true)
   get "feed/leaders", to: "shout_out_leaderboards#index", as: :shout_out_leaderboard
@@ -97,14 +92,8 @@ Rails.application.routes.draw do
   post "moderate/:type/:id/overturn", to: "moderation#overturn", as: :overturn_moderation_item
   post "moderate/:type/:id/compare", to: "moderation#compare", as: :compare_moderation_item
 
-  # Application health check
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # PWA manifest and service worker (commented out - uncomment if needed)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Root route
   get "faq", to: "home#faq", as: :faq
   get "contact", to: "home#contact", as: :contact
   get "terms/payments", to: "home#payment_terms", as: :payment_terms

@@ -1,5 +1,3 @@
-# An in-process stand-in for the Rizz Speaker: signs ES256 tokens, serves discovery/JWKS, and runs the
-# authorize and token legs (with real S256 PKCE and single-use codes) through RizzSignIn::HttpClient.
 class RizzSpeaker
   ISSUER = "https://rizz.test".freeze
   CLIENT_ID = "athlete-ace-client".freeze
@@ -61,7 +59,6 @@ class RizzSpeaker
     sign(base_claims({ "sub" => sub, "jti" => jti, "events" => events, "rizz_epoch" => epoch }.merge(overrides)), typ: typ, **signing_options(overrides))
   end
 
-  # What the Speaker's /oauth/authorize does for a signed-in speaker: validate, mint a code, return the callback URL.
   def authorize(authorization_url)
     uri = URI(authorization_url)
     query = Rack::Utils.parse_query(uri.query)
@@ -96,7 +93,6 @@ class RizzSpeaker
     { "token_type" => "Bearer", "expires_in" => 300, "id_token" => id_token(nonce: query["nonce"], **(@id_token_options || {})) }
   end
 
-  # Options merged into the ID tokens the token endpoint issues, e.g. epoch: 3 or typ: "at+jwt".
   def issue_id_tokens_with(**options)
     @id_token_options = options
   end

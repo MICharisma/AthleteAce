@@ -1,8 +1,6 @@
 module SeedHelpers
-  # Root directory for all seed JSON data
   SEED_DATA_ROOT = Rails.root.join('db/seeds/athlete_ace_data')
   
-  # Initialize seed logging
   def self.init_logging
     @log_file = Rails.root.join('log/seeding.log')
     @log_file.dirname.mkpath unless @log_file.dirname.exist?
@@ -11,7 +9,6 @@ module SeedHelpers
     end
   end
   
-  # Log and output message with timestamp
   def self.log_and_puts(message)
     timestamped_message = "[#{Time.current.strftime('%H:%M:%S')}] #{message}"
     puts timestamped_message
@@ -20,17 +17,13 @@ module SeedHelpers
     end
   end
   
-  # Find or create record with change detection
   def self.find_or_create_with_changes(model_class, find_attributes, all_attributes = {})
     record = model_class.find_or_initialize_by(find_attributes)
     
-    # Merge find_attributes into all_attributes if all_attributes is provided
     attributes_to_assign = all_attributes.any? ? all_attributes : find_attributes
     
-    # Track if this is a new record
     is_new = record.new_record?
     
-    # Track changes if existing record
     changed_attributes = []
     if !is_new
       attributes_to_assign.each do |key, value|
@@ -41,10 +34,8 @@ module SeedHelpers
       end
     end
     
-    # Apply attributes
     record.assign_attributes(attributes_to_assign)
     
-    # Save and log if there are changes
     if is_new || record.changed?
       record.save!
       
@@ -58,7 +49,6 @@ module SeedHelpers
     record
   end
   
-  # Get display name for a record
   def self.record_display_name(record)
     if record.respond_to?(:name)
       record.name
@@ -73,16 +63,13 @@ module SeedHelpers
     end
   end
   
-  # Load JSON files matching glob pattern
   def self.load_json_files(glob_pattern)
     full_pattern = SEED_DATA_ROOT.join(glob_pattern)
     Dir.glob(full_pattern).filter_map do |file_path|
       begin
         file_content = File.read(file_path)
         
-        # Handle multi-team JSON format (multiple JSON objects separated by newlines)
         if file_content.lines.count > 1 && file_content.lines.all? { |line| line.strip.start_with?('{') }
-          # Parse each line as a separate JSON object
           file_content.lines.filter_map do |line|
             next if line.strip.empty?
             begin
@@ -97,7 +84,6 @@ module SeedHelpers
             end
           end
         else
-          # Single JSON object format
           {
             path: file_path,
             data: JSON.parse(file_content),
@@ -111,12 +97,10 @@ module SeedHelpers
     end.flatten.compact
   end
   
-  # Get relative path from seed data root for logging
   def self.relative_path(file_path)
     Pathname.new(file_path).relative_path_from(SEED_DATA_ROOT)
   end
   
-  # Validate required associations exist
   def self.validate_association(model_class, field_name, value)
     case field_name.to_s
     when /country/
@@ -136,7 +120,6 @@ module SeedHelpers
     end
   end
   
-  # Clean up legacy seed files
   def self.cleanup_legacy_files
     legacy_files = [
       'db/seeds/baseball_positions.rb',
@@ -161,14 +144,12 @@ module SeedHelpers
       end
     end
     
-    # Also clean up the players subdirectory
     players_dir = Rails.root.join('db/seeds/players')
     if players_dir.exist?
       log_and_puts "Removing legacy players directory"
       players_dir.rmtree
     end
     
-    # And teams subdirectory
     teams_dir = Rails.root.join('db/seeds/teams')
     if teams_dir.exist?
       log_and_puts "Removing legacy teams directory"

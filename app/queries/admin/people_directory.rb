@@ -20,24 +20,19 @@ module Admin
       if query.present?
         records = records.where("CONCAT_WS(' ', '@' || username, display_name, email) ILIKE ?", "%#{Ace.sanitize_sql_like(query)}%")
       end
-      records = case role
-      when "admin" then records.where(admin: true)
-      when "moderator" then records.where(admin: false, moderator: true)
-      when "fan" then records.where(admin: false, moderator: false)
-      else records
-      end
+      records = records.with_role(role) if role
       active_mutes = Mute.active.select(:ace_id)
       warned = PostingWarning.select(:ace_id)
       records = case status
-      when "suspended" then records.where.not(suspended_at: nil)
-      when "muted" then records.where(suspended_at: nil, id: active_mutes)
-      when "warned" then records.where(suspended_at: nil, id: warned).where.not(id: active_mutes)
-      when "active" then records.where(suspended_at: nil).where.not(id: active_mutes).where.not(id: warned)
+      when "suspended" then records.suspended
+      when "muted" then records.unsuspended.where(id: active_mutes)
+      when "warned" then records.unsuspended.where(id: warned).where.not(id: active_mutes)
+      when "active" then records.unsuspended.where.not(id: active_mutes).where.not(id: warned)
       else records
       end
       records = records.where(created_at: joined_from.in_time_zone..) if joined_from
       records = records.where(created_at: ..joined_to.in_time_zone.end_of_day) if joined_to
-      records.select("aces.*", Arel.sql(<<~SQL.squish)).order(created_at: :desc, id: :desc)
+      records.select("aces.*", Arel.sql(<<~SQL.squish)).newest_first
         COALESCE((SELECT -SUM(credit_entries.available_delta + credit_entries.reserved_delta)
           FROM credit_entries JOIN credit_accounts ON credit_accounts.id = credit_entries.credit_account_id
           WHERE credit_accounts.ace_id = aces.id AND credit_entries.kind IN ('capture', 'refund')), 0) AS spent_cents

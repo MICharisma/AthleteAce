@@ -1,13 +1,3 @@
-# A verified Speaker handoff, held server-side while the browser either proves it controls a local Ace
-# (intent "claim") or finishes onboarding a new one (intent "create"). The browser only carries a token
-# matching browser_token_digest.
-#
-# A create handoff holds the verified Google email, suggested display name and optional suggested handle the Speaker
-# signed, plus the Google subject the browser optionally proved. Onboarding stores the chosen username, display name
-# and a bcrypt digest of the chosen (or generated) password here; the Ace itself is
-# built only when the Speaker spends the receipt (RizzSignIn::ClaimExchange), so a handoff replayed in another
-# browser can never provision an account. A create handoff becomes a claim handoff when its email already
-# belongs to an Ace.
 class RizzClaimHandoff < ApplicationRecord
   PROOF_WINDOW = 5.minutes
   LIFETIME = 10.minutes
@@ -28,13 +18,10 @@ class RizzClaimHandoff < ApplicationRecord
     Digest::SHA256.hexdigest(token.to_s)
   end
 
-  # Whether a verified handoff's callback is the issuer's own origin and its label fits the confirmation page.
   def self.acceptable?(claims)
     RizzSignIn.configuration.issuer_origin?(claims["callback_uri"]) && claims["speaker_label"].length <= SPEAKER_LABEL_MAX
   end
 
-  # Persists a verified handoff and returns it with the random token the browser keeps in its cookie.
-  # A create handoff never outlives the Speaker's signed exp.
   def self.start!(claims, intent: "claim", expires_at: LIFETIME.from_now)
     token = SecureRandom.urlsafe_base64(32)
     create_attributes = intent == "create" ? claims.slice("email", "display_name").symbolize_keys.merge(suggested_username: claims["username"]) : {}
@@ -43,7 +30,6 @@ class RizzClaimHandoff < ApplicationRecord
     [ handoff, token ]
   end
 
-  # A spent handoff can still have a redeemable receipt after the handoff expires.
   def self.purge_spent_drafts!
     stale = where(consumed_at: nil, expires_at: ..Time.current)
       .or(where(consumed_at: ...(RizzClaimReceipt::LIFETIME + 5.seconds).ago))
@@ -77,7 +63,6 @@ class RizzClaimHandoff < ApplicationRecord
     update!(username: ace.username, display_name: ace.display_name, encrypted_password: ace.encrypted_password)
   end
 
-  # The confirmed Ace onboarding described. Its email comes only from the verified handoff.
   def build_ace
     Ace.build_with_password_digest(encrypted_password, email: email, username: username, display_name: display_name, google_uid: google_uid)
   end
@@ -90,13 +75,11 @@ class RizzClaimHandoff < ApplicationRecord
     with_lock { discard_draft! if consume! }
   end
 
-  # A create handoff whose email turned out to belong to an Ace continues as an ordinary claim: no proof carries over.
   def switch_to_claim!
     update!(intent: "claim", email: nil, username: nil, display_name: nil, encrypted_password: nil,
       suggested_username: nil, google_uid: nil, verified_ace: nil, verified_at: nil)
   end
 
-  # Atomic: only one caller can spend the handoff.
   def consume!
     self.class.where(id: id, consumed_at: nil).where("expires_at > ?", Time.current).update_all(consumed_at: Time.current, updated_at: Time.current) == 1
   end

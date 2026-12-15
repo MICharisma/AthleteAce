@@ -13,7 +13,6 @@ class GameHistory
     @attempts = attempts.where(game_type: @game_type) if @game_type
     if team
       cipher_ids = cipher_attempts.where("#{CIPHER_TEAM} = :id OR jsonb_exists(game_rounds.questions -> game_attempts.round_position -> 'team_ids', :id)", id: team.id).select("game_attempts.id")
-      # Attribute Team Match to the recorded answer, even if the player later moves teams.
       @attempts = attempts.where(game_type: "player_team_match", target_entity_type: "Team", target_entity_id: team.id)
         .or(attempts.where(game_type: "on_the_team", target_entity_type: "Team", target_entity_id: team.id))
         .or(attempts.where(game_type: "guess_the_division", subject_entity_type: "Team", subject_entity_id: team.id))
@@ -22,7 +21,7 @@ class GameHistory
   end
 
   def recent_attempts
-    attempts.includes(:subject_entity, :target_entity, :chosen_entity, :game_round).order(created_at: :desc, id: :desc)
+    attempts.includes(:subject_entity, :target_entity, :chosen_entity, :game_round).newest_first
   end
 
   def days
@@ -99,8 +98,7 @@ class GameHistory
   private
 
   def mixup_counts(type)
-    attempts.where(subject_entity_type: "Player", is_correct: false,
-      target_entity_type: type, chosen_entity_type: type).where.not(chosen_entity_id: nil)
+    attempts.on_players.missed.where(target_entity_type: type, chosen_entity_type: type).where.not(chosen_entity_id: nil)
       .where("target_entity_id != chosen_entity_id")
       .group(Arel.sql("LEAST(target_entity_id, chosen_entity_id)"), Arel.sql("GREATEST(target_entity_id, chosen_entity_id)")).count
   end

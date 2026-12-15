@@ -1,7 +1,3 @@
-# Which team fits a context: its sport, its league, or its division. The
-# context is a Roll Call clue; wrong answers come from the team's peers, so a
-# division question offers other teams in the same league. Teams that share a
-# name, like a college's men's and women's programs, are one answer.
 class TeamContextRound
   attr_reader :teams
 

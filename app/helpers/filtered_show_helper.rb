@@ -1,10 +1,4 @@
 module FilteredShowHelper
-  # Generate a complete filtered show header with breadcrumbs and resource metadata
-  #
-  # @param resource [Object] The resource being displayed
-  # @param filtered_breadcrumb [Array] Array of breadcrumb items
-  # @param options [Hash] Additional options for customizing the header
-  # @return [String] HTML for the filtered show header
   def filtered_show_header(resource, filtered_breadcrumb = nil, options = {})
     options = {
       container_class: 'show-header',
@@ -15,21 +9,14 @@ module FilteredShowHelper
     content_tag :div, class: options[:container_class] do
       content = []
       
-      # Add the breadcrumb navigation if present
       content << filtered_breadcrumb_nav(filtered_breadcrumb, options) if filtered_breadcrumb.present?
       
-      # Add the resource metadata section
       content << resource_metadata(resource, options)
       
       safe_join content
     end
   end
   
-  # Generate breadcrumb navigation for filtered show pages
-  #
-  # @param breadcrumbs [Array] Array of breadcrumb items with keys :label, :path, :type, :current
-  # @param options [Hash] Additional options for customizing the breadcrumbs
-  # @return [String] HTML for the breadcrumb navigation
   def filtered_breadcrumb_nav(breadcrumbs, options = {})
     return ''.html_safe unless breadcrumbs.present?
     
@@ -49,12 +36,10 @@ module FilteredShowHelper
           content_tag :li, class: options[:item_class] do
             item_content = []
             
-            # Add separator for all but the first item
             if index > 0
               item_content << tag.span("/", class: options[:separator_class])
             end
             
-            # Add the breadcrumb link or text
             if crumb[:current]
               item_content << tag.span(crumb[:label], class: options[:current_class])
             else
@@ -73,11 +58,6 @@ module FilteredShowHelper
     end
   end
   
-  # Generate resource metadata display for the show header
-  #
-  # @param resource [Object] The resource being displayed
-  # @param options [Hash] Additional options for customizing the metadata
-  # @return [String] HTML for the resource metadata section
   def resource_metadata(resource, options = {})
     return ''.html_safe unless resource.present?
     
@@ -90,10 +70,8 @@ module FilteredShowHelper
     content_tag :div, class: options[:container_class] do
       metadata_content = []
       
-      # Add the resource title
       metadata_content << content_tag(:h1, resource.name, class: options[:title_class])
       
-      # Add the resource description if available
       if resource.respond_to?(:description) && resource.description.present?
         metadata_content << content_tag(:p, resource.description, class: options[:description_class])
       end

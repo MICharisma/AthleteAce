@@ -4,13 +4,11 @@ class AchievementsController < ApplicationController
   before_action :require_admin!, only: %i[ edit update destroy ]
   before_action :set_achievement, only: %i[ show edit update destroy ]
 
-  # GET /achievements or /achievements.json
   def index
-    @achievements = Achievement.visible_to(current_ace).unhidden_for(current_ace).includes(:target, highlights: :quest).order(:name)
+    @achievements = Achievement.visible_to(current_ace).unhidden(current_ace).includes(:target, highlights: :quest).order(:name)
     @engagement_summary = Engagements::Summary.new(@achievements, current_ace)
   end
 
-  # GET /achievements/1 or /achievements/1.json
   def show
     @highlights = @achievement.highlights
       .visible_to(current_ace)
@@ -44,18 +42,15 @@ class AchievementsController < ApplicationController
     @engagement_summary = Engagements::Summary.new([ @achievement, *@highlights.map(&:quest) ], current_ace)
   end
 
-  # GET /achievements/new
   def new
     @achievement = Achievement.new(target_type: params[:target_type].presence_in(Achievement::TARGET_TYPES), target_id: params[:target_id])
     @target_type = params[:target_type] || 'Team'
   end
 
-  # GET /achievements/1/edit
   def edit
     @target_type = @achievement.target_type
   end
 
-  # POST /achievements or /achievements.json
   def create
     @achievement = Achievement.new(achievement_params)
     @achievement.created_by = current_ace
@@ -64,7 +59,6 @@ class AchievementsController < ApplicationController
 
     respond_to do |format|
       if @achievement.save
-        # Create a highlight if a quest was selected
         if quest_id.present?
           Highlight.create!(quest: quest, achievement: @achievement, created_by: current_ace)
         end
@@ -79,7 +73,6 @@ class AchievementsController < ApplicationController
     end
   end
 
-  # PATCH/PUT /achievements/1 or /achievements/1.json
   def update
     @achievement.moderation_editor = current_ace
     respond_to do |format|
@@ -93,7 +86,6 @@ class AchievementsController < ApplicationController
     end
   end
 
-  # DELETE /achievements/1 or /achievements/1.json
   def destroy
     @achievement.destroy!
 
@@ -103,7 +95,6 @@ class AchievementsController < ApplicationController
     end
   end
 
-  # GET /achievements/target_options
   def target_options
     model = params[:type].presence_in(Achievement::TARGET_TYPES)&.constantize
     if model
@@ -115,12 +106,10 @@ class AchievementsController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_achievement
       @achievement = Achievement.visible_to(current_ace).find(params.require(:id))
     end
 
-    # Only allow a list of trusted parameters through.
     def achievement_params
       params.require(:achievement).permit(:name, :description, :target_id, :target_type, :roster_level)
     end

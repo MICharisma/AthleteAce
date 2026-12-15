@@ -1,5 +1,4 @@
 module GameHelper
-  # Renders a standardized game container with a title
   def unified_game_container(game_type, options = {}, &block)
     title = options[:title] || (game_type == "team_match" ? "Who does this player play for?" : "Which division does this team belong to?")
 
@@ -10,7 +9,6 @@ module GameHelper
     end
   end
 
-  # Renders a grid of choices with appropriate data attributes
   def game_choices_grid(choices, correct_answer, game_type, options = {})
     columns = options[:columns] || (choices.size <= 3 ? choices.size : (choices.size >= 6 ? 3 : 2))
     grid_classes = "choices-grid choices-grid-#{columns}"
@@ -22,7 +20,6 @@ module GameHelper
     end
   end
 
-  # Renders a single choice item button with appropriate data attributes
   def game_choice_item(choice, correct_answer, game_type)
     is_correct = (choice.id == correct_answer.id)
     choice_classes = "choice-item"
@@ -32,7 +29,6 @@ module GameHelper
       game_target: "answerChoice"
     }
 
-    # Add game-specific data attributes
     if game_type == "team_match"
       data_attrs[:guessable_id] = choice.id
       data_attrs[:correct] = is_correct.to_s
@@ -48,7 +44,6 @@ module GameHelper
     end
   end
 
-  # Renders the content inside a choice button
   def render_choice_content(choice, game_type)
     if game_type == "team_match"
       entity_name_class = "team-name"
@@ -58,43 +53,34 @@ module GameHelper
 
     content = ""
 
-    # Image part
     content += tag.div(class: "choice-image-container") do
       entity_avatar choice
     end
 
-    # Name part
     content += tag.div(choice.name, class: "choice-name #{entity_name_class}")
 
     content.html_safe
   end
 
-  # Renders the answer overlay that appears after selecting an answer
   def game_correct_answer_overlay(game_type)
-    # Use the clean answer overlay for all game types - focuses on reinforcing the correct answer
     tag.div(class: "answer-overlay", data: { game_target: "answerOverlay" }) do
       tag.div("", class: "answer-text", role: "status", aria: { live: "polite" }, data: { game_target: "answerText" })
     end
   end
 
-  # Renders a subject card (player or team) with standardized styling
   def game_subject_card(subject, game_type, additional_data = {})
     data_attrs = { game_target: "questionCard" }
 
-    # Add appropriate data attributes based on game type
     if game_type == "team_match"
-      # For team match, subject is a player and the answer is their team
       data_attrs[:player_id] = subject.id
       data_attrs[:guessable_id] = subject.team_id if subject.respond_to?(:team_id)
     else
-      # For division guess, subject is a team and answer is their division
       data_attrs[:guessable_id] = subject.id
     end
 
     data_attrs.merge!(additional_data)
 
     tag.div(class: "subject-card", data: data_attrs) do
-      # Question text based on game type
       question = if game_type == "team_match"
         "Who does #{person_name(subject)} play for?"
       else
@@ -103,7 +89,6 @@ module GameHelper
 
       tag.h3(question, class: "subject-question") +
 
-      # Card content based on subject type
       if game_type == "team_match"
         render_card_entity(subject, :player)
       else
@@ -112,7 +97,6 @@ module GameHelper
     end
   end
 
-  # Unified method to render either a player or team card
   def render_card_entity(entity, entity_type)
     subtitle = entity_type == :player ? entity.primary_position&.name : nil
     entity_avatar(entity, size: :large) +
@@ -120,26 +104,21 @@ module GameHelper
       (subtitle.present? ? tag.div(subtitle, class: "entity-subtitle") : "")
   end
 
-  # Renders a container for recent attempts
   def game_attempts_container(game_type)
     tag.div(class: "attempts-container hidden",
             data: { game_target: "attemptsContainer" }) do
       tag.h3("Recent Attempts", class: "attempts-heading") +
       tag.div(class: "attempts-grid",
               data: { game_target: "attemptsGrid" }) do
-        # Content will be dynamically populated by the controller
         ""
       end
     end
   end
 
-  # Renders a standardized progress indicator with correct count and pause button
   def game_progress_display(correct_count = 0)
     tag.div(class: "controls", data: { game_target: "controls" }) do
-      # Progress counter
       tag.div(progress_counter(correct_count), class: "progress-indicator") +
 
-      # Pause button
       tag.button(type: "button", class: "pause-button-main tool-button", aria: { pressed: false },
                 data: { game_target: "pauseButton", action: "click->game#togglePause" }) do
         icon("player-pause", size: 18, class: "pause-symbol") + icon("player-play", size: 18, class: "resume-symbol") +
@@ -154,7 +133,6 @@ module GameHelper
     tag.span("Progress: #{count} correct".html_safe, class: "progress-label")
   end
 
-  # Creates the CSS classes for result status indicators
   def attempt_result_classes(is_correct)
     if is_correct
       {
@@ -173,7 +151,6 @@ module GameHelper
     end
   end
 
-  # Renders an individual recent attempt item
   def game_attempt_item(entity_name, result, game_type, additional_data = {})
     classes = attempt_result_classes(result)
     entity_type = game_type == "team_match" ? "Player" : "Team"

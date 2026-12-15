@@ -69,7 +69,7 @@ RSpec.describe "Shell search", type: :request do
   end
 
   it "searches pending review items and aces while excluding self-review and decided items" do
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     author = create(:ace, username: "clutch_sam", display_name: "Sam Carter")
     quest = create(:quest, created_by: author, name: "Clutch starting five")
     create(:quest, created_by: reviewer, name: "Clutch own submission")

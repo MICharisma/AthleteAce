@@ -15,7 +15,6 @@ module FigureConnectionsHelper
     PRACTICE_PREDICATES.fetch(claim.predicate)
   end
 
-  # Time context that never turns a missing end date into "current".
   def relationship_period(claim)
     range = [ claim.start_date, claim.end_date ]
     known = "#{claim.start_date || 'Unknown start'} to #{claim.end_date || 'unknown end'}" if range.any?

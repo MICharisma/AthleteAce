@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moderation layout", type: :system do
   let(:author) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter") }
   let!(:quest) { create(:quest, created_by: author, name: "Know every Cubs starter", description: "Name the lineup from the box score.") }
 
   before do

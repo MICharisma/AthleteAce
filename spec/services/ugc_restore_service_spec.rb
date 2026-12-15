@@ -18,7 +18,6 @@ RSpec.describe UgcRestoreService do
 
   it "maps quest creators through the backup's aces by email" do
     ace = create(:ace)
-    # The backup's ids don't match this database's
     backup_ace_id = SecureRandom.uuid_v7
     write_backup aces: [{ "id" => backup_ace_id, "email" => ace.email }],
                  quests: [quest_data("Restored Quest", backup_ace_id)]

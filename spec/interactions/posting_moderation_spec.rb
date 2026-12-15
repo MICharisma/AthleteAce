@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Posting moderation workflow" do
   let(:ace) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, username: "roster_rae", display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter") }
   let(:player) { create(:player, first_name: "Nico", last_name: "Hoerner") }
 
   def act(kind, **attributes)

@@ -10,21 +10,17 @@ class Stadium < ApplicationRecord
   has_many :seasons, through: :leagues
   has_many :campaigns, through: :teams
   has_many :contracts, through: :teams
-  has_many :contests, through: :teams # this should be through games eventually
+  has_many :contests, through: :teams
   has_many :hosted_contests, class_name: "Contest", dependent: :restrict_with_error
   has_many :activations, through: :contracts
 
   delegate :state, :country, to: :city
   
-  # Allow all attributes to be searchable with Ransack
   def self.ransackable_attributes(auth_object = nil)
-    # Returns all attributes of the model
     column_names
   end
   
-  # Allow all associations to be searchable with Ransack
   def self.ransackable_associations(auth_object = nil)
-    # Returns all reflections (associations) of the model
     reflect_on_all_associations.map { |a| a.name.to_s }
   end
 end

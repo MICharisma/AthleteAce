@@ -1,15 +1,8 @@
 require Rails.root.join("lib/micharisma_seeders/lib/micharisma_seeders").to_s
 
 module Seeds
-  # Seed batches with everything they depend on. Identities live once each in
-  # yaml/catalog/ and batches hold observations (see the data repository's
-  # CONTRIBUTING.md, "Library layout"), so importing some batches on their own
-  # needs the catalog records they reference, transitively, plus the catalog
-  # records their generators write (listed in sources/<batch>/catalog_codes*.json;
-  # an activation finds its Campaign through scope, not a code reference).
   class BatchClosure
     ROOT = Rails.root.join("db/seeds/athlete_ace_data")
-    # Record types that live in the catalog (scripts/lib/seed_catalog.rb in the data repository).
     IDENTITY_TYPES = %w[Year Country State City Stadium Federation Sport Position Figure League Conference Division
       Team Organization Season Campaign Player].freeze
 
@@ -20,14 +13,10 @@ module Seeds
         .read_many(Dir.glob(@root.join("yaml/**/*.{yml,yaml,json}")).reject { |path| path.end_with?("entity_sequences.yaml") })
       @index = Hash.new { |hash, key| hash[key] = [] }
       @rows.each { |row| ([ row.code ] + row.aliases).each { |code| @index[code] << row } }
-      # Records can name a season only by league and year, and a campaign only
-      # by team and season (an activation's scope), so index both by context.
       @seasons = @rows.select { |row| row.type == "Season" }.group_by { |row| context(row).values_at("league", "year") }
       @campaigns = @rows.select { |row| row.type == "Campaign" }.group_by { |row| [ context(row)["team"], season_code(row) ] }
     end
 
-    # Reader rows for the batches (directories or files relative to yaml/),
-    # the catalog codes their generators write, and every record they reference.
     def rows(*batches)
       pending = batches.flat_map do |batch|
         prefix = "/yaml/#{batch}"
@@ -52,7 +41,6 @@ module Seeds
       selected.values
     end
 
-    # The rows as one importable manifest, written to path.
     def self.write(rows, path)
       records = rows.map do |row|
         { type: row.type, code: row.code, aliases: row.aliases, attributes: row.attributes,
@@ -70,8 +58,6 @@ module Seeds
       context(row)["season"] || @seasons.fetch(context(row).values_at("league", "year"), []).first&.code
     end
 
-    # One manifest per original file, in the original path order, so replay
-    # order tests keep their meaning. Returns the paths written.
     def self.write_files(rows, directory)
       rows.group_by { |row| row.location.split(":").first.split("/yaml/").last }.sort.each_with_index.map do |(file, group), index|
         write(group, File.join(directory, format("%04d-%s.json", index, file.tr("/", "_"))))

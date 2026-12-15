@@ -36,7 +36,7 @@ RSpec.describe DatabaseBackup::Runner do
       described_class.new(config: config, db_config: db_config, trigger: "manual").call
     end.to raise_error(DatabaseBackup::Config::ConfigurationError, /BACKUP_ENDPOINT/)
 
-    latest = BackupRun.recent.first
+    latest = BackupRun.newest_first.first
     expect(latest).to be_failed
     expect(latest.bucket).to eq("athleteace-backups")
   end
@@ -99,7 +99,7 @@ RSpec.describe DatabaseBackup::Runner do
       ).call
     end.to raise_error(RuntimeError, /pg_dump blew up/)
 
-    latest = BackupRun.recent.first
+    latest = BackupRun.newest_first.first
     expect(latest).to be_failed
     expect(latest.error_message).to include("pg_dump blew up")
   end
@@ -118,7 +118,7 @@ RSpec.describe DatabaseBackup::Runner do
       ).call
     end.to raise_error(Aws::S3::Errors::ServiceError, /S3 unreachable/)
 
-    latest = BackupRun.recent.first
+    latest = BackupRun.newest_first.first
     expect(latest).to be_failed
     expect(latest.error_message).to include("S3 unreachable")
   end

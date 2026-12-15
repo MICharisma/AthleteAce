@@ -38,6 +38,14 @@ These commands are optional manual tools. Automated CI is deferred until launch 
 - Puma-dev server running at http://athleteace.test (primary development server)
 - Can start another server with `binding.break` for debugging purposes
 
+### clove clones
+[clove](https://clove.fast) makes copy-on-write worktrees from a warmed golden image. Use it only when the user asks for a separate worktree; work on `main` otherwise. `.clove.toml` sets up each clone:
+
+- Each clone has its own development database (`athlete_ace_lab_clove_<id>`) and test database, named in its `tmp/lab_database` and `tmp/test_database`. `clove rm` drops both.
+- puma-dev serves a clone at `https://<clone>.athleteace.test`. After a config or gem change, stop the clone's app with `clove ps <clone> --stop`; puma-dev doesn't notice `tmp/restart.txt` inside a clone.
+- `bin/clove-submodules` gives a clone its own submodule git dirs. Without it, the submodules point at the golden image and git fails in them.
+- `clove rm` moves the clone to the trash. Copy anything you need from its `tmp/`, such as verification evidence, before removing it.
+
 ## Architecture Overview
 
 ### Core Domain Models

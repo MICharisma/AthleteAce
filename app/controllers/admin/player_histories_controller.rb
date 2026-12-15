@@ -7,7 +7,6 @@ class Admin::PlayerHistoriesController < ApplicationController
 
   def show
     @player = Player.includes(:team).find(params[:id])
-    # The tab names a partial, so take it from TABS rather than the request.
     @tab = TABS.find { |tab| tab == (params[:tab].presence || "stints") }
     return render plain: "Choose a player history tab.", status: :bad_request unless @tab
 

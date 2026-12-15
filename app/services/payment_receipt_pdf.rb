@@ -1,7 +1,5 @@
 require "prawn"
 
-# Renders a receipt from its stored snapshot alone, so a reissued PDF matches
-# the one sent at payment time even after billing settings change.
 class PaymentReceiptPdf
   INK = "1E293B".freeze
   MUTED = "64748B".freeze

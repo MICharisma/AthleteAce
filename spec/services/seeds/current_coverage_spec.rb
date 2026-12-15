@@ -83,8 +83,6 @@ RSpec.describe "2026 seed coverage" do
   it "imports provider aliases before their original definitions without creating unnamed athletes" do
     sport = create :sport, name: "Basketball", entity_code: "SPORT-BKT"
     code = "BKT-NBA-PLAYER-KUMINGA_JONATHAN"
-    # The catalog holds one merged definition; split it into a provider-alias
-    # binding that arrives first and the named original that follows.
     catalog = MICharismaSeeders::Reader.new.read(root.join("yaml/catalog/BKT/NBA/players/K.yml")).find { |record| record.code == code }
     references = catalog.scope.slice("sport", "figure").merge(catalog.references)
     records = [

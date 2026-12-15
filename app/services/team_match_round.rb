@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TeamMatchRound builds a single round of the team–player matching game.
-# It guarantees that the correct team is included in the choices array.
 class TeamMatchRound
   def self.choices_for(target, pool:, limit:, mix_sports: false)
     alternatives = pool - [ target ]
@@ -22,7 +20,6 @@ class TeamMatchRound
     build_choices
   end
 
-  # Returns an array of 4 teams: the correct team plus 3 distractors, shuffled.
   def choices
     @choices
   end

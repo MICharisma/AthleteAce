@@ -1,7 +1,4 @@
 module RizzSignIn
-  # Applies a verified logout token: each jti is processed once, and the binding adopts the Speaker's exact epoch
-  # (never lowered, never invented) and is marked disconnected so Rizz-opened sessions end on their next request.
-  # A logout whose epoch is not ahead of the binding's is stale (e.g. it predates a re-claim) and changes nothing.
   module BackchannelLogout
     module_function
 
@@ -14,7 +11,7 @@ module RizzSignIn
         binding.update!(rizz_session_epoch: claims["rizz_epoch"], status: "disconnected", disconnected_at: Time.current)
       end
     rescue ActiveRecord::RecordNotUnique
-      nil # redelivered jti; already applied
+      nil
     end
   end
 end

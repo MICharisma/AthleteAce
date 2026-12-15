@@ -112,7 +112,6 @@ RSpec.describe "Authorization for shared content", type: :request do
     end
 
     it "can't change quests someone else created" do
-      # Approved, so it is visible to other aces but still not theirs to manage
       someone_elses = create(:quest, created_by: create(:ace))
       someone_elses.update_columns(moderation_status: "approved")
 
@@ -185,6 +184,37 @@ RSpec.describe "Authorization for shared content", type: :request do
       expect(response).to have_http_status(:success)
       expect(queries.grep(/ORDER BY figures\.first_name ASC/)).not_to be_empty
       expect(queries.grep(%r{from/\*\*/aces})).to be_empty
+    end
+
+    it "ignores sorts on tables the page doesn't join" do
+      get players_path, params: { sort: "country_name asc" }
+      expect(response).to have_http_status(:success)
+
+      get leagues_path, params: { sort: "first_name asc,player_id desc" }
+      expect(response).to have_http_status(:success)
+
+      get divisions_path, params: { sort: "team_name asc" }
+      expect(response).to have_http_status(:success)
+    end
+
+    it "keeps only the first three sorts" do
+      queries = []
+      record_query = ->(*, payload) { queries << payload[:sql] }
+      ActiveSupport::Notifications.subscribed(record_query, "sql.active_record") do
+        get players_path, params: { sort: Array.new(500, "first_name asc").join(",") }
+      end
+
+      expect(response).to have_http_status(:success)
+      expect(queries.grep(/ORDER BY (figures\.first_name ASC, ){2}figures\.first_name ASC LIMIT/)).not_to be_empty
+    end
+  end
+
+  describe "a signed-out visit to a very long URL" do
+    it "renders without saving the URL as the sign-in return path" do
+      get players_path, params: { q: "x" * 5000 }
+
+      expect(response).to have_http_status(:success)
+      expect(session["ace_return_to"]).to be_nil
     end
   end
 end

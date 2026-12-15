@@ -2,14 +2,13 @@ require "rails_helper"
 require "tmpdir"
 
 RSpec.describe "Past NHL season rosters", :seed_library do
-  # One traded player per season: both clubs list them on their appearance unions.
   TRADED = {
-    "2015_2016" => { player: "HCK-NHL-PLAYER-REIMER_JAMES", clubs: %w[TOR SJS] }, # Toronto to San Jose, February 2016.
-    "2016_2017" => { player: "HCK-NHL-PLAYER-SHATTENKIRK_KEVIN", clubs: %w[STL WSH] }, # St. Louis to Washington, February 2017.
-    "2017_2018" => { player: "HCK-NHL-PLAYER-DUCHENE_MATT", clubs: %w[COL OTT] }, # Colorado to Ottawa, November 2017.
-    "2018_2019" => { player: "HCK-NHL-PLAYER-FIALA_KEVIN", clubs: %w[MIN NSH] }, # Nashville to Minnesota, February 2019.
-    "2019_2020" => { player: "HCK-NHL-PLAYER-GOODROW_BARCLAY", clubs: %w[SJS TBL] }, # San Jose to Tampa Bay, February 2020.
-    "2020_2021" => { player: "HCK-NHL-PLAYER-MANTHA_ANTHONY", clubs: %w[DET WSH] } # Detroit to Washington, April 2021.
+    "2015_2016" => { player: "HCK-NHL-PLAYER-REIMER_JAMES", clubs: %w[TOR SJS] },
+    "2016_2017" => { player: "HCK-NHL-PLAYER-SHATTENKIRK_KEVIN", clubs: %w[STL WSH] },
+    "2017_2018" => { player: "HCK-NHL-PLAYER-DUCHENE_MATT", clubs: %w[COL OTT] },
+    "2018_2019" => { player: "HCK-NHL-PLAYER-FIALA_KEVIN", clubs: %w[MIN NSH] },
+    "2019_2020" => { player: "HCK-NHL-PLAYER-GOODROW_BARCLAY", clubs: %w[SJS TBL] },
+    "2020_2021" => { player: "HCK-NHL-PLAYER-MANTHA_ANTHONY", clubs: %w[DET WSH] }
   }.freeze
 
   before(:context) do

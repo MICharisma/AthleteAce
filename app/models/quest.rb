@@ -1,5 +1,4 @@
 class Quest < ApplicationRecord
-  # Included before Moderatable so Moderatable's visible_to stays the moderation boundary.
   include Engagements::Engageable
   include Moderatable
   normalizes :name, :description, with: PlainText::NORMALIZER
@@ -8,14 +7,6 @@ class Quest < ApplicationRecord
   has_many :goals, dependent: :destroy
   has_many :aces, through: :goals
 
-  scope :unhidden_for, ->(actor) {
-    if actor
-      where.not(id: actor.engagements.hide.where(engageable_type: polymorphic_name).select(:engageable_id))
-    else
-      all
-    end
-  }
-  
   validates :name, presence: true
 
   def tier_lists_presentation
@@ -49,7 +40,6 @@ class Quest < ApplicationRecord
       .order(created_at: :desc, id: :desc).pick(:created_at)
   end
   
-  # Add an achievement to this quest
   def add_achievement(achievement, position: nil, required: true)
     highlights.create(
       achievement: achievement,
@@ -58,22 +48,18 @@ class Quest < ApplicationRecord
     )
   end
   
-  # Remove an achievement from this quest
   def remove_achievement(achievement)
     highlights.where(achievement: achievement).destroy_all
   end
   
-  # Get required achievements for this quest
   def required_achievements
     achievements.approved.merge(Highlight.approved.required)
   end
   
-  # Get optional achievements for this quest
   def optional_achievements
     achievements.approved.merge(Highlight.approved.optional)
   end
   
-  # Get teams associated with this quest's achievements
   def associated_teams
     teams = []
     achievements.approved.merge(Highlight.approved).each do |achievement|
@@ -86,7 +72,6 @@ class Quest < ApplicationRecord
         teams.concat(achievement.target.teams)
       when Conference
         teams.concat(achievement.target.divisions.flat_map(&:teams))
-      # Add other target types if needed
       end
     end
     teams.uniq

@@ -69,7 +69,7 @@ module Admin
         records.includes(team: :league).by_name
       else
         records = records.where(league_id: league_id) if league_id
-        records.includes(:league, :division, :stadium).select("teams.*", "(SELECT COUNT(*) FROM players WHERE players.team_id = teams.id) AS player_count").order(:territory, :mascot, :id)
+        records.includes(:league, :division, :stadium).select("teams.*", "(SELECT COUNT(*) FROM players WHERE players.team_id = teams.id) AS player_count").by_name
       end
     end
 

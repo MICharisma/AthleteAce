@@ -4,7 +4,6 @@ FactoryBot.define do
     sequence(:mascot) { |n| "Mascot #{n}" }
     sequence(:abbreviation) { |n| "TM#{n}" }
     association :league
-    # Stadium is optional in the model, so we'll set it to nil by default
     stadium { nil }
     
     trait :with_players do

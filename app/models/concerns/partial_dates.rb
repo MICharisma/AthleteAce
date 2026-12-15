@@ -1,12 +1,8 @@
-# Dates stored as text at the source's precision: YYYY, YYYY-MM or YYYY-MM-DD,
-# with nil meaning unknown. `partial_dates :start_date, :end_date` validates
-# each value and rejects a range whose start lies entirely after its end.
 module PartialDates
   extend ActiveSupport::Concern
 
   FORMAT = /\A[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?\z/
 
-  # The first and last calendar days a partial date can mean, or nil.
   def self.bounds(value)
     return unless value&.match?(FORMAT)
 

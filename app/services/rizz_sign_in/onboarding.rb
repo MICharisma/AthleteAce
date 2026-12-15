@@ -1,7 +1,4 @@
 module RizzSignIn
-  # Browser step of creating an account from Rizz: validate the chosen username, display name and optional password
-  # against the verified handoff's email, then spend the handoff and issue the receipt in one transaction.
-  # No Ace is saved here. The Speaker's server-to-server exchange builds it after its own cookie-bound check.
   class Onboarding
     Result = Struct.new(:status, :ace, :receipt)
 
@@ -13,8 +10,6 @@ module RizzSignIn
       @handoff, @attributes = handoff, attributes
     end
 
-    # status: :onboarded (receipt issued), :invalid (ace carries the errors), :existing_email (handoff continues
-    # as a claim), :gone (expired, spent or no longer a create handoff)
     def call
       RizzClaimHandoff.transaction(requires_new: true) { onboard } || Result.new(:gone)
     end
@@ -35,8 +30,6 @@ module RizzSignIn
       Result.new(:onboarded, ace, RizzClaimReceipt.issue!(handoff: @handoff, operation_id: @handoff.operation_id))
     end
 
-    # Leaving both password fields blank is a passwordless 1-click create: the Ace gets a random internal password
-    # (the owner can sign in with Google or Rizz, or reset it by email). Typing into either field runs normal validation.
     def password_attributes
       password, confirmation = @attributes["password"].to_s, @attributes["password_confirmation"].to_s
       return { "password" => password, "password_confirmation" => confirmation } unless password.empty? && confirmation.empty?

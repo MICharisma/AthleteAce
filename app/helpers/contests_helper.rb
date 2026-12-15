@@ -111,13 +111,11 @@ module ContestsHelper
       ("Leg #{metadata['leg']}" if metadata["leg"]) ].compact.join(" · ")
   end
 
-  # "Veikkaus Arena · Helsinki, Uusimaa, Finland"
   def venue_place(stadium)
     city = stadium.city
     [ stadium.name, [ city.name, city.state.name, city.state.country.name ].compact_blank.uniq.join(", ") ].join(" · ")
   end
 
-  # Why the venue is known, and whether it is away from the home team's venue.
   def venue_basis_note(contest)
     case contest.venue_basis
     when :recorded then contest.away_from_home_venue? ? "Away from the home team's venue (#{contest.home_venue.name})" : "Recorded venue"

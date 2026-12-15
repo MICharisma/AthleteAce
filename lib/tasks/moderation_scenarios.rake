@@ -12,7 +12,7 @@ namespace :moderation do
 
     reviewer = Ace.where("email ILIKE ?", "wayswemage@gmail%").first ||
       abort("Could not find wayswemage@gmail.com in dev database")
-    reviewer.update!(moderator: true, admin: true) unless reviewer.moderator? && reviewer.admin?
+    reviewer.update!(role: "admin") unless reviewer.role == "admin"
 
     fan1 = find_or_create_scenario_ace!(
       email: "scenario.fan1@example.test",
@@ -33,7 +33,7 @@ namespace :moderation do
       email: "scenario.mod@example.test",
       username: "peer_steward",
       display_name: "Peer Steward",
-      moderator: true
+      role: "moderator"
     )
 
     borderline_author = muted_fan.active_posting_mute.present? ? fan1 : muted_fan
@@ -44,13 +44,12 @@ namespace :moderation do
 
     visible_pending = ->(model) {
       escalated_ids = MixingBoard::Escalation.open.where(subject_type: model.name).select(:subject_id)
-      scope = model.where(moderation_status: "pending").where.not(id: escalated_ids)
+      scope = model.pending_review.where.not(id: escalated_ids)
         .where.not(created_by_id: reviewer.id)
       scope = scope.where.not(funding_status: "unfunded") if model == ShoutOut
       scope
     }
 
-    # 1. Pending Quests (clean, needs_edit, borderline, spam, overdue)
     if refresh || visible_pending.call(Quest).count < 5
       FactoryBot.create(:quest, :pending_review,
         name: "Clutch Fourth-Quarter Comebacks",
@@ -65,7 +64,6 @@ namespace :moderation do
         created_by: fan1)
     end
 
-    # 2. Self-authored pending Quest (excluded from queue; verify self-review block directly)
     self_quest = Quest.find_by(created_by: reviewer, moderation_status: "pending") ||
       FactoryBot.create(:quest,
         name: "Reviewer Self-Authored Quest (Guard Check)",
@@ -73,7 +71,6 @@ namespace :moderation do
         moderation_status: "pending",
         created_by: reviewer)
 
-    # 3. Pending Achievements & Highlights (including Highlight dependency pair for Bulk Approve vs single Approve)
     approved_quest = Quest.find_by(name: "Rising Rookies Under 22", moderation_status: "approved") ||
       FactoryBot.create(:quest, :approved_by_reviewer,
         name: "Rising Rookies Under 22",
@@ -81,7 +78,7 @@ namespace :moderation do
         created_by: fan1,
         reviewer: peer_mod)
 
-    approved_achievement = Achievement.where(moderation_status: "approved")
+    approved_achievement = Achievement.approved
       .where.not(id: Highlight.where(quest: approved_quest).select(:achievement_id))
       .first ||
       FactoryBot.create(:achievement, :approved_by_reviewer,
@@ -125,7 +122,6 @@ namespace :moderation do
         created_by: fan1)
     end
 
-    # 4. Pending Spectrums (clean, needs_edit with label typos, borderline)
     if refresh || visible_pending.call(Spectrum).count < 3
       create_unique_spectrum!(:pending_review,
         base_name: "Floor General",
@@ -137,7 +133,6 @@ namespace :moderation do
       create_unique_spectrum!(:borderline, base_name: "Playoff Fraud Meter", created_by: borderline_author)
     end
 
-    # 5. Pending Funded ShoutOuts (clean, borderline, spam, high_bid + overdue)
     if refresh || visible_pending.call(ShoutOut).count < 4
       FactoryBot.create(:funded_shout_out, :clean_praise, author: fan1, target: players[0])
       FactoryBot.create(:funded_shout_out, :borderline, author: borderline_author, target: players[1 % players.size])
@@ -145,7 +140,6 @@ namespace :moderation do
       FactoryBot.create(:funded_shout_out, :high_bid, :overdue, author: fan1, target: teams.first)
     end
 
-    # 6. Decided tab coverage (Edited & Approved, Rejected, Hidden/Refunded)
     unless MixingBoard::Decision.where(disposition: "approve_after_edit").exists?
       FactoryBot.create(:quest, :edited_and_approved, created_by: fan1, reviewer: peer_mod)
     end
@@ -159,7 +153,6 @@ namespace :moderation do
       FactoryBot.create(:funded_shout_out, :hidden_by_reviewer, author: fan1, target: teams.last, reviewer: peer_mod)
     end
 
-    # 7. Approved ShoutOut with open ShoutOutReports (/moderate/reports)
     unless ShoutOutReport.open.exists?
       FactoryBot.create(:funded_shout_out, :reported,
         author: fan2,
@@ -169,7 +162,6 @@ namespace :moderation do
         reporters: [ fan1, borderline_author ])
     end
 
-    # 8. Universal Content Reports (/moderate/content-reports)
     defamatory_list = TierLists::List.find_or_create_by!(name: "Biggest Frauds in League History", owner: muted_fan) do |list|
       list.description = "Naming names — no mercy."
       list.privacy = :published
@@ -201,7 +193,6 @@ namespace :moderation do
     ensure_open_mb_report!(subject: approved_quest, reporter: fan2, reason: "misleading",
       note: "Sample report on an approved Quest for testing Keep/Hide")
 
-    # 9. Open Escalations: one content case + one account case (/moderate/escalations)
     unless MixingBoard::Escalation.open.where.not(subject_type: "Ace").exists?
       escalated_quest = Quest.find_by(name: "Trade Deadline Rumor Mill") ||
         FactoryBot.create(:quest, :pending_review,
@@ -223,7 +214,6 @@ namespace :moderation do
         request_key: "scenario-esc-ace-#{SecureRandom.hex(4)}")
     end
 
-    # 10. Sanction history: Warning + active 7-day Mute on muted_fan (/moderate/aces/:id)
     unless PostingWarning.exists?(ace: muted_fan, request_key: "scenario-warn-1")
       PostingWarning.create!(
         ace: muted_fan,
@@ -249,7 +239,7 @@ namespace :moderation do
     end
 
     queue = MixingBoard::Queue.page(actor: reviewer)
-    puts "Seeded AthleteAce moderation scenarios for #{reviewer.email} (moderator=#{reviewer.moderator?}, admin=#{reviewer.admin?}):"
+    puts "Seeded AthleteAce moderation scenarios for #{reviewer.email} (role=#{reviewer.role}):"
     puts "  Pending review queue (/moderate): #{queue.total} total — #{queue.counts.map { |type, count| "#{type}: #{count}" }.join(', ')}"
     puts "  Self-authored guard check URL: /moderate/Quest/#{self_quest.id}"
     puts "  Approved / Rejected / Hidden items: #{Quest.where(moderation_status: 'approved').count + Spectrum.where(moderation_status: 'approved').count} approved (sample), " \
@@ -262,19 +252,15 @@ namespace :moderation do
   end
 end
 
-def find_or_create_scenario_ace!(email:, username:, display_name:, moderator: false, admin: false)
+def find_or_create_scenario_ace!(email:, username:, display_name:, role: "fan")
   ace = Ace.find_by(email: email) || FactoryBot.create(:ace,
     email: email,
     password: "ScenarioPassword!2026",
     password_confirmation: "ScenarioPassword!2026",
     username: username,
     display_name: display_name,
-    moderator: moderator,
-    admin: admin)
-  updates = {}
-  updates[:moderator] = true if moderator && !ace.moderator?
-  updates[:admin] = true if admin && !ace.admin?
-  ace.update!(updates) if updates.any?
+    role: role)
+  ace.update!(role: role) unless ace.role == role
   ace
 end
 

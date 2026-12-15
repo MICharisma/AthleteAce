@@ -1,8 +1,7 @@
-# A business, foundation, school or similar institution that Figures found,
-# own, invest in, endorse, promote or are sponsored by. Separate from
-# Organization, which keeps its sports-side meaning.
 class Business < ApplicationRecord
   include SeedObservation
+
+  scope :by_name, -> { order(:name, :entity_code) }
 
   has_many :figure_business_relationships, dependent: :restrict_with_error
   has_many :figures, -> { distinct }, through: :figure_business_relationships

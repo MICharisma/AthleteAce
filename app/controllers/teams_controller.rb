@@ -7,28 +7,22 @@ class TeamsController < ApplicationController
     @current_filters = load_current_filters
     load_filter_options
     
-    # Build the base query using the filters
-    base_query = apply_filter(:teams).visible_to(current_ace)
+    base_query = apply_filter(:teams).unhidden(current_ace)
 
-    # Build the query with proper joins for sorting and searching
     base_query = base_query.includes(:league, :division, :conference)
                        .joins(:league => :sport)
                        .includes(:stadium => :city)
                        .select("teams.*, leagues.name as league_name, sports.name as sport_name")
     
-    # Initialize Ransack search object
     @q = base_query.ransack(params[:q])
     
-    # Set default sort if none specified
     @q.sorts = 'teams.territory asc' if @q.sorts.empty?
     
-    # Get the teams from search or filtering
     if params[:q].present?
       @teams = @q.result.distinct
     else
       @teams = base_query
       
-      # Apply sorting if requested
       case params[:sort]
       when 'mascot'
         @teams = @teams.order('teams.mascot')
@@ -43,32 +37,25 @@ class TeamsController < ApplicationController
       end
     end
 
-    # Paginate the teams collection
     logo_files = { asset_representations: { file_attachment: :blob } }
     logos = { primary_logo: logo_files, current_logos: logo_files }
     @teams = @teams.preload(logos.merge(league: logos))
     @pagy, @teams = pagy @teams, limit: per_page
 
     
-    # Set current spectrum ID if provided in params
     set_current_spectrum_id(params[:spectrum_id]) if params[:spectrum_id].present?
   end
 
-  # GET /teams/1 or /teams/1.json
   def show
     @tab = params[:tab].presence || "wall"
     @wall_filter = params[:wall_filter].presence || "all"
     raise ActionController::BadRequest unless %w[wall roster staff ratings].include?(@tab) && %w[all team players].include?(@wall_filter)
-    # Load any filters that were applied when navigating to this show page
     load_current_filters
     
-    # Load related ratings
     @team_ratings = @team.ratings.includes(:ace).order(created_at: :desc).limit(10)
     
-    # Set up filter options for navigation to related resources
     load_filter_options
     
-    # Create a filtered breadcrumb for this team
     @filtered_breadcrumb = build_filtered_breadcrumb @team, @current_filters
     if @tab == "wall"
       posts = ShoutOut.live.placed_in(:team, @team.id)
@@ -91,7 +78,6 @@ class TeamsController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_team
       @team = Team.find(params.expect(:id))
     end

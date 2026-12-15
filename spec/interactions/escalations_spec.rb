@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Escalation handoffs" do
   let(:author) { create(:ace, username: "wrigley_wes", display_name: "Wes Miller") }
-  let(:reviewer) { create(:ace, moderator: true, display_name: "Rae Carter") }
+  let(:reviewer) { create(:ace, role: "moderator", display_name: "Rae Carter") }
   let(:admin) { create(:ace, :admin, display_name: "Jordan Lee") }
   let(:quest) { create(:quest, created_by: author, name: "Know every Cubs starter") }
 

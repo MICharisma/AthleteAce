@@ -21,7 +21,6 @@ RSpec.describe "Name Cipher rounds" do
     click_button "Start round"
   end
 
-  # Skips the first puzzle, then solves the rest with number keys.
   def finish_round_missing_the_first
     start_round
     click_button "I don’t know — show me"

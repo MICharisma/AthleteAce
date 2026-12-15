@@ -1,4 +1,3 @@
-# A claim supported by Attestations.
 module Attested
   extend ActiveSupport::Concern
 

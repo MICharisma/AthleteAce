@@ -5,7 +5,7 @@ RSpec.describe "Moderation decision log", type: :request do
   around { |example| travel_to(Time.utc(2026, 10, 22, 14)) { example.run } }
 
   let(:author) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
   let(:quest) { create(:quest, created_by: author, name: "Know every Cubs starter") }
 
   def event(action: "approve", actor: reviewer, subject: quest, at: Time.utc(2026, 10, 20, 12), reason: "Clear learning goal", **attributes)
@@ -39,7 +39,7 @@ RSpec.describe "Moderation decision log", type: :request do
     start = event(at: Time.utc(2026, 10, 20), reason: "First event in range")
     finish = event(at: Time.utc(2026, 10, 20, 23, 59, 59), reason: "Last event in range")
     event(at: Time.utc(2026, 10, 21), reason: "After range")
-    event(actor: create(:ace, moderator: true), reason: "Another actor")
+    event(actor: create(:ace, role: "moderator"), reason: "Another actor")
     event(action: "reject", reason: "Different action")
     event(subject: create(:spectrum), reason: "Different content")
     sign_in reviewer

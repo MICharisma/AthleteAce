@@ -24,8 +24,7 @@ module Admin
         case action
         when "role"
           raise MixingBoard::Conflict, "This ace already has that role." if ace.role == role
-          ace.admin = role == "admin"
-          ace.moderator = role == "moderator"
+          ace.assign_role! role, by: actor, reason: reason
         when "suspend"
           raise MixingBoard::Conflict, "This account is already suspended." if ace.suspended?
           ace.suspended_at = Time.current

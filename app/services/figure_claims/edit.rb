@@ -1,7 +1,4 @@
 module FigureClaims
-  # Saves an admin's claim form, and a practice relationship's whole Practice
-  # set, atomically. The revision guard stops a stale form from overwriting a
-  # newer revision.
   class Edit
     class Conflict < StandardError; end
 

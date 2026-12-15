@@ -1,6 +1,3 @@
-/* Contract Components */
-
-/* Index Record Components */
 .contract-name {
   @apply text-lg font-semibold text-ink mb-1;
 }
@@ -21,7 +18,6 @@
   @apply inline-block;
 }
 
-/* Show Page Components */
 .contract-show {
   @apply w-full;
 }
@@ -30,7 +26,6 @@
   @apply grid grid-cols-1 lg:grid-cols-2 gap-8;
 }
 
-/* Section Components */
 .contract-basic-info,
 .contract-activations,
 .contract-details-section {
@@ -41,7 +36,6 @@
   @apply text-xl font-semibold text-ink mb-4;
 }
 
-/* Info Grid Components */
 .contract-info-grid {
   @apply space-y-3;
 }
@@ -62,7 +56,6 @@
   @apply text-ink hover:text-ink transition-colors;
 }
 
-/* Activations List */
 .contract-activations-list {
   @apply space-y-3;
 }
@@ -83,7 +76,6 @@
   @apply text-ink-3 italic;
 }
 
-/* Details Section */
 .contract-details-content {
   @apply bg-surface-2 rounded-md p-4;
 }
@@ -92,7 +84,6 @@
   @apply text-sm text-ink-2 whitespace-pre-wrap font-mono;
 }
 
-/* Actions */
 .contract-show-actions {
   @apply mt-8 col-span-full;
 }
@@ -101,7 +92,6 @@
   @apply inline-flex items-center px-4 py-2 border border-line rounded-md  text-sm font-medium text-ink-2 bg-surface hover:bg-surface-2 transition-colors;
 }
 
-/* Responsive adjustments */
 @media (max-width: 640px) {
   .contract-show-content {
     @apply grid-cols-1;

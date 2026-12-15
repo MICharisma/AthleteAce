@@ -2,7 +2,7 @@ class SeasonsController < ApplicationController
   before_action :set_season, only: [:show]
   
   def index
-    @pagy, @seasons = pagy Season.recent.includes(:year, :league, :champion, contests: :champion), limit: 25
+    @pagy, @seasons = pagy Season.newest_first.includes(:year, :league, :champion, contests: :champion), limit: 25
   end
 
   def show

@@ -99,7 +99,6 @@ RSpec.describe "Player profiles and rating controls" do
 
   it "keeps the value after a failed save and saves it on retry" do
     visit player_path(player)
-    # Drop the next save without changing the persisted data.
     execute_script(<<~JS)
       const originalFetch = window.fetch;
       window.fetch = (...args) => {

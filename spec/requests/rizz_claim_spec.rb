@@ -14,7 +14,6 @@ RSpec.describe "Rizz claim", type: :request do
     post rizz_claim_verify_password_path, params: { email: account.email, password: password }
   end
 
-  # Runs the claim-only Google OmniAuth round trip with a mocked Google response.
   def prove_with_google(uid: "google-uid-1", email: "tess@example.com", iat: Time.now.to_i, id_sub: uid, provider: "rizz_claim_google")
     info = { sub: id_sub, iat: iat }.compact
     OmniAuth.config.mock_auth[:rizz_claim_google] = OmniAuth::AuthHash.new(provider: provider, uid: uid,

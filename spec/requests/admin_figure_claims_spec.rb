@@ -30,7 +30,7 @@ RSpec.describe "Admin Figure claims", type: :request do
 
   it "limits every page and action to admins" do
     claim = create :figure_practice_relationship
-    [ nil, create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ nil, create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer if viewer
       get admin_figure_claims_path
       expect(response).to have_http_status(viewer ? :see_other : :found)

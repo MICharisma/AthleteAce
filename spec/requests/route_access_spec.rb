@@ -1,19 +1,5 @@
 require "rails_helper"
 
-# Who can reach every route. Each route is listed under its audience:
-#
-#   everyone    a signed-out visitor reaches it
-#   signed_in   a signed-out visitor is sent to sign in; any fan reaches it
-#   reviewer    a fan is refused; a moderator reaches it
-#   admin       a moderator is refused; an admin reaches it
-#   credential  callers prove themselves with a token, signature or OAuth
-#               response, so even an admin session without one is turned away
-#   rizz        present only while Sign in with Rizz is on
-#
-# Requests use a placeholder id for every record, so "reaches" means the
-# guards let the request through, whatever the action then does with the id.
-# A route that isn't listed fails the last example, so a new route can't ship
-# without deciding who may use it.
 RSpec.describe "Route access", type: :request do
   ACCESS = {
     everyone: <<~ROUTES,
@@ -515,15 +501,13 @@ RSpec.describe "Route access", type: :request do
     send verb.split("|").first.downcase, path
     location = response.location.to_s
     return :login if response.status == 401 || URI(location).path == new_ace_session_path
-    # require_admin! redirects HTML requests back with an "Only admins" alert.
     return :forbidden if response.status == 403 || flash[:alert].to_s.start_with?("Only admins")
     response.status >= 400 && response.status != 404 ? :rejected : :reached
   rescue StandardError
-    # The action raised, so the guards had already let the request through.
     :reached
   end
 
-  def sign_in_as(role) = sign_in(create(:ace, moderator: role == :moderator, admin: role == :admin))
+  def sign_in_as(role) = sign_in(create(:ace, role: role.to_s.presence_in(%w[moderator admin]) || "fan"))
 
   ACCESS[:everyone].each do |route|
     it("lets a signed-out visitor reach #{route}") { expect(request_route(route)).not_to be_in(%i[login forbidden]) }

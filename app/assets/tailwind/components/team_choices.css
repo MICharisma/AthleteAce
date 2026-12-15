@@ -1,5 +1,3 @@
-/* Team Choices Component Styles */
-
 .team-choices-container {
   @apply w-full;
 }
@@ -12,7 +10,6 @@
   @apply bg-white rounded-lg shadow-md p-4 transition-all duration-300 hover:shadow-lg;
 }
 
-/* Use parent container classes for correctness states */
 .correct-choice {
   @apply border-green-200;
 }
@@ -21,7 +18,6 @@
   @apply border-red-200;
 }
 
-/* Apply styles to elements inside the team choice */
 .correct-choice.team-choice-revealed {
   @apply bg-green-50;
 }

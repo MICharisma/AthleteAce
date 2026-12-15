@@ -1,4 +1,3 @@
-# Shared setup for the admin pages that curate Figure claims.
 module FigureClaimAdmin
   extend ActiveSupport::Concern
 

@@ -7,14 +7,12 @@ class Highlight < ApplicationRecord
   validates :quest_id, uniqueness: { scope: :achievement_id }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   
-  # Default values
   after_initialize :set_defaults, if: :new_record?
   
   def set_defaults
     self.required = true if self.required.nil?
   end
   
-  # Scopes
   scope :with_approved_achievement, -> { where(achievement: Achievement.approved) }
   scope :required, -> { where(required: true) }
   scope :optional, -> { where(required: false) }

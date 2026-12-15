@@ -18,7 +18,7 @@ class QuickRound
   private
 
   def followed_players_setup
-    ids = @ace.follows.where(followable_type: "Player").order(created_at: :desc, id: :desc).limit(30).pluck(:followable_id)
+    ids = @ace.follows.players.newest_first.limit(30).pluck(:followable_id)
     return if ids.empty?
 
     setup = GameRoundSetup.new(player_ids: ids, include_inactive: true)
@@ -32,7 +32,7 @@ class QuickRound
   def preferred_teams_setup
     affinity = @ace.ratings.active.where(rated_type: "Team", spectrum: Spectrum.approved.where(name: "Affinity"))
       .where("value >= ?", Rating::HIGH_AFFINITY_THRESHOLD).order(value: :desc).limit(30).pluck(:rated_id)
-    following = @ace.follows.where(followable_type: "Team").order(created_at: :desc, id: :desc).limit(30).pluck(:followable_id)
+    following = @ace.follows.teams.newest_first.limit(30).pluck(:followable_id)
     setup = GameRoundSetup.new(team_ids: (following + affinity).uniq.first(30))
     setup = setup.season_suggestion || GameRoundSetup.new if setup.available_count.zero?
     setup = setup.season_suggestion if setup.available_count.zero? && setup.season_suggestion

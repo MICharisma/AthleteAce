@@ -81,9 +81,9 @@ class Admin::FigureClaimsController < ApplicationController
   end
 
   def prepare_form
-    @businesses = Business.order(:name, :entity_code)
-    @protocols = Protocol.order(:name, :entity_code)
-    @practices = Practice.order(:name, :entity_code)
+    @businesses = Business.by_name
+    @protocols = Protocol.by_name
+    @practices = Practice.by_name
     @topics = Topic.order(:name)
     figure = @claim.figure || (resolve_figure(@figure_code) rescue nil)
     @staff_tenures = figure ? figure.staff_tenures.newest_first.includes(:organization, :team) : []

@@ -1,11 +1,6 @@
 require "rails_helper"
 
-# Where each table's records go in `rails ugc:full_reseed`. The reset deletes
-# CORE_MODELS and reseeds them with new ids, clears and restores the backed-up
-# UGC that points at them, and leaves every other table as it is. A new model
-# fails the inventory example until it is placed here or in the service.
 RSpec.describe UgcResetService do
-  # Tables the reset leaves as they are, grouped by what they hold.
   KEPT = {
     accounts: %w[AccountAction AceRizzBinding SignInEvent RizzBackchannelLogoutEvent RizzClaimHandoff RizzClaimReceipt MainCharacterFeedCursor MainCharacterName MainCharacterSync],
     credits: %w[CreditAccount CreditEntry CreditGrant PaymentReceipt StripePurchase],
@@ -16,9 +11,6 @@ RSpec.describe UgcResetService do
     operations: %w[BackupRun AiUse]
   }.freeze
 
-  # Kept records that can name a catalog row by id. After a reset they point
-  # at rows that no longer exist. Move a model into CORE_MODELS, or back it up
-  # and restore it by identifier, then take it off this list.
   KEPT_POINTING_AT_CATALOG = %w[
     AiUse Capture CreditEntry DecisionEvaluation EntityCode Engagements::Engagement PostingWarning MainCharacterName MainCharacterSync
     ShoutOutTarget TeamNaming Tenancy

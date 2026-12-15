@@ -2,8 +2,6 @@
 
 module AthleteAce
   module Lab
-    # Seeded, sports-native data deck inspired by Machinist/Sham: deterministic
-    # per seed for repeatable specs, yet refreshed cleanly on `bin/lab refresh`.
     class Corpus
       DEFAULT_SEED = 20_261_206
 

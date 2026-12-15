@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Quest approval attribution", type: :request do
   let(:author) { create :ace }
-  let(:reviewer) { create :ace, moderator: true }
+  let(:reviewer) { create :ace, role: "moderator" }
 
   def days_alive
     Nokogiri::HTML(response.body).at_css(".quest-activity div:first-child dd").text

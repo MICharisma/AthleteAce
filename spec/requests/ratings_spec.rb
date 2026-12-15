@@ -10,7 +10,7 @@ RSpec.describe "Ratings", type: :request do
   it "publishes the numeric score and queues only the note" do
     post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 320, notes: "Sharp passing" } }
     rating = ace.ratings.active.sole
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     expect(MixingBoard::Queue.call(actor: reviewer)).to include(rating)
     expect(rating.value).to eq(320)
     expect(MixingBoard::Decision.where(subject: rating, actor_kind: "rule").sole.policy_version).to eq("numeric")

@@ -1,4 +1,3 @@
-# Swatches and samples for the design reference pages (config/routes/design.rb)
 module DesignHelper
   COLOR_TOKENS = {
     "Ground" => %w[ground surface surface-2 surface-3 line line-2 ink-3 ink-2 ink edge scrim],
@@ -15,7 +14,6 @@ module DesignHelper
     "admin" => "Admin · Chalk"
   }.freeze
 
-  # Mirrors the data-entity map in app/assets/tailwind/variables/tokens.css
   ENTITY_FAMILIES = {
     "people" => %w[player position role contract],
     "clubs" => %w[team organization organization_affiliation],

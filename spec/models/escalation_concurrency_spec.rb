@@ -27,7 +27,7 @@ RSpec.describe "Concurrent escalation decisions" do
   end
 
   it "allows one open handoff when different requests race" do
-    subject_id, reviewer_id = committed { [ create(:quest, created_by: create(:ace)).id, create(:ace, moderator: true).id ] }
+    subject_id, reviewer_id = committed { [ create(:quest, created_by: create(:ace)).id, create(:ace, role: "moderator").id ] }
     results = race do
       begin
         MixingBoard::Escalate.call(subject: Quest.find(subject_id), actor: Ace.find(reviewer_id), reason: "Check the roster scope",
@@ -42,7 +42,7 @@ RSpec.describe "Concurrent escalation decisions" do
   end
 
   it "reuses a repeated handoff across independent connections" do
-    subject_id, reviewer_id = committed { [ create(:quest, created_by: create(:ace)).id, create(:ace, moderator: true).id ] }
+    subject_id, reviewer_id = committed { [ create(:quest, created_by: create(:ace)).id, create(:ace, role: "moderator").id ] }
     key = SecureRandom.uuid
     ids = race do
       MixingBoard::Escalate.call(subject: Quest.find(subject_id), actor: Ace.find(reviewer_id), reason: "Check the roster scope",
@@ -54,7 +54,7 @@ RSpec.describe "Concurrent escalation decisions" do
   it "records one resolution and full credit refund when two admins hide the same post" do
     case_id, post_id, author_id, admin_ids = committed do
       author = create(:ace)
-      reviewer = create(:ace, moderator: true)
+      reviewer = create(:ace, role: "moderator")
       buy_credit(author)
       post = submit_credit(ace: author, target: create(:player), bid: 175)
       review_post(post, action: "approve", reviewer: reviewer)

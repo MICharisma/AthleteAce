@@ -1,7 +1,3 @@
-# A Figure claim that is public only while an admin's approval covers its
-# current revision. Any material change, to the claim, its Practice set, its
-# Attestations or its Protocol's method, increments the revision and returns
-# it to pending, whichever path made the change (admin, console or import).
 module ReviewedClaim
   extend ActiveSupport::Concern
 
@@ -20,8 +16,6 @@ module ReviewedClaim
     after_update :record_own_material_change
   end
 
-  # Called when a dependent record changes. Several changes in one transaction
-  # count as one revision.
   def note_material_change!(description)
     return if new_record? || destroyed?
 
@@ -36,8 +30,6 @@ module ReviewedClaim
     end
   end
 
-  # Everything a reviewer approves: the claim, its targets and its exact
-  # evidence. Stored with each decision and digested to detect stale review.
   def review_snapshot
     {
       "type" => self.class.name, "id" => id, "entity_code" => entity_code, "revision" => moderation_revision,
@@ -50,7 +42,6 @@ module ReviewedClaim
     Digest::SHA256.hexdigest JSON.generate(review_snapshot.except("revision"))
   end
 
-  # Reasons the current revision cannot be published, if any.
   def publication_problems
     problems = []
     problems << "The claim is invalid: #{errors.full_messages.to_sentence}" unless valid?
@@ -104,7 +95,6 @@ module ReviewedClaim
     record_change previous, "claim fields"
   end
 
-  # A pending claim stays pending; only a decided claim's return is a transition.
   def record_change(previous, description)
     return if previous == "pending"
 

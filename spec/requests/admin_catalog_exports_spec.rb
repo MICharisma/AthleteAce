@@ -104,7 +104,7 @@ RSpec.describe "Admin catalog CSV exports", type: :request do
     original = player.attributes
     get admin_catalog_records_path(format: :csv)
     expect(response).to have_http_status(:unauthorized)
-    [ create(:ace), create(:ace, moderator: true) ].each do |viewer|
+    [ create(:ace), create(:ace, role: "moderator") ].each do |viewer|
       sign_in viewer
       get admin_catalog_records_path(format: :csv)
       expect(response).to have_http_status(:see_other)

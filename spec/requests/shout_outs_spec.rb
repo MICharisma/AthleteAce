@@ -7,7 +7,7 @@ RSpec.describe "Funded shout-out submission and Feed" do
   it "shows the author only the reviewer feedback intended for them" do
     buy_credit(ace)
     shout = submit_credit(ace: ace, target: target, message: "Thanks for the clinic")
-    sign_in create(:ace, moderator: true)
+    sign_in create(:ace, role: "moderator")
     patch moderation_item_path(type: "ShoutOut", id: shout.id),
       params: { decision: "reject", revision: shout.moderation_revision, status: "pending",
         reason: "Internal discussion", author_feedback: "Please revise the wording" }

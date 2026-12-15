@@ -7,7 +7,6 @@ RSpec.describe ShoutOutMailer do
     buy_credit(ace)
     submit_credit(ace: ace, target: target, bid: 325)
   end
-  # The app only accepts funded bids, so model the engine's free-post mode by zeroing the bid.
   let(:free_post) { paid_post.tap { |post| allow(post).to receive(:bid_cents).and_return(0) } }
 
   def bodies(mail)

@@ -83,7 +83,7 @@ RSpec.describe "Shell search palette" do
 
   it "uses the moderator scope and opens a submitted item for review" do
     author = create(:ace, username: "clutch_sam", display_name: "Sam Carter")
-    reviewer = create(:ace, moderator: true)
+    reviewer = create(:ace, role: "moderator")
     quest = create(:quest, created_by: author, name: "Clutch starting five")
     sign_in reviewer
     visit moderation_path

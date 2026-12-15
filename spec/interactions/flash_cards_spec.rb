@@ -10,8 +10,6 @@ RSpec.describe "Flash cards" do
     visit flash_cards_path(team_ids: [ team.id ], delay: 5)
     expect(page).to have_css(".flash-card[data-step='1']:not([hidden]) .flash-card-given")
     expect(page).to have_css(".round-game-progress strong", text: "1 / 2")
-    # A 5-second card steps every 1.25 seconds. Each step also runs timers due
-    # within the next second, so move exactly one step at a time.
     travel 1.25.seconds
     expect(page).to have_css(".flash-card[data-step='2']:not([hidden]) .flash-card-family")
     travel 1.25.seconds

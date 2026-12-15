@@ -5,8 +5,6 @@ require "openssl"
 require "uri"
 
 module RizzSignIn
-  # Fetches the places and trips a speaker has shared with AthleteAce from Rizz.
-  # Places remain owned by Rizz and are read live rather than duplicated locally.
   class PlacesClient
     MAX_BYTES = 256 * 1024
     OPEN_TIMEOUT = 3

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Team wall, reports and revenue" do
   let(:author) { create(:ace) }
   let(:reporter) { create(:ace) }
-  let(:reviewer) { create(:ace, moderator: true) }
+  let(:reviewer) { create(:ace, role: "moderator") }
   let(:team) { create(:team, league: create(:mlb), territory: "Chicago", mascot: "Cubs", abbreviation: "CHC", primary_color: "#0E3386", secondary_color: "#CC3433") }
   let(:player) { create(:player, team: team, first_name: "Nico", last_name: "Hoerner") }
   let(:post) { submit_credit(ace: author, target: player, message: "Outstanding work in the final inning", bid: 125) }
@@ -55,7 +55,7 @@ RSpec.describe "Team wall, reports and revenue" do
 
   it "shows a hidden post's refund in admin revenue and its decision on the report" do
     hide_reported_post
-    sign_in create(:ace, admin: true)
+    sign_in create(:ace, role: "admin")
     visit shout_out_revenue_path(days: 7)
     [ "Cash purchases", "Refunded to credit", "$10.00", "$1.25" ].each { |text| expect(page).to have_content(/#{Regexp.escape(text)}/i) }
     visit report_path(post)

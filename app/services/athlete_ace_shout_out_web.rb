@@ -23,7 +23,7 @@ class AthleteAceShoutOutWeb < ShoutOutsWeb
 
   def self.quick_targets(account)
     engaged_ids = account.engagements.where(engageable_type: "Player").where.not(kind: "hide").select(:engageable_id)
-    Player.visible_to(account).where(id: engaged_ids).by_name.limit(8)
+    Player.unhidden(account).where(id: engaged_ids).by_name.limit(8)
   end
 
   def self.target_groups(query, account)

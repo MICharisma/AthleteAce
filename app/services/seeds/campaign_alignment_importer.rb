@@ -1,6 +1,4 @@
 module Seeds
-  # Fills missing annual conference and division links on existing campaigns
-  # from Campaign seed records (Reader rows), reporting disagreements.
   class CampaignAlignmentImporter
     def initialize(records:)
       @records = records

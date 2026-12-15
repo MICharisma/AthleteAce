@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
   let(:author) { create(:ace) }
   let(:reporter) { create(:ace) }
-  let(:moderator) { create(:ace, moderator: true) }
+  let(:moderator) { create(:ace, role: "moderator") }
   let(:admin) { create(:ace, :admin) }
 
   it "populates MixingBoard columns on MixingBoard::Decision and emits transactional signals" do
@@ -92,19 +92,16 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
 
     sign_in author
 
-    # Rating#notes blocked while numeric-only rating still works
     post main_app.player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 200, notes: "Sneaky spam" } }
     expect(response).to have_http_status(:forbidden)
 
     post main_app.player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 200 } }
     expect(response).to redirect_to(main_app.player_path(player))
 
-    # display_name change blocked while muted
     patch main_app.profile_path, params: { ace: { display_name: "Abusive Name" } }
     expect(response).to have_http_status(:forbidden)
     expect(author.reload.display_name).not_to eq("Abusive Name")
 
-    # Playbook writes blocked while read access remains intact
     get tier_lists.lists_path
     expect(response).to have_http_status(:ok)
 
@@ -129,7 +126,6 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("mb-type-badge", "Quest", "Quest submission", "Clutch Scorers", "mb-panel-header", %(value="next"))
 
-    # Top-right Approve advances directly to the next submission, then to the queue when empty
     patch moderation_item_path(type: "Quest", id: quest.id),
       params: { decision: "approve", revision: quest.moderation_revision, status: "pending", return_to: "next" },
       headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
@@ -147,7 +143,6 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
     expect(response).to redirect_to(moderation_path(queue_status: "pending", item_type: nil, page: 1))
     expect(shout_out.reload.moderation_status).to eq("approved")
 
-    # Quick-approve from queue card via Turbo Stream removes row
     second_quest = create(:quest, created_by: author, name: "Bench Mob Boost")
     patch moderation_item_path(type: "Quest", id: second_quest.id),
       params: { decision: "approve", revision: second_quest.moderation_revision, status: "pending", return_to: "queue" },
@@ -167,6 +162,6 @@ RSpec.describe "MixingBoard adoption in AthleteAce", type: :request do
     get moderate_content_reports_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Playbook", "Top Playmakers", "Rating", "Elite vision", "Ace", author.public_name)
-    expect(response.body).not_to include(author.email) # Account email is admin-only (docs/admin-people.md)
+    expect(response.body).not_to include(author.email)
   end
 end

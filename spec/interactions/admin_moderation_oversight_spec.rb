@@ -6,7 +6,7 @@ RSpec.describe "Admin moderation oversight workflow" do
 
   before do
     now = Time.current.utc
-    reviewer = create :ace, moderator: true, username: "roster_rae", display_name: "Rae Carter"
+    reviewer = create :ace, role: "moderator", username: "roster_rae", display_name: "Rae Carter"
     author = create :ace, username: "june_morris", display_name: "June Morris"
     quest = spectrum = nil
     travel_to(now - 2.days) do

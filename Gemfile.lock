@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/MICharisma/engagements.git
-  revision: 335082377c6ef4b5303870b228cef542feb6d35a
-  ref: 335082377c6ef4b5303870b228cef542feb6d35a
+  revision: 031416356af220f2569d509dd335e497558cbbaa
+  ref: 031416356af220f2569d509dd335e497558cbbaa
   specs:
     engagements (0.1.0)
       rails (>= 8.1)
@@ -35,8 +35,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: 3fd3d3744a68a384abfc1b2dfac032361e78d21e
-  ref: 3fd3d3744a68a384abfc1b2dfac032361e78d21e
+  revision: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
+  ref: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
   specs:
     mixing_board (0.1.0)
       rails (>= 8.1, < 9)

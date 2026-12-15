@@ -1,9 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { track } from "analytics"
 
-// Steps through flash cards. With a delay, each card bulges the given name,
-// then the family name, fades in the team, then the position, and moves on.
-// A card's data-step (1 given, 2 family, 3 team, 4 position) drives the motion.
 export default class extends Controller {
   static targets = ["card", "counter", "progress", "finish", "previous", "pause", "next", "pace", "paceLink", "delay"]
   static values = { delay: Number }
@@ -13,8 +10,6 @@ export default class extends Controller {
     this.show(0)
   }
 
-  // Switching pace mid-deck restarts the current card at the new pace and
-  // keeps the URL and links in step, so a reload or shuffle keeps it too.
   changeDelay(event) {
     this.delayValue = Number(event.currentTarget.dataset.delay)
     track("flash_cards_pace_changed", { delay: this.delayValue })

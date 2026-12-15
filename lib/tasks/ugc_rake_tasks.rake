@@ -1,6 +1,3 @@
-# UGC Preservation Rake Tasks Template
-# Tasks for backing up, resetting, and restoring UGC data during core model reseeding
-
 namespace :ugc do
   desc "Backup UGC data before core model reseed"
   task backup: :environment do
@@ -9,10 +6,8 @@ namespace :ugc do
     backup_timestamp = Time.current.strftime("%Y%m%d_%H%M%S")
     backup_dir = UgcBackupService::BACKUP_ROOT.join("backup_#{backup_timestamp}")
     
-    # Create backup directory
     FileUtils.mkdir_p(backup_dir)
     
-    # Run backup service
     UgcBackupService.new(backup_dir).backup_all
     
     puts "✅ UGC backup completed!"
@@ -34,7 +29,6 @@ namespace :ugc do
     puts "   Restore them afterwards with rails ugc:restore[backup_timestamp]."
     puts ""
 
-    # Show what will be affected
     UgcResetService.preview_reset(mode)
     puts ""
     
@@ -48,7 +42,6 @@ namespace :ugc do
     
     puts "🔄 Starting core model reset..."
     
-    # Run reset service
     UgcResetService.new(mode: mode).reset_core_models
 
     puts "✅ Core model reset completed!"
@@ -86,7 +79,6 @@ namespace :ugc do
     
     puts "🔄 Starting UGC restoration from backup #{backup_timestamp}..."
     
-    # Run restore service
     UgcRestoreService.new(backup_dir).restore_all
     
     puts "✅ UGC restoration completed!"
@@ -105,11 +97,9 @@ namespace :ugc do
     puts "🚀 Starting complete reseed workflow with UGC preservation (#{mode} mode)..."
     puts ""
     
-    # Step 1: Backup
     puts "📋 Step 1: Backing up UGC data..."
     Rake::Task["ugc:backup"].invoke
     
-    # Get the backup timestamp from the most recent backup
     backup_dirs = Dir.glob(UgcBackupService::BACKUP_ROOT.join("backup_*"))
     latest_backup = backup_dirs.max_by { |dir| File.ctime(dir) }
     backup_timestamp = File.basename(latest_backup).sub("backup_", "")
@@ -117,7 +107,6 @@ namespace :ugc do
     puts ""
     puts "📋 Step 2: Resetting core models..."
     
-    # Step 2: Reset (with confirmation)
     print "Proceed with core model reset? (yes/no): "
     confirmation = $stdin.gets.chomp.downcase
     
@@ -127,15 +116,12 @@ namespace :ugc do
       exit 0
     end
     
-    # Clear the reset task so it can be invoked again
     Rake::Task["ugc:reset_core_models"].reenable
     Rake::Task["ugc:reset_core_models"].invoke(mode)
 
     puts ""
     puts "📋 Step 3: Restoring UGC data..."
     
-    # Step 3: Restore
-    # Clear the restore task so it can be invoked again  
     Rake::Task["ugc:restore"].reenable
     Rake::Task["ugc:restore"].invoke(backup_timestamp)
     
@@ -160,7 +146,6 @@ namespace :ugc do
       timestamp = File.basename(dir).sub("backup_", "")
       created_at = File.ctime(dir)
       
-      # Try to load backup metadata if available
       metadata_file = File.join(dir, "backup_metadata.yml")
       if File.exist?(metadata_file)
         begin
@@ -193,12 +178,10 @@ namespace :ugc do
     puts "🔍 Validating UGC preservation setup..."
     puts ""
     
-    # Check model classifications
     puts "Checking model classifications..."
     dependencies = UgcResetService.validate_dependencies
     puts ""
     
-    # Check if backup directory exists
     backup_root = UgcBackupService::BACKUP_ROOT
     if Dir.exist?(backup_root)
       puts "✅ Backup directory exists: #{backup_root}"
@@ -207,7 +190,6 @@ namespace :ugc do
     end
     puts ""
     
-    # Check required services exist
     required_services = [
       "UgcBackupService",
       "UgcResetService", 
@@ -225,7 +207,6 @@ namespace :ugc do
     end
     puts ""
     
-    # Show current data counts
     puts "Current data counts:"
     puts "Core models:"
     UgcResetService::CORE_MODELS.each do |model|
@@ -258,9 +239,8 @@ namespace :ugc do
       next
     end
     
-    # Sort by creation time and keep the 5 most recent
     sorted_backups = backup_dirs.sort_by { |dir| File.ctime(dir) }
-    backups_to_delete = sorted_backups[0...-5]  # All except last 5
+    backups_to_delete = sorted_backups[0...-5]
     
     puts "Found #{backup_dirs.length} backups. Cleaning up #{backups_to_delete.length} oldest backups..."
     
@@ -294,7 +274,6 @@ namespace :ugc do
     puts "📁 Location: #{backup_dir}"
     puts ""
     
-    # Show file sizes
     ["aces_and_ratings.yml", "quest_system.yml", "game_attempts.yml", "backup_metadata.yml"].each do |filename|
       file_path = backup_dir.join(filename)
       if File.exist?(file_path)
@@ -306,7 +285,6 @@ namespace :ugc do
     end
     puts ""
     
-    # Show metadata if available
     metadata_file = backup_dir.join("backup_metadata.yml")
     if File.exist?(metadata_file)
       begin

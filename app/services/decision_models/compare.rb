@@ -1,7 +1,5 @@
 module DecisionModels
   class Compare
-    # `actor` is the moderator asking (nil from the rake task); when LoudSpeakingModule turns
-    # :moderation_recommendations off for them, each row is recorded unavailable with its reason.
     def self.call(task:, comparison_key:, actor:, subject: nil)
       revision = subject&.moderation_revision
       decision = LoudSpeakingModule.check(actor: actor, feature: :moderation_recommendations)
@@ -43,7 +41,6 @@ module DecisionModels
       evaluation.update!(status: "failed", error_code: error.message, latency_ms: usage.latency_ms)
     end
 
-    # Priced by the model the comparison asked for, the name AthleteAce's rates know it by.
     def self.meter(decision, client, started, **usage)
       LoudSpeakingModule.meter(actor: decision.actor, feature: decision.feature, model: client.config.fetch(:model),
         latency_ms: ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round, **usage)

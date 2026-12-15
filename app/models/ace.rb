@@ -29,14 +29,22 @@ class Ace < ApplicationRecord
   validates :avatar_color, inclusion: { in: AVATAR_COLORS.values }
   validates :google_uid, uniqueness: true, length: { maximum: 255 }, allow_nil: true
   validate :keep_username
+  after_save :store_assigned_role, if: -> { @assigned_role }
   before_destroy :keep_active_admin, prepend: true
 
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  scope :with_role, ->(role) {
+    staff = MixingBoard::RoleAssignment.active.in_domain(:athlete_ace).where(actor_type: "Ace").where.not(role: "fan")
+    role.to_s == "fan" ? where.not(id: staff.select(:actor_id)) : where(id: staff.with_role(role).select(:actor_id))
+  }
+  scope :suspended, -> { where.not(suspended_at: nil) }
+  scope :unsuspended, -> { where(suspended_at: nil) }
+
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
          :trackable, :confirmable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
 
+  has_one :role_assignment, -> { active.in_domain(:athlete_ace) }, as: :actor, class_name: "MixingBoard::RoleAssignment"
+  has_many :role_assignments, as: :actor, class_name: "MixingBoard::RoleAssignment", dependent: :delete_all
   has_one :credit_account, dependent: :restrict_with_error
   has_many :stripe_purchases, dependent: :restrict_with_error
   has_many :payment_receipts, dependent: :restrict_with_error
@@ -93,7 +101,6 @@ class Ace < ApplicationRecord
     raise GoogleAuthenticationError, "Your Google account could not be linked. Please try signing in again."
   end
 
-  # A confirmed Ace whose password was chosen earlier and is held only as a bcrypt digest.
   def self.build_with_password_digest(digest, **attributes)
     new(attributes).tap do |ace|
       ace.encrypted_password = digest
@@ -111,7 +118,20 @@ class Ace < ApplicationRecord
   end
 
   def role
-    self[:admin] ? "admin" : moderator? ? "moderator" : "fan"
+    @assigned_role || role_assignment&.role || "fan"
+  end
+
+  def role=(role)
+    @assigned_role = role.to_s
+  end
+
+  def moderator?
+    role == "moderator"
+  end
+
+  def assign_role!(role, by: nil, reason: nil)
+    MixingBoard::AssignRole.call(actor: self, domain: :athlete_ace, role: role, assigned_by: by, reason: reason)
+    association(:role_assignment).reset
   end
 
   def suspended?
@@ -192,27 +212,14 @@ class Ace < ApplicationRecord
     goals.where(quest: quest).destroy_all
   end
 
-  # Rating methods (RatingService.replace records new ratings)
-
-  # Get all ratings for a specific entity
-  # @param rated [Object] The entity to get ratings for
-  # @return [ActiveRecord::Relation] The ratings for the entity
   def ratings_for(rated)
-    ratings.where(rated: rated, archived: false)
+    ratings.active.where(rated: rated)
   end
 
-  # Get the rating for a specific entity on a specific spectrum
-  # @param rated [Object] The entity to get the rating for
-  # @param spectrum [Spectrum] The spectrum to get the rating on
-  # @return [Rating, nil] The rating or nil if not rated
   def rating_for(rated, spectrum)
-    ratings.find_by(rated: rated, spectrum: spectrum, archived: false)
+    ratings.active.find_by(rated: rated, spectrum: spectrum)
   end
 
-  # Check if the ace has rated an entity on a spectrum
-  # @param rated [Object] The entity to check
-  # @param spectrum [Spectrum] The spectrum to check
-  # @return [Boolean] Whether the ace has rated the entity on the spectrum
   def rated?(rated, spectrum)
     ratings.active.exists?(rated: rated, spectrum: spectrum)
   end
@@ -228,10 +235,15 @@ class Ace < ApplicationRecord
   def keep_active_admin
     self.class.connection.execute("SELECT pg_advisory_xact_lock(194191, 1)")
     lock!
-    if admin? && !suspended? && !self.class.where(admin: true, suspended_at: nil).where.not(confirmed_at: nil).where.not(id: id).exists?
+    if admin? && !suspended? && !self.class.with_role("admin").unsuspended.where.not(confirmed_at: nil).where.not(id: id).exists?
       errors.add :base, :last_active_admin, message: "Keep at least one active admin."
       throw :abort
     end
+  end
+
+  def store_assigned_role
+    role, @assigned_role = @assigned_role, nil
+    assign_role! role
   end
 
   def keep_username

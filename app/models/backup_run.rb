@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Records each PostgreSQL backup execution, upload checksum, and retention outcome.
 class BackupRun < ApplicationRecord
   STATUSES = %w[running succeeded failed skipped].freeze
   TRIGGERS = %w[scheduled manual].freeze
@@ -10,7 +9,7 @@ class BackupRun < ApplicationRecord
   validates :database_name, :started_at, presence: true
   validates :pruned_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
-  scope :recent, -> { order(started_at: :desc, id: :desc) }
+  scope :newest_first, -> { order(started_at: :desc, id: :desc) }
   scope :succeeded, -> { where(status: "succeeded") }
   scope :failed, -> { where(status: "failed") }
 
