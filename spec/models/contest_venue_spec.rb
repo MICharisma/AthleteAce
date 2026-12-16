@@ -50,22 +50,44 @@ RSpec.describe "Contest venues" do
     expect(Contestant.new(contest: cup, campaign: home_campaign, side: "home")).not_to be_valid
   end
 
-  it "fills missing venues and sides from bindings, then reports differences without overwriting" do
+  it "fills missing venues and sides from manifests via LibraryImporter, then reports differences without overwriting" do
+    league.update!(entity_code: "HCK-LEAGUE-NHL")
+    season.update!(entity_code: "HCK-NHL-SEASON_2026_2027")
+    home_team.update!(entity_code: "HCK-NHL-TEAM-HOME")
+    away_team.update!(entity_code: "HCK-NHL-TEAM-AWAY")
+    home_campaign.update!(entity_code: "HCK-NHL-SEASON_2026_2027-TEAM-HOME")
+    away_campaign.update!(entity_code: "HCK-NHL-SEASON_2026_2027-TEAM-AWAY")
     game, home, away = game_between(code: "HCK-NHL-GAME_1")
     home.update!(side: nil)
     away.update!(side: nil)
     helsinki
-    bindings = { games: [ { game: "HCK-NHL-GAME_1", stadium: helsinki.entity_code, home: home.entity_code, away: away.entity_code } ] }
+    manifest = {
+      format: "micharisma-seeds/v1",
+      namespace: "MIC",
+      catalog: "ALA",
+      records: [
+        { type: "League", code: league.entity_code },
+        { type: "Game", code: "HCK-NHL-GAME_1",
+          references: { context: league.entity_code, season: season.entity_code, stadium: helsinki.entity_code } },
+        { type: "Contestant", code: home.entity_code, attributes: { side: "home" },
+          references: { contest: game.entity_code, campaign: home_campaign.entity_code } },
+        { type: "Contestant", code: away.entity_code, attributes: { side: "away" },
+          references: { contest: game.entity_code, campaign: away_campaign.entity_code } }
+      ]
+    }
     Dir.mktmpdir do |directory|
-      path = File.join(directory, "bindings.json")
-      File.write(path, JSON.generate(bindings))
-      expect(Seeds::GameVenueImporter.new(source: path).call.transform_values(&:size)).to eq(updated: 1, unchanged: 0, conflicts: 0)
+      path = File.join(directory, "nhl.json")
+      File.write(path, JSON.generate(manifest))
+      first = Seeds::LibraryImporter.new.call([ path ])
+      expect([ first[:updated].size, first[:conflicts].size ]).to eq([ 3, 0 ])
       expect([ game.reload.stadium, home.reload.side, away.reload.side ]).to eq([ helsinki, "home", "away" ])
-      expect(Seeds::GameVenueImporter.new(source: path).call.transform_values(&:size)).to eq(updated: 0, unchanged: 1, conflicts: 0)
+
+      replay = Seeds::LibraryImporter.new.call([ path ])
+      expect([ replay[:updated].size, replay[:unchanged].size, replay[:conflicts].size ]).to eq([ 0, 4, 0 ])
 
       game.update!(stadium: home_arena)
-      report = Seeds::GameVenueImporter.new(source: path).call
-      expect(report[:conflicts].sole[:differences]).to eq("stadium" => { existing: "STADIUM-HOME_ARENA", incoming: helsinki.entity_code })
+      conflict = Seeds::LibraryImporter.new.call([ path ])
+      expect(conflict[:conflicts].sole[:differences]).to eq("stadium" => { existing: home_arena.id, incoming: helsinki.id })
       expect(game.reload.stadium).to eq(home_arena)
     end
   end

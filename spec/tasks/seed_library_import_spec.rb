@@ -46,21 +46,36 @@ RSpec.describe "seeds:import" do
     end
   end
 
-  it "gives players created by a fresh import their recorded photos" do
+  it "imports photos, team palettes, home venues, and game venues directly from YAML and fills blanks on replay" do
     url = "https://cdn.nba.com/headshots/nba/latest/1040x760/1628973.png"
     Dir.mktmpdir("seed-library") do |directory|
       root = Pathname.new(directory)
       library = root.join("yaml")
       library.mkpath
       FileUtils.cp(Rails.root.join("db/seeds/athlete_ace_data/yaml/entity_sequences.yaml"), library)
-      library.join("players.yaml").write(YAML.dump("format" => "micharisma-seeds/v1", "namespace" => "MIC", "catalog" => "ALA", "records" => [
+      library.join("base.yaml").write(YAML.dump("format" => "micharisma-seeds/v1", "namespace" => "MIC", "catalog" => "ALA", "records" => [
+        { "type" => "Country", "code" => "COUNTRY-US", "attributes" => { "name" => "United States", "abbreviation" => "US" } },
+        { "type" => "State", "code" => "STATE-US-NY", "attributes" => { "name" => "New York", "abbreviation" => "NY" }, "references" => { "country" => "COUNTRY-US" } },
+        { "type" => "City", "code" => "CITY-US-NY-NEW_YORK", "attributes" => { "name" => "New York" }, "references" => { "state" => "STATE-US-NY" } },
+        { "type" => "Stadium", "code" => "STADIUM-US-NY-NEW_YORK-MSG", "attributes" => { "name" => "Madison Square Garden" }, "references" => { "city" => "CITY-US-NY-NEW_YORK" } },
         { "type" => "Sport", "code" => "SPORT-BKT", "attributes" => { "name" => "Basketball" } },
-        { "type" => "Player", "code" => "BKT-NBA-PLAYER-BRUNSON_JALEN", "attributes" => { "first_name" => "Jalen", "last_name" => "Brunson" },
-          "references" => { "sport" => "SPORT-BKT" } }
-      ]))
-      root.join("sources").mkpath
-      root.join("sources/nba_player_photos.json").write(JSON.generate(players: [
-        { code: "BKT-NBA-PLAYER-BRUNSON_JALEN", source_key: "1628973", photo_url: url }
+        { "type" => "Year", "code" => "YEAR-2026", "attributes" => { "number" => 2026 } },
+        { "type" => "League", "code" => "BKT-LEAGUE-NBA", "attributes" => { "name" => "NBA", "abbreviation" => "NBA" }, "references" => { "sport" => "SPORT-BKT", "jurisdiction" => "COUNTRY-US" } },
+        { "type" => "Season", "code" => "BKT-NBA-SEASON_2026_2027", "attributes" => { "label" => "2026_2027" }, "references" => { "league" => "BKT-LEAGUE-NBA", "year" => "YEAR-2026" } },
+        { "type" => "Team", "code" => "BKT-NBA-TEAM-NYK",
+          "attributes" => { "territory" => "New York", "mascot" => "Knicks", "abbreviation" => "NYK", "primary_color" => "#006BB6", "secondary_color" => "#F58426" },
+          "references" => { "league" => "BKT-LEAGUE-NBA", "stadium" => "STADIUM-US-NY-NEW_YORK-MSG" } },
+        { "type" => "Campaign", "code" => "BKT-NBA-SEASON_2026_2027-TEAM-NYK",
+          "references" => { "team" => "BKT-NBA-TEAM-NYK", "season" => "BKT-NBA-SEASON_2026_2027", "stadium" => "STADIUM-US-NY-NEW_YORK-MSG", "city" => "CITY-US-NY-NEW_YORK" } },
+        { "type" => "Player", "code" => "BKT-NBA-PLAYER-BRUNSON_JALEN",
+          "attributes" => { "first_name" => "Jalen", "last_name" => "Brunson", "photo_urls" => [ url ] },
+          "references" => { "sport" => "SPORT-BKT" } },
+        { "type" => "Game", "code" => "BKT-NBA-GAME_1",
+          "attributes" => { "name" => "BOS at NYK" },
+          "references" => { "context" => "BKT-LEAGUE-NBA", "season" => "BKT-NBA-SEASON_2026_2027", "stadium" => "STADIUM-US-NY-NEW_YORK-MSG" } },
+        { "type" => "Contestant", "code" => "BKT-NBA-GAME_1-HOME",
+          "attributes" => { "side" => "home" },
+          "references" => { "contest" => "BKT-NBA-GAME_1", "campaign" => "BKT-NBA-SEASON_2026_2027-TEAM-NYK" } }
       ]))
 
       Rails.application.load_tasks unless Rake::Task.task_defined?("seeds:import")
@@ -76,8 +91,33 @@ RSpec.describe "seeds:import" do
         ENV["SEED_LIBRARY_ROOT"] = original_root
       end
 
-      expect(Player.find_by!(entity_code: "BKT-NBA-PLAYER-BRUNSON_JALEN").photo_urls).to eq([ url ])
-      expect(output.string).to include('{"player_photos":{"updated":0,"unchanged":0,"skipped":1}}', '{"new_player_photos":{"updated":1,"unchanged":0,"skipped":0}}')
+      player = Player.find_by!(entity_code: "BKT-NBA-PLAYER-BRUNSON_JALEN")
+      team = Team.find_by!(entity_code: "BKT-NBA-TEAM-NYK")
+      campaign = Campaign.find_by!(entity_code: "BKT-NBA-SEASON_2026_2027-TEAM-NYK")
+      expect(player.photo_urls).to eq([ url ])
+      expect(team.attributes.slice("primary_color", "secondary_color", "text_color")).to eq(
+        "primary_color" => "#006BB6", "secondary_color" => "#F58426", "text_color" => "#FFFFFF"
+      )
+      expect(team.stadium.entity_code).to eq("STADIUM-US-NY-NEW_YORK-MSG")
+      expect([ campaign.stadium, campaign.city ]).to eq([ team.stadium, team.stadium.city ])
+      expect([ Game.find_by!(entity_code: "BKT-NBA-GAME_1").stadium, Contestant.find_by!(entity_code: "BKT-NBA-GAME_1-HOME").side ])
+        .to eq([ team.stadium, "home" ])
+
+      # Replay fills blank fields on pre-existing rows while preserving curated edits.
+      team.update!(primary_color: nil, text_color: nil)
+      player.shots.each { |shot| player.captures.where(shot: shot).delete_all }
+      begin
+        $stdout = StringIO.new
+        ENV["SEED_LIBRARY_ROOT"] = library.to_s
+        %w[seeds:import seeds:current_teams seeds:assets:import].each { |name| Rake::Task[name].reenable }
+        Rake::Task["seeds:import"].invoke
+      ensure
+        $stdout = original_output
+        ENV["SEED_LIBRARY_ROOT"] = original_root
+      end
+
+      expect(team.reload.attributes.slice("primary_color", "text_color")).to eq("primary_color" => "#006BB6", "text_color" => "#FFFFFF")
+      expect(player.reload.photo_urls).to eq([ url ])
     end
   end
 end

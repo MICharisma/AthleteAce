@@ -102,13 +102,10 @@ namespace :seeds do
     puts Seeds::LibraryImporter.new(registry: registry).validate(paths).to_json
   end
 
-  desc "Import the scoped seed library while preserving existing catalog values"
+  desc "Import the scoped seed library while filling blank fields and preserving existing catalog values"
   task import: :environment do
     require Rails.root.join("app/services/seeds/library_importer").to_s
     paths, registry = library_paths
-    root = Pathname.new(ENV.fetch("SEED_LIBRARY_ROOT", Rails.root.join("db/seeds/athlete_ace_data/yaml").to_s))
-    photos = Seeds::PlayerPhotoImporter.new(source: root.parent.join("sources/nba_player_photos.json"))
-    puts({ player_photos: photos.call.transform_values(&:length) }.to_json)
     importer = Seeds::LibraryImporter.new(registry: registry)
     records = importer.read(paths)
     season_dates = Seeds::SeasonDateImporter.new(records: records).call
@@ -117,15 +114,6 @@ namespace :seeds do
     report = importer.call(paths, records: records)
     puts report.transform_values(&:length).to_json
     report[:conflicts].each { |conflict| puts conflict.to_json }
-    puts({ new_player_photos: photos.call.transform_values(&:length) }.to_json)
-    palettes = Seeds::TeamPaletteImporter.new(root: root.parent.join("sports")).call
-    puts({ team_palettes: palettes.transform_values(&:length) }.to_json)
-    venues = Seeds::HomeVenueImporter.new(source: root.parent.join("sources/geography_2026/bindings.json")).call
-    puts({ home_venues: venues.transform_values(&:length) }.to_json)
-    venues[:conflicts].each { |conflict| puts conflict.to_json }
-    game_venues = Seeds::GameVenueImporter.new(source: root.parent.join("sources/nhl_venues_2026/bindings.json")).call
-    puts({ game_venues: game_venues.transform_values(&:length) }.to_json)
-    game_venues[:conflicts].each { |conflict| puts conflict.to_json }
     Rake::Task["seeds:current_teams"].invoke
     Rake::Task["seeds:assets:import"].invoke
   end

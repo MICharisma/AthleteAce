@@ -64,9 +64,9 @@ module Seeds
 
     attr_reader :report
 
-    def initialize(namespace: "MIC", catalog: "ALA", registry: nil)
-      @namespace, @catalog, @registry = namespace, catalog, registry
-      @report = { created: [], unchanged: [], conflicts: [], aliases_added: [] }
+    def initialize(namespace: "MIC", catalog: "ALA", registry: nil, fill_blanks: true)
+      @namespace, @catalog, @registry, @fill_blanks = namespace, catalog, registry, fill_blanks
+      @report = { created: [], updated: [], unchanged: [], conflicts: [], aliases_added: [] }
     end
 
     def read(paths)
@@ -93,13 +93,18 @@ module Seeds
     def call(paths, records: read(paths))
       InEarMonitor.measure(:seed_import) do |stats|
         result = import_library(paths, records: records)
-        stats.merge!(created: result[:created].size, unchanged: result[:unchanged].size, rejected: result[:conflicts].size)
+        stats.merge!(
+          created: result[:created].size,
+          updated: result[:updated].size,
+          unchanged: result[:unchanged].size,
+          rejected: result[:conflicts].size
+        )
         result
       end
     end
 
     private def import_library(paths, records:)
-      @report = { created: [], unchanged: [], conflicts: [], aliases_added: [] }
+      @report = { created: [], updated: [], unchanged: [], conflicts: [], aliases_added: [] }
       validate_records!(records)
       ApplicationRecord.transaction do
         pending = records
@@ -122,7 +127,7 @@ module Seeds
       end
       report
     rescue StandardError
-      @report = { created: [], unchanged: [], conflicts: [], aliases_added: [] }
+      @report = { created: [], updated: [], unchanged: [], conflicts: [], aliases_added: [] }
       raise
     end
 
@@ -247,10 +252,17 @@ module Seeds
           result[key] = { existing: current, incoming: incoming } unless current == incoming
         end
         target.update!(entity_code: canonical_code) if target.entity_code.blank?
-        if differences.empty?
-          report[:unchanged] << canonical_code
-        else
+        fillable, conflicts = differences.partition do |_, diff|
+          @fill_blanks && blank_field_value?(diff[:existing]) && !blank_field_value?(diff[:incoming])
+        end.map(&:to_h)
+
+        if conflicts.any?
           report[:conflicts] << { code: canonical_code, differences: differences, source: record.source }
+        elsif fillable.any?
+          target.update!(desired.slice(*fillable.keys))
+          report[:updated] << canonical_code
+        else
+          report[:unchanged] << canonical_code
         end
       end
       codes.each do |code|
@@ -436,6 +448,10 @@ module Seeds
 
     def association_attribute?(model, key)
       model.reflect_on_association(key.to_sym)&.macro == :belongs_to
+    end
+
+    def blank_field_value?(value)
+      value.nil? || value == "" || value == [] || value == {}
     end
 
     def comparison_value(model, key, value)
