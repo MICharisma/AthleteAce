@@ -23,7 +23,11 @@ class ShellSearch
     else
       groups = {
         "Players" => Player.matching_name(query).by_name.limit(LIMIT).to_a,
-        "Teams" => Team.matching_name(query).includes(league: :sport).by_name.limit(LIMIT).to_a
+        "Teams" => Team.matching_name(query)
+          .includes(:active_membership, { league: :sport }, { team_namings: :nickname }, { campaigns: { season: :year } })
+          .by_name
+          .limit(LIMIT)
+          .to_a
       }
       groups["Shout-outs"] = ShoutOutFeed.ranked(ShoutOut.live.matching_text(query), seed: @seed).limit(LIMIT).to_a if @side == "feed"
       unless @side == "feed"

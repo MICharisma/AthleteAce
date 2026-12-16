@@ -108,4 +108,62 @@ RSpec.describe "Shell search", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Jalen Brunson", "<html")
   end
+
+  it "finds teams by historical namings and disambiguates same-league duplicates with years" do
+    basketball = create(:sport, name: "Basketball")
+    wnba = create(:league, sport: basketball, name: "Women's National Basketball Association", abbreviation: "WNBA")
+    nba = create(:league, sport: basketball, name: "National Basketball Association", abbreviation: "NBA")
+
+    aces = create(:team, league: wnba, territory: "Las Vegas", mascot: "Aces", abbreviation: "LVA")
+    create(:membership, team: aces, league: wnba, active: true)
+    stars_nickname = Nickname.create!(text: "Stars")
+    TeamNaming.create!(
+      team: aces,
+      nickname: stars_nickname,
+      territory: "San Antonio",
+      abbreviation: "SAS",
+      start_date: "2016-05-14",
+      end_date: "2018-05-17",
+      details: { "bounds" => "season_level", "first_season" => "BKT-WNBA-SEASON_2016", "last_season" => "BKT-WNBA-SEASON_2017" }
+    )
+
+    knicks = create(:team, league: nba, territory: "New York", mascot: "Knicks", abbreviation: "NYK")
+    create(:membership, team: knicks, league: nba, active: true)
+    knicks_nickname = Nickname.create!(text: "Knicks")
+    TeamNaming.create!(team: knicks, nickname: knicks_nickname, territory: "New York", start_date: "1946-11-01")
+
+    search "San Antonio Stars"
+    doc = response.parsed_body
+    aces_option = doc.at_css("#search-team-#{aces.id}")
+    expect(aces_option).to be_present
+    expect(aces_option.at_css("small").text).to eq("Team · WNBA · Basketball · San Antonio Stars (2016–2017)")
+
+    search "nyk"
+    knicks_option = response.parsed_body.at_css("#search-team-#{knicks.id}")
+    expect(knicks_option.at_css("small").text).to eq("Team · NBA · Basketball")
+  end
+
+  it "shows year ranges in search when two teams in one league share or inherit a name" do
+    basketball = create(:sport, name: "Basketball")
+    wnba = create(:league, sport: basketball, name: "Women's National Basketball Association", abbreviation: "WNBA")
+    comets_nickname = Nickname.create!(text: "Comets")
+
+    comets_old = create(:team, league: wnba, territory: "Houston", mascot: "Comets", abbreviation: "HOU")
+    TeamNaming.create!(team: comets_old, nickname: comets_nickname, territory: "Houston", start_date: "1997-06-21", end_date: "2008-09-14")
+
+    sun = create(:team, league: wnba, territory: "Connecticut", mascot: "Sun", abbreviation: "CON")
+    create(:membership, team: sun, league: wnba, active: true)
+    TeamNaming.create!(team: sun, nickname: comets_nickname, territory: "Houston", start_date: "2027-05-01")
+
+    search "Comets"
+    doc = response.parsed_body
+    expect(doc.at_css("#search-team-#{comets_old.id} small").text).to eq("Team · WNBA · Basketball · 1997–2008")
+    expect(doc.at_css("#search-team-#{sun.id} small").text).to eq("Team · WNBA · Basketball · Houston Comets (2027–present)")
+
+    sun.update!(territory: "Houston", mascot: "Comets", abbreviation: "HOU")
+    search "Comets"
+    doc = response.parsed_body
+    expect(doc.at_css("#search-team-#{comets_old.id} small").text).to eq("Team · WNBA · Basketball · 1997–2008")
+    expect(doc.at_css("#search-team-#{sun.id} small").text).to eq("Team · WNBA · Basketball · 2027–present")
+  end
 end

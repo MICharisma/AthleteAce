@@ -351,6 +351,7 @@ class GameRoundSetup
       pool = pools[question_league.id] ||= choice_pool(question_league)
       choices = TeamMatchRound.choices_for(target, pool: pool, limit: choice_limit, mix_sports: game_type == "player_team_match" && city_id.present?)
       duplicate_names = game_type == "player_team_match" ? Team.ambiguous_names(choices) : Set.new
+      same_league_duplicates = game_type == "player_team_match" ? Team.same_league_ambiguous_names(choices) : Set.new
       { subject_type: subject.class.name, subject_id: subject.id, subject_name: subject.is_a?(Player) ? subject.display_name : subject.name,
         team_id: subject.is_a?(Player) ? target.id : subject.id, season_id: season_id,
         target_type: target.class.name, target_id: target.id, target_name: target.name,
@@ -359,7 +360,7 @@ class GameRoundSetup
             if item.is_a?(Team)
               choice.merge!(territory: item.territory, mascot: item.mascot,
                 primary_color: item.primary_color, secondary_color: item.secondary_color, text_color: item.text_color)
-              if duplicate_names.include?(Team.normalized_name(item.name)) && (context = item.league_sport_label(style: :short)).present?
+              if duplicate_names.include?(Team.normalized_name(item.name)) && (context = item.context_label(style: :short, same_league_ambiguous_names: same_league_duplicates)).present?
                 choice[:league_context] = context
               end
             end

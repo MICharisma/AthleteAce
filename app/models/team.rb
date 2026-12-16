@@ -43,7 +43,16 @@ class Team < ApplicationRecord
   scope :clubs, -> { where(represented_country_id: nil) }
 
   scope :matching_name, ->(query) {
-    where("CONCAT_WS(' ', teams.territory, teams.mascot, teams.abbreviation) ILIKE ?", "%#{sanitize_sql_like(query)}%")
+    pattern = "%#{sanitize_sql_like(query)}%"
+    where(
+      "CONCAT_WS(' ', teams.territory, teams.mascot, teams.abbreviation) ILIKE :pattern OR EXISTS (" \
+      "SELECT 1 FROM team_namings " \
+      "LEFT JOIN nicknames ON nicknames.id = team_namings.nickname_id " \
+      "WHERE team_namings.team_id = teams.id " \
+      "AND CONCAT_WS(' ', team_namings.display_name, team_namings.territory, nicknames.text, team_namings.abbreviation) ILIKE :pattern" \
+      ")",
+      pattern: pattern
+    )
   }
 
   def self.normalized_name(value)
@@ -67,6 +76,23 @@ class Team < ApplicationRecord
     end
   end
 
+  def self.same_league_ambiguous_names(teams = nil)
+    if teams.nil? || (teams.is_a?(ActiveRecord::Relation) && !teams.loaded?)
+      (teams || all)
+        .except(:order, :select)
+        .group(:league_id, Arel.sql(NORMALIZED_NAME_SQL))
+        .having("COUNT(*) > 1")
+        .pluck(:league_id, Arel.sql(NORMALIZED_NAME_SQL))
+        .reject { |_, name| name.blank? }
+        .to_set
+    else
+      teams
+        .filter_map { |team| [ team.league_id, normalized_name(team.name) ] if team.league_id && normalized_name(team.name).present? }
+        .tally
+        .each_with_object(Set.new) { |(pair, count), pairs| pairs << pair if count > 1 }
+    end
+  end
+
   def name
     [ territory, mascot ].compact_blank.join(" ")
   end
@@ -80,8 +106,60 @@ class Team < ApplicationRecord
     league&.context_label(style: style, include_sport: include_sport)
   end
 
-  def name_with_context(style: :full, include_sport: true, separator: " · ")
-    [ name, league_sport_label(style: style, include_sport: include_sport) ].compact_blank.join(separator)
+  def years_label
+    start_years = []
+    end_years = []
+
+    campaign_rows = if association(:campaigns).loaded?
+      campaigns.filter_map do |campaign|
+        season = campaign.season
+        [ season.year&.number, season.start_date, season.end_date ] if season
+      end
+    elsif persisted?
+      campaigns.joins(:season).left_joins(season: :year).pluck("years.number", "seasons.start_date", "seasons.end_date")
+    else
+      []
+    end
+
+    campaign_rows.each do |year_number, start_date, end_date|
+      start_years << (year_number || start_date&.year)
+      end_years << (end_date&.year || year_number)
+    end
+
+    namings = association(:team_namings).loaded? ? team_namings.to_a : (persisted? ? team_namings.to_a : [])
+    namings.each do |naming|
+      first_year, last_year = naming.year_bounds
+      start_years << first_year
+      end_years << last_year
+    end
+
+    start_years << founded_year if founded_year
+
+    first_year = start_years.compact.min
+    return unless first_year
+
+    has_active = persisted? && active_membership.present?
+    open_explicit_naming = campaign_rows.empty? && namings.any? do |naming|
+      naming.start_date.present? && naming.end_date.nil? && naming.details["bounds"] != "season_level"
+    end
+
+    if has_active || open_explicit_naming
+      "#{first_year}–present"
+    else
+      last_year = end_years.compact.max || first_year
+      first_year == last_year ? first_year.to_s : "#{first_year}–#{last_year}"
+    end
+  end
+
+  def context_label(style: :full, include_sport: true, separator: " · ", include_years: :auto, same_league_ambiguous_names: nil)
+    parts = [ league_sport_label(style: style, include_sport: include_sport) ]
+    show_years = include_years == :always || (include_years == :auto && same_league_name_ambiguous?(same_league_ambiguous_names))
+    parts << years_label if show_years
+    parts.compact_blank.join(separator).presence
+  end
+
+  def name_with_context(style: :full, include_sport: true, separator: " · ", include_years: :auto, same_league_ambiguous_names: nil)
+    [ name, context_label(style: style, include_sport: include_sport, separator: separator, include_years: include_years, same_league_ambiguous_names: same_league_ambiguous_names) ].compact_blank.join(separator)
   end
 
   def name_ambiguous?(ambiguous_names = nil)
@@ -92,12 +170,28 @@ class Team < ApplicationRecord
     self.class.where.not(id: id).where("#{NORMALIZED_NAME_SQL} = ?", key).exists?
   end
 
-  def disambiguated_name(ambiguous_names: nil, always: false, style: :full, include_sport: true, separator: " · ")
+  def same_league_name_ambiguous?(ambiguous_pairs = nil)
+    key = self.class.normalized_name(name)
+    return false if key.blank? || league_id.blank?
+    return ambiguous_pairs.include?([ league_id, key ]) unless ambiguous_pairs.nil?
+
+    self.class.where(league_id: league_id).where.not(id: id).where("#{NORMALIZED_NAME_SQL} = ?", key).exists?
+  end
+
+  def disambiguated_name(ambiguous_names: nil, always: false, style: :full, include_sport: true, separator: " · ", include_years: :auto, same_league_ambiguous_names: nil)
     if always || name_ambiguous?(ambiguous_names)
-      name_with_context(style: style, include_sport: include_sport, separator: separator)
+      name_with_context(style: style, include_sport: include_sport, separator: separator, include_years: include_years, same_league_ambiguous_names: same_league_ambiguous_names)
     else
       name
     end
+  end
+
+  def matching_historical_namings(query)
+    current_key = self.class.normalized_name(name)
+    namings = association(:team_namings).loaded? ? team_namings.to_a : team_namings.includes(:nickname).to_a
+    namings
+      .sort_by { |naming| [ naming.start_date ? 1 : 0, naming.start_date || Date.new(1, 1, 1), naming.id.to_s ] }
+      .select { |naming| naming.matches_query?(query) && self.class.normalized_name(naming.name) != current_key }
   end
 
   def name_on(date)

@@ -53,6 +53,41 @@ RSpec.describe TeamsHelper, type: :helper do
       expect(arsenal.disambiguated_name(style: :short)).to eq("Arsenal")
       expect(arsenal.disambiguated_name(always: true, style: :short)).to eq("Arsenal · EPL · Soccer")
     end
+
+    it "shows years only when duplicate team names share a league" do
+      wnba = create(:league, sport: basketball, name: "Women's National Basketball Association", abbreviation: "WNBA")
+      motorsport = create(:sport, name: "Motorsport")
+      f1 = create(:league, sport: motorsport, name: "Formula One", abbreviation: "F1")
+
+      comets_old = create(:team, league: wnba, territory: "Houston", mascot: "Comets", abbreviation: "HOU")
+      comets_new = create(:team, league: wnba, territory: "Houston", mascot: "Comets", abbreviation: "HOU")
+      create(:membership, team: comets_new, league: wnba, active: true)
+      comets_nickname = Nickname.create!(text: "Comets")
+      TeamNaming.create!(team: comets_old, nickname: comets_nickname, territory: "Houston", start_date: "1997-06-21", end_date: "2008-09-14")
+      TeamNaming.create!(team: comets_new, nickname: comets_nickname, territory: "Houston", start_date: "2027-05-01")
+
+      alfa_1950 = create(:team, league: f1, territory: nil, mascot: "Alfa Romeo")
+      alfa_1979 = create(:team, league: f1, territory: nil, mascot: "Alfa Romeo")
+      alfa_1950.campaigns.create!(season: create(:season, league: f1, year: create(:year, number: 1950)))
+      alfa_1950.campaigns.create!(season: create(:season, league: f1, year: create(:year, number: 1951)))
+      alfa_1979.campaigns.create!(season: create(:season, league: f1, year: create(:year, number: 1979)))
+      alfa_1979.campaigns.create!(season: create(:season, league: f1, year: create(:year, number: 1985)))
+
+      expect(Team.same_league_ambiguous_names).to contain_exactly(
+        [ wnba.id, "houston comets" ],
+        [ f1.id, "alfa romeo" ]
+      )
+      expect(comets_old.years_label).to eq("1997–2008")
+      expect(comets_new.years_label).to eq("2027–present")
+      expect(alfa_1950.years_label).to eq("1950–1951")
+      expect(alfa_1979.years_label).to eq("1979–1985")
+
+      expect(comets_old.disambiguated_name(style: :short)).to eq("Houston Comets · WNBA · Basketball · 1997–2008")
+      expect(comets_new.disambiguated_name(style: :short)).to eq("Houston Comets · WNBA · Basketball · 2027–present")
+      expect(alfa_1950.disambiguated_name(style: :short)).to eq("Alfa Romeo · F1 · Motorsport · 1950–1951")
+      expect(helper.team_display_name(comets_old, context: :auto, style: :short)).to eq("Houston Comets · WNBA · Basketball · 1997–2008")
+      expect(helper.team_display_name(yale_men, context: :auto, style: :short)).to eq("Yale Bulldogs · NCAA D1 Men · Basketball")
+    end
   end
 
   describe "#team_context_label, #team_display_name, and #team_name_with_context" do
