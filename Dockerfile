@@ -11,7 +11,7 @@
 ARG RUBY_VERSION=4.0.10
 
 FROM scratch AS submodules
-ADD https://github.com/MICharisma/athlete_ace_data.git#869c1466af48c236f599d037409222f991ea7be3 /db/seeds/athlete_ace_data
+ADD https://github.com/MICharisma/athlete_ace_data.git#38493d11901caffd0fe2bf5902de7e32d451c8d2 /db/seeds/athlete_ace_data
 ADD https://github.com/MICharisma/micharisma_seeders.git#f1b4b5dd24c9aaed37866fb6b738c36dbbf40b80 /lib/micharisma_seeders
 
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
