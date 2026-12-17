@@ -516,6 +516,10 @@ GEM
       nokogiri (>= 1.15)
       propshaft (>= 1.0)
       turbo-rails (>= 2.0)
+    rails_pulse (0.5.1.pre.3)
+      rails (>= 7.2.0, < 9.0.0)
+      ransack (>= 4.0, < 7)
+      thor (~> 1.0)
     railties (8.1.4.1)
       actionpack (= 8.1.4.1)
       activesupport (= 8.1.4.1)
@@ -749,6 +753,7 @@ DEPENDENCIES
   rails (~> 8.1.4, >= 8.1.4.1)
   rails-controller-testing (~> 1.0)
   rails-jsdom (~> 0.5.0)
+  rails_pulse (~> 0.5.0)
   ransack (~> 6.1)
   rizz-auth!
   roll_call!

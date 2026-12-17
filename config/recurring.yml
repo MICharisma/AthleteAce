@@ -14,6 +14,12 @@ production: &production
   database_backup:
     class: DatabaseBackupJob
     schedule: at 4:15am every day
+  rails_pulse_summary:
+    command: "RailsPulse::SummaryJob.perform_later if RailsPulse.configuration.enabled"
+    schedule: every hour at minute 5
+  rails_pulse_cleanup:
+    command: "RailsPulse::CleanupJob.perform_later if RailsPulse.configuration.enabled"
+    schedule: every day at 1am
 
 staging:
   <<: *production

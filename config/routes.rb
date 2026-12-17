@@ -93,6 +93,7 @@ Rails.application.routes.draw do
   post "moderate/:type/:id/compare", to: "moderation#compare", as: :compare_moderation_item
 
   get "up" => "rails/health#show", as: :rails_health_check
+  mount RailsPulse::Engine => "/rails_pulse"
 
   get "faq", to: "home#faq", as: :faq
   get "contact", to: "home#contact", as: :contact

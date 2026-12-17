@@ -5,8 +5,14 @@ default: &default
 
 
 development:
-  <<: *default
-  database: <%= (ENV["ATHLETE_ACE_DEV_DATABASE"].to_s.strip.then { |s| s unless s.empty? }) || (File.read(File.expand_path("../tmp/lab_database", __dir__)).strip.then { |s| s unless s.empty? } rescue nil) || "athlete_ace_development_seedtest_20261005" %>
+  primary:
+    <<: *default
+    database: <%= (ENV["ATHLETE_ACE_DEV_DATABASE"].to_s.strip.then { |s| s unless s.empty? }) || (File.read(File.expand_path("../tmp/lab_database", __dir__)).strip.then { |s| s unless s.empty? } rescue nil) || "athlete_ace_development_seedtest_20261005" %>
+  rails_pulse:
+    <<: *default
+    database: athlete_ace_rails_pulse_development
+    migrations_paths: db/rails_pulse_migrate
+    schema_dump: false
 
 test:
   <<: *default
@@ -28,6 +34,13 @@ staging:
     <<: *primary_staging
     database: athlete_ace_staging_cable
     migrations_paths: db/cable_migrate
+<% unless ENV["RAILS_PULSE_DATABASE_URL"].to_s.strip.empty? %>
+  rails_pulse:
+    <<: *default
+    url: <%= ENV["RAILS_PULSE_DATABASE_URL"] %>
+    migrations_paths: db/rails_pulse_migrate
+    schema_dump: false
+<% end %>
 
 production:
   primary: &primary_production
@@ -47,3 +60,10 @@ production:
     <<: *primary_production
     database: athlete_ace_production_cable
     migrations_paths: db/cable_migrate
+<% unless ENV["RAILS_PULSE_DATABASE_URL"].to_s.strip.empty? %>
+  rails_pulse:
+    <<: *default
+    url: <%= ENV["RAILS_PULSE_DATABASE_URL"] %>
+    migrations_paths: db/rails_pulse_migrate
+    schema_dump: false
+<% end %>
