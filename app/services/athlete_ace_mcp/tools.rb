@@ -10,6 +10,7 @@ module AthleteAceMcp
     def self.build(identity, &insufficient_scope)
       tools = definitions
       server = MCP::Server.new(name: "athlete-statements", version: "1.0.0", tools: tools, skills: SKILLS,
+        instructions: MixingBoard::WireTools::SKILL_INSTRUCTIONS,
         server_context: identity, capabilities: { tools: {}, resources: {} })
       MixingBoard::WireTools.authorize(server, tools, SCOPES, identity, &insufficient_scope)
     end
@@ -49,7 +50,7 @@ module AthleteAceMcp
             object(statement_code: CODE), status) do |actor, args|
             Statements.status(actor, **args)
           end
-        ]
+        ] + MixingBoard::WireTools.skill_tools(SKILLS)
       end
     end
 

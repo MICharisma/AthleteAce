@@ -58,9 +58,14 @@ RSpec.describe "AthleteAce statement MCP", type: :request do
     get "/.well-known/oauth-protected-resource/mcp"
     expect(response.parsed_body).to include("resource" => AthleteAceMcp.resource,
       "authorization_servers" => [ "https://speaker.example/wires" ], "scopes_supported" => grant["scope"].split)
-    expect(rpc("tools/list").dig("result", "tools").pluck("name")).to match_array(%w[find_figures submit_statement get_statement_status])
+    expect(rpc("tools/list").dig("result", "tools").pluck("name")).to match_array(%w[find_figures submit_statement get_statement_status list_skills get_skill])
     uri = rpc("skills/list").dig("result", "skills").sole.fetch("uri")
     expect(rpc("resources/read", { uri: uri }).dig("result", "contents").sole.fetch("text")).to eq(skill)
+    expect(result_of("list_skills", {}).fetch("skills").sole).to include("name" => "athlete-statements", "uri" => uri)
+    expect(result_of("get_skill", { name: "athlete-statements" })).to include("name" => "athlete-statements", "uri" => uri, "content" => skill)
+    grant["scope"] = AthleteAceMcp::WRITE
+    expect(result_of("get_skill", { name: "athlete-statements" }).fetch("content")).to eq(skill)
+    expect(call_tool("get_skill", { name: "nonexistent" })["isError"]).to be(true)
   end
 
   it "rejects missing, revoked, Spindrift and stale access even for a signed-in admin" do
