@@ -15,6 +15,26 @@ RSpec.describe "/achievements", type: :request do
   let!(:required_quest) { create(:quest, name: "Atlantic Division Run", description: "Master Atlantic rosters.") }
   let!(:required_highlight) { create(:highlight, quest: required_quest, achievement: achievement, required: true) }
 
+  it "lists a quest only if the quest and the link to the achievement are both visible" do
+    author = create(:ace)
+    draft = create(:quest)
+    pending = create(:quest)
+    create(:highlight, quest: draft, achievement:)
+    draft.update_columns(created_by_id: author.id, moderation_status: "pending")
+    create(:highlight, quest: pending, achievement:, created_by: author)
+    other = create(:achievement)
+    create(:highlight, quest: pending, achievement: other)
+
+    get achievements_path
+    record = response.parsed_body.at_css("#achievement_#{achievement.id}")
+    expect(record.css('a[href^="/quests/"]').map { it["href"] }).to eq([ quest_path(required_quest) ])
+
+    sign_in author
+    get achievements_path
+    record = response.parsed_body.at_css("#achievement_#{achievement.id}")
+    expect(record.css('a[href^="/quests/"]').map { it["href"] }).to match_array([ required_quest, draft, pending ].map { quest_path(it) })
+  end
+
   it "renders achievement details, stats, and session controls for signed-out visitors without admin actions or dimension picker" do
     create(:familiarity)
 

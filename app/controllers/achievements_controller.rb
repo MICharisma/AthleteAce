@@ -5,17 +5,13 @@ class AchievementsController < ApplicationController
   before_action :set_achievement, only: %i[ show edit update destroy ]
 
   def index
-    @achievements = Achievement.visible_to(current_ace).unhidden(current_ace).includes(:target, highlights: :quest).order(:name)
+    @achievements = Achievement.visible_to(current_ace).unhidden(current_ace).includes(:target).order(:name)
+    @highlights_by_achievement = visible_highlights.where(achievement_id: @achievements.map(&:id)).group_by(&:achievement_id)
     @engagement_summary = Engagements::Summary.new(@achievements, current_ace)
   end
 
   def show
-    @highlights = @achievement.highlights
-      .visible_to(current_ace)
-      .where(quest: Quest.visible_to(current_ace))
-      .includes(:quest)
-      .to_a
-      .sort_by { |highlight| highlight.quest.name.downcase }
+    @highlights = visible_highlights.where(achievement: @achievement).sort_by { |highlight| highlight.quest.name.downcase }
 
     @quest_goals = if current_ace
       current_ace.goals
@@ -37,7 +33,7 @@ class AchievementsController < ApplicationController
 
     @primary_entry = @ace_entries.find { |entry| entry.completed_at.nil? } || @ace_entries.first
     @primary_goal = @primary_entry&.goal
-    @player_count = @primary_entry&.target_player_count || @achievement.fixed_roster_requirement || @achievement.roster_snapshot&.fetch(:ids)&.size
+    @player_count = @achievement.target_player_count(@primary_entry)
     @earned_count = @achievement.approved? ? GoalAchievement.completed.joins(:goal).where(achievement: @achievement).distinct.count("goals.ace_id") : 0
     @engagement_summary = Engagements::Summary.new([ @achievement, *@highlights.map(&:quest) ], current_ace)
   end
@@ -106,6 +102,10 @@ class AchievementsController < ApplicationController
   end
 
   private
+    def visible_highlights
+      Highlight.visible_to(current_ace).where(quest: Quest.visible_to(current_ace)).includes(:quest)
+    end
+
     def set_achievement
       @achievement = Achievement.visible_to(current_ace).find(params.require(:id))
     end

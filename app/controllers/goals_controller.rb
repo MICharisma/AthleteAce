@@ -5,6 +5,8 @@ class GoalsController < ApplicationController
 
   def index
     @goals = current_ace.goals.with_approved_quest.includes(:quest)
+    @required_counts = Highlight.approved.with_approved_achievement.required
+      .where(quest_id: @goals.map(&:quest_id)).group(:quest_id).count
   end
 
   def show

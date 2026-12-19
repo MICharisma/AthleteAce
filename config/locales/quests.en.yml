@@ -17,7 +17,44 @@ en:
   goals:
     create:
       success: "have fun on your quest"
+    index:
+      title: My Goals
+      browse: Browse Quests
+      group: "%{status} Goals"
+      empty: No goals yet
+      start: Start your journey by adopting a quest and setting some goals.
+      view: View Goal
+    show:
+      title: "Goal: %{name}"
+      subtitle: Personal Goal Progress
+      all: All Goals
+      status: Goal Status
+      description: Quest Description
+      required: Required Achievements
+      optional: Optional Achievements
+      empty: No required achievements for this quest.
+    statuses:
+      not_started: Not Started
+      in_progress: In Progress
+      completed: Completed
+    progress: Progress
+    achievements: "%{progress} / %{total} achievements"
+    complete: "%{percent}% complete"
+    view_quest: View Quest
+    abandon: Abandon Quest
+    confirm: Are you sure you want to abandon this quest?
+    confirm_detail: Are you sure you want to abandon this quest? This action cannot be undone.
   achievements:
+    index:
+      title: Achievements
+      new: New achievement
+      show: Show
+      add: Add to Quest
+      name: "Name:"
+      description: "Description:"
+      quests: "Quests:"
+      no_quests: Not part of any quests
+      target: "Target:"
     roster_levels:
       mastery: "Roster mastery"
       fluency: "Roster fluency"

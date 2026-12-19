@@ -33,6 +33,10 @@ class Achievement < ApplicationRecord
     ROSTER_LEVELS[roster_level]
   end
 
+  def target_player_count(entry)
+    entry&.target_player_count || fixed_roster_requirement || roster_snapshot&.fetch(:ids)&.size
+  end
+
   def practice_scope
     return { player_id: target_id, include_inactive: true } if target_type == "Player"
 

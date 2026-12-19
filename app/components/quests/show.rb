@@ -94,14 +94,12 @@ class Quests::Show < ApplicationComponent
   def achievement_row(highlight)
     achievement = highlight.achievement
     earned = @entries[achievement.id]
-    player_count = earned&.target_player_count || achievement.fixed_roster_requirement || achievement.roster_snapshot&.fetch(:ids)&.size
+    player_count = achievement.target_player_count(earned)
     li(class: "quest-achievement", **draggable_listable_attrs(achievement, data: { entity: "achievement" })) do
       div(class: "quest-achievement-copy") do
         moderation_notice highlight
         h3 { link_to achievement.name, achievement_path(achievement) }
-        p { achievement.description } if achievement.description.present?
-        div(class: "quest-achievement-meta") { render Quests::AchievementTarget.new(achievement, earned: earned) }
-        curation_bar_for achievement, summary: @engagement_summary, compact: true
+        render Quests::AchievementDetails.new(achievement, earned: earned, summary: @engagement_summary)
       end
       div(class: "quest-achievement-side") do
         render Quests::Session.new(achievement, goal: @goal)

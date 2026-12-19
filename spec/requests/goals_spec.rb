@@ -20,11 +20,24 @@ RSpec.describe "/goals", type: :request do
     it "displays goals grouped by status" do
       goal1 = Goal.create!(valid_attributes.merge(status: 'in_progress'))
       goal2 = Goal.create!(valid_attributes.merge(quest: create(:quest), status: 'completed'))
-      
+
       get goals_url
       expect(response).to be_successful
       expect(response.body).to include("In Progress Goals")
       expect(response.body).to include("Completed Goals")
+    end
+
+    it "offers abandonment only on unfinished goal cards" do
+      active = Goal.create!(valid_attributes)
+      done = Goal.create!(valid_attributes.merge(quest: create(:quest), status: "completed"))
+
+      get goals_path
+
+      links = response.parsed_body.css('.goal-card a[data-turbo-method="delete"]')
+      expect(links.map { it["href"] }).to eq([ goal_path(active) ])
+      expect(links.first["data-turbo-confirm"]).to include("abandon this quest")
+      get goal_path(done)
+      expect(response.parsed_body.at_css('.goal-container a[data-turbo-method="delete"]')).to be_nil
     end
 
     it "shows empty state when no goals exist" do
@@ -41,6 +54,31 @@ RSpec.describe "/goals", type: :request do
       get goal_url(goal)
       expect(response).to be_successful
       expect(response.body).to include(goal.quest.name)
+    end
+
+    it "counts only approved required achievements on both the card and the detail page" do
+      country = create(:country)
+      first, second, bonus, pending, hidden = create_list(:achievement, 5, target: country)
+      [ first, second ].each { |achievement| create(:highlight, quest:, achievement:) }
+      create(:highlight, :optional, quest:, achievement: bonus)
+      create(:highlight, :pending_review, quest:, achievement: pending)
+      create(:highlight, quest:, achievement: hidden)
+      hidden.update_column(:moderation_status, "pending")
+      goal = Goal.create!(valid_attributes)
+
+      get goals_path
+      card = response.parsed_body.at_css(".goal-card")
+      expect(card.at_css(".goal-progress-stats").text).to include("1 / 2 achievements")
+      expect(card.at_css(".goal-progress-external-text").text).to eq("50% complete")
+
+      get goal_path(goal)
+      page = response.parsed_body
+      expect(page.at_css(".goal-progress-stats-value").text).to eq("1 / 2 achievements")
+      expect(page.at_css(".goal-progress-text").text).to eq("50%")
+      required, optional = page.css(".achievements-section")
+      expect(required.css(".achievement-name").map(&:text)).to match_array([ first.name, second.name ])
+      expect(optional.css(".achievement-name").map(&:text)).to eq([ bonus.name ])
+      expect(page.css(".goal-achievement-side")).to be_empty
     end
 
     it "renders scoped quest-style session buttons and hides the dimension picker" do
@@ -91,6 +129,20 @@ RSpec.describe "/goals", type: :request do
       expect(doc.at_css(".achievement-name-link")["href"]).to eq(achievement_path(achievement))
       expect(doc.at_css('.quest-roster-level[data-roster-level="fluency"]').text).to eq("Roster fluency")
       expect(doc.at_css(".quest-roster-progress").text).to eq("0/15")
+    end
+
+    it "marks earned achievements without marking the remaining ones complete" do
+      player = create(:player)
+      earned, remaining = create_list(:achievement, 2, target: player)
+      [ earned, remaining ].each { |achievement| create(:highlight, quest:, achievement:) }
+      goal = ace.adopt_quest(quest)
+      goal.goal_achievements.find_by!(achievement: earned).update!(player_ids: [ player.id ], completed_at: Time.current)
+
+      get goal_path(goal)
+
+      items = response.parsed_body.css(".achievement-item")
+      expect(items.to_h { [ it.at_css(".achievement-name").text, it["data-complete"] ] })
+        .to eq(earned.name => "true", remaining.name => "false")
     end
   end
 

@@ -1,6 +1,7 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, "My Goals"
-  concat(goals_index_page "My Goals", notice: notice do
-    concat goals_collection_with_grouping @goals
-  end)
+content_for :title, t("goals.index.title")
+
+output_buffer << Goals::Index.render_in(self) do |page|
+  page.message notice
+  page.heading
+  page.by_status @goals, @required_counts
 end

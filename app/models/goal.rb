@@ -63,8 +63,7 @@ class Goal < ApplicationRecord
     self.progress ||= 0
   end
   
-  def percent_complete
-    total_required = quest.highlights.approved.with_approved_achievement.required.count
+  def percent_complete(total_required: quest.highlights.approved.with_approved_achievement.required.count)
     return 0 if total_required.zero?
     
     (progress.to_f / total_required * 100).round

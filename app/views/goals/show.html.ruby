@@ -1,12 +1,13 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, "Goal: #{@goal.quest.name}"
-  concat(goal_detail_page @goal, notice: notice do
-    concat goal_status_section @goal
-    concat quest_description_section @goal.quest
-    concat achievements_section @required_highlights, "Required Achievements", goal: @goal, goal_entries: @goal_entries, engagement_summary: @engagement_summary
-    if @optional_highlights.any?
-      concat achievements_section @optional_highlights, "Optional Achievements", required: false, goal: @goal, goal_entries: @goal_entries, engagement_summary: @engagement_summary
-    end
-    concat abandon_quest_section @goal
-  end)
+content_for :title, t("goals.show.title", name: @goal.quest.name)
+
+output_buffer << Goals::Show.new(@goal, entries: @goal_entries, summary: @engagement_summary).render_in(self) do |page|
+  page.message notice
+  page.heading
+  page.sections do
+    page.status @required_highlights.size
+    page.quest_description
+    page.achievements @required_highlights, t("goals.show.required")
+    page.achievements @optional_highlights, t("goals.show.optional") if @optional_highlights.any?
+    page.abandon_quest
+  end
 end
