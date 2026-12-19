@@ -17,13 +17,9 @@ class Admin::OversightPage < ApplicationComponent
   end
 
   def heading
-    header(class: "browse-header") do
-      div do
-        p(class: "eyebrow") { "Admin" }
-        h1(class: "page-title") { "Moderation oversight" }
-        p(class: "round-caption") { "As of #{@log.as_of.strftime('%B %-d, %Y · %H:%M:%S UTC')}" }
-      end
-      div(class: "page-actions") do
+    render PageHeading.new("Moderation oversight", eyebrow: "Admin") do |title|
+      p(class: "round-caption") { "As of #{@log.as_of.strftime('%B %-d, %Y · %H:%M:%S UTC')}" }
+      title.actions "page-actions" do
         link_to "Overview", admin_path, class: "tool-button"
         link_to "Decision log", moderation_log_path(**@log.filters), class: "tool-button"
         link_to "Escalations", escalations_path, class: "tool-button"

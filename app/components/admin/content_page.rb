@@ -8,13 +8,9 @@ class Admin::ContentPage < Admin::DirectoryPage
   end
 
   def overview
-    header(class: "browse-header") do
-      div do
-        p(class: "eyebrow") { "Admin" }
-        h1(class: "page-title") { "Content catalog" }
-        p(class: "round-caption") { "Manage quests, achievements, and rating spectrums." }
-      end
-      div(class: "page-actions") do
+    render PageHeading.new("Content catalog", eyebrow: "Admin") do |title|
+      p(class: "round-caption") { "Manage quests, achievements, and rating spectrums." }
+      title.actions "page-actions" do
         link_to "Review queue", moderation_path, class: "tool-button"
         link_to "Decision log", moderation_log_path, class: "tool-button"
         link_to "Moderation oversight", admin_moderation_oversight_path, class: "tool-button"

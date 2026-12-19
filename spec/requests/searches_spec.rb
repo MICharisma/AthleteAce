@@ -107,6 +107,15 @@ RSpec.describe "Shell search", type: :request do
     get search_path, params: { q: "Brunson", side: "play" }
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Jalen Brunson", "<html")
+    page = Nokogiri::HTML5(response.body)
+    expected = page.css("main .search-results .search-result").map { |link| [ link["id"], link["href"], link.text ] }
+    expect(expected).not_to be_empty
+    expect(page.css('form.search-form input[name="side"]').map { it["value"] }).to eq(%w[play play])
+
+    search "Brunson"
+    expect(response.body).not_to include("<html", "shell-search-dialog")
+    results = Nokogiri::HTML5.fragment(response.body)
+    expect(results.css(".search-result").map { |link| [ link["id"], link["href"], link.text ] }).to eq(expected)
   end
 
   it "finds teams by historical namings and disambiguates same-league duplicates with years" do

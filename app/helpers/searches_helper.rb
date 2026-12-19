@@ -71,7 +71,7 @@ module SearchesHelper
   end
 
   def shell_search_settings(query)
-    return [] unless current_side == "admin" && query.length >= 2
+    return [] unless current_side == "admin" && query.length >= ShellSearch::MIN_LENGTH
 
     [ [ "Account settings", edit_ace_registration_path ], [ "Your profile", edit_profile_path ],
       [ "Admin overview", admin_path ], [ "People", admin_people_path ], [ "Sports data", admin_catalog_records_path ],

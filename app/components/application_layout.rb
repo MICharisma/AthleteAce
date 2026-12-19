@@ -3,6 +3,8 @@ class ApplicationLayout < ApplicationComponent
   register_output_helper :csp_meta_tag
   register_output_helper :stylesheet_link_tag
   register_output_helper :javascript_importmap_tags
+  register_value_helper :shell_sides
+  register_value_helper :current_ace
   register_value_helper :content_for
   register_value_helper :content_for?
 
@@ -48,6 +50,8 @@ class ApplicationLayout < ApplicationComponent
   end
 
   def shell(side)
+    @side = side
+    @sides = shell_sides
     body(data: { side: side.to_s, controller: "theme", theme_preference_value: @theme }) { yield }
   end
 
@@ -74,12 +78,12 @@ class ApplicationLayout < ApplicationComponent
 
   def navigation
     link_to "Skip to content", "#main-content", class: "shell-skip-link"
-    render partial("layouts/navigation")
+    render Navigation::Header.new(@sides, active: @side, ace: current_ace, theme: @theme)
   end
 
   def content
     div(class: "shell-layout", data: { controller: "rail" }) do
-      render partial("layouts/side_links")
+      render Navigation::Rail.new(@sides.assoc(@side).second, side: @side, ace: current_ace)
       main(id: "main-content", tabindex: "-1", class: "app-main min-w-0 px-4") { yield }
     end
   end

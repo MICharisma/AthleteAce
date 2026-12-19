@@ -142,4 +142,18 @@ RSpec.describe "Application shell", type: :request do
     post ace_session_path, params: { ace: { email: ace.email, password: "password123" } }
     expect(response).to redirect_to(player_path(player))
   end
+
+  [ "/playbooks/mine", "/saved" ].each do |path|
+    it "keeps the shell linked to Athlete Ace when #{path} renders inside a mounted engine" do
+      sign_in create(:ace)
+      get path, params: { side: "play" }
+      expect(response).to have_http_status(:ok)
+      expect(document.at_css(".ace-brand")["href"]).to eq("/")
+      expect(document.at_css(".shell-search-toggle")["href"]).to eq("/search?side=play")
+      expect(document.at_css("#shell-search form")["action"]).to eq("/search")
+      expect(document.css("#shell-account a").map { it["href"] }).to include("/profile", "/saved/", "/ratings")
+      expect(document.css("#shell-account form").map { it["action"] }).to include("/aces/sign_out", "/theme_preference")
+      expect(document.at_css(".shell-play-actions form")["action"]).to eq("/play/quick")
+    end
+  end
 end

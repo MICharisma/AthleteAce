@@ -1,11 +1,13 @@
 class ShellSearch
   LIMIT = 5
+  MIN_LENGTH = 2
+  MAX_LENGTH = 80
   NAMED_MODELS = [ Sport, League, Conference, Division, Country, State, City, Stadium ].freeze
 
   attr_reader :query
 
   def initialize(query:, side:, ace:, seed: SecureRandom.hex(16))
-    @query = query.to_s.strip.first(80)
+    @query = query.to_s.strip.first(MAX_LENGTH)
     @ace = ace
     @seed = seed
     @side = case side
@@ -16,7 +18,7 @@ class ShellSearch
   end
 
   def groups
-    return {} if query.length < 2
+    return {} if query.length < MIN_LENGTH
 
     if @side == "mod"
       { "Queue" => queue, "Aces" => aces }.reject { |_name, records| records.empty? }

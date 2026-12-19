@@ -9,12 +9,8 @@ class Play::Dashboard < ApplicationComponent
   end
 
   def welcome
-    header(class: "browse-header") do
-      div do
-        p(class: "eyebrow") { "A little practice. A lot more familiar." }
-        h1(class: "page-title") { "Make names stick." }
-      end
-      link_to "Game history", strength_game_attempts_path, class: "tool-button" if current_ace
+    render PageHeading.new("Make names stick.", eyebrow: "A little practice. A lot more familiar.") do |title|
+      title.actions { link_to "Game history", strength_game_attempts_path, class: "tool-button" } if current_ace
     end
   end
 

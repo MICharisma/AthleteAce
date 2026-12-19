@@ -32,6 +32,16 @@ RSpec.describe "Admin shots" do
     expect(shot.captures.pluck(:player_id, :weight)).to contain_exactly([first.id, 8], [second.id, 0])
     expect(first.photo_url).to eq("/icon.png")
     expect(second.photo_url).to be_nil
+
+    get edit_admin_shot_path(shot)
+    shot.captures.each do |capture|
+      path = admin_shot_capture_path(shot, capture)
+      form = response.parsed_body.at_css(%(form[action="#{path}"]:has(input[value="patch"])))
+      field = form.at_css('input[name="capture[weight]"]')
+      expect(field["value"]).to eq(capture.weight.to_s)
+      expect(form.at_css("label")["for"]).to eq(field["id"])
+      expect(response.parsed_body.css(%(input[id="#{field["id"]}"])).size).to eq(1)
+    end
   end
 
   it "keeps generated samples out of image recognition" do

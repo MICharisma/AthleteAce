@@ -9,8 +9,19 @@ class PageHeading < ApplicationComponent
       div do
         p(class: "eyebrow") { @eyebrow }
         h1(class: "page-title") { @title }
-        yield if block_given?
+        yield self if block_given?
       end
+      @actions&.call
     end
+  end
+
+  def intro(text)
+    p(class: "round-intro") { text }
+  end
+
+  # Links and tools sit beside the title and description, outside their text column.
+  def actions(css_class = nil, &block)
+    @actions = css_class ? -> { div(class: css_class, &block) } : block
+    nil
   end
 end

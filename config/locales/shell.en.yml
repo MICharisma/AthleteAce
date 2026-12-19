@@ -1,5 +1,6 @@
 en:
   shell:
+    search_prompt: "Enter at least 2 characters."
     navigation: "%{side} navigation"
     compact: Compact navigation
     quick_round: Quick round

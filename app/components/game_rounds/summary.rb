@@ -17,13 +17,9 @@ class GameRounds::Summary < ApplicationComponent
   end
 
   def heading
-    header(class: "browse-header") do
-      div do
-        p(class: "eyebrow") { GameRound::GAMES.fetch(@round.game_type) }
-        h1(class: "page-title") { "Round complete" }
-        p(class: "round-intro") { @round.scope_label }
-      end
-      link_to "Game history", strength_game_attempts_path, class: "tool-button"
+    render PageHeading.new("Round complete", eyebrow: GameRound::GAMES.fetch(@round.game_type)) do |title|
+      title.intro @round.scope_label
+      title.actions { link_to "Game history", strength_game_attempts_path, class: "tool-button" }
     end
   end
 

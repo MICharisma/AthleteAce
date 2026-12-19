@@ -1,15 +1,11 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Quests"
   html.div(class: "quest-browser") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Give your practice a purpose" }
-        html.h1(class: "page-title") { "Quests" }
-        html.p(class: "round-intro") { "Find a roster, a rivalry, or a whole league to get to know." }
-      end
-      html.div(class: "page-actions") do
-        concat link_to "Back to Play", strength_path, class: "tool-button"
-        concat link_to "New quest", new_quest_path, class: "game-button" if ace_signed_in?
+    html.render PageHeading.new("Quests", eyebrow: "Give your practice a purpose") do |title|
+      title.intro "Find a roster, a rivalry, or a whole league to get to know."
+      title.actions "page-actions" do
+        title.link_to "Back to Play", strength_path, class: "tool-button"
+        title.link_to "New quest", new_quest_path, class: "game-button" if ace_signed_in?
       end
     end
     html.div(id: "quests", class: "quest-grid") do

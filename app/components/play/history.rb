@@ -17,15 +17,13 @@ class Play::History < ApplicationComponent
   end
 
   def heading(team)
-    header(class: "browse-header") do
-      div do
-        p(class: "eyebrow") { "Your practice" }
-        h1(class: "page-title") { "Game history" }
-        div(class: "history-team-heading") { entity_link(team) } if team
-      end
-      link_to strength_path, class: "game-button" do
-        icon "player-play", size: 18
-        span { "Play again" }
+    render PageHeading.new("Game history", eyebrow: "Your practice") do |title|
+      div(class: "history-team-heading") { entity_link(team) } if team
+      title.actions do
+        link_to strength_path, class: "game-button" do
+          icon "player-play", size: 18
+          span { "Play again" }
+        end
       end
     end
   end
