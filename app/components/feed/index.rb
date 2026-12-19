@@ -47,8 +47,7 @@ class Feed::Index < ApplicationComponent
           span(class: "feed-filter-count", aria: { label: t(".active") }) { [ @sport, @league ].compact.size } if @sport || @league
         end
         div(class: "feed-filter-fields") do
-          select_filter form, :sport_id, sports, @sport, t(".sport"), t(".all_sports")
-          select_filter form, :league_id, leagues, @league, t(".league"), t(".all_leagues")
+          render Feed::SportFilters.new(form, sports, leagues, sport: @sport, league: @league)
         end
       end
       form.button type: "submit", class: "tool-button feed-search-button", aria: { label: t(".search_submit") } do
@@ -134,13 +133,6 @@ class Feed::Index < ApplicationComponent
 
   def filtered?
     @query.present? || @sport || @league
-  end
-
-  def select_filter(form, field, choices, selected, label, blank)
-    div do
-      form.label field, label
-      form.collection_select field, choices, :id, :name, { include_blank: blank, selected: selected&.id }
-    end
   end
 
   def chip(key, text, label)

@@ -71,6 +71,22 @@ RSpec.describe "Weekly shout-out leaderboard", type: :request do
     end
   end
 
+  it "keeps the other leaderboard selections when changing week or target" do
+    travel_to Time.utc(2026, 10, 22) do
+      selection = { kind: "teams", week: "2026-10-12", league_id: team.league_id, sport_id: team.sport.id }
+      get shout_out_leaderboard_path(**selection)
+
+      links = Nokogiri::HTML(response.body).css("main a").to_h { |link| [ link.text.strip, link["href"] ] }
+      expect(links).to include(
+        "Players" => shout_out_leaderboard_path(**selection.merge(kind: "players")),
+        "Previous week" => shout_out_leaderboard_path(**selection.merge(week: "2026-10-05")),
+        "Next week" => shout_out_leaderboard_path(**selection.merge(week: "2026-10-19")),
+        "This week" => shout_out_leaderboard_path(**selection.except(:week)),
+        "Clear filters" => shout_out_leaderboard_path(**selection.slice(:week, :kind))
+      )
+    end
+  end
+
   it "paginates tied targets deterministically and omits deleted targets" do
     travel_to Time.utc(2026, 10, 22) do
       buy_credit(author)

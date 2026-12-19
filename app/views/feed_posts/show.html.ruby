@@ -1,10 +1,9 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, "Shout-out for #{@post.target_name}"
-  concat(browse_header "Shout-out", eyebrow: "Feed" do
-    concat link_to "Back to Feed", feed_path, class: "tool-button"
-  end)
-  concat render "shout_outs/card", post: @post
-  concat render "shout_out_boosts/panel", post: @post, available_cents: @available_cents
-  concat render "shout_out_boosts/history", boosts: @boosts, owner: false
-  concat link_to t("public_pages.contact.requests.link"), contact_path(anchor: "content-requests"), class: "tool-link"
+content_for :title, "Shout-out for #{@post.target_name}"
+
+output_buffer << Feed::Page.new.render_in(self) do |page|
+  page.heading("Shout-out") { page.back_to_feed }
+  page.post_card @post
+  page.render ShoutOutBoosts::Panel.new(post: @post, available_cents: @available_cents)
+  page.render ShoutOutBoosts::History.new(boosts: @boosts, owner: false)
+  page.link_to t("public_pages.contact.requests.link"), contact_path(anchor: "content-requests"), class: "tool-link"
 end

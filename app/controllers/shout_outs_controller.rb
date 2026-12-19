@@ -24,6 +24,11 @@ class ShoutOutsController < ShoutOutSubmissionController
     @shout_out = current_ace.shout_outs.find(params[:id])
     @boosts = @shout_out.shout_out_boosts.includes(:booster).order(created_at: :desc)
     @available_cents = CreditAccount.for(current_ace).available_cents
+    return unless @shout_out.funding_status == "refunded"
+
+    decisions = @shout_out.moderation_decisions
+    @author_feedback = decisions.where(to_status: %w[rejected hidden]).order(created_at: :desc, id: :desc).pick(:author_feedback)
+    @audit_overturn = decisions.where(action: "overturn", revision: @shout_out.moderation_revision).where("from_status = to_status").exists?
   end
 
   def pay
