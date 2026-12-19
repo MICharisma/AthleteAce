@@ -16,6 +16,6 @@ class Feed::Page < ApplicationComponent
   end
 
   def post_card(post)
-    render partial("shout_outs/card", post: post)
+    render ShoutOuts::PostCard.new(post)
   end
 end

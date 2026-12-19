@@ -65,6 +65,25 @@ RSpec.describe "Live shout-out reactions", type: :request do
     expect { post.shout_out_reactions.create!(reactor: fan, kind: "legend") }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
+  it "loads reaction totals and the viewer's selections once for the whole feed page" do
+    first = live_post
+    second = submit_credit(ace: author, target: first.target, bid: 100)
+    review_post(second, action: "approve")
+    first.shout_out_reactions.create!(reactor: fan, kind: "love")
+    second.shout_out_reactions.create!(reactor: author, kind: "love")
+    sign_in fan
+
+    reads = []
+    record_query = ->(*, payload) { reads << payload[:sql] if payload[:sql].include?('FROM "shout_out_reactions"') }
+    ActiveSupport::Notifications.subscribed(record_query, "sql.active_record") { get feed_path }
+
+    cards = Nokogiri::HTML(response.body).css(".shout-out-posts-page .shout-out-card")
+    expect(cards.size).to eq(2)
+    expect(cards.at_css("#shout_out_#{first.id} button[aria-label='Love, 1']")["aria-pressed"]).to eq("true")
+    expect(cards.at_css("#shout_out_#{second.id} button[aria-label='Love, 1']")["aria-pressed"]).to eq("false")
+    expect(reads.size).to eq(2)
+  end
+
   it "keeps HTML redirects local and removes memberships when the reacting account is deleted" do
     post = live_post
     sign_in fan

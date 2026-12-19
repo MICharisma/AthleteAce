@@ -12,7 +12,7 @@ class Moderation::ReportReview < Moderation::Reports
 
   def reported_post
     heading "Review reports", "Reports inbox", reports_path
-    render partial("shout_outs/card", post: @post)
+    render ShoutOuts::PostCard.new(@post)
   end
 
   def open_reasons(counts, escalation:, own_report:, last_report_id:)

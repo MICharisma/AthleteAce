@@ -6,14 +6,18 @@ class ShoutOutStream < ApplicationComponent
   end
 
   def view_template
-    p(class: "round-caption") { "Newer posts and higher bids have a better chance of appearing first." }
+    ranking_note
     return if @posts.empty?
 
-    reactions = ShoutOutReactionSummary.new(posts: @posts, account: current_ace)
-    if @feed_page
-      render partial("feed/posts_page", posts: @posts, pagy: @feed_page, reactions: reactions, next_path: @next_path)
-    else
-      render partial({ partial: "shout_outs/card", collection: @posts, as: :post, locals: { reactions: reactions } })
-    end
+    post_list = ShoutOuts::PostList.new(@posts, viewer: current_ace)
+    return render post_list unless @feed_page
+
+    render partial("feed/posts_page", post_list: post_list, pagy: @feed_page, next_path: @next_path)
+  end
+
+  private
+
+  def ranking_note
+    p(class: "round-caption") { "Newer posts and higher bids have a better chance of appearing first." }
   end
 end
