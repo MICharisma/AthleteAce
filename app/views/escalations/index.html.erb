@@ -1,4 +1,4 @@
-<% content_for :title, "Escalations" %>
+<% set_meta_tags title: "Escalations" %>
 <div class="moderation-page">
   <header class="browse-header"><div><p class="eyebrow">Moderate</p><h1 class="page-title">Escalations</h1><p class="round-intro"><%= pluralize @open_count, "open case" %> · Admin resolution required</p></div></header>
   <nav class="history-tabs" aria-label="Escalation status"><% %w[open resolved].each do |status| %><%= link_to status.titleize, escalations_path(status: status), aria: { current: @status == status ? "page" : nil } %><% end %></nav>

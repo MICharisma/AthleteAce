@@ -1,4 +1,4 @@
-<% content_for :title, "#{@player.name} · Player history" %>
+<% set_meta_tags title: "#{@player.name} · Player history" %>
 <div class="moderation-page people-page">
   <div class="page-actions"><%= link_to "Back to players", admin_catalog_records_path(kind: "players"), class: "tool-link" %><%= link_to "Edit profile data", edit_admin_catalog_record_path(@player, kind: "players"), class: "tool-link" %><%= link_to "Public player page", player_path(@player, side: "admin"), class: "tool-link" %></div>
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data · Player history</p><h1 class="page-title"><%= @player.name %></h1><p><%= @player.entity_code.presence || "No entity code" %></p><p>Current profile team: <%= @player.team&.name || "Unassigned" %></p></div></header>

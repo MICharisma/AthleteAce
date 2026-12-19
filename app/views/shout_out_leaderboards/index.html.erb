@@ -1,4 +1,4 @@
-<% content_for :title, "Most shouted" %>
+<% set_meta_tags title: "Most shouted" %>
 <%= browse_header "Most shouted", eyebrow: "Feed" do %><%= link_to "Back to Feed", feed_path, class: "tool-button" %><% end %>
 <p class="round-intro"><%= @leaderboard.week %> to <%= @leaderboard.week + 6 %> · Monday to Sunday · UTC</p>
 <p>Live shout-outs approved during this week. Each post counts once; bids and reactions do not affect these standings.</p>

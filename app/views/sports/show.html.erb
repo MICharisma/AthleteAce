@@ -1,4 +1,4 @@
-<% content_for :title, @sport.name %>
+<% set_meta_tags title: @sport.name %>
 <%= browse_header @sport.name do %>
   <%= link_to "Teams", [@sport, :teams], class: "tool-button" %>
   <%= link_to "Players", [@sport, :players], class: "tool-button" %>

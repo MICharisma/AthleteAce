@@ -1,4 +1,4 @@
-<% content_for :title, "Protocols" %>
+<% set_meta_tags title: "Protocols" %>
 <%= browse_header "Protocols" do %><span class="round-caption"><%= pluralize @pagy.count, "protocol" %></span><% end %>
 <p class="round-caption">Concrete methods and routines. What each one means is attributed to each person's own source.</p>
 <% if @protocols.empty? %>

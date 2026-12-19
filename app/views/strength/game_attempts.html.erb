@@ -1,4 +1,4 @@
-<% content_for :title, @team ? "#{@team.name} · Game history" : "Game history" %>
+<% set_meta_tags title: @team ? "#{@team.name} · Game history" : "Game history" %>
 <%= tag.div class: "history-page" do %>
   <%= tag.header class: "browse-header" do %>
     <%= tag.div do %>

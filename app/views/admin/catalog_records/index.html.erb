@@ -1,4 +1,4 @@
-<% content_for :title, "Sports data" %>
+<% set_meta_tags title: "Sports data" %>
 <div class="moderation-page people-page">
   <header class="browse-header"><div><p class="eyebrow">Admin</p><h1 class="page-title">Sports data</h1><p><%= pluralize @counts[:players], "player" %> · <%= pluralize @counts[:teams], "team" %></p></div></header>
   <div class="page-actions"><%= link_to "Players", admin_catalog_records_path(kind: "players"), class: "tool-button", aria: { current: @directory.kind == "players" ? "page" : nil } %><%= link_to "Teams", admin_catalog_records_path(kind: "teams"), class: "tool-button", aria: { current: @directory.kind == "teams" ? "page" : nil } %><%= link_to "Correction history", admin_catalog_edits_path, class: "tool-link" %><%= link_to "Other sports data", browse_path(section: "sports", side: "admin"), class: "tool-link" %></div>

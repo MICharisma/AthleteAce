@@ -1,4 +1,4 @@
-<% content_for :title, @player_group.name %>
+<% set_meta_tags title: @player_group.name %>
 <%= browse_header @player_group.name do %>
   <%= link_to "Practice group", new_game_round_path(player_group_id: @player_group.id, game_type: "name_ciphers"), class: "game-button" %>
   <%= link_to "Edit group", edit_player_group_path(@player_group), class: "tool-button" if admin_signed_in? %>

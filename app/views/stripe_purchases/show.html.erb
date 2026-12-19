@@ -1,4 +1,4 @@
-<% content_for :title, "Payment status" %>
+<% set_meta_tags title: "Payment status" %>
 <% status = @purchase.status %>
 <%= tag.div class: "payment-page" do %>
   <%= browse_header "Payment status", eyebrow: "Feed" do %>

@@ -1,6 +1,6 @@
 <% mode = round_question_mode(@round) %>
 <% auto_advance = %w[player_team_match on_the_team].include?(@round.game_type) %>
-<% content_for :title, GameRound::GAMES.fetch(@round.game_type) %>
+<% set_meta_tags title: GameRound::GAMES.fetch(@round.game_type) %>
 <%= tag.div class: "round-page round-play-page" do %>
   <%= turbo_frame_tag dom_id(@round), data: { controller: "round", round_auto_advance_value: auto_advance,
     action: "keydown->round#key turbo:submit-start->round#submitting turbo:submit-end->round#submitted" }, tabindex: -1 do %>

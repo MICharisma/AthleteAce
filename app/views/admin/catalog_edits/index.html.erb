@@ -1,4 +1,4 @@
-<% content_for :title, "Correction history" %>
+<% set_meta_tags title: "Correction history" %>
 <div class="moderation-page people-page">
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data</p><h1 class="page-title">Correction history</h1><p><%= pluralize @pagy.count, "recorded edit" %><%= " without a reason" if @pending %></p></div></header>
   <div class="page-actions"><%= link_to "Sports data", admin_catalog_records_path, class: "tool-button" %><%= link_to @pending ? "Show all edits" : "Reasons not supplied", admin_catalog_edits_path(pending: @pending ? nil : "1"), class: "tool-link" %></div>

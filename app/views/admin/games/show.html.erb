@@ -1,4 +1,4 @@
-<% content_for :title, contest_display_name(@game) %>
+<% set_meta_tags title: contest_display_name(@game) %>
 <div class="moderation-page people-page">
   <%= link_to "Back to games", admin_games_path, class: "tool-link" %>
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data · Game</p><h1 class="page-title"><%= contest_display_name(@game) %></h1><p><%= @game.begin_date&.iso8601 || "Date unknown" %> · <%= @game.entity_code.presence || "No entity code" %></p><p><%= @game.venue ? venue_place(@game.venue) : "Venue unknown" %><% if @game.venue %> · <%= venue_basis_note(@game) %><% end %></p></div></header>

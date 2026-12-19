@@ -1,4 +1,4 @@
-<% content_for :title, @city.name %>
+<% set_meta_tags title: @city.name %>
 <%= browse_header @city.name do %>
   <%= link_to t("study_list.practice"), new_game_round_path(city_id: @city.id), class: "game-button" %>
   <%= engagements_action_bar_for @city, variant: :bar %>

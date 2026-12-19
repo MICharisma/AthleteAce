@@ -1,5 +1,5 @@
 <% display = admin_display_for(@item) %>
-<% content_for :title, "Review #{display[:type_label]}: #{display[:title]}" %>
+<% set_meta_tags title: "Review #{display[:type_label]}: #{display[:title]}" %>
 <% position_label = "#{@position ? "#{@queue.offset + @position + 1} of #{@queue.total}" : "Outside this queue"} · #{@queue.type&.pluralize || "All submissions"} · #{@queue.status}" %>
 <% allowed_actions = if @item.moderation_status == "pending"
     %w[approve reject]

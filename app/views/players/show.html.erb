@@ -1,4 +1,4 @@
-<% content_for :title, player_display_name(@player) %>
+<% set_meta_tags title: player_display_name(@player) %>
 
 <%= tag.div class: "player-profile" do %>
   <%= render "filtered_show" %>

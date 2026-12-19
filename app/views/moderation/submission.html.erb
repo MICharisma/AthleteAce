@@ -1,4 +1,4 @@
-<% content_for :title, "Review #{mixing_board_display_for(@item)[:title]}" %>
+<% set_meta_tags title: "Review #{mixing_board_display_for(@item)[:title]}" %>
 <% list = @item.is_a?(TierLists::ListedItem) ? @item.list : @item %>
 <%= render "mixing_board/moderation/detail",
   item: @item,

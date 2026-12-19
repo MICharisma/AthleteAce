@@ -14,7 +14,8 @@ module AccountHelper
   end
 
   def account_card(title, description, &block)
-    content_for :title, title
+    page_meta_defaults(title:, description:)
+    set_meta_tags noindex: true
     tag.section class: "account-card", aria: { labelledby: "account-title" } do
       tag.header(class: "account-heading") {
         tag.span(icon("bolt", size: 24), class: "account-mark") +

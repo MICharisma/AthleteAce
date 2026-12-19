@@ -1,4 +1,4 @@
-<% content_for :title, "Businesses" %>
+<% set_meta_tags title: "Businesses" %>
 <%= browse_header "Businesses" do %><span class="round-caption"><%= pluralize @pagy.count, "business" %> with sourced connections</span><% end %>
 <p class="round-caption">Businesses, foundations, schools and similar institutions connected to people in sports by reviewed sources.</p>
 <%= filter_links :predicate, FigureConnectionsHelper::BUSINESS_PREDICATES.map { |value, label| [ label, value ] }, @predicate, label: "Relationship" %>

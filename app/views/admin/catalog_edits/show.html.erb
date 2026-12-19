@@ -1,4 +1,4 @@
-<% content_for :title, "Catalog edit ##{@edit.id}" %>
+<% set_meta_tags title: "Catalog edit ##{@edit.id}" %>
 <div class="moderation-page people-page">
   <%= link_to "Correction history", admin_catalog_edits_path, class: "tool-link" %>
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data · Edit #<%= @edit.id %></p><h1 class="page-title"><%= @edit.record_name %></h1><p><%= @edit.actor_name %> · <%= l @edit.created_at, format: :long %></p><p class="round-caption"><%= @edit.record_type %> · <%= @edit.entity_code.presence || "No entity code" %> · Record #<%= @edit.record_id %></p></div></header>

@@ -1,4 +1,4 @@
-<% content_for :title, @ace.public_name %>
+<% set_meta_tags title: @ace.public_name %>
 <div class="moderation-page people-page">
   <%= link_to "Back to people", admin_people_path, class: "tool-link" %>
   <header class="browse-header"><div><p class="eyebrow">Admin · People</p><h1 class="page-title"><%= @ace.public_name %></h1><%= ace_identity @ace %><p><%= @ace.email %></p></div></header>

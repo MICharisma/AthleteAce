@@ -1,4 +1,4 @@
-<% content_for :title, "Edit #{@record.name}" %>
+<% set_meta_tags title: "Edit #{@record.name}" %>
 <div class="moderation-page people-page">
   <%= link_to "Back to #{@kind}", admin_catalog_records_path(kind: @kind), class: "tool-link" %>
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data</p><h1 class="page-title">Edit <%= @record.name %></h1><p><%= @record.entity_code.presence || "No entity code" %> · <%= @record.league&.name || "League unknown" %></p></div></header>

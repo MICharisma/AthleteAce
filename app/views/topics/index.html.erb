@@ -1,4 +1,4 @@
-<% content_for :title, "Topics" %>
+<% set_meta_tags title: "Topics" %>
 <%= browse_header "Topics" do %><span class="round-caption"><%= pluralize @topics.size, "topic" %></span><% end %>
 <p class="round-caption">Topics organize attributed statements. They aren't labels for anyone's character or beliefs.</p>
 <% if @topics.empty? %>

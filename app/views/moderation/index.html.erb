@@ -1,4 +1,4 @@
-<% content_for :title, "Moderation queue" %>
+<% set_meta_tags title: "Moderation queue" %>
 <%= render "mixing_board/moderation/queue",
   items: @queue.items,
   counts: @queue.counts,

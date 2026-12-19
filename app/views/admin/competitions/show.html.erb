@@ -1,4 +1,4 @@
-<% content_for :title, contest_display_name(@competition) %>
+<% set_meta_tags title: contest_display_name(@competition) %>
 <div class="moderation-page people-page">
   <%= link_to "Back to competitions", admin_competitions_path, class: "tool-link" %>
   <header class="browse-header"><div><p class="eyebrow">Admin · Sports data · Competition</p><h1 class="page-title"><%= contest_display_name(@competition) %></h1><p><%= @competition.kind&.humanize.presence || "Unspecified kind" %> · <%= @competition.entity_code.presence || "No entity code" %></p></div></header>

@@ -1,4 +1,4 @@
-<% content_for :title, "Admin overview" %>
+<% set_meta_tags title: "Admin overview" %>
 <header class="browse-header"><div><p class="eyebrow">Admin</p><h1 class="page-title">Overview</h1><p class="round-caption">As of <%= @overview.as_of.strftime("%B %-d, %Y · %H:%M:%S") %> UTC · today so far</p></div></header>
 <section class="shell-overview admin-today" aria-label="Today and open cases">
   <% [["Cash purchases today", number_to_currency(@overview.cash_today / 100.to_d), "cash"], ["New accounts today", number_with_delimiter(@overview.new_aces_today), "accounts"], ["Review events today", number_with_delimiter(@overview.review_total), "reviews"], ["Open escalations", number_with_delimiter(@overview.escalation_count), "escalations"]].each do |label, value, key| %>
