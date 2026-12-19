@@ -11,10 +11,9 @@ class Ratings::DimensionPicker < ApplicationComponent
 
   def view_template
     dimensions = RatingDimensions.new(ace: current_ace, rated: @record)
-    url = polymorphic_path([ @record, :ratings ], action: :suggest_dimensions)
-    details(class: "dimension-picker", data: { controller: "dimension-suggestions", dimension_suggestions_url_value: url }) do
+    details(class: "dimension-picker", data: suggestion_controls) do
       summary { t(".suggestions") }
-      suggestions dimensions.defaults
+      render SharedRatings::SuggestionButtons.new(dimensions.default_choices)
       choices dimensions.catalog
       p(class: "dimension-open-status", role: "status")
     end
@@ -22,14 +21,9 @@ class Ratings::DimensionPicker < ApplicationComponent
 
   private
 
-  def suggestions(defaults)
-    div(class: "dimension-suggestions", data: { dimension_suggestions_target: "suggestions" }) do
-      defaults.each do |spectrum|
-        button(type: "button", data: { dimension_key: spectrum.rating_dimension.key, action: "dimension-suggestions#choose" }) { spectrum.name }
-      end
-    end
-    button(type: "button", data: { dimension_suggestions_target: "requestButton", action: "dimension-suggestions#suggest" }) { "Suggest for me" }
-    p(role: "status", data: { dimension_suggestions_target: "status" })
+  def suggestion_controls
+    url = polymorphic_path([ @record, :ratings ], action: :suggest_dimensions)
+    { controller: "dimension-suggestions", dimension_suggestions_url_value: url }
   end
 
   def choices(catalog)

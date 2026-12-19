@@ -17,6 +17,10 @@ class RatingDimensions
     (%w[Familiarity Skill Affinity].filter_map { |name| available.find { |spectrum| spectrum.name == name } } + available).uniq.first(3)
   end
 
+  def default_choices
+    defaults.map { |spectrum| choice(spectrum) }
+  end
+
   def suggestions
     available = eligible
     choices = @ace.ratings.active.where(spectrum_id: available.map(&:id)).group(:spectrum_id).count
@@ -32,6 +36,12 @@ class RatingDimensions
       preferences: preferences, defaults: defaults.map { |spectrum| spectrum.rating_dimension.key }
     )
     current = eligible.index_by { |spectrum| spectrum.rating_dimension.key }
-    { suggestions: result.keys.filter_map { |key| { key: key, label: current[key].name } if current.key?(key) }, source: result.source }
+    { suggestions: result.keys.filter_map { |key| choice(current[key]) if current.key?(key) }, source: result.source }
+  end
+
+  private
+
+  def choice(spectrum)
+    { key: spectrum.rating_dimension.key, label: spectrum.name }
   end
 end

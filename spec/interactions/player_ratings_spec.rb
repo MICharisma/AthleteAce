@@ -188,6 +188,19 @@ RSpec.describe "Player profiles and rating controls" do
     expect(page).to have_css(".profile-jersey.hidden", visible: :all)
   end
 
+  it "opens a suggested dimension from the initial choices without requesting new suggestions" do
+    create(:rating, ace: ace, rated: player, spectrum: familiarity, value: 43)
+    create(:spectrum, name: "Private notes", moderation_status: "hidden")
+    visit player_path(player)
+    find(".dimension-picker summary").click
+    within ".dimension-suggestions" do
+      expect(all("button").map(&:text)).to eq([ "Skill" ])
+      click_button "Skill"
+    end
+    expect(row_for(skill)).to have_css("input:focus")
+    expect(ace.ratings.count).to eq(1)
+  end
+
   it "suggests dimensions without replacing an existing draft or rating for the user" do
     create(:rating, ace: ace, rated: player, spectrum: familiarity, value: 43)
     Rails.configuration.x.shared_ratings.suggestion_provider = ->(**) { [skill.rating_dimension.key] }
