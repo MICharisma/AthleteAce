@@ -24,7 +24,7 @@ class PlayerProfile < ProfilePage
         p(class: "eyebrow entity-kind", data: { entity: "player" }) { "Player" }
         h1(class: "page-title") { player_display_name(@player) }
         p(class: "player-status-line") { player_status_line(@player) }
-        engagements_radial_bar_for @player, actor: current_ace
+        render Engagements::RadialMenu.new(record: @player, actor: current_ace)
         if @player.figure
           link_to "Career, connections and values", figure_path(@player.figure), class: "tool-link"
           render partial("figure_connections/preview", figure: @player.figure)

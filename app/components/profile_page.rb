@@ -2,7 +2,6 @@ class ProfilePage < ApplicationComponent
   register_value_helper :tier_lists_draggable_data
   register_value_helper :current_ace
   register_value_helper :selected_spectrums
-  register_output_helper :engagements_radial_bar_for
   register_output_helper :entity_link
 
   private

@@ -5,7 +5,6 @@ class Players::Index < ApplicationComponent
   register_output_helper :player_sort_links
   register_output_helper :index_record
   register_output_helper :player_info_display
-  register_output_helper :engagements_radial_bar_for
   register_output_helper :ratings_stats_display
   register_value_helper :current_ace
   register_value_helper :selected_spectrums
@@ -38,7 +37,7 @@ class Players::Index < ApplicationComponent
       div(class: "record-info") do
         player_info_display player
         div(class: "entity-curation-bar entity-curation-bar--compact", data: { entity: player.model_name.singular }) do
-          engagements_radial_bar_for player, summary: engagements, actor: current_ace
+          render Engagements::RadialMenu.new(record: player, summary: engagements, actor: current_ace)
         end
       end
       render Ratings::SliderGroup.new(player, selected_spectrums)

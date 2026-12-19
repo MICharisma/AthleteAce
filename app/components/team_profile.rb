@@ -16,7 +16,7 @@ class TeamProfile < ProfilePage
       end
       profile_chips [ @team.league, @team.division, @team.stadium, @team.current_organization ]
       div(class: "page-actions") do
-        engagements_radial_bar_for @team, actor: current_ace
+        render Engagements::RadialMenu.new(record: @team, actor: current_ace)
         write_shout_out @team
         link_to "Practice this team", new_game_round_path(team_id: @team.id), class: "game-button"
       end
