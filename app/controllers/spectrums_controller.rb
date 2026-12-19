@@ -6,9 +6,15 @@ class SpectrumsController < ApplicationController
 
   def index
     @spectrums = Spectrum.visible_to(current_ace).order(:name)
+    ratings = Rating.where(spectrum: @spectrums).group(:spectrum_id)
+    @totals = ratings.count
+    @personal_counts = ratings.where(ace: current_ace).count if current_ace
   end
 
   def show
+    return unless current_ace
+
+    @ratings = @spectrum.ratings.where(ace: current_ace).includes(:ace, :rated).order(created_at: :desc).load
   end
 
   def new

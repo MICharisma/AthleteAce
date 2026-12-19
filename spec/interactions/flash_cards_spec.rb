@@ -44,8 +44,9 @@ RSpec.describe "Flash cards" do
     click_button "2s"
     expect(page).to have_button("Pause")
     expect(page).to have_current_path(/delay=2/)
-    travel 3.seconds
+    travel 2.seconds
     expect(page).to have_css(".round-game-progress strong", text: "2 / 2")
+    expect(page).to have_css(".flash-card:not([hidden])")
     click_button "Tap"
     expect(page).to have_no_button("Pause")
     expect(page).to have_link("Shuffle again", href: /delay=0/, visible: :all)

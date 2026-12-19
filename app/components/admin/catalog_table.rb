@@ -27,9 +27,9 @@ class Admin::CatalogTable < ApplicationComponent
 
   def columns
     if @kind == "players"
-      ["Team", "Assigned number", "Position", "Status", "Photo"]
+      [ "Team", "Assigned number", "Position", "Status", "Photo" ]
     else
-      ["Division", "Players", "Colors", "Stadium"]
+      [ "Division", "Players", "Colors", "Stadium" ]
     end
   end
 
@@ -48,7 +48,7 @@ class Admin::CatalogTable < ApplicationComponent
 
   def player_cells(player)
     td { player.team&.name || "Unassigned" }
-    td { link_to @numbers[[player.id, player.team_id]]&.number || "Unknown", admin_player_history_path(player, tab: "numbers") }
+    td { link_to @numbers[[ player.id, player.team_id ]]&.number || "Unknown", admin_player_history_path(player, tab: "numbers") }
     td { player.current_position.presence || "Unknown" }
     td { player.active.nil? ? "Unknown" : player.active? ? "Active" : "Inactive" }
     td { player.captures.any? ? "Available" : "Missing" }
@@ -57,7 +57,7 @@ class Admin::CatalogTable < ApplicationComponent
   def team_cells(team)
     td { team.division&.name || "Unassigned" }
     td { number_with_delimiter team.player_count }
-    td { [team.primary_color, team.secondary_color].compact.join(" / ").presence || "Not set" }
+    td { [ team.primary_color, team.secondary_color ].compact.join(" / ").presence || "Not set" }
     td { team.stadium&.name || "Unassigned" }
   end
 

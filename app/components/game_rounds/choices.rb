@@ -16,7 +16,7 @@ class GameRounds::Choices < ApplicationComponent
   def view_template
     form_with url: answer_game_round_path(@round) do |form|
       form.hidden_field :position, value: @round.position
-      classes = ["round-choices", ("round-name-choices" if @spatial), ("round-boolean-choices" if @mode == "on_the_team")]
+      classes = [ "round-choices", ("round-name-choices" if @spatial), ("round-boolean-choices" if @mode == "on_the_team") ]
       data = @spatial ? { controller: "spatial", action: "keydown->spatial#move" } : {}
       div(class: classes, data: data) do
         @round.question.fetch("choices").each_with_index { |choice, index| answer_button choice, index }

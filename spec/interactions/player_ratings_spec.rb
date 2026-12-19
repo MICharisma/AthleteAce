@@ -40,6 +40,22 @@ RSpec.describe "Player profiles and rating controls" do
     expect(page).to have_content("500")
   end
 
+  it "previews a new value and saves it when reopening a player's existing rating" do
+    original = create(:rating, ace: ace, rated: player, spectrum: familiarity, value: 86)
+    visit new_player_rating_path(player, spectrum_id: familiarity.id)
+    expect(page).to have_css("#rating-value", text: "86")
+    execute_script(<<~JS)
+      const range = document.querySelector('input[name="rating[value]"]')
+      range.value = 193
+      range.dispatchEvent(new Event("input", { bubbles: true }))
+    JS
+    expect(page).to have_css("#rating-value", text: "193")
+    click_button "Save Rating"
+    expect(page).to have_current_path(player_path(player))
+    expect(original.reload).to be_archived
+    expect(ace.rating_for(player, familiarity).value).to eq(193)
+  end
+
   it "explains the sign-in requirement when a visitor clicks or uses the keyboard on a slider" do
     sign_out ace
     create(:rating, rated: player, spectrum: familiarity, value: 80)

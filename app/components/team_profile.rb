@@ -14,7 +14,7 @@ class TeamProfile < ProfilePage
         entity_avatar @team
         h1(class: "page-title") { @team.name }
       end
-      profile_chips [@team.league, @team.division, @team.stadium, @team.current_organization]
+      profile_chips [ @team.league, @team.division, @team.stadium, @team.current_organization ]
       div(class: "page-actions") do
         engagements_radial_bar_for @team, actor: current_ace
         write_shout_out @team
@@ -84,7 +84,7 @@ class TeamProfile < ProfilePage
   def ratings
     section(class: "round-panel") do
       h2(class: "profile-section-title") { "How aces rate #{@team.name}" }
-      rating_slider_container @team, selected_spectrums
+      render Ratings::SliderGroup.new(@team, selected_spectrums)
     end
   end
 

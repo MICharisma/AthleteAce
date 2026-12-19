@@ -39,7 +39,7 @@ class Play::History < ApplicationComponent
       form_with url: history_game_filter_path, method: :get, class: "history-filter" do |form|
         form.hidden_field :view, value: @tab
         form.label :game_type, "Game"
-        form.select :game_type, [["All games", ""], *GameHistory::GAMES.map { |value, label| [label, value] }], selected: @history.game_type
+        form.select :game_type, [ [ "All games", "" ], *GameHistory::GAMES.map { |value, label| [ label, value ] } ], selected: @history.game_type
         form.submit "Apply", class: "tool-button"
       end
     end
@@ -81,7 +81,7 @@ class Play::History < ApplicationComponent
   end
 
   def team_mixups
-    return unless @tab == "overall" && [nil, "player_team_match", "multiple_choice", "phased_repetition"].include?(@history.game_type)
+    return unless @tab == "overall" && [ nil, "player_team_match", "multiple_choice", "phased_repetition" ].include?(@history.game_type)
 
     mixups "mixups", "Teams you mix up", "All-time player → team answers · both directions", @history.mixups, "No team mix-ups recorded yet." do |pair|
       teams = pair.fetch(:teams)
@@ -95,7 +95,7 @@ class Play::History < ApplicationComponent
   end
 
   def player_mixups
-    return unless @tab == "overall" && [nil, "name_ciphers", "image_recognition", "phased_repetition"].include?(@history.game_type)
+    return unless @tab == "overall" && [ nil, "name_ciphers", "image_recognition", "phased_repetition" ].include?(@history.game_type)
 
     mixups "player-mixups", "Players you mix up", "All-time name answers · both directions", @history.player_mixups, "No player mix-ups recorded yet." do |pair|
       players = pair.fetch(:players)

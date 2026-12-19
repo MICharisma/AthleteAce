@@ -41,7 +41,7 @@ class GameRounds::Scope < ApplicationComponent
       @form.collection_select :player_group_id, PlayerGroup.order(:name), :id, :name, { include_blank: "Any players", selected: @setup.player_group_id }, data: { action: "change->round-setup#groupChanged" }
       if @setup.player_group
         @form.label :practice_filter, "Members to practice"
-        @form.select :practice_filter, GameRoundSetup::PRACTICE_FILTERS.map { |value, label| [label, value] }, { selected: @setup.practice_filter }, data: { action: "change->round-setup#update" }
+        @form.select :practice_filter, GameRoundSetup::PRACTICE_FILTERS.map { |value, label| [ label, value ] }, { selected: @setup.practice_filter }, data: { action: "change->round-setup#update" }
         p(class: "round-caption") { "Progress filters choose the questions. Other members in this scope may appear as answer choices." }
       end
       if @setup.goal_achievement
@@ -82,7 +82,7 @@ class GameRounds::Scope < ApplicationComponent
       if @setup.seasonal_game?
         div(class: "round-season-select") do
           @form.label :season_id, "Roster season"
-          @form.collection_select :season_id, @setup.seasons, :id, :name, {include_blank: "Current teams", selected: @setup.season_id}, data: {action: "change->round-setup#seasonChanged"}
+          @form.collection_select :season_id, @setup.seasons, :id, :name, { include_blank: "Current teams", selected: @setup.season_id }, data: { action: "change->round-setup#seasonChanged" }
           if @setup.season
             p(class: "round-caption") { "Uses recorded memberships and roster listings for this season, including players who are inactive today. Coverage may be partial." }
             if !%w[name_ciphers connections].include?(@setup.game_type) && @setup.valid? && @setup.season_pool.ambiguous_count.positive?

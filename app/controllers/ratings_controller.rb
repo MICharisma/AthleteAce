@@ -6,9 +6,9 @@ class RatingsController < ApplicationController
 
   def index
     @ratings = if params[:spectrum_id].present?
-      Spectrum.visible_to(current_ace).find(params[:spectrum_id]).ratings.active.includes(:rated).order(created_at: :desc)
+      Spectrum.visible_to(current_ace).find(params[:spectrum_id]).ratings.active.includes(:ace, :rated).order(created_at: :desc)
     else
-      current_ace.ratings.visible_to(current_ace).includes(:spectrum, :rated).order(created_at: :desc)
+      current_ace.ratings.visible_to(current_ace).includes(:ace, :spectrum, :rated).order(created_at: :desc)
     end
   end
 
@@ -16,10 +16,8 @@ class RatingsController < ApplicationController
   end
 
   def new
-    @spectrum_id = params[:spectrum_id]
-    
-    if @spectrum_id.present?
-      @spectrum = Spectrum.visible_to(current_ace).find(@spectrum_id)
+    if params[:spectrum_id].present?
+      @spectrum = Spectrum.visible_to(current_ace).find(params[:spectrum_id])
       @rating = current_ace.ratings.active.find_or_initialize_by(rated: @rated, spectrum: @spectrum)
     else
       @rating = Rating.new(rated: @rated)
@@ -40,7 +38,7 @@ class RatingsController < ApplicationController
       format.json { render json: { success: true, rating: @rating }, status: :created }
       format.turbo_stream do
         render turbo_stream: turbo_stream.replace(helpers.rating_row_id(@rated, @rating.spectrum),
-          partial: "ratings/slider", locals: { record: @rated, spectrum: @rating.spectrum, saved: true })
+          Ratings::Sliders.new(@rated, [ @rating.spectrum ], saved: true))
       end
       format.js { head :ok }
     end
@@ -49,7 +47,7 @@ class RatingsController < ApplicationController
     respond_to do |format|
       format.html do
         @spectrum = Spectrum.visible_to(current_ace).find_by(id: @rating.spectrum_id)
-        @spectrums = @spectrum ? [@spectrum] : Spectrum.visible_to(current_ace)
+        @spectrums = Spectrum.visible_to(current_ace) unless @spectrum
         render :new, status: :unprocessable_content
       end
       format.json { render json: { success: false, errors: @rating.errors.full_messages }, status: :unprocessable_content }
@@ -84,27 +82,13 @@ class RatingsController < ApplicationController
     spectrum_ids = params[:spectrum_ids].presence || []
     spectrum_ids = spectrum_ids.split(',') if spectrum_ids.is_a?(String)
     spectrum_ids = Array(spectrum_ids).map(&:to_s).select { |id| id.match?(ApplicationRecord::UUID_FORMAT) }
-    
-    ratings = current_ace ? current_ace.ratings.active
-                         .where(rated: @rated)
-                         .where(spectrum_id: Spectrum.visible_to(current_ace).where(id: spectrum_ids).select(:id))
-                         .includes(:spectrum) : Rating.none
-    
-    ratings_hash = {}
-    ratings.each do |rating|
-      ratings_hash[rating.spectrum_id] = {
-        id: rating.id,
-        value: rating.value,
-        spectrum_id: rating.spectrum_id,
-        spectrum_name: rating.spectrum.name
-      }
-    end
-    
+    spectrums = Spectrum.visible_to(current_ace).where(id: spectrum_ids)
+
     respond_to do |format|
-      format.json { render json: { ratings: ratings_hash } }
+      format.json { render json: { ratings: scores_on(spectrums) } }
       format.turbo_stream do
         render turbo_stream: turbo_stream.update(helpers.rating_rows_id(@rated),
-          partial: "ratings/slider_rows", locals: { record: @rated, spectrums: Spectrum.visible_to(current_ace).where(id: spectrum_ids).order(:name) })
+          Ratings::Sliders.new(@rated, spectrums.order(:name)))
       end
     end
   end
@@ -117,10 +101,19 @@ class RatingsController < ApplicationController
   def dimension
     spectrum = Spectrum.visible_to(current_ace).find(params[:spectrum_id])
     render turbo_stream: turbo_stream.append(helpers.rating_rows_id(@rated),
-      partial: "ratings/slider", locals: { record: @rated, spectrum: spectrum })
+      Ratings::Sliders.new(@rated, [ spectrum ]))
   end
 
   private
+    def scores_on(spectrums)
+      return {} unless current_ace
+
+      current_ace.ratings.active.where(rated: @rated, spectrum: spectrums).includes(:spectrum).to_h do |rating|
+        score = { id: rating.id, value: rating.value, spectrum_id: rating.spectrum_id, spectrum_name: rating.spectrum.name }
+        [ rating.spectrum_id, score ]
+      end
+    end
+
     def set_rating
       @rating = Rating.where(spectrum: Spectrum.visible_to(current_ace)).find(params[:id])
     end

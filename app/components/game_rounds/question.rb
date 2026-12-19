@@ -39,16 +39,10 @@ class GameRounds::Question < ApplicationComponent
   end
 
   def scoreboard
-    header(class: "round-game-bar") do
-      div do
-        p(class: "eyebrow") { GameRound::GAMES.fetch(@round.game_type) }
-        p(class: "round-scope-summary") { @round.scope_label }
-      end
-      div(class: "round-game-progress") do
-        strong { "#{@round.position + 1} / #{@round.length}" }
-        whitespace
-        span(class: "round-caption") { "Streak #{@stats[:streak]}" }
-      end
+    render GameRounds::GameBar.new(GameRound::GAMES.fetch(@round.game_type), @round.scope_label) do
+      strong { "#{@round.position + 1} / #{@round.length}" }
+      whitespace
+      span(class: "round-caption") { "Streak #{@stats[:streak]}" }
     end
     progress(value: @stats[:answered], max: @round.length, aria: { label: "Questions answered" }, class: "round-progress")
   end
@@ -64,7 +58,7 @@ class GameRounds::Question < ApplicationComponent
   end
 
   def prompt(subject)
-    section(class: ["round-subject", ("roll-subject" if roll_call?)]) do
+    section(class: [ "round-subject", ("roll-subject" if roll_call?) ]) do
       p(class: "round-question-prompt") { round_question_prompt(@round) }
       if @mode == "image_recognition"
         photo_prompt
@@ -114,7 +108,7 @@ class GameRounds::Question < ApplicationComponent
   def photo_prompt
     div("data-controller": "photo-question") do
       h1(class: "profile-section-title", "data-round-target": "heading", tabindex: "-1") { "Who is this player?" }
-      image_tag @round.question.fetch("subject_photo_url"), alt: "Player to identify", class: "round-recognition-photo", data: {action: "error->photo-question#failed"}
+      image_tag @round.question.fetch("subject_photo_url"), alt: "Player to identify", class: "round-recognition-photo", data: { action: "error->photo-question#failed" }
       p(hidden: true, "data-photo-question-target": "error", role: "alert") { "This photo could not load. Pause this round and try another game." }
     end
   end

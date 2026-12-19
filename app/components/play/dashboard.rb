@@ -28,7 +28,7 @@ class Play::Dashboard < ApplicationComponent
   end
 
   def grid(has_round: false, &)
-    div(class: ["play-home-grid", ("play-has-round" if has_round)], &)
+    div(class: [ "play-home-grid", ("play-has-round" if has_round) ], &)
   end
 
   def quick_round

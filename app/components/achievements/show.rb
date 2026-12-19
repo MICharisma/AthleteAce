@@ -117,7 +117,7 @@ class Achievements::Show < ApplicationComponent
 
   def goal_progress(goal, player_count)
     completed = @earned.completed_at.present?
-    percent = [(@earned.roster_progress.fdiv(player_count) * 100).round, 100].min
+    percent = [ (@earned.roster_progress.fdiv(player_count) * 100).round, 100 ].min
     div(class: "achievement-progress") do
       div(class: "achievement-progress-header") do
         span(class: "achievement-progress-status", data: { complete: completed.to_s }) do

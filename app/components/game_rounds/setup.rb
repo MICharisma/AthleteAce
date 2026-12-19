@@ -42,7 +42,7 @@ class GameRounds::Setup < ApplicationComponent
   def question_topic(form)
     div(class: "round-panel") do
       form.label :fact_type, "Question topic"
-      form.select :fact_type, [["Current team", "team"], ["Birth city", "birth_city"], ["Birth country", "birth_country"]], {}, data: {action: "change->round-setup#update"}
+      form.select :fact_type, [ [ "Current team", "team" ], [ "Birth city", "birth_city" ], [ "Birth country", "birth_country" ] ], {}, data: { action: "change->round-setup#update" }
       p(class: "round-caption") { "Choices stay within your player scope. At least two different recorded answers are needed." }
     end
   end
@@ -81,7 +81,7 @@ class GameRounds::Setup < ApplicationComponent
   end
 
   def preserve_scope(form)
-    [:conference_id, :division_id, :city_id, :state_id, :player_id, :goal_achievement_id].each do |key|
+    [ :conference_id, :division_id, :city_id, :state_id, :player_id, :goal_achievement_id ].each do |key|
       form.hidden_field key, value: @setup.public_send(key) if @setup.public_send(key)
     end
     @setup.player_ids.each do |id|
@@ -158,7 +158,7 @@ class GameRounds::Setup < ApplicationComponent
     options = { class: "game-button", disabled: @available.zero?, aria: { describedby: ("round-start-reason" if @available.zero?) } }
     if flash_cards?
       form_with url: flash_cards_path, method: :get, namespace: "start_flash_cards", data: { turbo_frame: "_top" } do |form|
-        round_scope_fields form.unwrap, @setup, except: [:game_type]
+        round_scope_fields form.unwrap, @setup, except: [ :game_type ]
         form.submit "Start flash cards", name: nil, **options
       end
     elsif ace_signed_in?

@@ -1,5 +1,4 @@
 class PlayerProfile < ProfilePage
-
   register_output_helper :player_breadcrumbs
   register_output_helper :player_hero_portrait
   register_value_helper :player_display_name
@@ -65,7 +64,7 @@ class PlayerProfile < ProfilePage
   def ratings
     profile_section "ratings", "Player Ratings", classes: "profile-section profile-ratings" do
       if default_spectrums.any?
-        rating_slider_container @player, selected_spectrums
+        render Ratings::SliderGroup.new(@player, selected_spectrums)
         link_to "Missing a trait? Propose a spectrum", new_spectrum_path, class: "tool-link" if current_ace
       else
         p(class: "profile-empty") { "No rating spectrums have been created yet." }

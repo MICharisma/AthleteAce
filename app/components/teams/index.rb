@@ -5,7 +5,6 @@ class Teams::Index < ApplicationComponent
   register_output_helper :team_search_form
   register_output_helper :record_identity
   register_output_helper :entity_link
-  register_output_helper :rating_slider_container
   register_output_helper :quiz_link
   register_value_helper :ace_signed_in?
   register_value_helper :tier_lists_draggable_data
@@ -56,7 +55,7 @@ class Teams::Index < ApplicationComponent
     div(class: "flex justify-center mt-2 mb-8") do
       div(class: "text-sm text-gray-600") do
         plain "Items per page:"
-        [5, 10, 20, 50].each do |per_page|
+        [ 5, 10, 20, 50 ].each do |per_page|
           if selected.to_i == per_page || (selected.blank? && per_page == Pagy::OPTIONS[:limit])
             span(class: "font-bold px-2") { per_page }
           else
@@ -79,9 +78,9 @@ class Teams::Index < ApplicationComponent
             entity_link team.league
           end
         end
-        rating_slider_container(team, selected_spectrums)
+        render Ratings::SliderGroup.new(team, selected_spectrums)
         div(class: "team-links md:col-span-1 text-right flex flex-wrap items-center justify-end gap-3") do
-          link_to pluralize(team.players.count, "player"), [team, :players], class: "tool-link"
+          link_to pluralize(team.players.count, "player"), [ team, :players ], class: "tool-link"
           quiz_link(team, title: "Test your knowledge about #{team.name}")
         end
       end

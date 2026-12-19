@@ -38,7 +38,7 @@ class Play::PracticeQueue < ApplicationComponent
       entity_avatar player
       div do
         link_to player.display_name, player_path(player), class: "play-quest-name"
-        p { [miss[:team]&.name || "Recorded question", miss[:season_name].presence, player.current_position.presence].compact.join(" · ") }
+        p { [ miss[:team]&.name || "Recorded question", miss[:season_name].presence, player.current_position.presence ].compact.join(" · ") }
         span(class: "play-miss-count") { "Missed #{miss[:misses]}×" }
       end
     end

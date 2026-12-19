@@ -8,7 +8,6 @@ class Browse::Listing < ApplicationComponent
   register_output_helper :quiz_link
   register_output_helper :display_name_with_lazy_logo
   register_output_helper :logo_bank_for
-  register_output_helper :rating_slider_container
   register_output_helper :league_sort_links
   register_output_helper :division_sort_links
 

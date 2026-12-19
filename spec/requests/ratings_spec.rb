@@ -7,6 +7,16 @@ RSpec.describe "Ratings", type: :request do
 
   before { sign_in ace }
 
+  it "identifies a rated division in the history, spectrum, details and editor" do
+    division = create(:division)
+    rating = create(:rating, ace: ace, rated: division, spectrum: spectrum)
+    [ ratings_path, spectrum_path(spectrum), rating_path(rating), edit_rating_path(rating) ].each do |path|
+      get path
+      target = Nokogiri::HTML(response.body).at_css("main a[href='#{division_path(division)}']")
+      expect(target&.text).to eq(division.name)
+    end
+  end
+
   it "publishes the numeric score and queues only the note" do
     post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 320, notes: "Sharp passing" } }
     rating = ace.ratings.active.sole
@@ -82,6 +92,9 @@ RSpec.describe "Ratings", type: :request do
       post player_ratings_path(player), params: { rating: { spectrum_id: spectrum.id, value: 99_999 } }
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Value must be less than or equal to 500")
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{player_ratings_path(player)}']")
+      expect(form.at_css("input[name='rating[spectrum_id]']")["value"]).to eq(spectrum.id)
       expect(ace.ratings).to be_empty
     end
   end
@@ -156,6 +169,25 @@ RSpec.describe "Shared rating rows", type: :request do
     get player_path(player)
     expect(document.at_css(".slider-value").text).to eq("0")
     expect(document.at_css(".rating-slider-instance")["data-rated"]).to eq("true")
+  end
+
+  it "keeps each selected spectrum's score and average separate on a Turbo refresh" do
+    sign_in ace
+    skill = create(:skill)
+    create(:rating, ace: ace, rated: player, spectrum: spectrum, value: 0)
+    create(:rating, rated: player, spectrum: spectrum, value: 50)
+    create(:rating, rated: player, spectrum: skill, value: -20)
+    create(:rating, ace: ace, rated: player, spectrum: skill, value: 100, archived: true)
+
+    get for_spectrums_player_ratings_path(player), params: { spectrum_ids: [ skill.id, spectrum.id ] }, headers: stream_headers
+
+    rows = document.css(".rating-slider-instance").map do |row|
+      [ row["data-spectrum-id"], row.at_css(".slider-value").text, row.at_css(".rating-summary").text.squish ]
+    end
+    expect(rows).to eq([
+      [ spectrum.id, "0", "Aces average 25 2 ratings" ],
+      [ skill.id, "Not rated", "Aces average -20 1 rating" ]
+    ])
   end
 
   it "replaces the row with the saved value and recomputed average without counting the archived version" do
