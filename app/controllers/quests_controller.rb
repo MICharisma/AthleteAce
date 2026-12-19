@@ -82,7 +82,7 @@ class QuestsController < ApplicationController
 
   private
     def prepare_show_context
-      @highlights = @quest.highlights.visible_to(current_ace).where(achievement: Achievement.visible_to(current_ace)).ordered.includes(achievement: :target).to_a
+      @highlights = @quest.highlights_visible_to(current_ace)
       @engagement_summary = Engagements::Summary.new([ @quest, *@highlights.map(&:achievement) ], current_ace)
     end
 

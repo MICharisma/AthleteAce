@@ -2,15 +2,11 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, contest_display_name(@competition)
   html.div(class: "moderation-page people-page") do
     concat link_to "Back to competitions", admin_competitions_path, class: "tool-link"
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · Sports data · Competition" }
-        html.h1(class: "page-title") { contest_display_name(@competition) }
-        html.p do
-          concat @competition.kind&.humanize.presence || "Unspecified kind"
-          html.plain " · "
-          concat @competition.entity_code.presence || "No entity code"
-        end
+    html.render PageHeading.new(contest_display_name(@competition), eyebrow: "Admin · Sports data · Competition") do
+      html.p do
+        concat @competition.kind&.humanize.presence || "Unspecified kind"
+        html.plain " · "
+        concat @competition.entity_code.presence || "No entity code"
       end
     end
     html.section(class: "round-panel") do

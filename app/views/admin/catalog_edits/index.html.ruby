@@ -1,14 +1,10 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Correction history"
   html.div(class: "moderation-page people-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · Sports data" }
-        html.h1(class: "page-title") { "Correction history" }
-        html.p do
-          concat pluralize @pagy.count, "recorded edit"
-          concat " without a reason" if @pending
-        end
+    html.render PageHeading.new("Correction history", eyebrow: "Admin · Sports data") do
+      html.p do
+        concat pluralize @pagy.count, "recorded edit"
+        concat " without a reason" if @pending
       end
     end
     html.div(class: "page-actions") do

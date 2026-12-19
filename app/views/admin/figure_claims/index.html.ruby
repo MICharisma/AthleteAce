@@ -1,12 +1,8 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Figure claims"
   html.div(class: "moderation-page people-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · Figure claims" }
-        html.h1(class: "page-title") { figure_claim_status(@status) }
-        html.p { "Business ties, practice relationships and attributed statements. Only published claims are public." }
-      end
+    html.render PageHeading.new(figure_claim_status(@status), eyebrow: "Admin · Figure claims") do
+      html.p { "Business ties, practice relationships and attributed statements. Only published claims are public." }
     end
     html.div(class: "page-actions") do
       concat link_to "New business tie", admin_new_figure_claim_path("business"), class: "tool-button"

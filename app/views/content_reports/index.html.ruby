@@ -1,12 +1,8 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Content reports"
   html.div(class: "moderation-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Moderate" }
-        html.h1(class: "page-title") { "Content reports" }
-        html.p(class: "round-intro") { pluralize(@entries.size, "reported item") }
-      end
+    html.render PageHeading.new("Content reports", eyebrow: "Moderate") do
+      html.p(class: "round-intro") { pluralize(@entries.size, "reported item") }
     end
     if @entries.any?
       html.div(class: "moderation-list") do

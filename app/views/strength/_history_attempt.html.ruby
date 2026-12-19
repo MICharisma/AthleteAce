@@ -1,10 +1,7 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   html.li(id: dom_id(attempt, :history), class: "history-attempt") do
     html.div(class: "history-attempt-heading") do
-      html.span(class: "history-result #{attempt.correct? ? 'history-correct' : 'history-incorrect'}") do
-        concat icon attempt.correct? ? "check" : "x", size: 16
-        concat attempt.correct? ? "Correct" : "Incorrect"
-      end
+      html.render AttemptResult.new(attempt)
       html.span(class: "history-caption") { GameHistory::GAMES.fetch(attempt.game_type) }
       concat link_to "View round", game_round_path(attempt.game_round_id), class: "tool-link" if attempt.game_round_id
       html.time(datetime: attempt.created_at.iso8601,

@@ -2,12 +2,8 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :posting_status, "shown"
   content_for :title, "Posting status"
   html.div(class: "moderation-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Your account" }
-        html.h1(class: "page-title") { "Posting status" }
-        html.p(class: "round-intro") { @posting_mute ? "Posting is paused. You can still play and read." : "You can post." }
-      end
+    html.render PageHeading.new("Posting status", eyebrow: "Your account") do
+      html.p(class: "round-intro") { @posting_mute ? "Posting is paused. You can still play and read." : "You can post." }
     end
     html.h2(class: "profile-section-title") { "Warnings" }
     if @warnings.empty?

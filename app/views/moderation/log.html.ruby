@@ -2,12 +2,8 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Moderation decisions"
   html.div(class: "moderation-page") do
     concat link_to "Back to queue", moderation_path, class: "tool-link"
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Moderate" }
-        html.h1(class: "page-title") { "Decision log" }
-        html.p(class: "round-intro") { @log.reviews_only? ? "Recorded review transitions only." : "Recorded moderation events, including submissions and trusted creation." }
-      end
+    html.render PageHeading.new("Decision log", eyebrow: "Moderate") do
+      html.p(class: "round-intro") { @log.reviews_only? ? "Recorded review transitions only." : "Recorded moderation events, including submissions and trusted creation." }
     end
     concat(form_with url: moderation_log_path, method: :get, class: "decision-log-filters" do |form|
       html.div do

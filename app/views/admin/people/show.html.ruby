@@ -2,13 +2,9 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, @ace.public_name
   html.div(class: "moderation-page people-page") do
     concat link_to "Back to people", admin_people_path, class: "tool-link"
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · People" }
-        html.h1(class: "page-title") { @ace.public_name }
-        concat ace_identity @ace
-        html.p { @ace.email }
-      end
+    html.render PageHeading.new(@ace.public_name, eyebrow: "Admin · People") do
+      concat ace_identity @ace
+      html.p { @ace.email }
     end
     html.section(class: "round-panel") do
       html.h2(class: "profile-section-title") { "Account" }

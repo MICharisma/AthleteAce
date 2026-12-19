@@ -24,6 +24,7 @@ RSpec.describe "Group progress and remaining practice" do
   it "keeps the remaining-members filter when switching game modes" do
     visit player_group_path(group)
     click_link "Practice remaining 1"
+    find("details.roll-modes summary", text: "More games").click
     choose "Image Recognition"
     expect(page).to have_css(".round-start-dock", text: "Image Recognition")
     expect(page).to have_select("Members to practice", selected: "Not yet answered correctly")

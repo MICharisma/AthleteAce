@@ -1,11 +1,7 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Browse"
-  html.header(class: "browse-header") do
-    html.div do
-      html.p(class: "eyebrow") { "Athlete Ace" }
-      html.h1(class: "page-title") { "Browse" }
-      html.p(class: "round-intro") { "Explore players, teams, seasons, and quests." }
-    end
+  html.render PageHeading.new("Browse", eyebrow: "Athlete Ace") do
+    html.p(class: "round-intro") { "Explore players, teams, seasons, and quests." }
   end
   html.div(class: "shell-browse-groups") do
     @groups.each do |key, (title, resources)|

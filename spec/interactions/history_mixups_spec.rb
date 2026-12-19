@@ -17,6 +17,7 @@ RSpec.describe "Practice player mix-ups" do
 
   def drill_with_images
     click_link "Drill names"
+    find("details.roll-modes summary", text: "More games").click
     choose "Image Recognition"
     click_button "Start round"
   end
@@ -30,6 +31,7 @@ RSpec.describe "Practice player mix-ups" do
 
   it "keeps the pair when switching game modes" do
     click_link "Drill names"
+    find("details.roll-modes summary", text: "More games").click
     choose "Image Recognition"
     expect(page).to have_css(".round-start-dock", text: "Image Recognition")
     expect(page).to have_content("2 players available")

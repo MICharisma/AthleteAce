@@ -1,14 +1,10 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Escalations"
   html.div(class: "moderation-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Moderate" }
-        html.h1(class: "page-title") { "Escalations" }
-        html.p(class: "round-intro") do
-          concat pluralize @open_count, "open case"
-          html.plain " · Admin resolution required"
-        end
+    html.render PageHeading.new("Escalations", eyebrow: "Moderate") do
+      html.p(class: "round-intro") do
+        concat pluralize @open_count, "open case"
+        html.plain " · Admin resolution required"
       end
     end
     html.nav(class: "history-tabs", "aria-label": "Escalation status") do

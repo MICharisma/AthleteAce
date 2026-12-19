@@ -2,12 +2,8 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Add player"
   html.div(class: "moderation-page people-page") do
     concat link_to "Back to players", admin_catalog_records_path(kind: "players"), class: "tool-link"
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · Sports data" }
-        html.h1(class: "page-title") { "Add player" }
-        html.p { "Create an unassigned player, then explain the saved addition." }
-      end
+    html.render PageHeading.new("Add player", eyebrow: "Admin · Sports data") do
+      html.p { "Create an unassigned player, then explain the saved addition." }
     end
     if @error
       html.p(role: "alert") { @error }

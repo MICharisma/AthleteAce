@@ -6,15 +6,11 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
       concat link_to "Edit profile data", edit_admin_catalog_record_path(@player, kind: "players"), class: "tool-link"
       concat link_to "Public player page", player_path(@player, side: "admin"), class: "tool-link"
     end
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Admin · Sports data · Player history" }
-        html.h1(class: "page-title") { @player.name }
-        html.p { @player.entity_code.presence || "No entity code" }
-        html.p do
-          html.plain "Current profile team: "
-          concat @player.team&.name || "Unassigned"
-        end
+    html.render PageHeading.new(@player.name, eyebrow: "Admin · Sports data · Player history") do
+      html.p { @player.entity_code.presence || "No entity code" }
+      html.p do
+        html.plain "Current profile team: "
+        concat @player.team&.name || "Unassigned"
       end
     end
     html.p(class: "round-caption") { "Contracts, team assignments, roster observations, transactions, and actual appearances are separate recorded facts. Missing records do not establish absence or eligibility. Unknown dates remain unknown." }

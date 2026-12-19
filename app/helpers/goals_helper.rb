@@ -207,25 +207,9 @@ module GoalsHelper
       "achievement-icon-optional"
     end
 
-    meta_parts = []
-    meta_parts << tag.span(class: "entity-chip") do
-      safe_join [
-        icon_for_resource(achievement.target_type.underscore, size: 16),
-        achievement.target ? link_to_name(achievement.target) : "Target unavailable"
-      ], " "
-    end
-    if achievement.target_type == "Team"
-      level = (earned ? earned.roster_level : achievement.roster_level) || "mastery"
-      meta_parts << tag.span(t("achievements.roster_levels.#{level}"), class: "quest-roster-level", data: { roster_level: level })
-    end
-
-    session_controls = render("quests/achievement_session", achievement: achievement, goal: goal, variant: "goal")
-    progress_badge = if player_count
-      known = earned&.roster_progress || 0
-      tag.span("#{known}/#{player_count}", class: "quest-roster-progress",
-        data: { complete: completed },
-        aria: { label: t("quests.show.progress", known: known, required: player_count) })
-    end
+    target = render Quests::AchievementTarget.new(achievement, earned: earned, variant: :goal)
+    session_controls = render Quests::Session.new(achievement, goal: goal, variant: :goal)
+    progress_badge = render Quests::RosterProgress.new(earned, required: player_count) if player_count
 
     side_parts = [ (session_controls if session_controls.present?), progress_badge ].compact
 
@@ -236,7 +220,7 @@ module GoalsHelper
             safe_join([
               tag.h3(link_to(achievement.name, achievement_path(achievement), class: "achievement-name-link"), class: "achievement-name"),
               (tag.p(achievement.description, class: "achievement-description") if achievement.description.present?),
-              tag.div(safe_join(meta_parts), class: "quest-achievement-meta"),
+              tag.div(target, class: "quest-achievement-meta"),
               curation_bar_for(achievement, summary: engagement_summary, compact: true)
             ].compact)
           end

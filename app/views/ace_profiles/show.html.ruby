@@ -1,19 +1,15 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, @ace.public_name
   html.section(class: "moderation-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Ace" }
-        html.h1(class: "page-title") { @ace.public_name }
-        concat ace_identity @ace
-        html.p(class: "round-caption") do
-          html.plain "Joined "
-          concat l @ace.created_at.to_date, format: :long
-          if @ace.current_sign_in_at
-            html.plain " · Last sign-in "
-            concat l @ace.current_sign_in_at, format: :long
-            html.plain " UTC"
-          end
+    html.render PageHeading.new(@ace.public_name, eyebrow: "Ace") do
+      concat ace_identity @ace
+      html.p(class: "round-caption") do
+        html.plain "Joined "
+        concat l @ace.created_at.to_date, format: :long
+        if @ace.current_sign_in_at
+          html.plain " · Last sign-in "
+          concat l @ace.current_sign_in_at, format: :long
+          html.plain " UTC"
         end
       end
     end

@@ -9,6 +9,10 @@ class Quest < ApplicationRecord
 
   validates :name, presence: true
 
+  def highlights_visible_to(ace)
+    highlights.visible_to(ace).where(achievement: Achievement.visible_to(ace)).ordered.includes(achievement: :target).to_a
+  end
+
   def tier_lists_presentation
     required_count = highlights.approved.with_approved_achievement.required.count
     optional_count = highlights.approved.with_approved_achievement.optional.count

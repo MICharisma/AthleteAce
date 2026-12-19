@@ -1,12 +1,8 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   content_for :title, "Play Preview"
   html.div(class: "round-page") do
-    html.header(class: "browse-header") do
-      html.div do
-        html.p(class: "eyebrow") { "Play · preview" }
-        html.h1(class: "page-title") { "Know every name" }
-        html.p(class: "round-intro") { "Ten-name rounds that turn the players you watch into names you know, with spaced review for the ones you miss." }
-      end
+    html.render PageHeading.new("Know every name", eyebrow: "Play · preview") do
+      html.p(class: "round-intro") { "Ten-name rounds that turn the players you watch into names you know, with spaced review for the ones you miss." }
     end
     if @preview
       question = @preview.fetch("question")

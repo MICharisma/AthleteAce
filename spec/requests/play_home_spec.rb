@@ -15,6 +15,20 @@ RSpec.describe "Play home and quests", type: :request do
     expect(Nokogiri::HTML(response.body).at_css('[aria-label="Switch sides"] [data-side="play"]')["aria-current"]).to eq("page")
   end
 
+  it "offers the same games on Play and in round setup" do
+    get strength_path
+    cards = response.parsed_body.css("a.play-game-card")
+    games = GameRoundSetup::GAMES
+
+    expect(cards.map { |card| [ card["href"], card.at_css("h3").text ] }).to match_array(
+      games.map { |type, name| [ new_game_round_path(game_type: type), name ] }
+    )
+
+    get new_game_round_path
+    options = response.parsed_body.css("label.round-game-option")
+    expect(options.map { |option| [ option.at_css("input")["value"], option.at_css("strong").text ] }).to match_array(games.to_a)
+  end
+
   it "shows only the current ace's rounds, activity and active quest progress" do
     create_list(:player, 9, team: team)
     own = GameRoundSetup.new(team_id: team.id).start! ace

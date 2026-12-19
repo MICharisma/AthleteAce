@@ -1,0 +1,23 @@
+en:
+  game_options:
+    player_team_match:
+      description: Put a team to every player.
+      hint: Player → team
+    on_the_team:
+      description: Yes or no for one roster.
+      hint: Yes or no for one team
+    name_ciphers:
+      description: Unscramble the names you know.
+      hint: Unscramble the player’s name
+    multiple_choice:
+      description: Test recorded player facts.
+      hint: Four choices about a player
+    phased_repetition:
+      description: Review names when they are due.
+      hint: Review names when they are due
+    image_recognition:
+      description: Put a name to a face.
+      hint: Name the face
+    flash_cards:
+      description: See who plays where. No score.
+      hint: See each player’s team
