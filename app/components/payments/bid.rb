@@ -31,7 +31,7 @@ class Payments::Bid < ApplicationComponent
       p { "Higher bids improve your chances of appearing near the top of the Feed, especially when your post goes live. Placement is never guaranteed." }
       p(class: "payment-note") { "Credit bids start at $0.01. Your bid is reserved during review and returned to your wallet if the post is rejected or taken down." }
       link_to "View credit wallet", wallet_path, class: "tool-button"
-      p(class: "payment-note") { link_to("Payment & refund terms", payment_terms_path, class: "tool-link") }
+      p(class: "payment-note") { link_to(t("public_pages.payment_terms.link"), payment_terms_path, class: "tool-link") }
     end
   end
 

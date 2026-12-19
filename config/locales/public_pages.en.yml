@@ -43,3 +43,30 @@ en:
         shout_outs:
           question: Where can I find fan shout-outs?
           answer: Open the feed to read public shout-outs, or browse to a player or team and see the posts about them.
+    payment_terms:
+      title: Payment, credit & refund terms
+      description: How AthleteAce credit, bids, and returns work.
+      link: Payment & refund terms
+      wallet: Credit wallet
+      intro: Version %{version}. These terms explain how AthleteAce credit and shout-out bids work, in US dollars.
+      credit:
+        heading: Buying credit
+        paragraphs:
+          - Credit purchases and bids are in USD. Stripe charges your card at least $0.50 and at most $999,999.99 per purchase. A credit bid can be as small as $0.01.
+          - Every $1.00 you pay becomes $1.00 of wallet credit. AthleteAce absorbs card processing fees, so they never reduce your balance.
+          - Credit is denominated in USD, cannot be withdrawn, and cannot be transferred to another account. Once your card is charged we do not automatically refund it to the card; the amount stays in your credit wallet to spend on shout-outs and boosts.
+      bids:
+        heading: Bids, review, and returns
+        paragraphs:
+          - Your bid is reserved while your shout-out is under review. If review approves it, the bid is spent and the post goes live.
+          - If your shout-out is declined in review, or removed or hidden afterward, 100% of the bid is returned to your AthleteAce credit wallet. Boosts on a removed post are returned the same way.
+      placement:
+        heading: Placement and timing
+        paragraphs:
+          - Higher bids improve the weighted probability that a shout-out appears higher on the Feed. Placement is never guaranteed, and review has no fixed turnaround time.
+      billing:
+        heading: Billing details
+        seller: Seller
+        address: Business address
+        contact: Billing contact
+        tax: Tax

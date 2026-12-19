@@ -64,7 +64,7 @@ class Payments::Wallet < Payments::Page
     end
     p(class: "payment-note") do
       plain "By paying with Stripe, you agree to the "
-      link_to "Payment & refund terms", payment_terms_path, class: "tool-link"
+      link_to t("public_pages.payment_terms.link"), payment_terms_path, class: "tool-link"
       plain "."
     end
     p(class: "payment-note") { "Stripe payments are not configured yet." } unless StripeCheckout.configured?

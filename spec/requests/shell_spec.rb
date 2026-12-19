@@ -16,6 +16,23 @@ RSpec.describe "Application shell", type: :request do
     expect(document.at_css("main a[href='#{feed_path}']").text).to eq("Read the feed")
   end
 
+  it "offers the same ways to try Athlete Ace from the welcome page and the FAQ" do
+    [ root_path, faq_path ].each do |path|
+      get path
+      expect(response).to have_http_status(:ok)
+      expect(document.at_css("main a[href='#{play_preview_path}']").text).to eq("Try one question")
+      expect(document.at_css("main a[href='#{browse_path}']").text).to eq("Browse sports")
+      expect(document.at_css("main footer a[href='#{contact_path}']").text).to eq("Contact")
+    end
+  end
+
+  it "keeps a dedicated contact destination for content requests from profiles and posts" do
+    get contact_path
+    section = document.at_css("#content-requests")
+    expect(section.at_css("h2").text).to eq("Corrections, takedowns, and opt-outs")
+    expect(CGI.unescape(section.at_css("a")["href"])).to eq("mailto:mike@micharisma.com?subject=Athlete Ace content request")
+  end
+
   it "keeps Feed and Play preview available without an account" do
     get feed_path
     expect(document.at_css("body")["data-side"]).to eq("feed")
