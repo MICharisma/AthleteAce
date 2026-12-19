@@ -179,7 +179,7 @@ RSpec.describe "TierLists integration in AthleteAce", type: :request do
 
       added = response.parsed_body.at_css(".tier-tib.is-added")
       expect(added["aria-label"]).to eq("Boston Celtics, already in this playbook")
-      expect(added["disabled"]).to be_present
+      expect(added.key?("disabled")).to be(true)
     end
 
     it "shows no shelf to anyone else" do

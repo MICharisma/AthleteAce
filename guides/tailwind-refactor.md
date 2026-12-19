@@ -70,8 +70,8 @@ app/assets/tailwind/
 
 ## 3 · Using classes in views
 
-```erb
-<%= link_to "Save", "#", class: "btn btn--primary" %>
+```ruby
+html.a(href: "#", class: "btn btn--primary") { "Save" }
 ```
 
 *Templates stay readable; 120‑column rule survives.*
@@ -93,7 +93,6 @@ Occasional one‑off utilities are fine (< 5 % of lines) while you’re itera
 
 * **Prettier** + `prettier-plugin-tailwindcss` keeps any leftover utility strings sorted.
 * **Stylelint** (`stylelint-config-standard`, `stylelint-order`) enforces order inside CSS files.
-* **Rubocop ERB** / **erb-lint** checks that class lists aren’t absurdly long.
 
 ---
 
@@ -149,7 +148,7 @@ This approach maintains the same visual appearance while making the CSS more mai
 ### TL;DR
 
 1. Multiple Tailwind partials under `components/` & `utilities/`.
-2. Semantic classes in ERB; `@apply` lives in CSS.
+2. Use semantic classes in Phlex and `@apply` in CSS.
 3. Helpers/Stimulus logic‑only.
 4. Lint & auto‑format.
 5. Migrate page‑by‑page – no big bang.

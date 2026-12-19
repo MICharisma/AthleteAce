@@ -1,0 +1,6 @@
+concat(turbo_stream.update "team_match_game_frame" do
+  render "strength/team_match_content",
+    subject: @current_player,
+    correct_answer: @correct_team,
+    choices: @team_choices
+end)

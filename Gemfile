@@ -5,7 +5,7 @@ gem "mcp", "~> 1.6"
 if ENV["ROLL_CALL_PATH"]
   gem "roll_call", path: ENV.fetch("ROLL_CALL_PATH")
 else
-  gem "roll_call", git: "https://github.com/MICharisma/roll_call.git", ref: "dfb2b4b96549034c58fbf4d60d88072711987325"
+  gem "roll_call", git: "https://github.com/MICharisma/roll_call.git", ref: "194e5a621fcc003e94c5e7e98bd3a550344c03c3"
 end
 
 gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
@@ -22,16 +22,16 @@ else
   gem "rizz-auth", git: "https://github.com/MICharisma/main-character-integration.git", ref: "72ce12caf426f699d2f995bb6781eb0fd3c98fcb", glob: "packages/rizz-auth/*.gemspec"
 end
 
-gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "031416356af220f2569d509dd335e497558cbbaa"
+gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "051a31366f09a12185e15985ccbe2d038425586c"
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
 else
-  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "f5722331283f954603ad696a32c6f19652162859"
+  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "da9c0d2dcd6cbb3289237aca89d6fc21728c64ec"
 end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4843e3b41b4809d6975404d402e0708e016da248"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4d141ad45c528cd874c0e271580a8a46d129b529"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
@@ -43,7 +43,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "fb361564fa75fc00754810b77fa557d654c7ccf1"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "038150fa0db9b7effa1857a7176524dfa62e5ebf"
 end
 
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"

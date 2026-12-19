@@ -10,11 +10,14 @@ RSpec.describe "Flash cards", type: :request do
       get flash_cards_path, params: { team_ids: [ team.id ], length: 10, delay: 2 }
     }.not_to change { [ GameRound.count, GameAttempt.count ] }
     expect(response).to have_http_status(:ok)
-    card = Nokogiri::HTML(response.body).at_css(".flash-card")
+    document = Nokogiri::HTML(response.body)
+    card = document.at_css(".flash-card")
     expect(card.at_css(".flash-card-given").text).to eq("Chase")
     expect(card.at_css(".flash-card-family").text).to eq("Burns")
     expect(card.text.squish).to include("Chase Burns is on the", team.name, "(SP)")
     expect(response.body).to include('data-flash-cards-delay-value="2"', "2s per card")
+    expect(document.css(".flash-card-delay").to_h { |button| [ button["data-delay"], button["aria-pressed"] ] })
+      .to eq("0" => "false", "2" => "true", "5" => "false")
   end
 
   it "names clubs without a place and without \"the\"" do

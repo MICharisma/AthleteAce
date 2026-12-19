@@ -58,10 +58,10 @@ After client setup, verify a real authorization redirect, complete Google sign-i
 
 ## Reuse the compact button
 
-Render `google_sign_in_button` in ERB. It returns no markup when Google is unavailable, so a public entry point can retain its email sign-in link:
+In a Phlex view, use the email sign-in link when `google_sign_in_button` returns no markup.
 
-```erb
-<%= google_sign_in_button || link_to("Sign In", new_ace_session_path) %>
+```ruby
+concat(google_sign_in_button || link_to("Sign In", new_ace_session_path))
 ```
 
 The button contains the Google G and the AthleteAce icon. Its accessible name includes AthleteAce. The navigation hides the text on narrow screens. It uses the existing saved-location and signup-completion flow.

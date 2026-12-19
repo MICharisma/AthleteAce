@@ -2,7 +2,7 @@ module CurationHelper
   def draggable_listable_attrs(record, data: {})
     return data.any? ? { data: data } : {} unless listable_record?(record) && respond_to?(:tier_lists_draggable_data)
 
-    { draggable: true, data: tier_lists_draggable_data(record).merge(data) }
+    { draggable: "true", data: tier_lists_draggable_data(record).merge(data) }
   end
 
   def curation_bar_for(record, summary: nil, compact: false)

@@ -1,0 +1,1 @@
+output_buffer.safe_concat yield

@@ -98,10 +98,11 @@ Key filterable URLs: `/teams/123/players`, `/teams/123/players/456` (one level o
 - Extra blank lines are not needed except in methods over 10 lines long
 
 ### Templates and Helpers
-- Use Rails tag builders instead of raw HTML in ERB templates
+- Write HTML views and partials as `.html.ruby` with `output_buffer << Phlex::HTML.render_in(self) do |html|`. Use Phlex tags for markup and Rails `concat` for helper output such as `form_with` and `render`.
+- Keep explicit spaces between inline labels and values with `html.whitespace`. Stringify booleans for ARIA and data attributes that require both "true" and "false".
 - Turn reusable blocks into helper methods, parametrized so they can serve multiple domain models
-- Compose markup by concatenating tag builders with `+`, so the code mirrors the resulting HTML; every method on either side of a `+` needs parentheses
-- If a tag's content is one method call, pass it as the second argument rather than using a block
+- In Rails helpers, compose markup by concatenating tag builders with `+`. Every method on either side of a `+` needs parentheses.
+- In a Rails tag builder, pass a single method call as the content argument. In Phlex, use a block.
 - Three template types: admin scaffolds, user scaffolds, custom interfaces
 - Interface phrases belong in a YAML locale file so the interface can be translated
 - Shared helpers can name a group of domain models (Country, State, and City are all locations); pause and ask before establishing a new term

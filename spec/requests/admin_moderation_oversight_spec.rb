@@ -46,6 +46,7 @@ RSpec.describe "Admin moderation oversight", type: :request do
     sign_in admin
     get admin_moderation_oversight_path, params: { from: "2026-10-20", through: "2026-10-22", item_type: "Quest" }
     expect(response).to have_http_status(:ok)
+    expect(document.css(".oversight-axis time").map(&:text)).to eq(%w[2026-10-20 2026-10-22])
     expect(document.at_css('[data-oversight="total"]').text).to eq("2")
     expect(document.at_css('[data-oversight="changes"]').text).to eq("1")
     expect(document.text).to include("1 of 1 decision pairs matched.")
