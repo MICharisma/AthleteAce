@@ -1,4 +1,4 @@
-<% content_for :title, "Activations" %>
+<% set_meta_tags title: "Activations" %>
 
 <% if @campaign %>
   <%= browse_header "#{@campaign.name} · #{@campaign.season.label.presence || @campaign.season.year.number}" %>

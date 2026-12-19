@@ -1,4 +1,4 @@
-<% content_for :title, figure_claim_summary(@claim) %>
+<% set_meta_tags title: figure_claim_summary(@claim) %>
 <% kind = claim_kind(@claim) %>
 <div class="moderation-page people-page">
   <%= link_to "Back to claims", admin_figure_claims_path(status: @claim.moderation_status), class: "tool-link" %>

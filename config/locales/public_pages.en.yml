@@ -3,7 +3,7 @@ en:
     independence: Athlete Ace is an independent sports site. A catalog entry or fan shout-out does not imply that any athlete, team, league, or business endorses, sponsors, or is affiliated with Athlete Ace.
     fan_credit: Fans can use credit to submit a shout-out for review or boost an existing post. A shout-out reflects its author's views and does not imply the subject's approval or participation.
     home:
-      title: Athlete Ace | Learn athlete names and explore sports
+      title: Learn athlete names and explore sports
       description: Learn athlete names with quick practice games, browse teams and players, and read what other fans are saying on Athlete Ace.
       brand: Athlete Ace
       heading: Get to know the players.
@@ -16,7 +16,7 @@ en:
       feed: Read shout-outs and follow the conversation around players and teams.
       read_feed: Read the feed
     contact:
-      title: Contact | Athlete Ace
+      title: Contact
       heading: Contact Athlete Ace
       description: Email MICharisma with questions about Athlete Ace, your account, or the sports catalog.
       link: Contact
@@ -30,7 +30,7 @@ en:
         subject: Athlete Ace content request
         link: Request a correction, takedown, or opt-out
     faq:
-      title: Frequently asked questions | Athlete Ace
+      title: Frequently asked questions
       description: Find out what you can browse without an account, how practice works, and where to find fan shout-outs on Athlete Ace.
       heading: Frequently asked questions
       questions:

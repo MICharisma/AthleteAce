@@ -1,4 +1,4 @@
-<% content_for :title, @figure.display_name %>
+<% set_meta_tags title: @figure.display_name %>
 <section class="round-panel">
   <h1 class="page-title"><%= @figure.display_name %></h1>
   <% @figure.players.includes(:sport).each do |player| %>

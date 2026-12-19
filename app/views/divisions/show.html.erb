@@ -1,4 +1,4 @@
-<% content_for :title, @division.name %>
+<% set_meta_tags title: @division.name %>
 <%= browse_header @division.name do %>
   <%= link_to "Practice", new_game_round_path(division_id: @division.id), class: "game-button" %>
   <%= engagements_action_bar_for @division, variant: :bar %>

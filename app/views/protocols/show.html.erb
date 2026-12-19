@@ -1,4 +1,4 @@
-<% content_for :title, @protocol.name %>
+<% set_meta_tags title: @protocol.name %>
 <%= link_to "All protocols", protocols_path, class: "tool-link" %>
 <header class="browse-header"><div><p class="eyebrow">Protocol</p><h1 class="page-title"><%= @protocol.name %></h1>
   <% if @protocol.routine || @protocol.description %><p><%= [ @protocol.routine, @protocol.description ].compact.join(" · ") %></p><% end %>

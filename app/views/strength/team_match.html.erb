@@ -1,4 +1,4 @@
-<% content_for :title, @division.present? ? "#{@division.name} Division Quiz - Team Match" : "Team Match - Strength Training" %>
+<% set_meta_tags title: @division.present? ? "#{@division.name} Division Quiz · Team Match" : "Team Match · Strength Training" %>
 
 <%= render "shared/game_frame", 
     game_type: "team_match",

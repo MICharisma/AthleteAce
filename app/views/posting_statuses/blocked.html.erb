@@ -1,5 +1,5 @@
 <% content_for :posting_status, "shown" %>
-<% content_for :title, "Posting paused" %>
+<% set_meta_tags title: "Posting paused" %>
 <section class="round-panel">
   <h1 class="page-title">Posting paused</h1>
   <p>You can still play and read. New shout-outs and proposals are blocked until <%= @posting_mute.ends_at.utc.strftime("%b %-d, %Y at %H:%M UTC") %>.</p>

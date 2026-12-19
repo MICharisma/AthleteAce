@@ -1,4 +1,4 @@
-<% content_for :title, "#{@campaign.name} - #{@campaign.season.name}" %>
+<% set_meta_tags title: "#{@campaign.name} · #{@campaign.season.name}" %>
 <%= browse_header "#{@campaign.name} - #{@campaign.season.name}" do %>
   <%= link_to "Seasonal memberships", [@campaign, :activations], class: "tool-button" %>
 <% end %>

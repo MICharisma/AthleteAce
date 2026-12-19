@@ -1,4 +1,4 @@
-<% content_for :title, "Player groups" %>
+<% set_meta_tags title: "Player groups" %>
 <%= browse_header "Player groups" do %>
   <%= link_to "New group", new_player_group_path, class: "game-button" if admin_signed_in? %>
 <% end %>

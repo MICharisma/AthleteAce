@@ -1,4 +1,4 @@
-<% content_for :title, "Escalation: #{@escalation.subject_label}" %>
+<% set_meta_tags title: "Escalation: #{@escalation.subject_label}" %>
 <div class="moderation-page">
   <%= link_to "Back to escalations", escalations_path(status: @escalation.resolved_at? ? "resolved" : "open"), class: "tool-link" %>
   <header class="browse-header">

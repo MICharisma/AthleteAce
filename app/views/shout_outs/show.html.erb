@@ -1,4 +1,4 @@
-<% content_for :title, "Your shout-out" %>
+<% set_meta_tags title: "Your shout-out" %>
 <%= browse_header "Your shout-out", eyebrow: "Feed" do %><%= link_to "My shout-outs", shout_outs_path, class: "tool-button" %><%= link_to "Credit wallet", wallet_path, class: "tool-button" %><% end %>
 <% awaiting_payment = @shout_out.funding_status == "unfunded" %>
 <% if awaiting_payment || @shout_out.funding_status == "reserved" %>

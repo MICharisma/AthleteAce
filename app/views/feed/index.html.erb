@@ -1,4 +1,4 @@
-<% content_for :title, @view == "my_teams" ? t(".my_teams") : t(".title") %>
+<% set_meta_tags title: @view == "my_teams" ? t(".my_teams") : t(".title") %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from "public_shout_outs" %>
 <%= tag.div class: "feed-home" do %>

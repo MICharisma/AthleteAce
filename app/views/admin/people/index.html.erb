@@ -1,4 +1,4 @@
-<% content_for :title, "People" %>
+<% set_meta_tags title: "People" %>
 <div class="moderation-page people-page">
   <header class="browse-header"><div><p class="eyebrow">Admin</p><h1 class="page-title">People</h1><p><%= @counts.map { |name, count| %w[aces admins moderators].include?(name) ? pluralize(count, name.singularize) : "#{number_with_delimiter(count)} #{name}" }.join(" · ") %></p></div></header>
   <%= form_with url: admin_people_path, method: :get, class: "people-filters" do |form| %>

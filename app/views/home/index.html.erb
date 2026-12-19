@@ -1,5 +1,4 @@
-<% content_for :title, t("public_pages.home.title") %>
-<% content_for :description, t("public_pages.home.description") %>
+<% set_meta_tags title: t("public_pages.home.title"), description: t("public_pages.home.description"), reverse: false %>
 
 <%= tag.div class: "ace-public-page" do %>
   <%= tag.header class: "play-panel" do %>

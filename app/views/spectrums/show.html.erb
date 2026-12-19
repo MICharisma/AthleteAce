@@ -1,6 +1,6 @@
 <%= moderation_notice(@spectrum) %>
 <%= render "aces/attribution", ace: @spectrum.created_by %>
-<% content_for :title, @spectrum.name %>
+<% set_meta_tags title: @spectrum.name %>
 
 <div class="w-full">
   <%= browse_header @spectrum.name do %>

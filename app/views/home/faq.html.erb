@@ -1,5 +1,4 @@
-<% content_for :title, t("public_pages.faq.title") %>
-<% content_for :description, t("public_pages.faq.description") %>
+<% set_meta_tags title: t("public_pages.faq.title"), description: t("public_pages.faq.description") %>
 
 <%= tag.div class: "ace-public-page" do %>
   <%= tag.h1 t("public_pages.faq.heading"), class: "page-title" %>

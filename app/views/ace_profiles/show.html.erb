@@ -1,4 +1,4 @@
-<% content_for :title, @ace.public_name %>
+<% set_meta_tags title: @ace.public_name %>
 <section class="moderation-page">
   <header class="browse-header"><div><p class="eyebrow">Ace</p><h1 class="page-title"><%= @ace.public_name %></h1><%= ace_identity @ace %><p class="round-caption">Joined <%= l @ace.created_at.to_date, format: :long %><% if @ace.current_sign_in_at %> · Last sign-in <%= l @ace.current_sign_in_at, format: :long %> UTC<% end %></p></div></header>
   <section class="round-panel" aria-label="Posting moderation summary">

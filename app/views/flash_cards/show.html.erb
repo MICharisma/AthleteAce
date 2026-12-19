@@ -1,4 +1,4 @@
-<% content_for :title, "Flash Cards" %>
+<% set_meta_tags title: "Flash Cards" %>
 <%= tag.div class: "round-page flash-card-page", data: { controller: "flash-cards", flash_cards_delay_value: @setup.delay, action: "keydown@window->flash-cards#key" } do %>
   <%= tag.header class: "round-game-bar" do %>
     <%= tag.div do %>

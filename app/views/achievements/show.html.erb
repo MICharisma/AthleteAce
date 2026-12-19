@@ -1,4 +1,4 @@
-<% content_for :title, @achievement.name %>
+<% set_meta_tags title: @achievement.name %>
 <%= moderation_notice(@achievement) %>
 <div class="achievement-detail" id="<%= dom_id @achievement %>">
   <%= link_to t(".all_achievements"), achievements_path, class: "tool-link" %>

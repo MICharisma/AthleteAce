@@ -1,4 +1,4 @@
-<% content_for :title, "Goal: #{@goal.quest.name}" %>
+<% set_meta_tags title: "Goal: #{@goal.quest.name}" %>
 
 <%= goal_detail_page @goal, notice: notice do %>
   <%= goal_status_section @goal %>

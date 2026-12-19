@@ -1,4 +1,4 @@
-<% content_for :title, @team.name %>
+<% set_meta_tags title: @team.name %>
 <%= filtered_breadcrumb_nav @filtered_breadcrumb if @filtered_breadcrumb.present? %>
 <%= tag.section class: "round-panel team-masthead", draggable: true, data: tier_lists_draggable_data(@team) do %>
   <div class="team-title"><%= entity_avatar @team %><h1 class="page-title"><%= @team.name %></h1></div>

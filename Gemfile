@@ -53,6 +53,8 @@ gem "puma", ">= 5.0"
 gem "importmap-rails"
 gem "phlex-rails", "~> 3.0"
 gem "nitro_kit", "~> 2.0"
+# Page titles, descriptions, canonical links and link previews [https://github.com/kpumuk/meta-tags]
+gem "meta-tags"
 gem "turbo-rails"
 gem "stimulus-rails"
 gem "jbuilder"

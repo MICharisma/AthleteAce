@@ -1,4 +1,4 @@
-<% content_for :title, "Year #{@year.number}" %>
+<% set_meta_tags title: "Year #{@year.number}" %>
 <%= browse_header "Year #{@year.number}" do %>
   <%= link_to "Back to Years", years_path, class: "tool-button" %>
 <% end %>

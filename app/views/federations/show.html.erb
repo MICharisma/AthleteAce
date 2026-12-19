@@ -1,4 +1,4 @@
-<% content_for :title, @federation.name %>
+<% set_meta_tags title: @federation.name %>
 <%= browse_header @federation.name do %>
   <%= link_to "Back to federations", federations_path, class: "tool-button" %>
 <% end %>

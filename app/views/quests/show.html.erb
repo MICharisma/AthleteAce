@@ -1,4 +1,4 @@
-<% content_for :title, @quest.name %>
+<% set_meta_tags title: @quest.name %>
 <%= moderation_notice(@quest) %>
 <% goal = quest_goal(@quest) %>
 <% goal_entries = goal ? goal.goal_achievements.index_by(&:achievement_id) : {} %>

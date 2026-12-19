@@ -1,4 +1,4 @@
-<% content_for :title, "Receipt #{@receipt.receipt_number}" %>
+<% set_meta_tags title: "Receipt #{@receipt.receipt_number}" %>
 <% snapshot = @receipt.snapshot %>
 <%= tag.div class: "payment-page" do %>
   <%= browse_header "Payment receipt", eyebrow: "Feed" do %>

@@ -1,4 +1,4 @@
-<% content_for :title, @practice.name %>
+<% set_meta_tags title: @practice.name %>
 <%= link_to "All practices", practices_path, class: "tool-link" %>
 <header class="browse-header"><div><p class="eyebrow">Practice</p><h1 class="page-title"><%= @practice.name %></h1><% if @practice.description %><p><%= @practice.description %></p><% end %>
   <p class="round-caption">People whose own sourced associations name <%= @practice.name.downcase %>, with the protocol they connect it to.</p></div></header>
