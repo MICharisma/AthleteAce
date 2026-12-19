@@ -38,8 +38,8 @@ class Admin::DirectoryFilters < ApplicationComponent
     field(key, label) { @form.select key, choices, { include_blank: blank }, class: "account-input" }
   end
 
-  def choices(key, label, options, blank: nil)
-    choices = options_for_select(options, @directory.public_send(key))
+  def choices(key, label, options, blank: nil, selected: @directory.public_send(key))
+    choices = options_for_select(options, selected)
     field(key, label) { @form.select key, choices, { include_blank: blank }.compact, class: "account-input" }
   end
 
@@ -47,12 +47,24 @@ class Admin::DirectoryFilters < ApplicationComponent
     field(key, label) { @form.date_field key, value: @directory.public_send(key), class: "account-input" }
   end
 
+  def content(creators)
+    search "Search content", placeholder: "Name or description"
+    types = Admin::ContentDirectory::TYPES.keys.map { |type| [ type.pluralize, type ] }
+    statuses = MixingBoard::Queue::STATUSES.map { |status| [ status.titleize, status ] }
+    authors = creators.map { |ace| [ "#{ace.public_name} · #{ace.handle}", ace.id.to_s ] }
+    authors.unshift [ "System or deleted account", "unattributed" ]
+    choices :item_type, "Content type", types, blank: "All content", selected: @directory.type
+    choices :status, "Status", statuses, blank: "All statuses"
+    choices :creator_id, "Creator", authors, blank: "All creators"
+    choices :sort, "Sort", Admin::ContentDirectory::SORTS.invert
+  end
+
   def catalog(leagues, teams)
     @form.hidden_field :kind, value: @directory.kind
     search "Search #{@directory.kind}"
     records :league_id, "League", leagues, "All leagues"
     player_filters teams if @directory.kind == "players"
-    choices :edited, "Corrections", [["All records", ""], ["Has edit history", "yes"]]
+    choices :edited, "Corrections", [ [ "All records", "" ], [ "Has edit history", "yes" ] ]
   end
 
   private
@@ -70,7 +82,7 @@ class Admin::DirectoryFilters < ApplicationComponent
     field :position, "Position" do
       @form.text_field :position, value: @directory.position, maxlength: 100, class: "account-input", placeholder: "Exact position"
     end
-    choices :status, "Status", [["All statuses", ""], ["Active", "active"], ["Inactive", "inactive"], ["Unknown", "unknown"]]
-    choices :photo, "Photo", [["All players", ""], ["Has photo", "present"], ["Missing photo", "missing"]]
+    choices :status, "Status", [ [ "All statuses", "" ], [ "Active", "active" ], [ "Inactive", "inactive" ], [ "Unknown", "unknown" ] ]
+    choices :photo, "Photo", [ [ "All players", "" ], [ "Has photo", "present" ], [ "Missing photo", "missing" ] ]
   end
 end

@@ -10,6 +10,10 @@ module FigureClaims
       "reopen" => [ %w[rejected hidden], "pending", "reopen", "reopen_for_review" ]
     }.freeze
 
+    def self.actions_for(claim)
+      TRANSITIONS.filter_map { |action, (statuses, *)| action if statuses.include?(claim.moderation_status) }
+    end
+
     def self.call(claim:, actor:, action:, revision:, status:, digest: nil, reason: nil)
       raise Forbidden, "Only an active admin can review Figure claims." unless actor&.may?(:review_claims) && !actor.suspended?
       allowed, destination, decision, disposition = TRANSITIONS.fetch(action) { raise ArgumentError, "Unknown review action." }

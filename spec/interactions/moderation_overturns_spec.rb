@@ -51,12 +51,13 @@ RSpec.describe "Formal moderation overturns UI" do
 
     expect(page).to have_content("Formal overturn recorded. Credit remains refunded; the author can copy to a new draft.")
     expect(page).to have_content("audit record")
+    expect(page).to have_content("Should have been approved originally.")
     expect(shout_out.reload.moderation_status).to eq("rejected")
     expect(shout_out.funding_status).to eq("refunded")
 
     sign_in author
     visit shout_out_path(shout_out)
-    expect(page).to have_content("Should have been approved originally.")
+    expect(page).to have_no_content("Should have been approved originally.")
     expect(page).to have_content("An admin overturned the earlier moderation decision.")
     expect(page).to have_button("Copy to new draft")
   end

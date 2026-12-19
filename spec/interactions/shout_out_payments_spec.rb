@@ -102,7 +102,8 @@ RSpec.describe "Shout-out payments and moderation" do
       using_session(:reviewer) do
         sign_in reviewer
         visit moderation_item_path(type: "ShoutOut", id: post.id)
-        fill_in "Reason or note", with: "Not about the target"
+        fill_in "Internal reason or note", with: "Not about the target"
+        fill_in "Feedback for the author", with: "Keep your message about this player"
         click_button "Hide"
         expect(page).to have_css(".mb-header .mb-eyebrow", text: /hidden/i)
       end
@@ -112,6 +113,8 @@ RSpec.describe "Shout-out payments and moderation" do
       expect(page).to have_css(".wallet-reserved", text: "$0.00")
       visit shout_out_path(post)
       expect(page).to have_content("full bid has been returned to your credit wallet")
+      expect(page).to have_content("Keep your message about this player")
+      expect(page).to have_no_content("Not about the target")
     end
   end
 

@@ -27,6 +27,7 @@ class Admin::GamesController < ApplicationController
     end
     if @tab == "rosters"
       entries = RosterEntry.where(roster_id: @rosters.select(:id)).includes(:player, roster: { campaign: :team }).order(:roster_id, :id)
+      @rosters = @rosters.includes(campaign: :team).order(:id)
     else
       entries = @game.appearances.includes(:player, contestant: { campaign: :team }).order(:contestant_id, :id)
     end

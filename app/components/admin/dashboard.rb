@@ -1,6 +1,5 @@
 class Admin::Dashboard < ApplicationComponent
   register_value_helper :number_with_delimiter
-  register_value_helper :number_to_currency
   register_value_helper :number_to_percentage
   register_value_helper :number_to_human_size
   register_value_helper :truncate
@@ -17,7 +16,7 @@ class Admin::Dashboard < ApplicationComponent
 
   def today
     section(class: "shell-overview admin-today", aria: { label: "Today and open cases" }) do
-      metric "Cash purchases today", number_to_currency(@overview.cash_today / 100.to_d), key: "cash"
+      metric "Cash purchases today", usd(@overview.cash_today), key: "cash"
       metric "New accounts today", number_with_delimiter(@overview.new_aces_today), key: "accounts" do
         account_comparison
       end
@@ -51,7 +50,7 @@ class Admin::Dashboard < ApplicationComponent
   def cash_purchases
     panel "cash", "Cash purchases · last 14 days", classes: "admin-cash" do
       p do
-        plain number_to_currency(@overview.cash_total / 100.to_d)
+        plain usd(@overview.cash_total)
         plain " · "
         plain @overview.cash_daily.keys.first.to_s
         plain " to "
@@ -59,7 +58,7 @@ class Admin::Dashboard < ApplicationComponent
         plain " · UTC"
       end
       p(class: "round-caption") { "Verified purchases recorded when credit was added. Spending that credit is not another cash payment. Today is incomplete." }
-      maximum = [@overview.cash_daily.values.max, 1].max
+      maximum = [ @overview.cash_daily.values.max, 1 ].max
       ol(class: "admin-cash-days") do
         @overview.cash_daily.each do |date, cents|
           li("data-cash-date": date.to_s) do
@@ -70,7 +69,7 @@ class Admin::Dashboard < ApplicationComponent
             div(class: "admin-cash-track", "aria-hidden": "true") do
               span(style: "width: #{(cents.fdiv(maximum) * 100).round(2)}%")
             end
-            span { number_to_currency(cents / 100.to_d) }
+            span { usd(cents) }
           end
         end
       end
@@ -82,7 +81,7 @@ class Admin::Dashboard < ApplicationComponent
       p(class: "round-caption") { "Approvals, rejections, hides, reopenings and formal overturns with a recorded prior state. Excludes submissions and trusted creation. These are events, not unique posts or a speed ranking." }
       if @overview.review_counts.any?
         ul(class: "admin-review-counts") do
-          @overview.review_counts.sort_by { |actor_id, count| [-count, actor_id || 0] }.each do |actor_id, count|
+          @overview.review_counts.sort_by { |actor_id, count| [ -count, actor_id || 0 ] }.each do |actor_id, count|
             li do
               span { @overview.reviewers[actor_id]&.public_name || "System or deleted account" }
               whitespace
@@ -161,7 +160,7 @@ class Admin::Dashboard < ApplicationComponent
 
   def panel(key, label, classes: nil)
     id = "admin-#{key}-title"
-    section(class: ["round-panel", classes].compact, aria: { labelledby: id }) do
+    section(class: [ "round-panel", classes ].compact, aria: { labelledby: id }) do
       h2(id: id, class: "profile-section-title") { label }
       yield
     end

@@ -1,6 +1,5 @@
 class Admin::GamesTable < ApplicationComponent
   register_value_helper :contest_display_name
-  register_value_helper :competition_game_summary
 
   def initialize(games, appearance_counts)
     @games = games
@@ -37,11 +36,6 @@ class Admin::GamesTable < ApplicationComponent
   def competitions(memberships)
     return plain "Unlinked" if memberships.empty?
 
-    memberships.sort_by(&:id).each do |membership|
-      p do
-        link_to contest_display_name(membership.contest), admin_competition_path(membership.contest)
-        plain " · #{competition_game_summary(membership)}"
-      end
-    end
+    render Admin::GameCompetitions.new(memberships.sort_by(&:id))
   end
 end

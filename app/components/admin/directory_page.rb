@@ -1,14 +1,6 @@
-class Admin::DirectoryPage < ApplicationComponent
+class Admin::DirectoryPage < Admin::Page
   def initialize(directory)
     @directory = directory
-  end
-
-  def view_template
-    div(class: "moderation-page people-page") { yield }
-  end
-
-  def heading(title, eyebrow: "Admin", &)
-    render PageHeading.new(title, eyebrow: eyebrow), &
   end
 
   def filters(url, submit:, clear: url, &)

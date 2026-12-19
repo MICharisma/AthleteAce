@@ -2,7 +2,6 @@ class Admin::PeopleTable < ApplicationComponent
   include Phlex::Rails::Helpers::TimeAgoInWords
 
   register_value_helper :l
-  register_value_helper :number_to_currency
 
   def initialize(aces, muted:, warned:)
     @aces = aces
@@ -21,7 +20,7 @@ class Admin::PeopleTable < ApplicationComponent
           td { ace.role.titleize }
           td { l ace.created_at.to_date, format: :long }
           td { ace.current_sign_in_at ? time_ago_in_words(ace.current_sign_in_at) + " ago" : "Never recorded" }
-          td { number_to_currency ace.spent_cents.to_i / 100.to_d }
+          td { usd ace.spent_cents.to_i }
           td { status ace }
         end
       end
