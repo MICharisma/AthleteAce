@@ -19,11 +19,11 @@ class Play::Dashboard < ApplicationComponent
   end
 
   def scoreboard(week, progress)
-    section(class: "play-scoreboard", aria: { label: "Your learning progress" }) do
-      score "Accuracy · 7 days", week[:accuracy] ? "#{week[:accuracy].round}%" : "—",
+    render Play::Scoreboard.new("Your learning progress") do |board|
+      board.score "Accuracy · 7 days", week[:accuracy] ? "#{week[:accuracy].round}%" : "—",
         week[:total].positive? ? pluralize(week[:correct], "correct answer") : "Your first answer starts the story"
-      score "Day streak", progress.streaks[:current], "Best #{progress.streaks[:best]} · #{progress.time_zone.name}"
-      score "Names known", progress.names_known, t("roll_call.known")
+      board.score "Day streak", progress.streaks[:current], "Best #{progress.streaks[:best]} · #{progress.time_zone.name}"
+      board.score "Names known", progress.names_known, t("roll_call.known")
     end
   end
 
@@ -103,7 +103,7 @@ class Play::Dashboard < ApplicationComponent
     section(class: "play-groups", aria: { labelledby: "play-groups-title" }) do
       heading("groups", "Your groups") { link_to "All groups", player_groups_path, class: "tool-link" }
       p(class: "round-caption") { "Recent group rounds · your lifetime answers for current members." }
-      grid { render partial({ partial: "player_groups/practice_card", collection: overviews, as: :overview }) }
+      grid { overviews.each { |overview| render PlayerGroups::PracticeCard.new(overview) } }
     end
   end
 
@@ -130,7 +130,7 @@ class Play::Dashboard < ApplicationComponent
         goals.each do |goal|
           div(class: "play-list-row play-quest-row") do
             link_to goal.quest.name, quest_path(goal.quest), class: "play-quest-name"
-            render partial("quests/progress", goal: goal)
+            render Quests::Progress.new(goal)
             if (achievement = goal.next_achievement)
               link_to "Play next: #{achievement.name}", quest_practice_path(achievement, goal: goal), class: "tool-button"
             end
@@ -150,16 +150,6 @@ class Play::Dashboard < ApplicationComponent
     div(class: "play-section-heading") do
       h2(id: "play-#{key}-title") { title }
       yield if block_given?
-    end
-  end
-
-  def score(label, value, detail)
-    div do
-      span(class: "eyebrow") { label }
-      whitespace
-      strong { value }
-      whitespace
-      span { detail }
     end
   end
 

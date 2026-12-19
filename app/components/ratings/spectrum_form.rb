@@ -7,7 +7,7 @@ class Ratings::SpectrumForm < Ratings::Form
 
   def view_template
     form_with model: @spectrum, class: "contents" do |form|
-      errors @spectrum
+      render FormErrors.new(@spectrum)
       field(form, :name) { form.text_field :name, class: INPUT_CLASS }
       field(form, :description) { form.text_area :description, rows: 4, class: INPUT_CLASS }
       field form, :low_label, "Label for Low Values", hint: "This label describes the negative end of the spectrum (#{Rating::SCALE.minimum})" do

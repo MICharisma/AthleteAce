@@ -1,10 +1,4 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, @topic.name
-  concat link_to "All topics", topics_path, class: "tool-link"
-  html.render PageHeading.new(@topic.name, eyebrow: "Topic") do
-    if @topic.description
-      html.p { @topic.description }
-    end
-  end
-  concat render "figure_connections/people", people: @people, claims_by_person: @claims_by_person, card: "statement_card", empty: "No published statements on #{@topic.name} yet."
+output_buffer << FigureConnections::Catalog.render_in(self) do |page|
+  page.topic @topic
+  page.people @people, @claims_by_person, @pagy, empty: "No published statements on #{@topic.name} yet."
 end

@@ -11,7 +11,7 @@ class Ratings::ScoreForm < Ratings::Form
 
   def view_template
     form_with model: @rating, url: destination, class: "contents", data: { controller: "rating" } do |form|
-      errors @rating
+      render FormErrors.new(@rating)
       spectrum form
       score form
       field form, :notes, "Notes (Optional)", hint: "Add any additional thoughts or context for your rating" do

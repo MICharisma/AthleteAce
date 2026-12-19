@@ -151,7 +151,7 @@ class Achievements::Show < ApplicationComponent
         end
         curation_bar_for quest, summary: @engagement_summary, compact: true
         if goal
-          div(class: "achievement-quest-progress") { render partial("quests/progress", goal: goal) }
+          div(class: "achievement-quest-progress") { render Quests::Progress.new(goal) }
         end
       end
       div(class: "achievement-quest-side") do

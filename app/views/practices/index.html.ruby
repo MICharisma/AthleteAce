@@ -6,7 +6,7 @@ output_buffer << FigureConnections::Directory.new(@people_counts).render_in(self
   concat render "filters"
 
   if @filtering
-    concat render "figure_connections/people", people: @people, claims_by_person: @claims_by_person, card: "practice_card", empty: "No published practice connections match these filters."
+    directory.render FigureConnections::People.new(@people, @claims_by_person, @pagy, empty: "No published practice connections match these filters.")
   else
     directory.entries @practices, empty: "No sourced practices have been recorded yet." do |practice|
       directory.entry practice, practice_path(practice)

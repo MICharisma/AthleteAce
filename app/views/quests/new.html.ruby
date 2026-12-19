@@ -1,8 +1,6 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, "New quest"
-  html.div(class: "md:w-2/3 w-full") do
-    html.h1(class: "font-bold text-4xl") { "New quest" }
-    concat render "form", quest: @quest
-    concat link_to "Back to quests", quests_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium"
-  end
+content_for :title, "New quest"
+
+output_buffer << Quests::Editor.new("New quest").render_in(self) do |page|
+  page.fields @quest
+  page.return_link "Back to quests", quests_path
 end

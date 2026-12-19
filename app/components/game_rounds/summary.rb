@@ -42,11 +42,18 @@ class GameRounds::Summary < ApplicationComponent
     end
   end
 
+  def quest_progress(entries)
+    snapshots = @round.scope["quest_progress"].to_a.index_by { |row| row.fetch("goal_id") }
+    entries.each do |entry|
+      render GameRounds::LearningProgress.new(entry, recorded: snapshots[entry.goal_id])
+    end
+  end
+
   def group_progress(overview)
     section(class: "round-learning-progress", "aria-labelledby": "round-group-progress-title") do
       h2(id: "round-group-progress-title", class: "profile-section-title") { "Current group progress" }
       p(class: "round-caption") { "Your latest lifetime answers for current members. The round score above remains recorded." }
-      render partial("player_groups/practice_card", overview: overview)
+      render PlayerGroups::PracticeCard.new(overview)
     end
   end
 

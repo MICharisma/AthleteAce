@@ -10,6 +10,15 @@ class Moderation::ReviewPage < ApplicationComponent
 
   private
 
+  def case_fields(fields)
+    dl(class: "moderation-fields") do
+      fields.each do |key, value|
+        dt { key }
+        dd { value }
+      end
+    end
+  end
+
   def byline(actor, fallback, date)
     actor ? ace_identity(actor) : plain(fallback)
     plain " · #{l date, format: :long}"

@@ -34,13 +34,7 @@ class Moderation::EscalationPage < Moderation::ReviewPage
         plain @escalation.captured_status.to_s
         plain " · revision #{@escalation.revision}" if @escalation.revision
       end
-      dl(class: "moderation-fields") do
-        fields = @subject ? subject_display[:fields] : @escalation.snapshot.transform_keys(&:humanize)
-        fields.each do |key, value|
-          dt { key }
-          dd { value }
-        end
-      end
+      case_fields(@subject ? subject_display[:fields] : @escalation.snapshot.transform_keys(&:humanize))
       if @subject
         div(class: "page-actions") { link_to "Inspect current case", subject_path, class: "tool-button" }
       else

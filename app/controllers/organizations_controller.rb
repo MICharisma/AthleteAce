@@ -4,11 +4,9 @@ class OrganizationsController < ApplicationController
   end
 
   def show
-    @organization = Organization.includes(
-      current_teams: { league: :sport },
-      organization_affiliations: { team: { league: :sport } }
-    ).find(params.expect(:id))
-    @current_teams = @organization.current_teams.sort_by { |team| [ team.sport&.name.to_s, team.league&.name.to_s, team.name ] }
+    @organization = Organization.includes(current_teams: { league: :sport }).find(params.expect(:id))
+    @current_teams = @organization.sorted_current_teams
+    @affiliations = @organization.organization_affiliations.includes(team: { league: :sport }).newest_first.load
     @staff_tenures = @organization.staff_tenures.includes(:figure, :organization, :team).newest_first
   end
 end

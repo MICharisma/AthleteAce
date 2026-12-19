@@ -13,7 +13,9 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
     html.section("aria-labelledby": "group-overview-title") do
       html.h2(id: "group-overview-title", class: "profile-section-title") { "Your group practice" }
       html.p(class: "round-caption") { "Current members · your lifetime player answers." }
-      html.div(class: "play-home-grid") { render partial: "practice_card", collection: @group_overviews, as: :overview }
+      html.div(class: "play-home-grid") do
+        @group_overviews.each { |overview| html.render PlayerGroups::PracticeCard.new(overview) }
+      end
     end
   else
     html.div(class: "shell-browse-links") do

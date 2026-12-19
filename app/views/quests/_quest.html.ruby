@@ -11,7 +11,7 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
       html.div(class: "quest-card-meta") { participants }
     end
     if (goal = quest_goal quest)
-      concat render "quests/progress", goal: goal
+      html.render Quests::Progress.new(goal)
     end
     concat curation_bar_for quest, summary: @engagement_summary
     concat quest_card_actions quest

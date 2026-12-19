@@ -4,7 +4,7 @@ output_buffer << GameRounds::Summary.new(@round, @stats).render_in(self) do |res
   results.heading
   results.scorecard
   if @learning_entries.any?
-    concat render partial: "learning_progress", collection: @learning_entries, as: :entry
+    results.quest_progress @learning_entries
   elsif @group_overview
     results.group_progress @group_overview
   end

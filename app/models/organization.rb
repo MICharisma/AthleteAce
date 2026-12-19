@@ -9,6 +9,10 @@ class Organization < ApplicationRecord
 
   validates :name, presence: true
 
+  def sorted_current_teams
+    current_teams.sort_by { |team| [ team.sport&.name.to_s, team.league&.name.to_s, team.name ] }
+  end
+
   def self.ransackable_attributes(auth_object = nil)
     column_names
   end

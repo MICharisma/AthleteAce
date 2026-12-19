@@ -14,7 +14,7 @@ output_buffer << TeamProfile.new(@team).render_in(self) do |profile|
   when "roster"
     profile.roster @players, @pagy
   when "staff"
-    concat render "staff_tenures/list", staff_tenures: @staff_tenures
+    profile.render StaffTenures::List.new(@staff_tenures)
   else
     profile.ratings
   end

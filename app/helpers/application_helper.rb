@@ -97,7 +97,7 @@ module ApplicationHelper
   end
 
   def external_link_to(url, **options)
-    return url unless url.to_s.match?(%r{\Ahttps?://}i)
+    return h(url) unless url.to_s.match?(%r{\Ahttps?://}i)
 
     link_to url, url, **options
   end

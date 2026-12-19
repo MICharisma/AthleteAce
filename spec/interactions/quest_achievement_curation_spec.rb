@@ -12,6 +12,22 @@ RSpec.describe "Quest and achievement curation" do
     sign_in ace
   end
 
+  it "keeps an optional achievement optional while correcting its position in a new quest" do
+    other = create(:quest, name: "Division tour")
+    visit new_highlight_path(achievement_id: achievement.id)
+    select other.name, from: "Select Quest"
+    expect(page).to have_checked_field("Required Achievement")
+    uncheck "Required Achievement"
+    fill_in "Position (optional)", with: "-1"
+    click_button "Add to Quest"
+    expect(page).to have_css("#error_explanation", text: "Position must be greater than or equal to 0")
+    expect(page).to have_unchecked_field("Required Achievement")
+    fill_in "Position (optional)", with: "2"
+    click_button "Add to Quest"
+    expect(page).to have_current_path(quest_path(other))
+    expect(other.highlights.sole).to have_attributes(achievement: achievement, position: 2, required: false)
+  end
+
   it "engages with and adds a Quest to the active playbook in place" do
     visit quest_path(quest)
 

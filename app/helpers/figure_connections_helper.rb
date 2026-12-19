@@ -35,16 +35,6 @@ module FigureConnectionsHelper
       "unknown" => "Compensation unknown" }.fetch(claim.compensation)
   end
 
-  def attestation_author(attestation)
-    return link_to(attestation.author.display_name, figure_path(attestation.author), class: "connection-link") if attestation.author
-
-    attestation.author_name.presence || "Author unknown"
-  end
-
-  def attestation_source(attestation)
-    [ attestation.source_title, attestation.publisher ].compact_blank.join(", ").presence
-  end
-
   def period_options
     PERIODS.map { |value, label| [ label, value ] }
   end
