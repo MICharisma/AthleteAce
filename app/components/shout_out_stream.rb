@@ -1,4 +1,8 @@
+# frozen_string_literal: true
+
 class ShoutOutStream < ApplicationComponent
+  include Phlex::Rails::Helpers::TurboFrameTag
+
   register_value_helper :current_ace
 
   def initialize(posts, feed_page: nil, next_path: nil)
@@ -6,18 +10,34 @@ class ShoutOutStream < ApplicationComponent
   end
 
   def view_template
-    ranking_note
+    p(class: "round-caption") { "Newer posts and higher bids have a better chance of appearing first." }
     return if @posts.empty?
+    return post_list unless @feed_page
 
-    post_list = ShoutOuts::PostList.new(@posts, viewer: current_ace)
-    return render post_list unless @feed_page
-
-    render partial("feed/posts_page", post_list: post_list, pagy: @feed_page, next_path: @next_path)
+    turbo_frame_tag page_id(@feed_page.page), class: "shout-out-posts-page", target: "_top" do
+      post_list
+      next_page if @feed_page.next
+    end
   end
 
   private
 
-  def ranking_note
-    p(class: "round-caption") { "Newer posts and higher bids have a better chance of appearing first." }
+  def post_list
+    render ShoutOuts::PostList.new(@posts, viewer: current_ace)
+  end
+
+  def next_page
+    frame = page_id(@feed_page.next)
+    turbo_frame_tag frame, src: @next_path, loading: "lazy", class: "shout-out-posts-page feed-next-page-frame",
+      target: "_top", data: { turbo_permanent: true } do
+      div(class: "feed-next-page") do
+        p(class: "round-caption") { "Loading more shout-outs…" }
+        link_to "Load more", @next_path, class: "tool-button", rel: "next", data: { turbo_frame: frame }
+      end
+    end
+  end
+
+  def page_id(number)
+    "shout-out-posts-page-#{number}"
   end
 end

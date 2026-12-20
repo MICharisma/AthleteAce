@@ -61,13 +61,15 @@ module InterfaceHelper
     data[:controller] = "entity-image" if image_url.present?
 
     link_to record, class: "entity-chip", data: data do
-      fallback = icon_for_resource kind, size: 16
-      if image_url.present?
-        fallback = tag.span(fallback, data: { entity_image_target: "fallback" })
-        image = entity_image image_url, "entity-logo"
-      end
-      safe_join [fallback, image, tag.span(person_name(record))]
+      entity_mark(kind, image_url) + tag.span(person_name(record))
     end
+  end
+
+  def entity_mark(kind, image_url, logo_class: "entity-logo")
+    icon = icon_for_resource kind, size: 16
+    return icon if image_url.blank?
+
+    tag.span(icon, data: { entity_image_target: "fallback" }) + entity_image(image_url, logo_class)
   end
 
   def entity_avatar record, size: :small

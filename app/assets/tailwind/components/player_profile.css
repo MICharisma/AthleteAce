@@ -10,7 +10,7 @@
   --breadcrumb-label-width: 24rem;
   .breadcrumb-logo { width: var(--breadcrumb-logo-size); height: var(--breadcrumb-logo-size); object-fit: contain; }
   @media (hover: hover) {
-    .breadcrumb-with-logo {
+    .breadcrumb-with-logo[data-image-state="loaded"] {
       .breadcrumb-label { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 160ms ease, opacity 160ms ease; }
       &:hover, &:focus {
         .breadcrumb-label { max-width: var(--breadcrumb-label-width); opacity: 1; }

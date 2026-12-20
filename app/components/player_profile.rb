@@ -1,5 +1,4 @@
 class PlayerProfile < ProfilePage
-  register_output_helper :player_breadcrumbs
   register_output_helper :player_hero_portrait
   register_value_helper :player_display_name
   register_value_helper :player_status_line
@@ -14,7 +13,7 @@ class PlayerProfile < ProfilePage
   end
 
   def breadcrumbs(path, filters)
-    player_breadcrumbs @player, path, filters
+    render Players::Breadcrumbs.new(@player, path:, filters:)
   end
 
   def identity
@@ -24,12 +23,12 @@ class PlayerProfile < ProfilePage
         p(class: "eyebrow entity-kind", data: { entity: "player" }) { "Player" }
         h1(class: "page-title") { player_display_name(@player) }
         p(class: "player-status-line") { player_status_line(@player) }
-        render Engagements::RadialMenu.new(record: @player, actor: current_ace)
-        if @player.figure
-          link_to "Career, connections and values", figure_path(@player.figure), class: "tool-link"
-          render partial("figure_connections/preview", figure: @player.figure)
+        profile_actions @player do
+          if @player.figure
+            link_to "Career, connections and values", figure_path(@player.figure), class: "tool-link"
+            render partial("figure_connections/preview", figure: @player.figure)
+          end
         end
-        write_shout_out @player
         if @player.team
           div(class: "page-actions") do
             link_to new_game_round_path(team_id: @player.team_id), class: "game-button" do

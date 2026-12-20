@@ -172,6 +172,18 @@ RSpec.describe "TierLists integration in AthleteAce", type: :request do
       expect(response.parsed_body.css(".tier-shelf-filter").map(&:text)).to eq(%w[All Saved Following])
     end
 
+    it "limits the shelf to the latest 60 eligible marks before grouping them" do
+      favorites = create_list(:player, 59, team: team)
+      favorites.each { |favorite| owner.engagements.favorite.create!(engageable: favorite) }
+      owner.engagements.hide.create!(engageable: team)
+      create(:ace).engagements.bookmark.create!(engageable: team)
+
+      shelf = TierLists.shelf_resolver.call(owner)
+      expect(shelf.keys).to eq(%w[Favorites Following])
+      expect(shelf.fetch("Favorites")).to eq(favorites.reverse)
+      expect(shelf.fetch("Following")).to eq([team])
+    end
+
     it "marks a record already in the playbook as added" do
       playbook.listed_items.create!(content: team, designation: team.name, privacy: :published)
       sign_in owner

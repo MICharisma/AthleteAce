@@ -179,11 +179,10 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .feed-team-card .profile-chips { @apply flex-wrap; }
 .feed-team-card .record-identity > div { min-width: 0; }
 .feed-team-card .identity-name { overflow-wrap: anywhere; }
-.draft-grid { @apply grid gap-6 lg:grid-cols-2; align-items: start; }
 .draft-composer > .round-caption { @apply mb-5; }
 .draft-composer form { @apply flex flex-col items-start gap-3 my-5; }
 .draft-composer form .account-input { @apply w-full; }
-.draft-target-options { @apply flex flex-wrap gap-2 my-3; }
+.draft-target-options { @apply my-3; }
 .draft-selected { @apply font-semibold m-0; }
 .draft-selected:empty { @apply hidden; }
 .draft-target-option, .draft-target-chip { @apply min-w-0 max-w-full; }
@@ -192,32 +191,25 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .draft-preview > .eyebrow { @apply block mb-3; }
 .draft-preview .shout-out-card { @apply mb-0; }
 .draft-card .profile-section-title, .draft-selected { overflow-wrap: anywhere; }
-.draft-message { white-space: pre-wrap; overflow-wrap: anywhere; }
 .payment-form { @apply flex flex-col items-start gap-4 my-5; }
 .payment-form > div { @apply w-full; max-width: 28rem; }
 .payment-form label { @apply block mb-2 font-semibold; }
 .payment-form .account-input { @apply w-full; }
-.shout-out-card { @apply relative mb-5 p-5 sm:p-6 rounded-card border border-line border-l-4 border-l-accent bg-surface shadow-card; }
-.shout-out-card-header { @apply flex items-start justify-between gap-4; }
-.shout-out-card-targets { @apply grid gap-3 min-w-0; }
-.shout-out-target { @apply flex items-center gap-3 min-w-0; }
-.shout-out-target-copy { @apply min-w-0; }
+.shout-out-card { @apply mt-0 mb-5 p-5 sm:p-6 rounded-card border border-line border-l-4 border-l-accent bg-surface shadow-card; }
 .shout-out-target-copy .eyebrow { @apply mb-1; }
-.shout-out-target-name { @apply font-display text-2xl font-bold leading-none; overflow-wrap: anywhere; }
+.shout-out-target-name { @apply font-display text-2xl font-bold leading-none; }
 .shout-out-target-link:hover { @apply text-accent-text; }
 .shout-out-target .entity-avatar { @apply w-14 h-14 rounded-full; }
 .shout-out-target .entity-initials { @apply text-xl; }
-.shout-out-card-status { @apply flex flex-col items-end gap-2 shrink-0; }
 .shout-out-review-badge { @apply inline-flex px-2.5 py-1 rounded-full bg-warn-tint text-warn-ink text-xs font-semibold; }
 .shout-out-time { @apply text-xs text-ink-3 whitespace-nowrap; }
-.shout-out-message { @apply max-w-2xl my-5 font-display text-3xl font-semibold leading-tight tracking-tight text-ink; white-space: pre-wrap; overflow-wrap: anywhere; }
+.shout-out-message { @apply max-w-2xl my-5 font-display text-3xl font-semibold leading-tight tracking-tight text-ink; }
 .shout-out-card-footer { @apply mt-5 pt-4 border-t border-line; }
-.shout-out-byline { @apply flex items-center justify-between gap-3 min-w-0; }
 .shout-out-byline .ace-identity { @apply my-0 gap-2 text-sm; }
 .shout-out-byline .ace-avatar { @apply w-7 h-7 text-xs; }
 .shout-out-byline .ace-identity > span:last-child { @apply flex flex-wrap items-baseline gap-x-2; }
 .shout-out-byline .ace-display-name, .shout-out-byline .ace-handle { @apply inline; }
-.shout-out-more { @apply relative ml-auto shrink-0; }
+.shout-out-more { @apply relative; }
 .shout-out-more-toggle { @apply cursor-pointer list-none whitespace-nowrap; }
 .shout-out-more-menu { @apply absolute right-0 top-full z-20 mt-1 p-1 min-w-40 rounded-tool border border-line bg-surface shadow-card; }
 .shout-out-more-menu a { @apply flex items-center min-h-10 px-3 rounded-lg text-sm font-semibold text-ink-2; }
@@ -237,9 +229,8 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .revenue-table-wrap { @apply overflow-x-auto max-w-full; }
 .revenue-table { @apply w-full text-left text-sm; }
 .revenue-table :is(th, td) { @apply p-3 border-b border-line whitespace-nowrap; }
-.shout-out-reactions { @apply flex flex-wrap gap-2 mt-4; }
-.shout-out-reactions form { @apply inline-flex; }
-.shout-out-reaction { @apply inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-full border border-line bg-surface-2 text-ink-2 text-xs font-semibold cursor-pointer; }
+.shout-out-reactions { @apply mt-4; }
+.shout-out-reaction { @apply min-h-9 px-3 py-1.5 rounded-full border border-line bg-surface-2 text-ink-2 text-xs font-semibold cursor-pointer; }
 .shout-out-reaction:hover { @apply bg-accent-tint text-accent-text border-accent-text; }
 .shout-out-reaction[aria-pressed=true] { @apply bg-accent text-on-accent border-accent; }
 .shout-out-reaction-count { @apply font-mono text-[11px]; }

@@ -105,6 +105,37 @@ RSpec.describe "Saved engagements" do
     get "/achievements"
     expect(response.parsed_body.at_css("#achievement_#{achievement.id}")).to be_present
   end
+  it "keeps the search, type and order when switching Saved sections" do
+    ace.engagements.create!(engageable: player, kind: "bookmark")
+    get "/saved", params: { kind: "bookmark", type: "Player", q: "Brunson", sort: "oldest" }
+
+    tabs = response.parsed_body.css(".engagements-filter-tabs")
+    expect(tabs.first.at_css("[aria-current=page]").text).to eq("Saved (1)")
+    expect(tabs.last.at_css("[aria-current=page]").text).to include("Player")
+    all = tabs.first.at_css("a")
+    expect(Rack::Utils.parse_query(URI(all["href"]).query)).to eq("type" => "Player", "q" => "Brunson", "sort" => "oldest")
+    expect(response.parsed_body.at_css("select[name=sort] option[selected]")["value"]).to eq("oldest")
+  end
+
+  it "pairs scoped practice with only the study action on every study target" do
+    conference = create(:conference)
+    division = create(:division, conference: conference)
+    city = create(:city)
+
+    [
+      [ city, { city_id: city.id }, nil ],
+      [ conference, { conference_id: conference.id }, conferences_path ],
+      [ division, { division_id: division.id }, divisions_path ]
+    ].each do |record, scope, back_path|
+      get polymorphic_path(record)
+      actions = response.parsed_body.at_css(".browse-header .page-actions")
+      expect(actions.at_css(".game-button")["href"]).to eq(new_game_round_path(**scope))
+      expect(actions.css(".tool-button").map { it["href"] }).to eq(Array(back_path))
+      expect(actions.css(".engagements-label").map(&:text)).to eq([ "Add to study list" ])
+      expect(actions.at_css("input[name=engageable_id]")["value"]).to eq(record.id.to_s)
+    end
+  end
+
   it "keeps study actions on their registered models" do
     conference = create(:conference)
     division = create(:division, conference: conference)

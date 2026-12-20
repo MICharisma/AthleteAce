@@ -12,7 +12,7 @@ class ModerationController < ApplicationController
 
   def show
     if @item.is_a?(TierLists::Reviewable) || @item.is_a?(Rating)
-      @previous_item, @next_item = @queue.neighbors(@item)
+      @review_navigation = MixingBoard::ReviewNavigation.new(@queue, @item)
       @decisions = MixingBoard::Decision.where(subject: @item).includes(:actor).order(created_at: :desc).limit(20)
       @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
       return render :submission
@@ -179,8 +179,7 @@ class ModerationController < ApplicationController
   end
 
   def load_review_context
-    @previous_item, @next_item = @queue.neighbors(@item)
-    @position = @queue.items.index(@item)
+    @review_navigation = MixingBoard::ReviewNavigation.new(@queue, @item)
     @providers = DecisionModels::Client::CONFIG.keys.map { |provider| DecisionModels::Client.new(provider) }
     @evaluations = @item.decision_evaluations.order(created_at: :desc).limit(20)
     @decisions = @item.moderation_decisions.includes(:actor, supersedes_decision: :actor).order(created_at: :desc, id: :desc).limit(100)

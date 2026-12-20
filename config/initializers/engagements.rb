@@ -6,6 +6,9 @@ Engagements.configure do |config|
   config.authenticate_actor = ->(controller) { controller.authenticate_ace! }
   config.sign_in_path = ->(view) { view.main_app.new_ace_session_path }
   config.action_bar_variant = :radial
+  config.index_renderer = ->(view, **result) {
+    Engagements::SavedPage.new(path: view.engagements_path, actor: view.current_ace, **result)
+  }
 
   config.turbo_stream_renderer = ->(view, **) {
     saved_url = view.request.base_url + view.engagements_create_path

@@ -1,9 +1,5 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
-  content_for :title, @city.name
-  concat(browse_header @city.name do
-    concat link_to t("study_list.practice"), new_game_round_path(city_id: @city.id), class: "game-button"
-    concat engagements_action_bar_for @city, variant: :bar
-  end)
+  html.render Browse::StudyHeader.new(@city, practice: new_game_round_path(city_id: @city.id))
   concat browse_metadata "State" => entity_link(@city.state), "Country" => entity_link(@city.country)
   concat render_collection @city.stadiums.order(stadiums: { name: :asc }), parent: @city, link_to_collection: true
   if @city.stadiums.any?

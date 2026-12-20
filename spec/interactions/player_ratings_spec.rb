@@ -167,6 +167,27 @@ RSpec.describe "Player profiles and rating controls" do
     expect(page).not_to have_css(".rating-slider-instance")
   end
 
+  it "falls back to the team icon and label when a breadcrumb logo fails" do
+    logo = Logo.create! owner: player.team, name: "Team mark"
+    asset = AssetRepresentation.create! subject: logo, file_format: "svg", view: "default", canonical_path: "media/team.svg",
+      content_type: "image/svg+xml", byte_size: 6, sha256: "a" * 64
+    asset.file.attach io: StringIO.new("<svg/>"), filename: "team.svg", content_type: "image/svg+xml"
+    player.team.update! primary_logo: logo
+
+    visit player_path(player)
+    within ".breadcrumb-with-logo" do
+      image = find("img", visible: :all)
+      image.execute_script("this.dispatchEvent(new Event('load'))")
+      expect(page).to have_css("[data-entity-image-target=fallback].hidden", visible: :all)
+      image.execute_script("this.dispatchEvent(new Event('error'))")
+      expect(page).to have_css(".breadcrumb-logo.hidden", visible: :all)
+      expect(page).to have_css("[data-entity-image-target=fallback]:not(.hidden) svg")
+      expect(page).to have_css(".breadcrumb-label", text: player.team.name)
+    end
+  ensure
+    asset&.file&.purge
+  end
+
   it "switches between the jersey fallback and a loaded photo" do
     player.team.update! primary_color: "#1450BE", abbreviation: "ACE"
     visit player_path(player)
