@@ -1,5 +1,9 @@
 en:
   ratings:
+    update:
+      saved: "Rating saved."
+    destroy:
+      success: "Rating was successfully removed."
     picker:
       label: "Rating dimensions"
       multiple: "Multiple"

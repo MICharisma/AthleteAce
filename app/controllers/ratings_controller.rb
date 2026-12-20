@@ -13,6 +13,7 @@ class RatingsController < ApplicationController
   end
 
   def show
+    render html: helpers.turbo_frame_tag(turbo_frame_request_id) if history_editor?
   end
 
   def new
@@ -27,6 +28,7 @@ class RatingsController < ApplicationController
 
   def edit
     @spectrum = @rating.spectrum
+    render_history_editor if history_editor?
   end
 
   def create
@@ -64,18 +66,29 @@ class RatingsController < ApplicationController
     require_posting_access! if attrs[:notes].present? && attrs[:notes] != original.notes
     @rating = RatingService.replace(ace: current_ace, rated: @rated, **attrs.merge(spectrum_id: original.spectrum_id))
 
+    return refresh_history(original) if history_editor?(original)
+
     redirect_to after_rating_path
   rescue ActiveRecord::RecordInvalid => e
     @rating = original
     @rating.assign_attributes(rating_attributes.except(:spectrum_id))
     @rating.errors.merge!(e.record.errors)
     @spectrum = @rating.spectrum
+    return render_history_editor(status: :unprocessable_content) if history_editor?
+
     render :edit, status: :unprocessable_content
   end
 
   def destroy
     @rating.destroy
-    redirect_to ratings_url, notice: 'Rating was successfully removed.'
+    if history_editor?
+      render turbo_stream: [
+        turbo_stream.remove(@rating),
+        turbo_stream.update("rating-history-status", t(".success"))
+      ]
+    else
+      redirect_to ratings_url, notice: t(".success")
+    end
   end
 
   def for_spectrums
@@ -105,6 +118,33 @@ class RatingsController < ApplicationController
   end
 
   private
+    def history_editor?(rating = @rating)
+      turbo_frame_request? && (turbo_frame_request_id == helpers.rating_editor_id(rating) || spectrum_editor?(rating))
+    end
+
+    def spectrum_editor?(rating)
+      turbo_frame_request_id == helpers.rating_editor_id(rating, on_spectrum: true)
+    end
+
+    def render_history_editor(status: :ok)
+      render Ratings::ScoreForm.new(@rating, @spectrum, cancel: rating_path(@rating), frame: turbo_frame_request_id),
+        status: status
+    end
+
+    def refresh_history(original)
+      on_spectrum = spectrum_editor?(original)
+      entry = Ratings::HistoryEntry.new(@rating, on_spectrum: on_spectrum, saved: true)
+      changes = [ turbo_stream.update("rating-history-status", t(".saved")) ]
+      # The spectrum keeps past scores. My ratings only shows the current one.
+      if on_spectrum && original != @rating
+        changes << turbo_stream.replace(original, Ratings::HistoryEntry.new(original.reload, on_spectrum: true))
+        changes << turbo_stream.prepend("rating-history-items", entry)
+      else
+        changes << turbo_stream.replace(original, entry)
+      end
+      render turbo_stream: changes
+    end
+
     def scores_on(spectrums)
       return {} unless current_ace
 

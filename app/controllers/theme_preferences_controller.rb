@@ -10,6 +10,13 @@ class ThemePreferencesController < ApplicationController
     else
       cookies.permanent[:theme] = { value: theme, same_site: :lax, httponly: true }
     end
-    redirect_back fallback_location: root_path, status: :see_other, notice: "Theme updated."
+    respond_to do |format|
+      format.turbo_stream do
+        confirmation = helpers.tag.span(t(".success"), class: "flash-notice",
+          data: { theme_target: "confirmation", preference: theme, turbo_temporary: true })
+        render turbo_stream: turbo_stream.update("theme-status", confirmation)
+      end
+      format.html { redirect_back fallback_location: root_path, status: :see_other, notice: t(".success") }
+    end
   end
 end

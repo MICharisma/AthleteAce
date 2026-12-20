@@ -48,7 +48,7 @@ class Ratings::SpectrumPage < Ratings::Page
   def my_ratings(ratings)
     return if ratings.blank?
 
-    div(class: "mb-6") do
+    div(class: "spectrum-ratings") do
       h2(class: "font-bold text-2xl mb-4") { "Your Ratings on this Spectrum" }
       render Ratings::History.new(ratings, on_spectrum: true)
     end

@@ -22,10 +22,8 @@ class Ratings::Page < ApplicationComponent
   end
 
   def history(ratings)
-    if ratings.any?
-      render Ratings::History.new(ratings)
-    else
-      div(class: "bg-surface rounded-card  p-6 text-center") do
+    render Ratings::History.new(ratings) do
+      div(class: "rating-history-empty") do
         p(class: "text-ink-3 mb-4") { "You haven't rated any players or teams yet." }
         p do
           plain "Browse "

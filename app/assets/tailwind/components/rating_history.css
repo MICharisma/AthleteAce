@@ -1,0 +1,52 @@
+.rating-history {
+  @apply bg-surface rounded-card overflow-hidden mb-6;
+
+  &:has(.rating-history-entry) .rating-history-empty { display: none; }
+  &:not(:has(.rating-history-entry)) #rating-history-items { display: none; }
+}
+
+.rating-history-entry {
+  @apply p-4;
+
+  & + & { @apply border-t border-line; }
+  &:hover { @apply bg-surface-2; }
+  &:has(.rating-editor form) .rating-history-actions { display: none; }
+}
+
+.rating-history-summary { @apply flex flex-col gap-3 sm:flex-row sm:items-center; }
+.rating-history-details { @apply flex-1 min-w-0; overflow-wrap: anywhere; }
+.rating-history-actions {
+  @apply flex items-center gap-3;
+  :is(a, button) { @apply inline-flex items-center min-h-10; }
+  a { @apply text-accent-text hover:text-ink; }
+  button { @apply text-bad hover:text-bad-ink; }
+}
+.rating-history-empty { @apply p-6 text-center; }
+#rating-history-status:not(:empty) { @apply p-4 text-accent-text; }
+.rating-history :is([role="alert"], [role="status"], a, input, textarea) { scroll-margin-block: 6rem; }
+.spectrum-ratings:has(#rating-history-items:empty) > h2 { display: none; }
+.rating-range-label-low { @apply text-sm text-red-500; }
+.rating-range-label-high { @apply text-sm text-green-500; }
+
+.rating-editor:not(:empty) {
+  @apply block mt-4 border-t border-line pb-3;
+  form { display: block; }
+  form > div > p { @apply text-ink-3; }
+  [role="alert"] { @apply bg-bad-tint text-bad-ink; }
+  input[type="range"] {
+    @apply min-w-0 appearance-auto;
+    accent-color: var(--color-accent-text);
+  }
+  .rating-range-label-low { @apply text-bad-ink; }
+  .rating-range-label-high { @apply text-ok-ink; }
+  textarea { @apply bg-surface text-ink border-line; }
+  textarea:focus-visible { outline: 2px solid var(--color-accent-text); }
+  input[type="submit"] { @apply bg-accent text-on-accent hover:brightness-95; }
+  a { @apply bg-surface-3 text-ink hover:bg-line; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rating-editor:not(:empty) { animation: ace-drop 300ms cubic-bezier(.2,.85,.22,1); }
+  .rating-history-entry { transition: background-color 180ms ease; }
+  .rating-history-entry:has(.rating-history-actions a[autofocus]) { animation: ace-score 440ms cubic-bezier(.2,.85,.22,1); }
+}

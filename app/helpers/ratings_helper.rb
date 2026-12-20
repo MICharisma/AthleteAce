@@ -1,4 +1,8 @@
 module RatingsHelper
+  def rating_editor_id(rating, on_spectrum: false)
+    dom_id rating, on_spectrum ? :spectrum_editor : :editor
+  end
+
   def rating_rows_id record
     dom_id record, :rating_rows
   end

@@ -13,6 +13,7 @@ class Navigation::AccountMenu < ApplicationComponent
       account_links if @ace
       theme_choices
     end
+    div(id: "theme-status", role: "status")
   end
 
   private
@@ -44,7 +45,8 @@ class Navigation::AccountMenu < ApplicationComponent
       h3(id: "shell-theme-title") { "Theme" }
       div(class: "shell-theme-options") do
         Ace::THEMES.each do |theme|
-          button_to theme.titleize, theme_preference_path, method: :patch, params: { theme: theme }, class: "shell-theme-choice", aria: { pressed: @theme == theme }
+          button_to theme.titleize, theme_preference_path, method: :patch, name: "theme", value: theme,
+            class: "shell-theme-choice", aria: { pressed: @theme == theme }, data: { theme_target: "choice" }
         end
       end
     end

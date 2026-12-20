@@ -11,6 +11,7 @@
 @import "../../../engines/shout_outs/app/assets/stylesheets/shout_outs/feed.css";
 @import "./components/navigation.css";
 @import "./components/rating_slider.css";
+@import "./components/rating_history.css";
 @import "./components/seasons.css";
 @import "./components/sorting_links.css";
 @import "./components/strength.css";

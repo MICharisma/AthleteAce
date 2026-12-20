@@ -78,6 +78,11 @@
 .shell-theme-options { @apply grid grid-cols-3 gap-2; }
 .shell-theme-choice { @apply w-full min-h-11 border border-line-2 rounded-lg text-sm font-semibold cursor-pointer; }
 .shell-theme-choice[aria-pressed=true] { @apply bg-accent-tint border-accent-text text-accent-text; }
+#theme-status:not(:empty) {
+  @apply fixed right-6 z-40 pointer-events-none;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  .flash-notice { @apply block m-0 shadow-card; }
+}
 body:has(.shell-account-dialog[open]) { overflow: hidden; }
 .navigation-container :focus-visible, .shell-tabs-mobile :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 .shell-account-dialog :focus-visible { @apply outline-accent-text; }
