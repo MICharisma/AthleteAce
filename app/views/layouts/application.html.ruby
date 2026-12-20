@@ -1,4 +1,4 @@
-output_buffer << ApplicationLayout.new(current_theme).render_in(self) do |layout|
+output_buffer << ApplicationLayout.new(current_theme, home: current_page?(main_app.root_path)).render_in(self) do |layout|
   layout.head do
     layout.metadata analytics_context
     concat yield :head

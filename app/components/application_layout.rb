@@ -7,8 +7,9 @@ class ApplicationLayout < ApplicationComponent
   register_value_helper :current_ace
   register_output_helper :page_meta_tags
 
-  def initialize(theme)
+  def initialize(theme, home: false)
     @theme = theme.to_s
+    @home = home
   end
 
   def view_template
@@ -50,7 +51,7 @@ class ApplicationLayout < ApplicationComponent
   def shell(side)
     @side = side
     @sides = shell_sides
-    body(data: {
+    body(class: ("visitor-home" if @home), data: {
       side: side.to_s, controller: "theme motion", theme_preference_value: @theme,
       action: "turbo:frame-render->motion#reveal turbo:before-stream-render@document->motion#highlight turbo:frame-missing->motion#redirect"
     }) { yield }
@@ -79,10 +80,12 @@ class ApplicationLayout < ApplicationComponent
 
   def navigation
     link_to "Skip to content", "#main-content", class: "shell-skip-link"
-    render Navigation::Header.new(@sides, active: @side, ace: current_ace, theme: @theme)
+    render Navigation::Header.new(@sides, active: @side, ace: current_ace, theme: @theme, home: @home)
   end
 
   def content
+    return main(id: "main-content", tabindex: "-1") { yield } if @home
+
     div(class: "shell-layout", data: { controller: "rail" }) do
       render Navigation::Rail.new(@sides.assoc(@side).second, side: @side, ace: current_ace)
       main(id: "main-content", tabindex: "-1", class: "app-main min-w-0 px-4") { yield }

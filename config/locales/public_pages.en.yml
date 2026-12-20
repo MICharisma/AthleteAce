@@ -6,7 +6,19 @@ en:
       title: Learn athlete names and explore sports
       description: Learn athlete names with quick practice games, browse teams and players, and read what other fans are saying on Athlete Ace.
       brand: Athlete Ace
-      heading: Get to know the players.
+      navigation: Main navigation
+      play_link: Play
+      browse_link: Browse
+      feed_link: Feed
+      heading: Get to know
+      highlight: the players.
+      kicker: Sports trivia
+      catalog: Sports catalog
+      players: Players
+      teams: Teams
+      leagues: Leagues
+      stadiums: Stadiums
+      sports: Sports
       intro: Learn who plays for which team, practice the names you keep forgetting, and get more out of the next game you watch.
       preview: Try one question
       browse: Browse sports
@@ -15,6 +27,9 @@ en:
       feed_heading: See what fans are saying
       feed: Read shout-outs and follow the conversation around players and teams.
       read_feed: Read the feed
+      playbooks: Playbooks
+      leaders: Leaders
+      ways_to_play: Ways to play
     contact:
       title: Contact
       heading: Contact Athlete Ace

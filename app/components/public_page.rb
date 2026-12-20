@@ -11,20 +11,6 @@ class PublicPage < ApplicationComponent
     div(class: "ace-public-page") { yield self }
   end
 
-  def welcome(&)
-    introduction t("public_pages.home.heading"), t("public_pages.home.intro"), eyebrow: t("public_pages.home.brand"), &
-  end
-
-  def practice
-    panel t("public_pages.home.practice_heading"), t("public_pages.home.practice")
-  end
-
-  def fan_feed
-    panel t("public_pages.home.feed_heading"), t("public_pages.home.feed") do
-      link_to t("public_pages.home.read_feed"), feed_path, class: "tool-link"
-    end
-  end
-
   def preview_and_browse
     div(class: "ace-public-links") do
       link_to t("public_pages.home.preview"), play_preview_path, class: "tool-button"
@@ -78,9 +64,8 @@ class PublicPage < ApplicationComponent
 
   private
 
-  def introduction(heading, text, eyebrow: nil)
+  def introduction(heading, text)
     header(class: "play-panel") do
-      p(class: "eyebrow") { eyebrow } if eyebrow
       h1(class: "page-title") { heading }
       p { text }
       yield if block_given?

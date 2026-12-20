@@ -4,18 +4,19 @@ class Navigation::Header < ApplicationComponent
   register_value_helper :google_sign_in_button
   register_output_helper :ace_avatar
 
-  def initialize(sides, active:, ace:, theme:)
+  def initialize(sides, active:, ace:, theme:, home: false)
     @sides = sides
     @active = active
     @ace = ace
     @theme = theme
+    @home = home
   end
 
   def view_template
     header(class: "navigation-container", data: controls) do
       div(class: "navigation-inner") do
         brand
-        side_switcher
+        @home ? visitor_links : side_switcher
         account_controls
       end
       render Navigation::AccountMenu.new(@ace, theme: @theme)
@@ -39,9 +40,17 @@ class Navigation::Header < ApplicationComponent
 
   def brand
     link_to root_path, class: "ace-brand", aria: { label: "Athlete Ace home" } do
-      span(class: "ace-brand-mark") { icon "bolt", size: 24 }
+      img(class: "ace-brand-mark", src: "/icon.svg", alt: "", width: 40, height: 40)
       whitespace
       span { "Athlete Ace" }
+    end
+  end
+
+  def visitor_links
+    nav(class: "visitor-links", aria: { label: t("public_pages.home.navigation") }) do
+      link_to t("public_pages.home.play_link"), strength_path
+      link_to t("public_pages.home.browse_link"), browse_path
+      link_to t("public_pages.home.feed_link"), feed_path
     end
   end
 

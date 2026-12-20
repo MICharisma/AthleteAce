@@ -13,15 +13,25 @@ RSpec.describe "Application shell", type: :request do
     get root_path
     expect(response).to have_http_status(:ok)
     expect(document.at_css("h1").text).to eq("Get to know the players.")
-    expect(document.at_css("main a[href='#{feed_path}']").text).to eq("Read the feed")
+    expect(document.at_css("main a[href='#{feed_path}']").text.strip).to eq("Read the feed")
+  end
+
+  it "offers direct catalog links on the visitor home without opening the Feed rail" do
+    get root_path
+
+    expect(document.at_css("#side-navigation")).to be_nil
+    shortcuts = document.css("main nav[aria-label='Sports catalog'] a").map { |link| link["href"] }
+    expect(shortcuts).to eq([ players_path, teams_path, leagues_path, stadiums_path, sports_path ])
+    expect(document.at_css("main a[href='#{tier_lists_path}']")).to be_present
+    expect(document.at_css("main a[href='#{shout_out_leaderboard_path}']")).to be_present
   end
 
   it "offers the same ways to try Athlete Ace from the welcome page and the FAQ" do
     [ root_path, faq_path ].each do |path|
       get path
       expect(response).to have_http_status(:ok)
-      expect(document.at_css("main a[href='#{play_preview_path}']").text).to eq("Try one question")
-      expect(document.at_css("main a[href='#{browse_path}']").text).to eq("Browse sports")
+      expect(document.at_css("main a[href='#{play_preview_path}']").text.strip).to eq("Try one question")
+      expect(document.at_css("main a[href='#{browse_path}']").text.strip).to eq("Browse sports")
       expect(document.at_css("main footer a[href='#{contact_path}']").text).to eq("Contact")
     end
   end

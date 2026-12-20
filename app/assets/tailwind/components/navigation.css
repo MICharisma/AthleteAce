@@ -3,7 +3,7 @@
 .shell-skip-link:focus { @apply not-sr-only fixed top-2 left-2 z-[60] rounded-lg bg-surface text-ink px-4 py-3 font-semibold outline-2 outline-accent-text; }
 .navigation-inner { @apply relative mx-auto max-w-[94rem] px-4 py-3 grid items-center gap-4; grid-template-columns: auto 1fr auto; }
 .ace-brand { @apply inline-flex items-center gap-2 text-2xl font-display font-extrabold uppercase tracking-tight whitespace-nowrap; }
-.ace-brand-mark { @apply inline-flex items-center justify-center w-9 h-9 bg-play text-on-accent rounded-md; }
+.ace-brand-mark { @apply size-10 shrink-0; }
 .shell-sides { @apply flex items-center justify-center gap-1 min-w-0; }
 .shell-side { @apply inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-lg text-sm font-semibold whitespace-nowrap text-shell-ink-2; }
 .shell-side:hover { @apply bg-shell-3 text-shell-ink; }
