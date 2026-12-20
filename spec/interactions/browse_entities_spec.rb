@@ -11,6 +11,23 @@ RSpec.describe "Browse entity navigation" do
     expect(page).to have_no_css("#spectrum-picker")
   end
 
+  it "restores the team search and stops loading when going back to the unfiltered list" do
+    create :team, territory: "Oakland"
+    create :team, territory: "Chicago"
+    visit teams_path
+    find(".team-filters-toggle").click
+    fill_in "Name contains", with: "Oakland"
+    click_button "Apply Filters"
+    expect(page).to have_css(".team-record", count: 1)
+    go_back
+    expect(page).to have_css(".team-record", count: 2)
+    expect(page).to have_no_css("#teams_index_results[busy]")
+    expect(page).to have_field("Name contains", with: "")
+    go_forward
+    expect(page).to have_field("Name contains", with: "Oakland")
+    expect(page).to have_css(".team-record", count: 1)
+  end
+
   it "applies a league selection immediately and keeps it while sorting by city" do
     league = create :league, name: "Pacific League"
     team = create :team, league: league

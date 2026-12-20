@@ -3,6 +3,17 @@ import { Controller } from "@hotwired/stimulus"
 // Scope same-page filters, tabs and Pagy links. Record links and mutations
 // keep their normal destinations, including controls inside a nested frame.
 export default class extends Controller {
+  // A promoted GET snapshots the old list while the new filters are submitting.
+  connect() {
+    if (!this.element.matches("[busy]:not([src]), [busy][complete]")) return
+
+    this.element.removeAttribute("busy")
+    this.element.removeAttribute("aria-busy")
+    for (const form of this.element.querySelectorAll("form[data-turbo-frame]")) {
+      if (form.method === "get" && form.dataset.turboFrame === this.element.id) form.reset()
+    }
+  }
+
   route(event) {
     const control = event.type === "submit" ? event.target : event.target.closest("a[href]")
     if (control?.closest("turbo-frame") !== this.element) return
