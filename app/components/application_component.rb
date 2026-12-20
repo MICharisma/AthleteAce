@@ -21,6 +21,13 @@ class ApplicationComponent < Phlex::HTML
     number_to_currency cents / 100.to_d
   end
 
+  def frame_messages
+    return unless view_context.turbo_frame_request?
+
+    p(class: "flash-notice", role: "status") { view_context.notice } if view_context.notice
+    p(class: "flash-alert", role: "alert") { view_context.alert } if view_context.alert
+  end
+
   def pagination(pagy)
     raw safe(pagy.series_nav) if pagy.pages > 1
   end

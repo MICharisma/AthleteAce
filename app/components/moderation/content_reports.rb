@@ -1,7 +1,17 @@
 # frozen_string_literal: true
 
 class Moderation::ContentReports < Moderation::ReviewPage
+  include Phlex::Rails::Helpers::TurboFrameTag
   register_value_helper :admin_display_for
+
+  def view_template
+    super do
+      turbo_frame_tag "content-reports", class: "index-results" do
+        frame_messages
+        yield
+      end
+    end
+  end
 
   def heading(count)
     render PageHeading.new("Content reports", eyebrow: "Moderate") do

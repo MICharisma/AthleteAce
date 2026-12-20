@@ -13,9 +13,13 @@ class FollowsController < ApplicationController
 
   def destroy
     follow = current_ace.follows.find(params[:id])
-    record = follow.followable
+    page = params.expect(:following_page).to_i if params.key?(:following_page)
     follow.destroy!
-    respond_with_button(record, removed: follow)
+    if page
+      redirect_to profile_path(page: (page if page > 1)), status: :see_other
+    else
+      respond_with_button(follow.followable, removed: follow)
+    end
   end
 
   private

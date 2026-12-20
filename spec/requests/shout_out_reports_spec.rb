@@ -79,6 +79,22 @@ RSpec.describe "Shout-out reports", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "serves only report history to the frame and keeps the decision on the original page" do
+    flag
+    frame = { "Turbo-Frame" => "reports_show_results" }
+    sign_in reporter
+    get report_path(post_record), headers: frame
+    expect(response).to have_http_status(:forbidden)
+
+    sign_in reviewer
+    get report_path(post_record)
+    expect(response.body).to include('name="turbo-cache-control" content="no-cache"', "Decision reason")
+    get report_path(post_record), headers: frame
+    expect(response.headers["Cache-Control"]).to include("no-store")
+    expect(response.body).to include('id="reports_show_results"', "Repeated promotion")
+    expect(response.body).not_to include("Decision reason", "Open report reasons")
+  end
+
   it "keeps live with audit fields and rejects stale or newly expanded report sets" do
     report = flag
     sign_in reviewer

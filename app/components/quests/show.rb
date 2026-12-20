@@ -20,10 +20,7 @@ class Quests::Show < ApplicationComponent
 
   def view_template
     render ResultsFrame.new do
-      if view_context.turbo_frame_request?
-        p(class: "flash-notice", role: "status") { view_context.notice } if view_context.notice
-        p(class: "flash-alert", role: "alert") { view_context.alert } if view_context.alert
-      end
+      frame_messages
       div(class: "quest-detail", id: dom_id(@quest)) { yield }
     end
   end

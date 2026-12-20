@@ -13,8 +13,8 @@ class Accounts::Following < ApplicationComponent
   def view_template
     render RoundPanel.new("Following", id: "profile-following-title") do
       p(class: "round-caption") { "Followed players and teams help choose your Quick rounds." }
-      if @follows.any?
-        ul(class: "play-player-list") { @follows.each { |follow| followed_record follow } }
+      if @follows.load.any?
+        ul(class: "following-list") { @follows.each { |follow| followed_record follow } }
         pagination @pagy
       else
         p { "Follow a team or player from their page to find them here." }
@@ -27,11 +27,12 @@ class Accounts::Following < ApplicationComponent
 
   def followed_record(follow)
     li(id: dom_id(follow)) do
-      div do
-        record_identity follow.followable
-        p(class: "round-caption") { follow.followable_type }
-      end
-      render partial("follows/button", record: follow.followable)
+      record_identity follow.followable
+      render partial("follows/button", record: follow.followable, following: follow, following_page: page_after_removal)
     end
+  end
+
+  def page_after_removal
+    @pagy.in == 1 && @pagy.previous ? @pagy.previous : @pagy.page
   end
 end

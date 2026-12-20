@@ -6,6 +6,7 @@ class ProfilesController < ApplicationController
     return redirect_to edit_profile_path if current_ace.username.blank?
 
     @pagy, @follows = pagy(current_ace.follows.includes(:followable).order(created_at: :desc, id: :desc))
+    redirect_to profile_path(page: (@pagy.last if @pagy.last > 1)) if @pagy.page > @pagy.last
   end
 
   def edit

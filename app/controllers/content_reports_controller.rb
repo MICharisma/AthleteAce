@@ -5,6 +5,7 @@ class ContentReportsController < ApplicationController
   before_action :require_reviewer, only: %i[index update]
 
   def index
+    response.headers["Cache-Control"] = "private, no-store"
     @entries = MixingBoard::ReportQueue.call(actor: current_ace)
   end
 
@@ -126,7 +127,13 @@ class ContentReportsController < ApplicationController
 
   def render_error(message, status:)
     respond_to do |format|
-      format.html { redirect_back fallback_location: root_path, alert: message, status: :see_other }
+      format.html do
+        if turbo_frame_request_id == "content-reports"
+          redirect_to moderate_content_reports_path, alert: message, status: :see_other
+        else
+          redirect_back fallback_location: root_path, alert: message, status: :see_other
+        end
+      end
       format.json { render json: { error: message }, status: status }
     end
   end

@@ -62,4 +62,28 @@ RSpec.describe "Following from entity pages" do
     expect(page).to have_css(".round-game-progress", text: "1 / 1")
     expect(ace.game_rounds.last.question.fetch("subject_id")).to eq(player.id)
   end
+
+  it "returns to the preceding profile page when the final follow on a page goes" do
+    6.times { ace.follows.create!(followable: create(:team)) }
+    visit profile_path(page: 2)
+    execute_script "document.querySelector('.account-card').dataset.mounted = 'yes'"
+    click_button "Following"
+
+    expect(page).to have_css(".following-list li", count: 5)
+    expect(page).to have_css(".account-card[data-mounted=yes]")
+    expect(page).to have_no_css("nav.pagy")
+    expect(page).to have_current_path(profile_path)
+    expect(ace.follows.count).to eq(5)
+  end
+
+  it "shows the empty state after unfollowing the last player in place" do
+    ace.follows.create!(followable: player)
+    visit profile_path
+    execute_script "document.querySelector('.account-card').dataset.mounted = 'yes'"
+    click_button "Following"
+
+    expect(page).to have_link("Browse teams and players")
+    expect(page).to have_css(".account-card[data-mounted=yes]")
+    expect(ace.follows.reload).to be_empty
+  end
 end

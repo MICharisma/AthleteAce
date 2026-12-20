@@ -62,4 +62,19 @@ RSpec.describe "Team wall, reports and revenue" do
     expect(page).to have_content("Hidden")
     expect(page).to have_content("This post is off topic")
   end
+
+  it "keeps the decision draft and the reviewed report reference while paging through evidence" do
+    report
+    25.times { ShoutOutReport.create!(shout_out: post, reporter: create(:ace), reason: "Spam") }
+    sign_in reviewer
+    visit report_path(post)
+    fill_in "Decision reason", with: "Checking the original report"
+    reference = evaluate_script "document.querySelector('input[name=last_report_id]').value"
+
+    find('.pagy a[href*="page=2"]', match: :first).click
+    expect(page).to have_content("Please check this against the team context")
+    expect(page).to have_field("Decision reason", with: "Checking the original report")
+    expect(evaluate_script("document.querySelector('input[name=last_report_id]').value")).to eq(reference)
+    expect(post.shout_out_reports.open.count).to eq(26)
+  end
 end

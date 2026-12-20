@@ -11,6 +11,7 @@ export default class extends Controller {
     const rows = frame.querySelectorAll(
       ".index-record, .shout-out-card, .feed-team-card, .search-result, .round-choice, .roll-mode, tbody tr, " +
       ".wallet-history > li, .engagements-saved-item, .engagements-empty, .quest-detail .browse-header, " +
+      "#content-reports .moderation-row, .following-list > li, " +
       ".quest-achievements li, .goal-card, .goals-empty-state"
     )
     const items = rows.length ? Array.from(rows).slice(0, 8) : [frame.querySelector("section, .round-panel, [role=status]")]

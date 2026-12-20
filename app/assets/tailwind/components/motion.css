@@ -41,6 +41,10 @@ body:has(#team-filters[busy], .index-results[busy], #round_setup[busy], .round-p
   .round-feedback-wrong, #play_preview [role="status"] { animation: ace-drop 340ms ease-out; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 @keyframes ace-in {
   from { opacity: 0; transform: translateY(14px); clip-path: inset(0 8% 0 0); }
   to { opacity: 1; transform: translateY(0); clip-path: inset(0); }

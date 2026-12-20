@@ -36,3 +36,21 @@
 .account-danger-button { @apply inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border border-bad bg-bad-tint text-bad-ink font-semibold text-sm cursor-pointer transition-colors; }
 .account-danger-button:hover { @apply bg-bad text-surface; }
 .account-danger-button:focus-visible { @apply outline-2 outline-offset-2 outline-bad; }
+
+.following-list {
+  @apply mb-5;
+  li {
+    @apply grid items-center gap-4 py-4 border-t border-line;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .record-identity > div { min-width: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 30rem) {
+    li {
+      @apply items-start gap-3;
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+    .record-identity { display: contents; }
+    .entity-avatar { @apply w-12 h-14 row-span-2; }
+  }
+}
