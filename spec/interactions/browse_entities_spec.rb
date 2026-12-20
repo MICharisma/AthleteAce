@@ -66,6 +66,7 @@ RSpec.describe "Browse entity navigation" do
     click_link "Mascot"
     expect(page).to have_field("Name contains", with: "Oakland")
     expect(page).to have_css(".team-record", count: 1, text: team.name)
+    expect(page).to have_title("Teams · Athlete Ace")
     expect(page).to have_css('main[data-open="true"]')
   end
 

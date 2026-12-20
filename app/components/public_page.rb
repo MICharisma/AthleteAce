@@ -1,5 +1,4 @@
 class PublicPage < ApplicationComponent
-  register_value_helper :content_for
   register_output_helper :mail_to
 
   def initialize(page)
@@ -7,8 +6,8 @@ class PublicPage < ApplicationComponent
   end
 
   def view_template
-    content_for :title, t("public_pages.#{@page}.title")
-    content_for :description, t("public_pages.#{@page}.description")
+    view_context.set_meta_tags title: t("public_pages.#{@page}.title"),
+      description: t("public_pages.#{@page}.description"), reverse: @page != :home
     div(class: "ace-public-page") { yield self }
   end
 

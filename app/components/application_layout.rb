@@ -5,8 +5,7 @@ class ApplicationLayout < ApplicationComponent
   register_output_helper :javascript_importmap_tags
   register_value_helper :shell_sides
   register_value_helper :current_ace
-  register_value_helper :content_for
-  register_value_helper :content_for?
+  register_output_helper :page_meta_tags
 
   def initialize(theme)
     @theme = theme.to_s
@@ -18,9 +17,7 @@ class ApplicationLayout < ApplicationComponent
   end
 
   def metadata(analytics)
-    title { content_for(:title) || "Athlete Ace" }
-    meta(name: "description", content: content_for(:description)) if content_for?(:description)
-    meta(name: "robots", content: "noindex") if Rails.env.development? || Rails.env.staging? || ENV["RAILWAY_ENVIRONMENT_NAME"] == "staging"
+    page_meta_tags
     meta(name: "view-transition", content: "same-origin")
     meta(name: "viewport", content: "width=device-width,initial-scale=1")
     meta(name: "apple-mobile-web-app-capable", content: "yes")

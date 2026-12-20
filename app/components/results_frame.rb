@@ -9,7 +9,7 @@ class ResultsFrame < ApplicationComponent
 
   def view_template
     turbo_frame_tag results_frame_id, target: "_top", class: "index-results", data: {
-      controller: "results", turbo_action: "advance", title: view_context.content_for(:title),
+      controller: "results", turbo_action: "advance", title: view_context.results_page_title,
       action: "click->results#route:capture submit->results#route:capture turbo:before-frame-render->results#prepare:self"
     } do
       @page ? render(@page) : yield(self)

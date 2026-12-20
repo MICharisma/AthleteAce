@@ -9,7 +9,7 @@ class Accounts::Page < ApplicationComponent
   end
 
   def view_template
-    view_context.content_for :title, @title
+    view_context.set_meta_tags title: @title, description: @description, noindex: true
     section(class: "account-card", aria: { labelledby: "account-title" }) do
       header(class: "account-heading") do
         span(class: "account-mark") { icon "bolt", size: 24 }

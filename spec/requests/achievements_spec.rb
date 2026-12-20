@@ -42,7 +42,7 @@ RSpec.describe "/achievements", type: :request do
     expect(response).to have_http_status(:ok)
 
     doc = response.parsed_body
-    expect(doc.at_css("title").text).to eq("Celtics Roster Fluency")
+    expect(doc.at_css("title").text).to eq("Celtics Roster Fluency · Athlete Ace")
     expect(doc.css("main h1").map(&:text)).to eq([ "Celtics Roster Fluency" ])
     expect(doc.at_css("#spectrum-picker")).to be_nil
 
