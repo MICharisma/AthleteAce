@@ -1,0 +1,149 @@
+.play-member {
+  container-type: inline-size;
+
+  .play-scoreboard {
+    @apply rounded-t-none border-t-0 mb-7;
+    > div {
+      @apply grid items-center gap-x-5 gap-y-1 py-5;
+      grid-template-columns: auto 1fr;
+    }
+    strong { @apply row-span-2 col-start-1 row-start-1 font-black tabular-nums; }
+    .eyebrow { @apply self-end; }
+    > div > span:last-child { @apply self-start text-xs text-pretty; }
+  }
+
+  .round-continue {
+    @apply mb-6 pb-1;
+    .play-list-row {
+      @apply grid gap-x-8 gap-y-2;
+      grid-template-columns: 1fr 1fr auto;
+    }
+    .round-progress { @apply mt-2 mb-0; }
+    .tool-button { @apply px-5 rounded-full bg-shell text-shell-ink hover:text-play; }
+  }
+  .play-home-grid > :only-child { @apply col-span-full; }
+  .play-empty { @apply py-2 gap-2; }
+  .play-section-heading {
+    @apply mb-3;
+    h2 { @apply font-extrabold text-4xl; }
+    .tool-link { @apply gap-2; }
+  }
+  .play-game-grid { @apply gap-3; }
+  .play-game-card {
+    @apply grid items-center gap-x-4 gap-y-1 py-5 px-5 border-line;
+    grid-template-columns: auto 1fr auto;
+    > .ace-icon {
+      @apply mb-0 row-span-2 rounded-full bg-accent-tint text-accent-text size-11 p-2.5;
+    }
+    h3 { @apply mb-0 leading-tight; }
+    p { @apply col-start-2 text-pretty; }
+    .play-card-arrow { @apply static col-start-3 row-start-1 row-span-2; }
+    &:hover {
+      @apply border-ink;
+      > .ace-icon { @apply bg-play text-on-accent; }
+    }
+  }
+}
+
+.play-launch.play-stadium {
+  @apply relative overflow-hidden isolate flex-row items-center p-0 bg-shell border-0 rounded-b-none shadow-none text-shell-ink;
+  min-height: 32cqw;
+
+  .stadium-pitch {
+    @apply relative z-10;
+    padding: clamp(1.75rem, 3.4cqw, 3rem) 0 clamp(1.75rem, 3.4cqw, 3rem) 4cqw;
+    width: 44%;
+  }
+  .eyebrow {
+    @apply flex items-center gap-3 text-shell-ink;
+    overflow-wrap: anywhere;
+    &::before {
+      content: "";
+      @apply block w-6 h-3 shrink-0;
+      transform: skew(-26deg);
+      background: repeating-linear-gradient(90deg, var(--color-play) 0 5px, transparent 5px 9px);
+    }
+  }
+  h1 {
+    @apply mt-5 font-display uppercase font-black;
+    font-size: 7.75cqw;
+    line-height: .94;
+    letter-spacing: -.017em;
+    transform: skew(-7deg);
+    transform-origin: bottom left;
+    em { @apply block text-play not-italic; }
+  }
+  .stadium-actions { @apply mt-7 flex flex-wrap items-center gap-x-5; }
+  .game-button {
+    @apply min-h-12 px-5 bg-play text-on-accent border-0 shadow-none rounded-full font-bold cursor-pointer;
+    svg { @apply fill-current; }
+    &:hover { @apply bg-shell-ink; }
+  }
+  .tool-link { @apply text-shell-ink mt-0; }
+  .tool-link:hover { @apply text-play; }
+  :is(.tool-link, .game-button):focus-visible { @apply outline-play; }
+}
+
+.stadium-art {
+  @apply absolute right-0 bottom-0 select-none;
+  width: 60%;
+  aspect-ratio: 2;
+  background:
+    radial-gradient(ellipse 12% 17% at 15.5% 12%, color-mix(in srgb, var(--color-floodlight) 65%, transparent), transparent),
+    radial-gradient(ellipse 12% 17% at 84.5% 14%, color-mix(in srgb, var(--color-floodlight) 65%, transparent), transparent),
+    radial-gradient(ellipse 50% 32% at 50% 79%, color-mix(in srgb, var(--color-play) 22%, transparent), transparent);
+  mask-image: linear-gradient(to right, transparent, black 11%), linear-gradient(transparent, black 9%);
+  mask-composite: intersect;
+  img, canvas, input { @apply absolute inset-0 size-full; }
+  canvas {
+    @apply text-floodlight;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(transparent, black 23%);
+  }
+  &::before {
+    content: "";
+    @apply absolute inset-0;
+    background: radial-gradient(ellipse 2.5% 5% at var(--light-x, 50%) 24%, var(--color-shell-ink), transparent);
+  }
+  input { @apply opacity-0 pointer-events-none; }
+  &:has(input:focus-visible) { @apply outline-2 -outline-offset-4 outline-floodlight; }
+  &:has(input:not([hidden])) { @apply cursor-ew-resize; touch-action: pan-y pinch-zoom; }
+}
+
+@container (max-width: 62rem) {
+  .play-member {
+    .play-game-grid { @apply grid-cols-2; }
+    .play-scoreboard > div { @apply flex items-start gap-1 px-4; }
+    .play-scoreboard .eyebrow { @apply self-start; }
+  }
+  .play-launch.play-stadium {
+    .stadium-actions { @apply gap-x-3 mt-4; }
+    .game-button { @apply text-sm px-4 min-h-11; }
+    .tool-link { @apply text-xs; }
+  }
+}
+@container (max-width: 43rem) {
+  .play-launch.play-stadium {
+    @apply flex-col;
+    .stadium-pitch { @apply w-full; padding: 1.65rem 6cqw 0; }
+    h1 { font-size: min(15cqw, 4.75rem); }
+    .stadium-actions { @apply gap-x-4; }
+  }
+  .stadium-art {
+    @apply relative w-full mt-1;
+    mask-image: linear-gradient(transparent, black 9%);
+  }
+  .play-member {
+    .round-continue {
+      .play-list-row { @apply grid-cols-[1fr_auto] gap-x-2; }
+      .play-answers { @apply row-start-2 col-span-full; }
+    }
+    .play-game-grid { @apply grid-cols-1; }
+    .play-scoreboard {
+      > div { @apply p-3 gap-2; }
+      strong { @apply text-3xl; }
+      .eyebrow { @apply text-[10px] tracking-normal grow; }
+      > div > span:last-child { @apply sr-only; }
+    }
+  }
+}

@@ -6,6 +6,21 @@ RSpec.describe "Play home and quests", type: :request do
   let!(:rival) { create(:team, league: team.league) }
   let!(:player) { create(:player, team: team) }
 
+  it "welcomes the fan back to Play with the stadium and their practice controls" do
+    sign_in ace
+    get root_path
+    expect(response).to redirect_to(strength_path)
+    follow_redirect!
+    home = response.parsed_body.at_css("main")
+    expect(home.at_css("h1").text).to eq("Make names stick.")
+    expect(home.at_css(".play-launch").text).to include(ace.public_name)
+    expect(home.at_css("form[action='#{play_quick_path}'] button").text).to include("Quick round")
+    expect(home.at_css("a[href='#{new_game_round_path}']").text).to include("Pick game & scope")
+    expect(home.at_css("canvas")).to be_present
+    expect(response.headers["Cache-Control"]).to include("no-store")
+    expect(response.parsed_body.at_css("meta[name=turbo-cache-control]")["content"]).to eq("no-cache")
+  end
+
   it "welcomes visitors without exposing another ace's activity" do
     round = GameRoundSetup.new(team_id: team.id).start! ace
     get strength_path
@@ -46,6 +61,8 @@ RSpec.describe "Play home and quests", type: :request do
     get strength_path
     expect(response.body).to include(game_round_path(own), "1 of 10 answered", "My roster challenge", "1 of 2 required achievements")
     expect(response.body).not_to include(game_round_path(foreign), "Finished challenge")
+    meter = response.parsed_body.at_css(".round-continue progress")
+    expect([ meter["value"], meter["max"] ]).to eq(%w[1 10])
     stats = Nokogiri::HTML(response.body).css(".play-scoreboard strong").map(&:text)
     expect(stats).to eq([ "100%", "1", "0" ])
   end

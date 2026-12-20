@@ -5,13 +5,11 @@ class Play::Dashboard < ApplicationComponent
   register_value_helper :quest_practice_path
 
   def view_template
-    div(class: "play-home") { yield }
+    div(class: [ "play-home", ("play-member" if current_ace) ]) { yield }
   end
 
   def welcome
-    render PageHeading.new("Make names stick.", eyebrow: "A little practice. A lot more familiar.") do |title|
-      title.actions { link_to "Game history", strength_game_attempts_path, class: "tool-button" } if current_ace
-    end
+    render PageHeading.new("Make names stick.", eyebrow: "A little practice. A lot more familiar.")
   end
 
   def scoreboard(week, progress)
@@ -23,11 +21,11 @@ class Play::Dashboard < ApplicationComponent
     end
   end
 
-  def grid(has_round: false, &)
-    div(class: [ "play-home-grid", ("play-has-round" if has_round) ], &)
+  def grid(&)
+    div(class: "play-home-grid", &)
   end
 
-  def quick_round
+  def preview
     section(class: "play-launch", aria: { labelledby: "play-launch-title" }) do
       div(class: "play-launch-top") do
         span(class: "eyebrow") { "Your next ten" }
@@ -39,29 +37,23 @@ class Play::Dashboard < ApplicationComponent
         plain "next lineup."
       end
       p { "Practice due reviews and missed names first, then players you follow and teams you follow or rate highly." }
-      if current_ace
-        button_to play_quick_path, class: "game-button" do
-          plain "Quick round "
-          icon "arrow-right", size: 20
-        end
-      else
-        link_to "Try one question", play_preview_path, class: "game-button"
-        p(class: "play-guest-note") { "Try Team Match without an account, then sign in to save your progress." }
-      end
-      link_to "Pick game & scope", new_game_round_path, class: "tool-link"
+      link_to "Try one question", play_preview_path, class: "game-button"
+      p(class: "play-guest-note") { "Try Team Match without an account, then sign in to save your progress." }
+      link_to t("play_home.pick_game"), new_game_round_path, class: "tool-link"
+    end
+  end
+
+  def guest_progress
+    section(class: "play-panel round-continue", aria: { labelledby: "play-continue-title" }) do
+      heading("continue", "Keep going") { icon "barbell", size: 24 }
+      empty "flag", "Your progress has a home.", "Saved rounds, your recent results, and the quests you choose—all in one place."
     end
   end
 
   def unfinished_rounds(rounds)
     section(class: "play-panel round-continue", aria: { labelledby: "play-continue-title" }) do
       heading("continue", "Keep going") { icon "barbell", size: 24 }
-      if rounds.present?
-        rounds.each { |round| round_row round, in_progress: true }
-      elsif current_ace
-        empty "flag", "A clean slate.", "Start a round. If you need a break, it will be waiting right here."
-      else
-        empty "flag", "Your progress has a home.", "Saved rounds, your recent results, and the quests you choose—all in one place."
-      end
+      rounds.each { |round| continue_round round }
     end
   end
 
@@ -69,7 +61,7 @@ class Play::Dashboard < ApplicationComponent
     section(class: "play-panel", aria: { labelledby: "play-results-title" }) do
       heading "results", "Recent rounds"
       if rounds.present?
-        rounds.each { |round| round_row round, in_progress: false }
+        rounds.each { |round| finished_round round }
       else
         empty "medal", "Your next finish starts here.", "Complete a round to see your results and practice the ones you missed."
       end
@@ -105,7 +97,16 @@ class Play::Dashboard < ApplicationComponent
 
   def game_menu
     section(class: "play-games", aria: { labelledby: "play-games-title" }) do
-      heading("games", "Find your game") { span(class: "eyebrow") { "One more rep" } }
+      heading("games", "Find your game") do
+        if current_ace
+          link_to strength_game_attempts_path, class: "tool-link" do
+            icon "history", size: 18
+            plain t("play_home.history")
+          end
+        else
+          span(class: "eyebrow") { "One more rep" }
+        end
+      end
       div(class: "play-game-grid") do
         GameOption::ALL.each do |game|
           link_to new_game_round_path(game_type: game.value), class: "play-game-card" do
@@ -149,24 +150,31 @@ class Play::Dashboard < ApplicationComponent
     end
   end
 
-  def round_row(round, in_progress:)
+  def continue_round(round)
     name = GameRound::GAMES.fetch(round.game_type)
+    answered = round.game_attempts.size
     div(class: "play-list-row") do
       div do
-        p(class: "eyebrow") { round.paused? ? "Paused" : "In progress" } if in_progress
+        p(class: "eyebrow") { round.paused? ? "Paused" : "In progress" }
         h3 { name }
         p { round.scope_label }
-        if in_progress
-          p { "#{round.game_attempts.size} of #{round.length} answered · #{time_ago_in_words(round.updated_at)} ago" }
-        else
-          p { "Finished #{time_ago_in_words(round.finished_at)} ago" }
-        end
       end
-      if in_progress
-        link_to "Continue", game_round_path(round), class: "tool-button", aria: { label: "Continue #{name}: #{round.scope_label}" }
-      else
-        link_to "Results", summary_game_round_path(round), class: "tool-button"
+      div(class: "play-answers") do
+        p { "#{answered} of #{round.length} answered · #{time_ago_in_words(round.updated_at)} ago" }
+        progress(value: answered, max: round.length, class: "round-progress", aria: { label: t("play_home.answered", game: name) })
       end
+      link_to "Continue", game_round_path(round), class: "tool-button", aria: { label: "Continue #{name}: #{round.scope_label}" }
+    end
+  end
+
+  def finished_round(round)
+    div(class: "play-list-row") do
+      div do
+        h3 { GameRound::GAMES.fetch(round.game_type) }
+        p { round.scope_label }
+        p { "Finished #{time_ago_in_words(round.finished_at)} ago" }
+      end
+      link_to "Results", summary_game_round_path(round), class: "tool-button"
     end
   end
 

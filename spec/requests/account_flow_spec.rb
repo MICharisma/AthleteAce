@@ -18,6 +18,7 @@ RSpec.describe "Account flow", type: :request do
   it "does not replace the destination with background HTML or spectrum requests" do
     get player_path(player)
     get teams_path, headers: { "Turbo-Frame" => "background" }
+    get search_path, headers: { "X-Sec-Purpose" => "prefetch" }
     get for_spectrums_player_ratings_path(player), params: { spectrum_ids: "" }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
     get new_ace_password_path
     get new_ace_session_path

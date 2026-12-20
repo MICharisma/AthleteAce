@@ -184,9 +184,6 @@
 .achievement-catalog-record[data-entity="achievement"] { border-left: 4px solid var(--entity-color); }
 .quest-achievement[data-entity="achievement"] { border-left: 3px solid var(--entity-color); }
 .achievement-quest-row[data-entity="quest"] { border-left: 3px solid var(--entity-color); }
-@media (max-width: 1023px) {
-  .play-has-round .round-continue { order: -1; }
-}
 @media (max-width: 640px) {
   .play-scoreboard > div { @apply px-3 py-4; }
   .play-scoreboard .eyebrow { @apply text-[10px] tracking-normal; }

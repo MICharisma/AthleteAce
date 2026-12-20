@@ -64,9 +64,10 @@ module ShellNavigation
     "#{controller_path.tr('/', '_')}_#{action_name}_results"
   end
 
-  # Results are URL-backed visits. Suggestions and lazy pages are background requests.
+  # Only remember visits. Turbo may fetch a link just because the pointer crossed it.
   def background_request?
-    request.xhr? || (turbo_frame_request? && turbo_frame_request_id != results_frame_id)
+    request.headers["X-Sec-Purpose"] == "prefetch" || request.xhr? ||
+      (turbo_frame_request? && turbo_frame_request_id != results_frame_id)
   end
 
   def default_side

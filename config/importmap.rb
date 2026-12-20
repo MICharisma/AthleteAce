@@ -1,6 +1,7 @@
 pin "application"
 pin "ahoy", to: "ahoy.js"
 pin "analytics", to: "analytics.js"
+pin "light-study", to: "light_study.js", preload: false # Light Study transport.js @ c525e22
 pin "shared-ratings/dimension", to: "shared_ratings/dimension.js"
 pin "shared-ratings/horizontal-drag", to: "shared_ratings/horizontal_drag.js"
 pin "shared-ratings/suggestions-controller", to: "shared_ratings/suggestions_controller.js"

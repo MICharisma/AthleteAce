@@ -1,0 +1,10 @@
+en:
+  play_home:
+    welcome: "Welcome back, %{name}"
+    heading: "Make names"
+    emphasis: "stick."
+    quick_round: "Quick round"
+    pick_game: "Pick game & scope"
+    history: "Game history"
+    answered: "Questions answered in %{game}"
+    floodlight: "Move the stadium light"
