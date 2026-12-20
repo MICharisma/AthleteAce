@@ -1,4 +1,4 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   content_for :title, "Years"
   concat browse_header "Years"
   concat(index_collection "years" do

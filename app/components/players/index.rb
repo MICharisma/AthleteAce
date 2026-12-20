@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Players::Index < ApplicationComponent
+class Players::Index < ResultsFrame
   register_output_helper :browse_header
   register_output_helper :player_sort_links
   register_output_helper :index_record
@@ -8,10 +8,6 @@ class Players::Index < ApplicationComponent
   register_value_helper :default_spectrums
   register_value_helper :current_ace
   register_value_helper :selected_spectrums
-
-  def view_template
-    yield self
-  end
 
   def heading
     browse_header "Players" do

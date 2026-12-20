@@ -5,5 +5,5 @@ output_buffer << Payments::Receipts.new.render_in(self) do |page|
     page.link_to "Credit wallet", wallet_path, class: "tool-button"
     page.link_to "My shout-outs", shout_outs_path, class: "tool-button"
   end
-  page.listing @receipts, @pagy
+  page.render(ResultsFrame.new) { page.listing @receipts, @pagy }
 end

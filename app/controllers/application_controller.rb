@@ -48,7 +48,7 @@ class ApplicationController < ActionController::Base
 
   def store_browsing_location
     return if ace_signed_in? || !request.get? || !request.format.html?
-    return if request.xhr? || turbo_frame_request? || !response.successful?
+    return if background_request? || !response.successful?
     return unless response.media_type == "text/html"
     return unless returnable_path?
 
@@ -67,7 +67,7 @@ class ApplicationController < ActionController::Base
   def require_ace_identity
     return unless current_ace && current_ace.username.blank?
 
-    session[:profile_return_to] ||= request.fullpath if request.get? && request.format.html? && !request.xhr? && !turbo_frame_request? && returnable_path?
+    session[:profile_return_to] ||= request.fullpath if request.get? && request.format.html? && !background_request? && returnable_path?
     redirect_to edit_profile_path, status: :see_other
   end
 

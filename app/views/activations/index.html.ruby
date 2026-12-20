@@ -1,4 +1,4 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   content_for :title, "Activations"
   if @campaign
     concat browse_header "#{@campaign.name} · #{@campaign.season.label.presence || @campaign.season.year.number}"

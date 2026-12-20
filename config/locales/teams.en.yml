@@ -2,3 +2,15 @@ en:
   teams:
     index:
       filter_teams: "Filter Teams"
+    filters:
+      name: "Name contains"
+      city: "City"
+      league: "League"
+      sport: "Sport"
+      conference: "Conference"
+      division: "Division"
+      state: "State"
+      stadium: "Stadium"
+      select: "-- Select %{label} --"
+      apply: "Apply Filters"
+      reset: "Reset"

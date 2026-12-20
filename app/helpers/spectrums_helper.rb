@@ -26,8 +26,9 @@ module SpectrumsHelper
   end
 
   def render_floating_spectrum_picker
-    return if default_spectrums.empty?
+    return if @spectrum_picker_rendered || default_spectrums.empty?
 
+    @spectrum_picker_rendered = true
     selected_ids = selected_spectrums.map(&:id)
     tag.div id: "spectrum-picker", class: "spectrum-picker", data: {
       controller: "spectrum-picker", action: "keydown.esc->spectrum-picker#close",

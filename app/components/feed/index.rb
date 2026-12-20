@@ -9,7 +9,11 @@ class Feed::Index < ApplicationComponent
   end
 
   def view_template
-    div(class: "feed-home") { yield }
+    div(class: "feed-home") do
+      render ResultsFrame.new do
+        yield self
+      end
+    end
   end
 
   def tabs
@@ -94,7 +98,7 @@ class Feed::Index < ApplicationComponent
 
     section(aria: { label: "Shout-outs" }, class: "shout-out-stream") do
       next_path = feed_path(view: @view, **filters, posts_page: pagy.next) if pagy.next
-      render ShoutOutStream.new(posts, feed_page: pagy, next_path: next_path)
+      render ShoutOutStream.new(posts, feed_page: pagy, next_path: next_path, feed_path: feed_path(view: @view, **filters))
     end
   end
 

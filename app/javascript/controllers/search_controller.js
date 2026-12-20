@@ -5,13 +5,11 @@ export default class extends Controller {
   static values = { context: String }
 
   connect() {
-    this.sequence = 0
     this.selected = -1
   }
 
   disconnect() {
     clearTimeout(this.timer)
-    this.request?.abort()
   }
 
   open(event) {
@@ -25,11 +23,13 @@ export default class extends Controller {
 
   close() {
     clearTimeout(this.timer)
-    this.request?.abort()
+    this.resultsTarget.removeAttribute("src")
     if (this.dialogTarget.open) this.dialogTarget.close()
   }
 
   closed() {
+    clearTimeout(this.timer)
+    this.resultsTarget.removeAttribute("src")
     this.toggleTarget.setAttribute("aria-expanded", "false")
   }
 
@@ -46,8 +46,7 @@ export default class extends Controller {
 
   search() {
     clearTimeout(this.timer)
-    this.request?.abort()
-    const sequence = ++this.sequence
+    this.resultsTarget.removeAttribute("src")
     const query = this.inputTarget.value.trim().slice(0, 80)
     this.resultsTarget.replaceChildren()
     this.inputTarget.removeAttribute("aria-activedescendant")
@@ -59,28 +58,28 @@ export default class extends Controller {
       return
     }
     this.statusTarget.textContent = "Searching…"
-    this.timer = setTimeout(() => this.load(query, sequence), 180)
+    this.timer = setTimeout(() => {
+      const url = new URL(this.formTarget.action)
+      url.search = new URLSearchParams(new FormData(this.formTarget))
+      url.searchParams.set("q", query)
+      this.resultsTarget.src = url.href
+    }, 180)
   }
 
-  async load(query, sequence) {
-    this.request = new AbortController()
-    const url = new URL(this.formTarget.action)
-    url.search = new URLSearchParams(new FormData(this.formTarget)).toString()
-    url.searchParams.set("q", query)
-    try {
-      const response = await fetch(url, { signal: this.request.signal, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" } })
-      if (!response.ok) throw new Error("Search failed")
-      if (response.redirected) { window.location.assign(response.url); return }
-      const html = await response.text()
-      if (sequence !== this.sequence || !this.dialogTarget.open) return
-      this.resultsTarget.innerHTML = html
+  suggestions(event) {
+    const render = event.detail.render
+    event.detail.render = (current, incoming) => {
+      if (!this.dialogTarget.open || incoming.dataset.query !== this.inputTarget.value.trim().slice(0, 80)) return
+      render(current, incoming)
       const count = this.resultTargets.length
       this.statusTarget.textContent = `${count} ${count === 1 ? "result" : "results"}`
-    } catch (error) {
-      if (error.name !== "AbortError" && sequence === this.sequence) {
-        this.statusTarget.textContent = "Search is unavailable. Try again."
-      }
     }
+  }
+
+  failed(event) {
+    if (event.detail.response?.redirected) return
+    event.preventDefault()
+    this.statusTarget.textContent = "Search is unavailable. Try again."
   }
 
   navigate(event) {

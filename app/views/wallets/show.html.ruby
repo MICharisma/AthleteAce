@@ -8,6 +8,6 @@ output_buffer << Payments::Wallet.new.render_in(self) do |page|
   page.div(class: "wallet-layout") do
     page.balance @account
     page.buy_credit @suggested_amounts_cents
-    page.history @entries, @pagy
+    page.render(ResultsFrame.new) { page.history @entries, @pagy }
   end
 end

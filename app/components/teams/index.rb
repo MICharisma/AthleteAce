@@ -1,8 +1,7 @@
-class Teams::Index < ApplicationComponent
+class Teams::Index < ResultsFrame
   include Phlex::Rails::Helpers::DOMID
 
   register_output_helper :browse_header
-  register_output_helper :team_search_form
   register_output_helper :record_identity
   register_output_helper :entity_link
   register_output_helper :quiz_link
@@ -12,7 +11,7 @@ class Teams::Index < ApplicationComponent
   register_value_helper :default_spectrums
   register_value_helper :current_ace
 
-  def heading(query)
+  def heading(query, options)
     filters_open = query.conditions.any?
     div(class: "teams-header", data: { controller: "collapse" }) do
       browse_header "Teams" do
@@ -30,8 +29,11 @@ class Teams::Index < ApplicationComponent
           span { "Team Match" }
         end
       end
-      div(id: "team-filters", class: ("hidden" unless filters_open),
-        data: { collapse_target: "content" }) { team_search_form(query) }
+      if filters_open
+        render Teams::Filters.new(options)
+      else
+        turbo_frame_tag "team-filters", class: "hidden", data: { collapse_target: "content", src: view_context.request.fullpath }
+      end
     end
   end
 
@@ -41,7 +43,7 @@ class Teams::Index < ApplicationComponent
         div(class: "text-sm text-gray-600 mb-1") { "Sort by:" }
         div(class: "flex flex-wrap gap-2") do
           %w[mascot territory sport city].each do |sort|
-            link_to sort.capitalize, teams_path(sort: sort), class: "tool-link #{'font-bold' if selected == sort}"
+            link_to sort.capitalize, results_path(sort: sort), class: "tool-link #{'font-bold' if selected == sort}"
           end
         end
       end
@@ -63,7 +65,7 @@ class Teams::Index < ApplicationComponent
           if selected.to_i == per_page || (selected.blank? && per_page == Pagy::OPTIONS[:limit])
             span(class: "font-bold px-2") { per_page }
           else
-            link_to per_page, teams_path(per_page: per_page), class: "text-blue-600 hover:underline px-2"
+            link_to per_page, results_path(per_page: per_page), class: "text-blue-600 hover:underline px-2"
           end
         end
       end
@@ -71,6 +73,12 @@ class Teams::Index < ApplicationComponent
   end
 
   private
+
+  def results_path(**changes)
+    request = view_context.request
+    query = request.query_parameters.except("page").merge(changes.stringify_keys)
+    "#{request.path}?#{query.to_query}"
+  end
 
   def team_row(team)
     div(id: dom_id(team), class: "index-record team-record", draggable: "true", data: tier_lists_draggable_data(team)) do

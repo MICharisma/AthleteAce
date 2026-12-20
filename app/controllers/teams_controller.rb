@@ -15,32 +15,24 @@ class TeamsController < ApplicationController
                        .select("teams.*, leagues.name as league_name, sports.name as sport_name")
     
     @q = base_query.ransack(params[:q])
-    
-    @q.sorts = 'teams.territory asc' if @q.sorts.empty?
-    
-    if params[:q].present?
-      @teams = @q.result.distinct
+    return render Teams::Filters.new(@filter_options), layout: false if turbo_frame_request_id == "team-filters"
+
+    @teams = @q.result
+    @teams = @teams.distinct if @q.conditions.any?
+    case params[:sort]
+    when "mascot"
+      @teams = @teams.reorder("teams.mascot", :id)
+    when "sport"
+      @teams = @teams.reorder("sports.name", :id)
+    when "city"
+      @teams = @teams.left_joins(stadium: :city).select("cities.name AS city_name").reorder("city_name", :id)
     else
-      @teams = base_query
-      
-      case params[:sort]
-      when 'mascot'
-        @teams = @teams.order('teams.mascot')
-      when 'territory'
-        @teams = @teams.order('teams.territory')
-      when 'sport'
-        @teams = @teams.order('sports.name')
-      when 'city'
-        @teams = @teams.joins(stadium: :city).order('cities.name')
-      else
-        @teams = @teams.order('teams.territory')
-      end
+      @teams = @teams.order("teams.territory", :id)
     end
 
     @teams = @teams.preload(HasLogos::DISPLAY_LOGOS, league: HasLogos::DISPLAY_LOGOS)
     @pagy, @teams = pagy @teams, limit: per_page
 
-    
     set_current_spectrum_id(params[:spectrum_id]) if params[:spectrum_id].present?
   end
 

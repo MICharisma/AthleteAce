@@ -6,7 +6,9 @@ output_buffer << Feed::Submissions.new(@counts).render_in(self) do |page|
     page.link_to "Credit wallet", wallet_path, class: "tool-button"
     page.link_to "Payment receipts", payment_receipts_path, class: "tool-button"
   end
-  page.totals @bid_totals, @boost_total
-  page.filters @filters, @status
-  page.submissions @shout_outs, @pagy
+  page.render ResultsFrame.new do
+    page.totals @bid_totals, @boost_total
+    page.filters @filters, @status
+    page.submissions @shout_outs, @pagy
+  end
 end

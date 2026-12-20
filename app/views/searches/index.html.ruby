@@ -1,6 +1,6 @@
 content_for :title, "Search"
 
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   html.section(class: "search-page") do
     html.h1(class: "page-title") { "Search" }
     html.render Searches::Form.new(query: @search.query)

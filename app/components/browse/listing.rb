@@ -17,7 +17,9 @@ class Browse::Listing < ApplicationComponent
   def view_template
     view_context.content_for :title, @title
     browse_header @title
-    yield
+    render ResultsFrame.new do
+      yield self
+    end
   end
 
   def records(id, records)

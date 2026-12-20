@@ -9,14 +9,16 @@ output_buffer << Admin::DirectoryPage.new(@directory).render_in(self) do |page|
     page.p { "Inspect regular seasons, playoffs, cups, and recorded titles." }
   end
 
-  page.filters admin_competitions_path, submit: "Filter competitions" do |filters|
-    filters.search "Search competitions"
-    filters.choices :kind, "Kind", @kinds.map { |kind| [kind.humanize, kind] }, blank: "All kinds"
-    filters.participants @seasons, @teams
-    filters.choices :titles, "Titles", [["All competitions", ""], ["Recorded awards", "awarded"], ["No recorded awards", "none"]]
-  end
+  page.render ResultsFrame.new do
+    page.filters admin_competitions_path, submit: "Filter competitions" do |filters|
+      filters.search "Search competitions"
+      filters.choices :kind, "Kind", @kinds.map { |kind| [kind.humanize, kind] }, blank: "All kinds"
+      filters.participants @seasons, @teams
+      filters.choices :titles, "Titles", [["All competitions", ""], ["Recorded awards", "awarded"], ["No recorded awards", "none"]]
+    end
 
-  page.results @competitions, @pagy, "competition", "Newest dated competitions first. Counts describe recorded data." do
-    page.render Admin::CompetitionsTable.new(@competitions, entrants: @entrant_counts, games: @game_counts, titles: @title_counts)
+    page.results @competitions, @pagy, "competition", "Newest dated competitions first. Counts describe recorded data." do
+      page.render Admin::CompetitionsTable.new(@competitions, entrants: @entrant_counts, games: @game_counts, titles: @title_counts)
+    end
   end
 end

@@ -2,6 +2,7 @@
 
 class Play::Preview < ApplicationComponent
   include Phlex::Rails::Helpers::FormWith
+  include Phlex::Rails::Helpers::TurboFrameTag
 
   register_output_helper :button_tag
   register_value_helper :google_sign_in_button
@@ -31,7 +32,7 @@ class Play::Preview < ApplicationComponent
   def unavailable
     render RoundPanel.new("No preview question available") do
       p { "This scope needs recorded players and at least two teams. Explore Browse or choose another scope." }
-      link_to "Browse", browse_path, class: "tool-button"
+      link_to "Browse", browse_path, class: "tool-button", data: { turbo_frame: "_top" }
     end
   end
 

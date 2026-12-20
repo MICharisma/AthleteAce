@@ -13,7 +13,11 @@ class Play::History < ApplicationComponent
   end
 
   def view_template
-    div(class: "history-page") { yield }
+    div(class: "history-page") do
+      render ResultsFrame.new do
+        yield self
+      end
+    end
   end
 
   def heading(team)

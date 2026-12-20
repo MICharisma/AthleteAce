@@ -12,15 +12,17 @@ output_buffer << Moderation::AceProfile.new(@ace, own_profile: @own_profile).ren
   end
   page.render Moderation::EscalationEntry.new(subject: @ace, escalation: @escalation)
 
-  page.tabs @tab
-  case @tab
-  when "submissions" then page.submissions @submissions
-  when "reports" then page.reports @reports, @pagy
-  when "notes" then page.notes @notes, @pagy
-  when "actions"
-    page.render Moderation::PostingHistory.new(audience: @own_profile ? :self_review : :reviewer) do |history|
-      history.warnings @warnings, @warnings_pagy
-      history.mutes @mutes, @mutes_pagy
+  page.render ResultsFrame.new do
+    page.tabs @tab
+    case @tab
+    when "submissions" then page.submissions @submissions
+    when "reports" then page.reports @reports, @pagy
+    when "notes" then page.notes @notes, @pagy
+    when "actions"
+      page.render Moderation::PostingHistory.new(audience: @own_profile ? :self_review : :reviewer) do |history|
+        history.warnings @warnings, @warnings_pagy
+        history.mutes @mutes, @mutes_pagy
+      end
     end
   end
 end

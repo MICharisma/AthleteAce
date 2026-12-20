@@ -21,6 +21,7 @@ class ApplicationLayout < ApplicationComponent
     title { content_for(:title) || "Athlete Ace" }
     meta(name: "description", content: content_for(:description)) if content_for?(:description)
     meta(name: "robots", content: "noindex") if Rails.env.development? || Rails.env.staging? || ENV["RAILWAY_ENVIRONMENT_NAME"] == "staging"
+    meta(name: "view-transition", content: "same-origin")
     meta(name: "viewport", content: "width=device-width,initial-scale=1")
     meta(name: "apple-mobile-web-app-capable", content: "yes")
     meta(name: "mobile-web-app-capable", content: "yes")
@@ -52,7 +53,10 @@ class ApplicationLayout < ApplicationComponent
   def shell(side)
     @side = side
     @sides = shell_sides
-    body(data: { side: side.to_s, controller: "theme", theme_preference_value: @theme }) { yield }
+    body(data: {
+      side: side.to_s, controller: "theme motion", theme_preference_value: @theme,
+      action: "turbo:frame-render->motion#reveal turbo:before-stream-render@document->motion#highlight turbo:frame-missing->motion#redirect"
+    }) { yield }
   end
 
   def lab_banner(lab)

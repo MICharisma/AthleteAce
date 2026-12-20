@@ -80,12 +80,7 @@ module SortableHelper
     toggle_service = @sort_service.toggle_sort(attribute)
     sort_param = toggle_service.to_param
     
-    url_params = request.query_parameters.except('sort')
-    url_params[:sort] = sort_param unless sort_param.empty?
-    
-    path_method = "#{resource_type}_path"
-    
-    link_to send(path_method, url_params), 
+    link_to sorted_results_path(sort_param),
             class: css_classes, 
             data: { turbo_prefetch: false, entity: sort_resource } do
       content = ""
@@ -143,17 +138,18 @@ module SortableHelper
     new_service = create_service_with_direction_for(attribute, target_direction)
     sort_param = new_service.to_param
     
-    url_params = request.query_parameters.except('sort')
-    url_params[:sort] = sort_param unless sort_param.empty?
-    
-    path_method = "#{resource_type}_path"
-    
-    link_to send(path_method, url_params), 
+    link_to sorted_results_path(sort_param),
             class: css_classes, 
             data: { turbo_prefetch: false },
             title: "#{humanize_sort_attribute_for(attribute, resource_type)} #{target_direction == 'inactive' ? 'remove' : target_direction}" do
       tag.span(icon, class: "sort-direction-icon")
     end
+  end
+
+  def sorted_results_path(sort)
+    query = request.query_parameters.except("sort", "page")
+    query[:sort] = sort unless sort.empty?
+    query.empty? ? request.path : "#{request.path}?#{query.to_query}"
   end
 
   def create_service_with_direction_for(attribute, target_direction)

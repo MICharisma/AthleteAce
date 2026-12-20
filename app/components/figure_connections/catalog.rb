@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class FigureConnections::Catalog < ApplicationComponent
+class FigureConnections::Catalog < ResultsFrame
   register_output_helper :external_link_to
   register_output_helper :filter_links
   register_value_helper :period_options

@@ -17,3 +17,12 @@
   .player-record { @apply grid-cols-1; }
   .record-actions, .record-stats { @apply text-left; }
 }
+
+#team-filters:not(.hidden) { display: block; }
+#team-filters[busy] { @apply min-h-24 rounded-lg bg-surface-2; }
+.team-filter-options {
+  @apply grid grid-cols-1 md:grid-cols-3 gap-4 mb-4;
+  > div { @apply min-w-0; }
+  label { @apply block mb-1; }
+  select { @apply w-full min-h-11 rounded-lg border border-line-2 bg-surface text-ink px-2; }
+}

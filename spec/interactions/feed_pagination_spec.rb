@@ -22,11 +22,23 @@ RSpec.describe "Feed pagination" do
       .execute_script("this.setAttribute('loading', 'eager')")
   end
 
+  it "starts a new list when changing filters after loading a second page" do
+    visit feed_path
+    reach_end_of_loaded_posts
+    expect(post_order.size).to eq(10)
+    fill_in "q", with: "hustle"
+    click_button "Search posts"
+    expect(post_order.size).to eq(5)
+    reach_end_of_loaded_posts
+    expect(post_order.uniq.size).to eq(10)
+    expect(page).to have_field("q", with: "hustle")
+  end
+
   it "loads consecutive pages without changing the feed location or duplicating posts" do
     visit feed_path(q: "hustle")
     expect(page).to have_css('article[id^="shout_out_"]', count: 5)
     first_order = post_order
-    expect(page).to have_css("turbo-frame#shout-out-posts-page-2[loading='lazy']", visible: :all)
+    expect(page).to have_css("turbo-frame[id^='shout-out-posts-page-2-'][loading='lazy']", visible: :all)
 
     reach_end_of_loaded_posts
     expect(page).to have_css('article[id^="shout_out_"]', count: 10)

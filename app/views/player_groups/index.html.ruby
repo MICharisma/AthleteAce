@@ -1,4 +1,4 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   content_for :title, "Player groups"
   concat(browse_header "Player groups" do
     concat link_to "New group", new_player_group_path, class: "game-button" if admin_signed_in?

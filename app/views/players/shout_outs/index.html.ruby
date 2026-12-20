@@ -1,7 +1,7 @@
 title = "Shout-outs for #{@player.display_name}"
 content_for :title, title
 
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   html.render PageHeading.new(title, eyebrow: "Feed") do |heading|
     heading.intro "Public, live posts for this player."
     heading.actions { heading.link_to "Player profile", player_path(@player, side: "feed"), class: "tool-button" }

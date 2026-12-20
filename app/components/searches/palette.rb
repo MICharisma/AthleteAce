@@ -6,7 +6,7 @@ class Searches::Palette < ApplicationComponent
       render Searches::Form.new(live: true)
       p(class: "search-status", role: "status", data: { search_target: "status" }) { t("shell.search_prompt") }
       recent_searches
-      div(id: "shell-search-results", class: "search-results", role: "listbox", aria: { label: "Search results" }, data: { search_target: "results" })
+      render Searches::Suggestions.new
       keyboard_hint
     end
   end

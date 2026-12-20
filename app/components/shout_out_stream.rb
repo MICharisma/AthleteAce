@@ -5,8 +5,10 @@ class ShoutOutStream < ApplicationComponent
 
   register_value_helper :current_ace
 
-  def initialize(posts, feed_page: nil, next_path: nil)
+  def initialize(posts, feed_page: nil, next_path: nil, feed_path: nil)
     @posts, @feed_page, @next_path = posts, feed_page, next_path
+    # Keep loaded pages through live refreshes, but never across different filters.
+    @feed_key = ActiveSupport::Digest.hexdigest(feed_path) if feed_path
   end
 
   def view_template
@@ -38,6 +40,6 @@ class ShoutOutStream < ApplicationComponent
   end
 
   def page_id(number)
-    "shout-out-posts-page-#{number}"
+    "shout-out-posts-page-#{number}-#{@feed_key}"
   end
 end

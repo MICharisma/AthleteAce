@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
   applyFilter(event) {
@@ -19,6 +20,6 @@ export default class extends Controller {
       path += `?${currentParams.toString()}`
     }
 
-    window.location.href = path
+    Turbo.visit(path)
   }
 }

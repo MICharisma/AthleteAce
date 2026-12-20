@@ -3,7 +3,7 @@ module ShellNavigation
 
   included do
     after_action :remember_shell_side
-    helper_method :current_side, :current_theme, :available_sides
+    helper_method :current_side, :current_theme, :available_sides, :results_frame_id
   end
 
   def available_sides
@@ -60,6 +60,15 @@ module ShellNavigation
 
   private
 
+  def results_frame_id
+    "#{controller_path.tr('/', '_')}_#{action_name}_results"
+  end
+
+  # Results are URL-backed visits. Suggestions and lazy pages are background requests.
+  def background_request?
+    request.xhr? || (turbo_frame_request? && turbo_frame_request_id != results_frame_id)
+  end
+
   def default_side
     return "admin" if current_ace&.admin?
     return "mod" if current_ace&.can_moderate?
@@ -68,7 +77,7 @@ module ShellNavigation
 
   def remember_shell_side
     return unless request.get? && request.format.html? && response.successful?
-    return if devise_controller? || request.xhr? || turbo_frame_request?
+    return if devise_controller? || background_request?
     session[:side] = current_side
   end
 end

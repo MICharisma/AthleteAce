@@ -1,4 +1,4 @@
-class FigureConnections::Directory < ApplicationComponent
+class FigureConnections::Directory < ResultsFrame
   register_output_helper :browse_header
 
   def initialize(people_counts)

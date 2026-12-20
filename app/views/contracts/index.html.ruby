@@ -1,4 +1,4 @@
-output_buffer << Phlex::HTML.render_in(self) do |html|
+output_buffer << ResultsFrame.render_in(self) do |html|
   content_for :title, "Contracts"
   concat browse_header "Contracts"
   concat raw(@pagy.series_nav)
