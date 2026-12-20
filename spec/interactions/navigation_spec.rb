@@ -139,6 +139,33 @@ RSpec.describe "Navigation" do
     expect(page).to have_button("Begin Quest")
     expect(page).to have_link("Next Quest")
     expect(page).not_to have_css("dialog[open]")
+    first_quest = find(".quest-detail")[:id]
+    evaluate_script "document.querySelector('.navigation-container').dataset.mounted = 'yes'"
+    click_link "Next Quest"
+    expect(page).not_to have_css(".quest-detail##{first_quest}")
+    expect(page).to have_css('.navigation-container[data-mounted="yes"]')
+    expect(evaluate_script("document.title")).to include(find(".quest-detail h1").text)
+  end
+
+  it "filters Saved across both mount paths and opens the player outside the list" do
+    ace = create :ace
+    player = create :player, first_name: "Jalen", last_name: "Brunson"
+    ace.engagements.bookmark.create! engageable: player
+    ace.engagements.favorite.create! engageable: create(:team)
+    sign_in ace
+    visit "/saved"
+    evaluate_script "document.querySelector('.navigation-container').dataset.mounted = 'yes'"
+    find('.engagements-filter-tabs a[href*="kind=bookmark"]').click
+    expect(page).to have_css(".engagements-saved-name", count: 1, text: player.name)
+    expect(page).to have_css('.navigation-container[data-mounted="yes"]')
+    fill_in "Filter saved items", with: "No matches"
+    click_button "Apply"
+    expect(page).to have_content("No matching engagements.")
+    fill_in "Filter saved items", with: "Brunson"
+    click_button "Apply"
+    expect(page).to have_css('.navigation-container[data-mounted="yes"]')
+    click_link player.name
+    expect(page).to have_current_path(player_path(player))
   end
 
   it "lets a visitor continue with Google immediately after signing out from Feed" do

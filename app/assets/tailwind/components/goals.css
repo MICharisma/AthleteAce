@@ -7,7 +7,7 @@
 }
 
 .goal-notice-notice {
-  @apply bg-green-50 text-green-500;
+  @apply bg-ok-tint text-ok-ink;
 }
 
 .goal-notice-alert {
@@ -43,7 +43,7 @@
 }
 
 .goal-status-badge {
-  @apply inline-flex items-center rounded-full font-medium;
+  @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium;
 }
 
 .goal-status-badge-small {
@@ -115,7 +115,7 @@
 }
 
 .goal-actions-horizontal {
-  @apply flex-row;
+  @apply flex-row flex-wrap gap-2 space-x-0;
 }
 
 .goal-actions-vertical {
@@ -311,14 +311,11 @@
 }
 
 .goal-card-content {
-  @apply flex-1;
+  @apply flex-1 min-w-0;
 }
 
 .goal-card-meta {
-  @apply flex;
-  @apply items-center;
-  @apply space-x-3;
-  @apply mb-2;
+  @apply flex flex-wrap items-center gap-x-3 gap-y-2 mb-2;
 }
 
 .goal-card-title {

@@ -1,16 +1,21 @@
 # frozen_string_literal: true
 
 class Goals::Index < Goals::Page
+  include Phlex::Rails::Helpers::TurboFrameTag
+
   def heading
     page_heading(t("goals.index.title")) { browse_quests }
   end
 
-  def by_status(goals, required_counts)
-    div(id: "goals", class: "goals-collection") do
-      empty_state if goals.empty?
-      goals.group_by(&:status).each do |status, group|
-        status_group status, group.size do
-          group.each { |goal| card goal, required_counts.fetch(goal.quest_id, 0) }
+  def by_status(goals, required_counts, notice:)
+    turbo_frame_tag "my-goals", target: "_top", class: "index-results" do
+      message notice
+      div(id: "goals", class: "goals-collection") do
+        empty_state if goals.empty?
+        goals.group_by(&:status).each do |status, group|
+          status_group status, group.size do
+            group.each { |goal| card goal, required_counts.fetch(goal.quest_id, 0) }
+          end
         end
       end
     end

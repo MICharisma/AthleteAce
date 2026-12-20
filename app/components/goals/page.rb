@@ -8,7 +8,7 @@ class Goals::Page < ApplicationComponent
   end
 
   def message(notice)
-    p(class: "goal-notice goal-notice-notice", id: "notice") { notice } if notice.present?
+    p(class: "goal-notice goal-notice-notice", id: "notice", role: "status") { notice } if notice.present?
   end
 
   private
@@ -64,7 +64,7 @@ class Goals::Page < ApplicationComponent
     confirm = t(compact ? "goals.confirm" : "goals.confirm_detail")
     link_to goal_path(goal), class: "goal-action-button goal-action-danger", title: label, aria: { label: label },
       id: dom_id(goal, compact ? :abandon_button_for : :abandon_button_detail),
-      data: { turbo_method: :delete, turbo_confirm: confirm } do
+      data: { turbo_method: :delete, turbo_confirm: confirm, turbo_frame: ("my-goals" if compact) } do
       icon "trash", size: 18
       plain label unless compact
     end

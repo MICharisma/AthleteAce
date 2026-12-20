@@ -7,7 +7,8 @@ Engagements.configure do |config|
   config.sign_in_path = ->(view) { view.main_app.new_ace_session_path }
   config.action_bar_variant = :radial
   config.index_renderer = ->(view, **result) {
-    Engagements::SavedPage.new(path: view.engagements_path, actor: view.current_ace, **result)
+    page = Engagements::SavedPage.new(path: view.engagements_path, actor: view.current_ace, **result)
+    ResultsFrame.new(page)
   }
 
   config.turbo_stream_renderer = ->(view, **) {

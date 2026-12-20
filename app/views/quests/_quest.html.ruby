@@ -6,6 +6,7 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
     end
     concat moderation_notice quest
     html.h2 { quest_card_title_link(quest) }
+    html.p(class: "flash-notice", role: "status") { message } if local_assigns[:message]
     html.p(class: "quest-card-description") { quest.description }
     if (participants = quest_participants_badge quest)
       html.div(class: "quest-card-meta") { participants }

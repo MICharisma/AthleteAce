@@ -22,6 +22,14 @@ class GoalsController < ApplicationController
 
     respond_to do |format|
       if @goal.persisted?
+        if params[:return_to] == "card"
+          format.turbo_stream do
+            @quest_goals = { @quest.id => @goal }
+            @engagement_summary = Engagements::Summary.new([ @quest ], current_ace)
+            render turbo_stream: turbo_stream.replace(@quest, partial: "quests/quest",
+              locals: { quest: @quest, message: t(".success") })
+          end
+        end
         format.html { redirect_to @goal.quest, notice: t(".success") }
         format.json { render :show, status: :created, location: @goal }
       else
@@ -44,11 +52,13 @@ class GoalsController < ApplicationController
   end
 
   def destroy
-    quest = @goal.quest
     @goal.destroy
 
     respond_to do |format|
-      format.html { redirect_to quests_path, status: :see_other, notice: "You've abandoned the quest." }
+      format.html do
+        destination = turbo_frame_request_id == "my-goals" ? goals_path : quests_path
+        redirect_to destination, status: :see_other, notice: "You've abandoned the quest."
+      end
       format.json { head :no_content }
     end
   end

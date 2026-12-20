@@ -9,6 +9,7 @@ class Quests::Show < ApplicationComponent
   register_output_helper :curation_bar_for
   register_output_helper :moderation_notice
   register_output_helper :begin_quest_button
+  register_value_helper :results_frame_id
 
   def initialize(quest, goal, engagement_summary)
     @quest = quest
@@ -18,7 +19,13 @@ class Quests::Show < ApplicationComponent
   end
 
   def view_template
-    div(class: "quest-detail", id: dom_id(@quest)) { yield }
+    render ResultsFrame.new do
+      if view_context.turbo_frame_request?
+        p(class: "flash-notice", role: "status") { view_context.notice } if view_context.notice
+        p(class: "flash-alert", role: "alert") { view_context.alert } if view_context.alert
+      end
+      div(class: "quest-detail", id: dom_id(@quest)) { yield }
+    end
   end
 
   def back_to_quests
@@ -31,7 +38,8 @@ class Quests::Show < ApplicationComponent
         h2 { "Quest Discovery" }
         p { "Explore this quest or find another one." }
       end
-      link_to "Next Quest", random_quests_path, class: "tool-button"
+      link_to "Next Quest", random_quests_path(previous: @quest.id), class: "tool-button",
+        data: { turbo_action: "replace", turbo_prefetch: false }
     end
   end
 
@@ -49,7 +57,7 @@ class Quests::Show < ApplicationComponent
       div(class: "quest-header-actions") do
         activity if @quest.approved?
         if ace_signed_in?
-          begin_quest_button @quest, class: "quest-cta"
+          begin_quest_button @quest, class: "quest-cta", form: { data: { turbo_frame: results_frame_id, turbo_action: "replace" } }
         else
           link_to "Sign in to begin", new_ace_session_path, class: "game-button quest-cta"
         end

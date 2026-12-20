@@ -65,7 +65,8 @@ module QuestsHelper
         end
       end
     else
-      button_to quest_goals_path(quest), method: :post, class: "game-button quest-begin-button #{options[:class]}" do
+      button_to quest_goals_path(quest), method: :post, class: "game-button quest-begin-button #{options[:class]}",
+        form: options[:form], params: options[:params] do
         content_tag(:span, class: 'quest-button-content') do
           icon("flag", size: 18, class: "quest-button-icon") +
           content_tag(:span, 'Begin Quest')
@@ -82,7 +83,7 @@ module QuestsHelper
 
   def quest_card_actions quest
     actions = [
-      begin_quest_button(quest),
+      begin_quest_button(quest, params: { return_to: :card }),
       (link_to("Edit", edit_quest_path(quest), class: "tool-link") if can_manage?(quest))
     ].compact
     tag.div safe_join(actions), class: "page-actions" if actions.any?

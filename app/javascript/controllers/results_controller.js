@@ -11,7 +11,9 @@ export default class extends Controller {
     if (event.submitter?.matches("[formaction], [formmethod], [formtarget], [data-turbo-frame]")) return
 
     const url = new URL(control.href || control.action)
-    if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash) return
+    // Mounted indexes generate /saved/ even if the fan opened /saved.
+    const samePath = url.pathname.replace(/\/$/, "") === location.pathname.replace(/\/$/, "")
+    if (url.origin !== location.origin || !samePath || url.hash) return
     control.dataset.turboFrame = this.element.id
     this.paging = Boolean(control.closest(".pagy"))
   }

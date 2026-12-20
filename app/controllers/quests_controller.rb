@@ -59,28 +59,28 @@ class QuestsController < ApplicationController
   end
   
   def random
-    current_ace_quest_ids = current_ace.goals.pluck(:quest_id)
-    available_quests = Quest.approved.unhidden(current_ace).where.not(id: current_ace_quest_ids)
-    
-    if available_quests.any?
-      @quest = available_quests.shuffled.first
-      @random_mode = true
-      prepare_show_context
-      render :show
-    else
-      @quest = Quest.approved.unhidden(current_ace).shuffled.first || Quest.approved.shuffled.first
-      @random_mode = true
-      
-      if @quest
-        prepare_show_context
-        render :show
-      else
-        redirect_to quests_path, alert: "No quests available."
-      end
-    end
+    visible = Quest.approved.unhidden(current_ace)
+    unstarted = visible.where.not(id: current_ace.goals.select(:quest_id))
+    @quest = discover(unstarted) || discover(visible) || discover(Quest.approved)
+    return redirect_to quests_path, alert: "No quests available." unless @quest
+
+    @random_mode = true
+    prepare_show_context
+    render :show
   end
 
   private
+    # Discovery and the quest you just started share a panel.
+    def results_frame_id
+      "quest-overview"
+    end
+
+    # Two candidates let Next avoid a repeat without excluding the only quest.
+    def discover(scope)
+      candidates = scope.shuffled.limit(2).to_a
+      candidates.find { it.id != params[:previous] } || candidates.first
+    end
+
     def prepare_show_context
       @highlights = @quest.highlights_visible_to(current_ace)
       @engagement_summary = Engagements::Summary.new([ @quest, *@highlights.map(&:achievement) ], current_ace)

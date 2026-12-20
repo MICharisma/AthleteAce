@@ -22,6 +22,22 @@ RSpec.describe "Play layout", type: :system do
       new_player_rating_path(player, spectrum_id: Spectrum.first.id), profile_path
   end
 
+  it "keeps the goal status on one line beside a long quest title or underneath it" do
+    sign_in fan
+    title = "Late-clock pinch closers on the second night of back-to-backs"
+    create :goal, ace: fan, quest: create(:quest, name: title)
+    expect_pages_to_fit goals_path
+    expect(page).to have_css(".goal-status-badge", text: "Not Started")
+    lines = page.evaluate_script(<<~JS)
+      (() => {
+        const range = document.createRange()
+        range.selectNodeContents(document.querySelector(".goal-status-badge").lastChild)
+        return range.getClientRects().length
+      })()
+    JS
+    expect(lines).to eq(1)
+  end
+
   it "fits a visitor's preview and sign-up on a phone" do
     expect_pages_to_fit strength_path, player_path(player), new_ace_registration_path
   end
