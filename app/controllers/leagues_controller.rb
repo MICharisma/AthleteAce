@@ -15,8 +15,7 @@ class LeaguesController < ApplicationController
       base_query = base_query.joins(required_joins)
     end
     
-    logo_files = { asset_representations: { file_attachment: :blob } }
-    base_query = base_query.preload(:sport, :jurisdiction, primary_logo: logo_files, current_logos: logo_files)
+    base_query = base_query.preload(:sport, :jurisdiction, HasLogos::DISPLAY_LOGOS)
     
     sql_order = @sort_service.to_sql_order(:leagues)
     
@@ -31,8 +30,7 @@ class LeaguesController < ApplicationController
 
   def show
     load_current_filters
-    logo_files = { asset_representations: { file_attachment: :blob } }
-    @teams = @league.teams.includes(:stadium, primary_logo: logo_files, current_logos: logo_files).by_name
+    @teams = @league.teams.includes(:stadium, HasLogos::DISPLAY_LOGOS).by_name
     load_filter_options
     @filtered_breadcrumb = build_filtered_breadcrumb @league, @current_filters
   end

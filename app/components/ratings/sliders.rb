@@ -3,10 +3,11 @@
 class Ratings::Sliders < ApplicationComponent
   register_value_helper :current_ace
 
-  def initialize(record, spectrums, saved: false)
+  def initialize(record, spectrums, saved: false, summary: nil)
     @record = record
     @spectrums = spectrums.to_a
     @saved = saved
+    @summary = summary
   end
 
   def view_template
@@ -15,12 +16,12 @@ class Ratings::Sliders < ApplicationComponent
       return
     end
 
-    ratings = @record.ratings_on(@spectrums)
-    scores = current_ace ? ratings.where(ace: current_ace).pluck(:spectrum_id, :value).to_h : {}
-    totals = ratings.group(:spectrum_id).pluck(:spectrum_id, Arel.sql("COUNT(*)"), Arel.sql("AVG(value)")).index_by(&:first)
+    summary = @summary || Ratings::Summary.new([@record], ace: current_ace, catalog: @spectrums)
+    scores = summary.scores_for(@record)
+    totals = summary.totals_for(@record)
     @spectrums.each do |spectrum|
-      _, count, average = totals[spectrum.id]
-      render Ratings::Slider.new(@record, spectrum, value: scores[spectrum.id], count: count, average: average&.to_f, saved: @saved)
+      total = totals[spectrum.id]
+      render Ratings::Slider.new(@record, spectrum, value: scores[spectrum.id], count: total&.count, average: total&.average, saved: @saved)
     end
   end
 end

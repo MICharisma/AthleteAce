@@ -3,7 +3,7 @@ class StatesController < ApplicationController
   before_action :set_state, only: %i[ show ]
 
   def index
-    @states = apply_filter :states
+    @states = apply_filter(:states).preload(:country)
   end
 
   def show

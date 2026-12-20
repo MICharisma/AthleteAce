@@ -1,14 +1,14 @@
 class RatingDimensions
-  def initialize(ace:, rated:)
-    @ace, @rated = ace, rated
+  def initialize(ace:, rated:, summary: nil)
+    @ace, @rated, @summary = ace, rated, summary
   end
 
   def catalog
-    Spectrum.visible_to(@ace).order(:name, :id).to_a
+    @summary ? @summary.catalog : Spectrum.visible_to(@ace).order(:name, :id).to_a
   end
 
   def eligible
-    answered = @ace.ratings.active.where(rated: @rated).pluck(:spectrum_id)
+    answered = @summary ? @summary.scores_for(@rated).keys : @ace.ratings.active.where(rated: @rated).pluck(:spectrum_id)
     catalog.reject { |spectrum| answered.include?(spectrum.id) }
   end
 

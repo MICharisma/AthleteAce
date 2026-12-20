@@ -173,24 +173,6 @@ module TeamsHelper
     end
   end
 
-  def association_links(resource)
-    return unless resource.present?
-
-    model_name = resource.class.name.underscore.to_sym
-    associations = FilterableAssociations.from model_name
-
-    links = associations.map do |assoc|
-      assoc = assoc.to_s.pluralize.to_sym
-      count = resource.send(assoc).count
-      next if count.zero?
-
-      tag.div link_to(pluralize(count, assoc.to_s.singularize), [ resource, assoc ]),
-              class: "association-to-collection #{assoc}", data: { entity: assoc.to_s.singularize }
-    end.compact
-
-    tag.div safe_join(links), class: "association-links #{model_name}"
-  end
-
   private
 
   def validate_team_context_mode!(context)

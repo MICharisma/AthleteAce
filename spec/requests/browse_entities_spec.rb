@@ -17,6 +17,50 @@ RSpec.describe "Browse entity pages", type: :request do
     Nokogiri::HTML(response.body)
   end
 
+  it "counts each kind of league link once for the directory and reuses the team totals for quizzes" do
+    other = create :league, sport: sport
+    create_list :player, 2, team: team
+    reads = []
+    record_query = ->(*, payload) { reads << payload[:sql] if payload[:sql].match?(/SELECT (?:COUNT|1 AS one).*?"teams"/i) }
+    ActiveSupport::Notifications.subscribed(record_query, "sql.active_record") { get leagues_path }
+
+    row = document.at_css("#league_#{league.id}")
+    expect(row.at_css(".players a").text).to eq("2 players")
+    expect(row.at_css(".teams a").text).to eq("1 team")
+    expect(row.at_css(".quiz-button")).to be_present
+    expect(document.at_css("#league_#{other.id} .teams, #league_#{other.id} .quiz-button")).to be_nil
+    expect(reads.count { it.include?('COUNT') && it.include?('"players"') }).to eq(1)
+    expect(reads.grep(/SELECT 1 AS one/)).to be_empty
+  end
+
+  it "loads positions, portraits and visible rating summaries once for the page of players" do
+    ace = create :ace
+    first, second, third = create_list :player, 3, team: team
+    create :position_assignment, subject: first, primary: true
+    skill = create :skill
+    create :rating, ace: ace, rated: first, spectrum: skill, value: 80
+    create :rating, rated: first, spectrum: skill, value: 40
+    create :rating, rated: second, spectrum: skill, value: 90, archived: true
+    create :rating, rated: third, spectrum: create(:spectrum, moderation_status: "pending", created_by: create(:ace))
+    sign_in ace
+
+    reads = Hash.new(0)
+    record_query = ->(*, payload) { reads[payload[:sql][/FROM "(\w+)"/, 1]] += 1 }
+    ActiveSupport::Notifications.subscribed(record_query, "sql.active_record") do
+      get players_path, params: { spectrum_ids: [skill.id] }
+    end
+
+    row = document.at_css("#player_#{first.id}")
+    expect(row.at_css(".record-tag").text).to eq(first.primary_position.name)
+    expect(row.at_css(".rating-slider-input")["value"]).to eq("80")
+    expect(row.at_css(".record-stats-count").text).to eq("2 ratings")
+    expect(row.at_css(".average-marker")["title"]).to start_with("Aces average 60")
+    [second, third].each do |player|
+      expect(document.at_css("#player_#{player.id} .record-stats").text).to eq("No ratings yet")
+    end
+    expect(reads.values_at("captures", "position_assignments", "roster_entries", "appearances", "ratings")).to eq([1, 1, 1, 1, 2])
+  end
+
   it "uses selected stored logos for league teams and keeps legacy URLs as a fallback" do
     team.update! logo_url: "https://example.com/old-logo.png"
     legacy = create :team, league: league, logo_url: "https://example.com/legacy-logo.png"

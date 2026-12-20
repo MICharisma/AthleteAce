@@ -1,6 +1,9 @@
 module HasLogos
   extend ActiveSupport::Concern
 
+  FILES = { asset_representations: { file_attachment: :blob } }.freeze
+  DISPLAY_LOGOS = { primary_logo: FILES, current_logos: FILES }.freeze
+
   included do
     has_many :logos, as: :owner, dependent: :destroy
     has_many :current_logos, -> { where(ongoing: true).order(:entity_code) }, as: :owner, class_name: "Logo"

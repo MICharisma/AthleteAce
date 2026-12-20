@@ -15,7 +15,7 @@ class DivisionsController < ApplicationController
       base_query = base_query.left_joins(required_joins)
     end
     
-    base_query = base_query.includes(:conference, league: :sport)
+    base_query = base_query.preload(HasLogos::DISPLAY_LOGOS, conference: HasLogos::DISPLAY_LOGOS, league: HasLogos::DISPLAY_LOGOS)
     
     sql_order = @sort_service.to_sql_order(:divisions)
     

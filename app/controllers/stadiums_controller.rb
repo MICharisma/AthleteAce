@@ -3,7 +3,7 @@ class StadiumsController < ApplicationController
   before_action :set_stadium, only: %i[ show ]
 
   def index
-    @stadiums = apply_filter :stadiums
+    @stadiums = apply_filter(:stadiums).preload(city: { state: :country })
   end
 
   def show

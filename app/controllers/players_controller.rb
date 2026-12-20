@@ -15,13 +15,14 @@ class PlayersController < ApplicationController
       base_query = base_query.joins(required_joins)
     end
     
-    base_query = base_query.includes(
-      :positions,
-      team: [
-        { league: :sport },
-        { current_organization_affiliation: :organization }
-      ]
+    logos = HasLogos::DISPLAY_LOGOS
+    base_query = base_query.preload(
+      :sport,
+      figure: { primary_portrait: { file_attachment: :blob } },
+      captures: { shot: { image_attachment: :blob } },
+      team: [:current_organization, logos, { league: [:sport, logos] }]
     )
+    base_query = base_query.preload(figure: :main_character_names) if MainCharacterNames.enabled?
     
     sql_order = @sort_service.to_sql_order(:players)
     

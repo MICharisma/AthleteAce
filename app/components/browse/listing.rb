@@ -3,7 +3,6 @@ class Browse::Listing < ApplicationComponent
 
   register_output_helper :browse_header
   register_output_helper :browse_empty
-  register_output_helper :association_links
   register_output_helper :link_to_name
   register_output_helper :quiz_link
   register_output_helper :display_name_with_lazy_logo
@@ -22,12 +21,32 @@ class Browse::Listing < ApplicationComponent
   end
 
   def records(id, records)
+    @counts = Browse::AssociationCounts.new records
     div(id: id) do
       records.each do |record|
         div(id: dom_id(record), class: "index-record") { yield record }
       end
     end
     browse_empty records, @title
+  end
+
+  def association_links(record)
+    model = record.model_name.singular
+    div(class: "association-links #{model}") do
+      FilterableAssociations.from(model.to_sym).each do |association|
+        count = @counts.count(record, association)
+        next if count.zero?
+
+        entity = association.to_s.singularize
+        div(class: "association-to-collection #{association}", data: { entity: entity }) do
+          link_to pluralize(count, entity), [record, association]
+        end
+      end
+    end
+  end
+
+  def count_link(record, association)
+    link_to pluralize(@counts.count(record, association), association.to_s.singularize), [record, association]
   end
 
   def guess_the_division
@@ -41,6 +60,6 @@ class Browse::Listing < ApplicationComponent
   end
 
   def team_quiz(record)
-    quiz_link record, title: "Test your knowledge of teams in #{record.name}" if record.teams.any?
+    quiz_link record, title: "Test your knowledge of teams in #{record.name}" if @counts.count(record, :teams).positive?
   end
 end

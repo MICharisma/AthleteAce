@@ -25,16 +25,9 @@ module PlayersHelper
     end
   end
 
-  def player_position_display player
-    if player.primary_position
-      tag.div player.primary_position.name, class: "record-tag"
-    end
-  end
-
-  def player_info_display player
-    player_name_display(player) +
-    player_metadata_display(player) +
-    player_position_display(player)
+  def player_info_display(player, position)
+    safe_join [player_name_display(player), player_metadata_display(player),
+      (tag.div(position.name, class: "record-tag") if position)]
   end
 
   def player_photo_display player

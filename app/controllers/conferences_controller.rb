@@ -3,7 +3,7 @@ class ConferencesController < ApplicationController
   before_action :set_conference, only: %i[ show ]
 
   def index
-    @conferences = apply_filter :conferences
+    @conferences = apply_filter(:conferences).preload(HasLogos::DISPLAY_LOGOS, league: HasLogos::DISPLAY_LOGOS)
   end
 
   def show

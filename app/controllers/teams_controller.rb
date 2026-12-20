@@ -37,9 +37,7 @@ class TeamsController < ApplicationController
       end
     end
 
-    logo_files = { asset_representations: { file_attachment: :blob } }
-    logos = { primary_logo: logo_files, current_logos: logo_files }
-    @teams = @teams.preload(logos.merge(league: logos))
+    @teams = @teams.preload(HasLogos::DISPLAY_LOGOS, league: HasLogos::DISPLAY_LOGOS)
     @pagy, @teams = pagy @teams, limit: per_page
 
     

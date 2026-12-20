@@ -9,6 +9,8 @@ class Teams::Index < ApplicationComponent
   register_value_helper :ace_signed_in?
   register_value_helper :tier_lists_draggable_data
   register_value_helper :selected_spectrums
+  register_value_helper :default_spectrums
+  register_value_helper :current_ace
 
   def heading(query)
     filters_open = query.conditions.any?
@@ -47,6 +49,8 @@ class Teams::Index < ApplicationComponent
   end
 
   def teams(records)
+    @player_counts = Player.where(team_id: records.map(&:id)).group(:team_id).count
+    @ratings = Ratings::Summary.new(records, ace: current_ace, catalog: default_spectrums, spectrums: selected_spectrums)
     div(id: "teams", class: "space-y-4") { records.each { |team| team_row team } }
   end
 
@@ -78,9 +82,9 @@ class Teams::Index < ApplicationComponent
             entity_link team.league
           end
         end
-        render Ratings::SliderGroup.new(team, selected_spectrums)
+        render Ratings::SliderGroup.new(team, selected_spectrums, summary: @ratings)
         div(class: "team-links md:col-span-1 text-right flex flex-wrap items-center justify-end gap-3") do
-          link_to pluralize(team.players.count, "player"), [ team, :players ], class: "tool-link"
+          link_to pluralize(@player_counts.fetch(team.id, 0), "player"), [ team, :players ], class: "tool-link"
           quiz_link(team, title: "Test your knowledge about #{team.name}")
         end
       end

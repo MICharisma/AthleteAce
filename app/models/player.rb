@@ -101,7 +101,8 @@ class Player < ApplicationRecord
   end
   
   def photo_url(recognition: false)
-    candidates = captures.includes(shot: { image_attachment: :blob }).filter_map do |capture|
+    photos = captures.loaded? ? captures : captures.includes(shot: { image_attachment: :blob })
+    candidates = photos.filter_map do |capture|
       shot = capture.shot
       next if capture.weight.zero? || (recognition && shot.tags.include?("sample"))
 
@@ -126,7 +127,7 @@ class Player < ApplicationRecord
   alias_method :logo_url, :photo_url
 
   def primary_position
-    career_primary_position || latest_roster_position || most_played_position
+    Players::PrimaryPositions.for([self])[id]
   end
   alias_method :position, :primary_position
 
@@ -174,23 +175,6 @@ class Player < ApplicationRecord
     @pending_photo_urls = nil
     association(:captures).reset
     association(:shots).reset
-  end
-
-  def career_primary_position
-    position_assignments.find_by(primary: true)&.position
-  end
-
-  def latest_roster_position
-    entry = roster_entries.joins(:roster, :position_assignments)
-      .order(Arel.sql("rosters.effective_on DESC NULLS LAST, rosters.observed_at DESC NULLS LAST, roster_entries.id DESC"))
-      .first
-    entry&.position_assignments&.in_order&.first&.position
-  end
-
-  def most_played_position
-    Position.joins(:position_assignments)
-      .merge(PositionAssignment.where(subject_type: "Appearance", subject_id: appearances.select(:id)))
-      .group(:id).order(Arel.sql("COUNT(*) DESC"), :name).first
   end
 
   def identity
