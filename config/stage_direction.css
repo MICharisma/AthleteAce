@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+  --sd-page: #0c0e12;
+  --sd-panel: #14171d;
+  --sd-ink: #f2f1ec;
+  --sd-muted: #bdc1ca;
+  --sd-line: #3d434f;
+  --sd-field: #9397a2;
+  --sd-link: #d4ff3a;
+  --sd-hover: #232a0b;
+  --sd-accent: #d4ff3a;
+  --sd-on-accent: #0b0c0f;
+  --sd-radius: 4px;
+  --sd-control: 3px;
+  --sd-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --sd-display: "Big Shoulders", "Arial Narrow", Impact, sans-serif;
+}
+
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("/fonts/big-shoulders/big-shoulders-latin.woff2") format("woff2");
+  font-weight: 500 900;
+  font-display: swap;
+}
+.site-name, h1 { text-transform: uppercase; letter-spacing: .01em; font-weight: 800; }
+.site-name { color: var(--sd-accent); font-size: 30px; }
+.metric b { font-size: 34px; }
+.meta, header small { font-family: "JetBrains Mono", ui-monospace, monospace; }
