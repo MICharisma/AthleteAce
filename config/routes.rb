@@ -1,6 +1,8 @@
 require_relative 'routes/filterable'
 
 Rails.application.routes.draw do
+  mount StageDirection::Engine => "/admin/reports" if StageDirection::Staging.enabled?
+
   get ".well-known/oauth-protected-resource", to: "mcp/statements#resource"
   get ".well-known/oauth-protected-resource/mcp", to: "mcp/statements#resource"
   match "mcp", to: "mcp/statements#handle", via: [ :get, :post, :delete, :options ]

@@ -9,6 +9,13 @@ class Admin::Dashboard < ApplicationComponent
   end
 
   def heading
+    if StageDirection::Staging.enabled?
+      nav(aria: { label: "Staging reports" }) do
+        a(href: "/admin/reports/coverage") { "Coverage" }
+        plain " · "
+        a(href: "/admin/reports/behaviors") { "Behavior inventory" }
+      end
+    end
     render PageHeading.new("Overview", eyebrow: "Admin") do
       p(class: "round-caption") { "As of #{@overview.as_of.strftime('%B %-d, %Y · %H:%M:%S')} UTC · today so far" }
     end
