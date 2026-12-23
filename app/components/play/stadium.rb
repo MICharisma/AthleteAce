@@ -36,7 +36,7 @@ class Play::Stadium < ApplicationComponent
 
   def floodlights
     div(class: "stadium-art", data: { controller: "light-study", light_study_height_value: 24 }) do
-      canvas(width: 128, height: 128, aria: { hidden: true })
+      canvas(width: 128, height: 128, aria: { hidden: "true" })
       image_tag "stadium.svg", alt: "", width: 1440, height: 720, fetchpriority: "high"
       input(type: "range", min: 0, max: 100, value: 50, hidden: true, aria: { label: t("play_home.floodlight") })
     end

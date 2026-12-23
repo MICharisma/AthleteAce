@@ -14,7 +14,7 @@ RSpec.describe "Play home and quests", type: :request do
     expect(home.at_css(".play-launch").text).to include(ace.public_name)
     expect(home.at_css("form[action='#{play_quick_path}'] button").text).to include("Quick round")
     expect(home.at_css("a[href='#{new_game_round_path}']").text).to include("Pick game & scope")
-    expect(home.at_css("canvas")).to be_present
+    expect(home.at_css("canvas")["aria-hidden"]).to eq("true")
     expect(response.headers["Cache-Control"]).to include("no-store")
     expect(response.parsed_body.at_css("meta[name=turbo-cache-control]")["content"]).to eq("no-cache")
   end
