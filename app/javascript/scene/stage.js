@@ -32,14 +32,29 @@ export class Stage {
     this.time = 0
     this.wave = 0
     this.levels = new Float32Array(32)
+    this.sizes = new ResizeObserver(() => this.resize())
+    this.sizes.observe(this.canvas)
+    this.listeners = new AbortController()
+    this.canvas.addEventListener("webglcontextlost", event => {
+      event.preventDefault() // asks the browser to give it back
+      this.looks = null
+    }, this.listeners)
+    this.canvas.addEventListener("webglcontextrestored", () => this.#furnish(), this.listeners)
+    this.skin = skin
+    this.#furnish()
+    this.frame = requestAnimationFrame(now => this.#tick(now))
+  }
+
+  // Make everything that lives on the graphics card. Phones take it back when
+  // the browser is in the background, so this can happen more than once.
+  #furnish() {
+    const { gl } = this
     this.programs = { hull: program(gl, HULL), nodes: program(gl, NODES), bloom: program(gl, BLOOM) }
     this.empty = gl.createVertexArray()
     this.parts = []
-    this.sizes = new ResizeObserver(() => this.resize())
-    this.sizes.observe(this.canvas)
+    this.looks = this.tiles = this.glow = null
     this.resize()
-    this.ready = this.wear(skin)
-    this.frame = requestAnimationFrame(now => this.#tick(now))
+    this.ready = this.wear(this.skin)
   }
 
   // Put on a skin and build the world for it. Each part appears when ready, so
@@ -167,6 +182,7 @@ export class Stage {
 
   close() {
     this.building = null
+    this.listeners.abort()
     cancelAnimationFrame(this.frame)
     this.sizes.disconnect()
     this.#clear()

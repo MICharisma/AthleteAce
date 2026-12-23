@@ -96,7 +96,7 @@ RSpec.describe "Ace profiles", type: :request do
     get quests_path
     delete destroy_ace_session_path
     post ace_session_path, params: { ace: { email: complete.email, password: "password123" } }
-    expect(response).to redirect_to(strength_path)
+    expect(response).to redirect_to(root_path)
     patch profile_path, params: { ace: { display_name: "Tess Rivera" } }
     expect(response).to redirect_to(profile_path)
   end

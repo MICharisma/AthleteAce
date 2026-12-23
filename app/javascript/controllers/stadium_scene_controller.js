@@ -5,7 +5,7 @@ const TURNS = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, 10], Arro
 
 export default class extends Controller {
   static targets = ["canvas", "marker", "place", "name", "skin"]
-  static values = { place: String }
+  static values = { place: String, skin: String }
 
   async connect() {
     const [{ Stage }, { stadium }, { skins }] = await Promise.all([
@@ -15,7 +15,7 @@ export default class extends Controller {
 
     this.skins = skins
     this.stage = Stage.open(this.canvasTarget, {
-      world: stadium, place: this.placeValue, skin: skins.ascii,
+      world: stadium, place: this.placeValue, skin: skins[this.skinValue],
       still: matchMedia("(prefers-reduced-motion: reduce)").matches,
       onFrame: () => this.label()
     })
@@ -89,8 +89,12 @@ export default class extends Controller {
   }
 
   async wear({ currentTarget }) {
-    this.skinTargets.forEach(button => button.setAttribute("aria-pressed", button === currentTarget))
-    await this.stage?.wear(this.skins[currentTarget.value])
+    this.skinValue = currentTarget.value
+    await this.stage?.wear(this.skins[this.skinValue])
+  }
+
+  skinValueChanged() {
+    this.skinTargets.forEach(button => button.setAttribute("aria-pressed", button.value === this.skinValue))
   }
 
   hover(event) {

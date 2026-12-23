@@ -1,4 +1,4 @@
-output_buffer << ApplicationLayout.new(current_theme, home: current_page?(main_app.root_path) || content_for?(:full_bleed)).render_in(self) do |layout|
+output_buffer << ApplicationLayout.new(current_theme, home: !current_ace && current_page?(main_app.root_path), full_bleed: content_for?(:full_bleed)).render_in(self) do |layout|
   layout.head do
     layout.metadata analytics_context
     concat yield :head

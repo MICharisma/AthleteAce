@@ -85,7 +85,7 @@ RSpec.describe "Ace identity setup" do
     fill_in "Email", with: ace.email
     fill_in "Password", with: "password123"
     within(".account-form") { click_button "Sign in" }
-    expect(page).to have_current_path(strength_path)
+    expect(page).to have_current_path(root_path)
     find('[aria-label="Account menu"]').click
     expect(page).to have_css("dialog[open]", text: "@bleacher_wes")
   end

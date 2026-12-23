@@ -31,7 +31,7 @@ class StadiumScene < ApplicationComponent
 
   def controls
     {
-      controller: "stadium-scene", stadium_scene_place_value: "field",
+      controller: "stadium-scene", stadium_scene_place_value: "field", stadium_scene_skin_value: SKINS.first,
       action: %w[left right up down].map { |key| "keydown.#{key}->stadium-scene#turn:prevent" }.join(" ")
     }
   end
@@ -70,8 +70,8 @@ class StadiumScene < ApplicationComponent
 
   def skin_choices
     div(class: "scene-skins", role: "group", aria: { label: copy(:skins_label) }) do
-      SKINS.each_with_index do |skin, index|
-        button(type: "button", value: skin, aria: { pressed: index.zero?.to_s },
+      SKINS.each do |skin|
+        button(type: "button", value: skin, aria: { pressed: (skin == SKINS.first).to_s },
           data: { stadium_scene_target: "skin", action: "stadium-scene#wear" }) { copy("skins.#{skin}") }
       end
     end

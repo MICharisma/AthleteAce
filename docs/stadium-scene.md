@@ -1,6 +1,6 @@
 # The stadium scene
 
-`/design/stadium` (outside production) draws a stadium an ace can look around in. It is built on a small framework in `app/javascript/scene/` that keeps three things apart:
+The signed-in homepage is a stadium an ace can look around in. Outside production, `/design/stadium` shows the same scene without signing in. It is built on a small framework in `app/javascript/scene/` that keeps three things apart:
 
 | Piece | Decides | File |
 | --- | --- | --- |

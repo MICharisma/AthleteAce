@@ -55,8 +55,10 @@ RSpec.describe "Navigation" do
 
     before { sign_in ace }
 
-    it "lands on Play with six tabs" do
+    it "goes from the stadium to Play and its six tabs" do
       visit root_path
+      expect(page).to have_css("h1", text: "Field")
+      within('[aria-label="Switch sides"]') { click_link "Play" }
       expect(page).to have_current_path(strength_path)
       within('[aria-label="Play navigation"]') { expect(all("a").map(&:text)).to eq(%w[Home Games Quests History Playbooks Browse]) }
     end
@@ -116,8 +118,7 @@ RSpec.describe "Navigation" do
 
   it "provides admin catalog navigation and remembers the Admin side" do
     sign_in create(:ace, :admin, email: "alex.rivera@example.test")
-    visit root_path
-    expect(page).to have_current_path(admin_path)
+    visit admin_path
     within('[aria-label="Switch sides"]') { expect(all("a").size).to eq(4) }
     within("#side-navigation") { click_link "Sports data" }
     click_link "Other sports data"

@@ -35,7 +35,7 @@ module ShellNavigation
   protected
 
   def after_sign_in_path_for(resource)
-    destination = stored_location_for(resource) || shell_landing_path
+    destination = stored_location_for(resource) || root_path
     return destination if resource.username.present?
 
     session[:profile_return_to] = destination
@@ -44,18 +44,6 @@ module ShellNavigation
 
   def after_sign_out_path_for(_resource_or_scope)
     feed_path
-  end
-
-  def shell_landing_path
-    return feed_path unless current_ace
-    side = session[:side].presence_in(available_sides) || default_side
-    side = "play" if current_ace && !current_ace.can_moderate?
-    case side
-    when "feed" then feed_path
-    when "mod" then moderation_path
-    when "admin" then admin_path
-    else strength_path
-    end
   end
 
   private

@@ -7,9 +7,10 @@ class ApplicationLayout < ApplicationComponent
   register_value_helper :current_ace
   register_output_helper :page_meta_tags
 
-  def initialize(theme, home: false)
+  def initialize(theme, home: false, full_bleed: false)
     @theme = theme.to_s
     @home = home
+    @full_bleed = full_bleed
   end
 
   def view_template
@@ -80,11 +81,11 @@ class ApplicationLayout < ApplicationComponent
 
   def navigation
     link_to "Skip to content", "#main-content", class: "shell-skip-link"
-    render Navigation::Header.new(@sides, active: @side, ace: current_ace, theme: @theme, home: @home)
+    render Navigation::Header.new(@sides, active: (@side unless @full_bleed), ace: current_ace, theme: @theme, home: @home)
   end
 
   def content
-    return main(id: "main-content", tabindex: "-1") { yield } if @home
+    return main(id: "main-content", tabindex: "-1") { yield } if @home || @full_bleed
 
     div(class: "shell-layout", data: { controller: "rail" }) do
       render Navigation::Rail.new(@sides.assoc(@side).second, side: @side, ace: current_ace)

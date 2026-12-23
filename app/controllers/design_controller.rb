@@ -2,6 +2,5 @@ class DesignController < ApplicationController
   def tokens
   end
 
-  def stadium
-  end
+  def stadium = render "home/stadium"
 end

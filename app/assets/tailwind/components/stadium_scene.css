@@ -1,6 +1,13 @@
 body:has(.stadium-scene) {
   @apply flex flex-col min-h-dvh;
   main { @apply flex flex-col grow; }
+  .moderation-notice { @apply mx-4; }
+  main > :is(.flash-notice, .flash-alert) {
+    @apply fixed z-40 right-6 shadow-card;
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    width: min(24rem, calc(100vw - 3rem));
+    @media (max-width: 760px) { bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  }
 }
 
 .stadium-scene {

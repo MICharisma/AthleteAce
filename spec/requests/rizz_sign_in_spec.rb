@@ -54,7 +54,7 @@ RSpec.describe "Sign in with Rizz", type: :request do
 
   it "signs the bound Ace in without remember-me and marks the session as opened by Rizz" do
     sign_in_with_rizz
-    expect(response).to redirect_to("/strength")
+    expect(response).to redirect_to(root_path)
     expect(request.env["warden"].user(:ace)).to eq(ace)
     expect(request.session["rizz_binding_id"]).to eq(binding.id)
     expect(request.session["rizz_session_epoch"]).to eq(2)
@@ -70,7 +70,7 @@ RSpec.describe "Sign in with Rizz", type: :request do
     expect(cookies[:remember_ace_token]).to be_present
 
     sign_in_with_rizz
-    expect(response).to redirect_to("/strength")
+    expect(response).to redirect_to(root_path)
     expect(Array(response.headers["set-cookie"]).join("\n")).to match(/remember_ace_token=;|remember_ace_token=$/m)
     expect(cookies[:remember_ace_token]).to be_blank
   end
@@ -245,7 +245,7 @@ RSpec.describe "Sign in with Rizz", type: :request do
       leave_stale_marker
       speaker.issue_id_tokens_with(epoch: 2)
       sign_in_with_rizz
-      expect(response).to redirect_to("/strength")
+      expect(response).to redirect_to(root_path)
       get profile_path
       expect(response).to have_http_status(:ok)
       expect(request.env["warden"].user(:ace)).to eq(ace)

@@ -8,9 +8,7 @@ RSpec.describe "Play home and quests", type: :request do
 
   it "welcomes the fan back to Play with the stadium and their practice controls" do
     sign_in ace
-    get root_path
-    expect(response).to redirect_to(strength_path)
-    follow_redirect!
+    get strength_path
     home = response.parsed_body.at_css("main")
     expect(home.at_css("h1").text).to eq("Make names stick.")
     expect(home.at_css(".play-launch").text).to include(ace.public_name)

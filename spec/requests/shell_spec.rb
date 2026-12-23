@@ -50,56 +50,54 @@ RSpec.describe "Application shell", type: :request do
     expect(response.body).to include("Preview", "Reading is open to everyone", "No shout-outs yet.")
   end
 
-  it "lands fans on Play and does not expose privileged sides through parameters" do
+  it "opens the stadium at home for every signed-in ace, beside only the sides they can use" do
+    { create(:ace) => %w[Play Feed], create(:ace, role: "moderator") => %w[Play Feed Moderate],
+      create(:ace, :admin) => %w[Play Feed Moderate Admin] }.each do |ace, sides|
+      sign_in ace
+      get root_path
+      expect(response).to have_http_status(:ok)
+      expect(document.at_css("main .stadium-scene h1").text).to eq("Field")
+      expect(document.at_css("#side-navigation")).to be_nil
+      expect(side_labels).to eq(sides)
+      expect(document.css('[aria-label="Switch sides"] [aria-current]')).to be_empty
+    end
+  end
+
+  it "does not expose privileged sides through parameters" do
     sign_in create(:ace)
-    get feed_path
-    get root_path
-    expect(response).to redirect_to(strength_path)
     get browse_path, params: { side: "admin" }
     expect(side_labels).to eq(%w[Play Feed])
     expect(document.at_css("body")["data-side"]).to eq("play")
     expect(response.body).not_to include(admin_path + '"', moderation_path + '"')
   end
 
-  it "remembers a moderator's side on shared pages and at the root" do
+  it "remembers a moderator's side on shared pages, even after a stop at home" do
     sign_in create(:ace, role: "moderator")
     player = create(:player, first_name: "Jalen", last_name: "Brunson")
-    get root_path
-    expect(response).to redirect_to(moderation_path)
-    get moderation_path
-    expect(side_labels).to eq(%w[Play Feed Moderate])
-    get player_path(player)
-    expect(document.at_css("body")["data-side"]).to eq("mod")
-    get root_path
-    expect(response).to redirect_to(moderation_path)
-    get feed_path
-    get player_path(player)
-    expect(document.at_css("body")["data-side"]).to eq("feed")
-    get root_path
-    expect(response).to redirect_to(feed_path)
-    get strength_path
-    get root_path
-    expect(response).to redirect_to(strength_path)
+    { moderation_path => "mod", feed_path => "feed", strength_path => "play" }.each do |path, side|
+      get path
+      get root_path
+      get player_path(player)
+      expect(document.at_css("body")["data-side"]).to eq(side)
+    end
   end
 
   it "keeps JSON and Turbo Frame requests from replacing the saved side" do
     sign_in create(:ace, role: "moderator")
     get moderation_path
     get strength_path, headers: { "Turbo-Frame" => "practice" }
-    get root_path
-    expect(response).to redirect_to(moderation_path)
-    get players_path(format: :json)
-    get root_path
-    expect(response).to redirect_to(moderation_path)
+    get players_path
+    expect(document.at_css("body")["data-side"]).to eq("mod")
+    get game_attempts_path(format: :json)
+    get players_path
+    expect(document.at_css("body")["data-side"]).to eq("mod")
   end
 
   it "gates Admin and shows real application totals to admins" do
     admin = create(:ace, :admin)
     create(:player)
     sign_in admin
-    get root_path
-    expect(response).to redirect_to(admin_path)
-    follow_redirect!
+    get admin_path
     expect(side_labels).to eq(%w[Play Feed Moderate Admin])
     expect(document.at_css('[aria-label="Application totals"]').text).to include("Aces", "Players", "Teams", "Waiting review")
     get browse_path, params: { section: "content", side: "admin" }
