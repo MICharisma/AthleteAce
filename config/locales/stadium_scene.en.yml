@@ -1,0 +1,20 @@
+en:
+  stadium_scene:
+    label: "Your stadium"
+    here: "You're at"
+    hint: "Drag to look around. Tap a glowing area to go there."
+    fallback: "This browser can't draw the stadium."
+    places_label: "Stadium locations"
+    places:
+      field: "Field"
+      box_office: "Box office"
+      locker_room: "Locker room"
+      seats: "Seats"
+      utility: "Utility area"
+      concessions: "Concessions"
+      booth: "Announcer booth"
+    skins_label: "Drawing style"
+    skins:
+      ascii: "ASCII"
+      pixels: "Pixels"
+      pictures: "Pictures"

@@ -253,6 +253,7 @@ RSpec.describe "Route access", type: :request do
       GET /play/rounds/new
       GET /play/guess-the-division
       GET /design/tokens
+      GET /design/stadium
       GET /feed
       GET /feed/leaders
       GET /feed/posts/:id

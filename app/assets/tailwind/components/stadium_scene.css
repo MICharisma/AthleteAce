@@ -1,0 +1,84 @@
+body:has(.stadium-scene) {
+  @apply flex flex-col min-h-dvh;
+  main { @apply flex flex-col grow; }
+}
+
+.stadium-scene {
+  --scene-night: #0b0c0f;
+  --scene-glow: var(--color-play);
+  @apply relative grow overflow-hidden text-shell-ink outline-none;
+  background: var(--scene-night);
+  min-height: 28rem;
+
+  canvas {
+    @apply absolute inset-0 size-full cursor-grab select-none;
+    touch-action: none;
+    &:active { @apply cursor-grabbing; }
+    &[data-over] { @apply cursor-pointer; }
+  }
+  &:focus-visible::after {
+    content: "";
+    @apply absolute inset-0 pointer-events-none outline-2 -outline-offset-4 outline-play;
+  }
+  &:not([data-drawn]) :is(.scene-hint, .scene-skins), &[data-drawn] .scene-fallback { @apply hidden; }
+  .scene-fallback { animation: scene-fallback 0s 4s both; }
+
+  .scene-heading {
+    @apply absolute top-0 left-0 pointer-events-none;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: radial-gradient(farthest-side at 0 0, color-mix(in srgb, var(--scene-night) 85%, transparent) 40%, transparent);
+    .eyebrow { @apply text-floodlight; }
+    h1 {
+      @apply mt-1 font-display font-black uppercase;
+      font-size: clamp(2.5rem, 5.4vw, 5rem);
+      line-height: .92;
+      transform: skew(-7deg);
+      transform-origin: bottom left;
+    }
+    :is(.scene-hint, .scene-fallback) { @apply mt-3 text-sm text-shell-ink-2; }
+  }
+
+  .scene-markers { @apply absolute inset-0 overflow-hidden pointer-events-none; container-type: size; }
+  .scene-marker {
+    @apply absolute top-0 left-0 font-mono text-xs font-semibold uppercase whitespace-nowrap cursor-pointer pointer-events-auto text-play;
+    padding: .5rem .7rem;
+    translate: clamp(.5rem, calc(var(--x) - 50%), calc(100cqw - 100% - .5rem)) max(.5rem, calc(var(--y) - 100% - .6rem));
+    background: color-mix(in srgb, var(--scene-night) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-play) 45%, transparent);
+    &[data-lit] { @apply bg-play text-on-accent border-play; }
+    &[hidden] { @apply hidden; }
+  }
+
+  .scene-places {
+    @apply absolute bottom-0 inset-x-0 flex gap-1 overflow-x-auto justify-start;
+    padding: .75rem clamp(.75rem, 3vw, 2.5rem) calc(.75rem + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, color-mix(in srgb, var(--scene-night) 92%, transparent) 40%);
+    scrollbar-width: none;
+    button {
+      @apply flex items-center gap-2 shrink-0 min-h-11 px-4 rounded-full text-sm font-semibold cursor-pointer text-shell-ink-2;
+      &:hover { @apply text-play; }
+      &[aria-current] { @apply bg-play text-on-accent; }
+      &:focus-visible { @apply outline-2 -outline-offset-2 outline-play; }
+    }
+  }
+
+  .scene-skins {
+    @apply absolute flex rounded-full p-1;
+    top: clamp(1.25rem, 3vw, 2.5rem);
+    right: clamp(1.25rem, 3vw, 2.5rem);
+    background: color-mix(in srgb, var(--color-shell-3) 85%, transparent);
+    @media (max-width: 760px) {
+      inset: auto auto calc(4.75rem + env(safe-area-inset-bottom)) .75rem;
+    }
+    button {
+      @apply min-h-9 px-4 rounded-full font-mono text-xs font-semibold cursor-pointer text-shell-ink-2;
+      &:hover { @apply text-play; }
+      &[aria-pressed="true"] { @apply bg-shell-ink text-shell; }
+      &:focus-visible { @apply outline-2 outline-offset-2 outline-play; }
+    }
+  }
+}
+
+@keyframes scene-fallback {
+  from { visibility: hidden; }
+}
