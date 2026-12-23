@@ -36,7 +36,7 @@ class ApplicationLayout < ApplicationComponent
     link(rel: "preconnect", href: "https://fonts.googleapis.com")
     link(rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: true)
     link(href: "https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,500..900&family=Instrument+Sans:wdth,wght@75..100,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap", rel: "stylesheet")
-    stylesheet_link_tag "nitro_kit", "engagements", "data-turbo-track": "reload"
+    stylesheet_link_tag "nitro_kit", "engagements", "signal_chain_link", "data-turbo-track": "reload"
     stylesheet_link_tag "attempts", "division_guessing_games", "filtered_show", "strength_training", "tailwind", "data-turbo-track": "reload"
     javascript_importmap_tags
   end

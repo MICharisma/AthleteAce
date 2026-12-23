@@ -115,6 +115,12 @@ gem "nokogiri", "~> 1.19"
 gem "ransack", "~> 6.1"
 
 gem "stripe"
+if ENV["SIGNAL_CHAIN_LINK_PATH"] && !ENV["SIGNAL_CHAIN_LINK_PATH"].empty?
+  gem "signal_chain_link", path: ENV.fetch("SIGNAL_CHAIN_LINK_PATH")
+else
+  gem "signal_chain_link", git: "https://github.com/MICharisma/signal_chain_link.git", ref: "19a65c821bd1167eb7c73b046e48b0575a336dae"
+end
+
 gem "prawn", "~> 2.5"
 gem "csv"
 gem "aws-sdk-s3", require: false

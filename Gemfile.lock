@@ -83,6 +83,17 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/signal_chain_link.git
+  revision: 19a65c821bd1167eb7c73b046e48b0575a336dae
+  ref: 19a65c821bd1167eb7c73b046e48b0575a336dae
+  specs:
+    signal_chain_link (0.1.0)
+      importmap-rails (~> 2.0)
+      phlex-rails (~> 3.0)
+      rails (>= 8.1, < 9)
+      stimulus-rails (~> 1.3)
+
+GIT
   remote: https://github.com/MICharisma/stage_direction.git
   revision: 77719ff905e3c30fd5cff2ea88e08313554626df
   ref: 77719ff905e3c30fd5cff2ea88e08313554626df
@@ -783,6 +794,7 @@ DEPENDENCIES
   shared-ratings!
   shoulda-matchers (~> 8.0)
   shout_outs!
+  signal_chain_link!
   simplecov (~> 1.3)
   solid_cable
   solid_cache

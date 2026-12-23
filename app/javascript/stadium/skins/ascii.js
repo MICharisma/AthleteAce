@@ -1,4 +1,4 @@
-import { Skin } from "scene/skin"
+import { Skin } from "signal_chain_link/skin"
 
 // The floodlit terminal look: lime turf, steel-blue stands and cream paint.
 export const ascii = new Skin({

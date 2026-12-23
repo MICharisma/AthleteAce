@@ -1,4 +1,4 @@
-import { Skin } from "scene/skin"
+import { Skin } from "signal_chain_link/skin"
 import { ascii } from "stadium/skins/ascii"
 
 // The shader turns each stroke through the remaining fraction of 45 degrees.

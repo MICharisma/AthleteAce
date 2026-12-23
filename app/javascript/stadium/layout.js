@@ -1,4 +1,4 @@
-import { clamp } from "scene/math"
+import { clamp } from "signal_chain_link/math"
 
 // The stadium's shape in metres. The field lies on y = 0 around the origin,
 // with its long side along x. The main stand is to the north (-z).

@@ -1,4 +1,4 @@
-import { heading, scale } from "scene/math"
+import { heading, scale } from "signal_chain_link/math"
 
 export function sky(build) {
   for (let i = 0; i < 1150; i++) {

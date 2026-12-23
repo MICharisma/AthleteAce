@@ -14,6 +14,7 @@ const floodlights = [[-1, -1], [1, -1], [-1, 1], [1, 1]]
 const outdoors = { ambient: 0.1, lights: floodlights }
 
 export const stadium = {
+  lettering: '700 128px "Big Shoulders"',
   parts: [
     { name: "field", options: outdoors, build: field },
     { name: "bowl", options: outdoors, build: bowl },

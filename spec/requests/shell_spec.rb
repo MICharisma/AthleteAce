@@ -56,7 +56,7 @@ RSpec.describe "Application shell", type: :request do
       sign_in ace
       get root_path
       expect(response).to have_http_status(:ok)
-      expect(document.at_css("main .stadium-scene h1").text).to eq("Field")
+      expect(document.at_css("main .signal-chain-scene h1").text).to eq("Field")
       expect(document.at_css("#side-navigation")).to be_nil
       expect(side_labels).to eq(sides)
       expect(document.css('[aria-label="Switch sides"] [aria-current]')).to be_empty
