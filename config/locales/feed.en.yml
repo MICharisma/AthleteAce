@@ -21,7 +21,6 @@ en:
       clear_named_filter: "Clear %{name} filter"
       clear_filters: Clear filters
       tools: Shout-out tools
-      write: Write a shout-out
       your_tools: Your shout-out tools
       my_drafts: My drafts
       my_shout_outs: My shout-outs

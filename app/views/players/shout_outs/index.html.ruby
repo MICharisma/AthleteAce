@@ -6,7 +6,7 @@ output_buffer << ResultsFrame.render_in(self) do |html|
     heading.intro "Public, live posts for this player."
     heading.actions { heading.link_to "Player profile", player_path(@player, side: "feed"), class: "tool-button" }
   end
-  html.div(class: "page-actions") { link_to "Write a shout-out draft", new_shout_out_draft_path(target_type: "Player", target_id: @player.id), class: "game-button" }
+  html.div(class: "page-actions") { html.render ShoutOuts::ShoutOutButton.new(target: @player) }
   if @posts.any?
     html.section("aria-label": "Player shout-outs", class: "shout-out-stream") do
       html.render ShoutOutStream.new(@posts)

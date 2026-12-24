@@ -114,10 +114,7 @@ class Feed::Index < ApplicationComponent
   def writing_tools
     aside(class: "feed-writing-rail", aria: { label: t(".tools") }) do
       div(class: "feed-writing-panel") do
-        link_to new_shout_out_draft_path, class: "game-button feed-write-button" do
-          icon "script", size: 18
-          span { t(".write") }
-        end
+        render ShoutOuts::ShoutOutButton.new
         if current_ace
           nav(class: "feed-writing-links", aria: { label: t(".your_tools") }) do
             tool "script", t(".my_drafts"), shout_out_drafts_path

@@ -156,7 +156,8 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
 .feed-primary { @apply min-w-0; grid-column: 1; grid-row: 1; }
 .feed-writing-rail { @apply sticky top-32; grid-column: 2; grid-row: 1; }
 .feed-writing-panel { @apply p-4 rounded-card border border-line bg-surface shadow-card; }
-.feed-write-button { @apply w-full; }
+.feed-writing-panel .shout-out-button { @apply w-full; }
+.shout-out-button-label { @apply font-display text-2xl font-extrabold leading-none tracking-tight; }
 .feed-writing-links { @apply flex flex-col mt-3; }
 .feed-writing-links a { @apply flex items-center gap-2 min-h-11 px-2 rounded-lg text-sm font-semibold text-ink-2; }
 .feed-writing-links a:hover { @apply bg-surface-2 text-accent-text; }
@@ -253,7 +254,7 @@ body:is([data-side=play], [data-side=feed]) main > :is(.flash-notice, .flash-ale
   .feed-primary, .feed-writing-rail { grid-column: 1; grid-row: auto; }
   .feed-writing-rail { @apply static order-first; }
   .feed-writing-panel { @apply flex flex-wrap items-center gap-2 p-0 border-0 bg-transparent shadow-none; }
-  .feed-write-button { @apply w-auto ml-auto; }
+  .feed-writing-panel .shout-out-button { @apply w-auto ml-auto; }
   .feed-writing-links { @apply flex-row flex-wrap m-0; }
   .feed-writing-links a { @apply min-h-9 px-2 text-xs; }
 }

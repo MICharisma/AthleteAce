@@ -16,7 +16,7 @@ RSpec.describe "Writing private shout-out drafts" do
 
     it "searches for a target and saves a draft with an emoji" do
       visit feed_path
-      click_link "Write a shout-out"
+      click_link "Give a Shout Out"
       expect(page).to have_button("Save draft", disabled: true)
       fill_in "Search players and teams", with: "Brunson"
       find('button[aria-label="Choose Jalen Brunson"]').click
@@ -143,7 +143,7 @@ RSpec.describe "Writing private shout-out drafts" do
     sign_in create(:ace)
     team = create(:team, territory: "New York", mascot: "Knicks")
     visit team_path(team)
-    click_link "Write a shout-out draft"
+    click_link "Give a Shout Out"
     expect(page).to have_css(".draft-selected", text: team.name)
     fill_in "Your message", with: "See example.com for highlights"
     click_button "Save draft"

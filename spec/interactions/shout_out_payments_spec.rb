@@ -27,7 +27,7 @@ RSpec.describe "Shout-out payments and moderation" do
     it "saves a draft from a player page and reserves a custom bid from credit" do
       sign_in ace
       visit player_path(player)
-      click_link "Write a shout-out draft"
+      click_link "Give a Shout Out"
       fill_in "Your message", with: "That fourth quarter was unforgettable!"
       click_button "Save draft"
       expect(page).to have_content("Draft saved. Only you can see it.")

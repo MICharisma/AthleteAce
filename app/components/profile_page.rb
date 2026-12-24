@@ -9,7 +9,7 @@ class ProfilePage < ApplicationComponent
   def profile_actions(record)
     render Engagements::RadialMenu.new(record: record, actor: current_ace)
     yield if block_given?
-    link_to "Write a shout-out draft", new_shout_out_draft_path(target_type: record.model_name.name, target_id: record.id), class: "tool-button"
+    render ShoutOuts::ShoutOutButton.new(target: record)
   end
 
   def profile_chips(records)

@@ -38,7 +38,7 @@ expression: String
     - form:
       - button "Legend, 0"
 - aside "Shout-out tools":
-  - link "Write a shout-out" → /feed/drafts/new
+  - link "Give a Shout Out" → /feed/drafts/new
   - nav "Your shout-out tools":
     - link "My drafts" → /feed/drafts
     - link "My shout-outs" → /shout_outs
