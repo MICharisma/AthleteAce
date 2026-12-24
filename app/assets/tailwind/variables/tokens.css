@@ -44,7 +44,7 @@
   --color-line-2: light-dark(#BCB8AD, #3D434F);
   --color-ink: light-dark(#131418, #F2F1EC);
   --color-ink-2: light-dark(#45484F, #BDC1CA);
-  --color-ink-3: light-dark(#62656D, #9397A2);
+  --color-ink-3: light-dark(#5C5F67, #9397A2);
   --color-edge: light-dark(#131418, #000000);
   --color-scrim: light-dark(rgb(11 12 15 / 0.52), rgb(0 0 0 / 0.62));
 
@@ -80,13 +80,14 @@
   --color-info-ink: light-dark(#164C88, #A6C9F6);
   --color-info-tint: light-dark(#DEE8F5, #10243F);
 
-  --color-entity-people: light-dark(#9658EE, #A47AFF);
-  --color-entity-clubs: light-dark(#1450BE, #3372EA);
-  --color-entity-competition: light-dark(#D0306A, #EA5A93);
-  --color-entity-places: light-dark(#00868C, #16A2A6);
-  --color-entity-time: light-dark(#B26A00, #D48A12);
+  --color-entity-people: light-dark(#7C3AED, #A47AFF);
+  --color-entity-clubs: light-dark(#1450BE, #5C95FF);
+  --color-entity-competition: light-dark(#BE185D, #EA5A93);
+  --color-entity-places: light-dark(#0F766E, #16A2A6);
+  --color-entity-time: light-dark(#9A5800, #D48A12);
   --color-entity-quest: light-dark(#4A6500, #B8E82A);
-  --color-entity-achievement: light-dark(#B45309, #F5B041);
+  --color-entity-achievement: light-dark(#9A4304, #F5B041);
+  --color-on-entity: light-dark(#FFFFFF, #0B0C0F);
 
   --color-chart-1: light-dark(#2A78D6, #3987E5);
   --color-chart-2: light-dark(#EB6834, #D95926);

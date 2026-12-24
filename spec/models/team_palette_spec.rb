@@ -17,4 +17,11 @@ RSpec.describe TeamPalette do
     expect(described_class.text_color("red; color: white")).to be_nil
     expect(described_class.text_color("#fff")).to be_nil
   end
+
+  it "clamps low-contrast preferred text to the higher-contrast ink color" do
+    expect(described_class.contrast_ratio("#FFFFFF", "#FF5A36")).to be < 4.5
+    expect(described_class.accessible_text_color("#FF5A36", "#FFFFFF")).to eq("#131418")
+    expect(described_class.accessible_text_color("#006BB6", "#FFFFFF")).to eq("#FFFFFF")
+    expect(described_class.accessible_text_color("#FFFFFF", nil)).to be_nil
+  end
 end

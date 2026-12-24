@@ -6,6 +6,19 @@ class TeamPalette
     value.is_a?(String) && value.match?(/\A#[0-9a-f]{6}\z/i)
   end
 
+  def self.contrast_ratio(first, second)
+    return unless valid_color?(first) && valid_color?(second)
+
+    lighter, darker = [ relative_luminance(first), relative_luminance(second) ].sort.reverse
+    (lighter + 0.05) / (darker + 0.05)
+  end
+
+  def self.accessible_text_color(background, preferred = nil)
+    return unless valid_color?(background) && [ LIGHT_TEXT, DARK_TEXT ].include?(preferred)
+
+    contrast_ratio(background, preferred) >= 4.5 ? preferred : text_color(background)
+  end
+
   def self.text_color(background)
     return unless valid_color?(background)
 

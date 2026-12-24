@@ -29,6 +29,11 @@
 
 .sort-link-active[data-entity] {
   background-color: var(--entity-color);
+  color: var(--color-on-entity);
+}
+
+.sort-link-active[data-entity] .sort-priority-badge {
+  color: var(--color-on-entity);
 }
 
 .sort-priority-badge {
