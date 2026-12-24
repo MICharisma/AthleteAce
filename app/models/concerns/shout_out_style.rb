@@ -1,1 +1,0 @@
-ShoutOutStyle = ShoutOuts::Style

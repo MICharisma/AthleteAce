@@ -121,7 +121,7 @@ namespace :shout_outs do
         submitted = published - (message.size % 30 + 1).minutes
         post.update_column :created_at, submitted
         draft.update_columns created_at: submitted, updated_at: submitted
-        style = { blast: ShoutOutStyle::BLASTS[index % ShoutOutStyle::BLASTS.size], boom: ShoutOutStyle::BOOMS[index % ShoutOutStyle::BOOMS.size] }
+        style = { blast: ShoutOuts.blasts[index % ShoutOuts.blasts.size], boom: ShoutOuts.booms[index % ShoutOuts.booms.size] }
         draft.update_columns style
         ShoutOut.where(id: post.id).update_all style
         post
