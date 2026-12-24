@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- The icon with the logo lab's Glint: light crosses the letter as its speed lines stream. -->
+  <style>
+    .letter { transform-origin: 32px 32px; animation: breathe 1.5s ease-in-out infinite; }
+    .light { animation: cross 1.5s ease-in-out infinite; }
+    .line { animation: stream 1.5s cubic-bezier(.3, 0, .2, 1) infinite; }
+    .line + .line { animation-delay: .12s; }
+    @keyframes breathe { 50% { transform: scale(1.05) translateX(1px); } }
+    @keyframes cross { 0%, 10% { transform: translateX(-34px) skewX(-24deg); } 70%, 100% { transform: translateX(82px) skewX(-24deg); } }
+    @keyframes stream {
+      0%, 8% { transform: translate(16px, -6px); opacity: 0; }
+      40%, 72% { transform: none; opacity: 1; }
+      100% { transform: translate(-9px, 3px); opacity: 0; }
+    }
+  </style>
+  <clipPath id="tile"><rect width="64" height="64" rx="13"/></clipPath>
+  <clipPath id="letter"><path clip-rule="evenodd" d="M2 53 34 10h13l14 43H46l-3-10H24l-7 10H2Zm27-21 10-12 4 12-10 9-4-9Z"/></clipPath>
+  <g clip-path="url(#tile)">
+    <path fill="#0B0C0F" d="M0 0h64v64H0z"/>
+    <g fill="#D4FF3A">
+      <path class="line" d="M3 36h7l10-13h-6L3 36Z"/>
+      <path class="line" d="M4 25h4l5-6H9l-5 6Z"/>
+    </g>
+    <g class="letter">
+      <path fill="#D4FF3A" fill-rule="evenodd" d="M2 53 34 10h13l14 43H46l-3-10H24l-7 10H2Zm27-21 10-12 4 12-10 9-4-9Z"/>
+      <g clip-path="url(#letter)"><path class="light" fill="#fff" fill-opacity=".85" d="M0 0h13v64H0z"/></g>
+    </g>
+  </g>
+</svg>

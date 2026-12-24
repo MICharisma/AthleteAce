@@ -17,7 +17,6 @@ RSpec.describe "Writing private shout-out drafts" do
     it "searches for a target and saves a draft with an emoji" do
       visit feed_path
       click_link "Give a Shout Out"
-      expect(page).to have_button("Save draft", disabled: true)
       fill_in "Search players and teams", with: "Brunson"
       find('button[aria-label="Choose Jalen Brunson"]').click
       expect(page).to have_css(".draft-selected", text: player.name)
@@ -29,6 +28,23 @@ RSpec.describe "Writing private shout-out drafts" do
       expect(page).to have_content("Draft saved. Only you can see it.")
       expect(page).to have_field("Your message", with: "What a finish! 👏")
       expect(ace.shout_out_drafts.sole.target).to eq(player)
+    end
+
+    it "asks for a missing recipient, then a missing message, before it saves" do
+      asks = ->(field) { find_field(field).evaluate_script("this.validationMessage") }
+      visit new_shout_out_draft_path(target_type: "Player", target_id: player.id)
+      click_button "Remove #{player.name}"
+      fill_in "Your message", with: "What a finish!"
+      click_button "Save draft"
+      expect(asks["Search players and teams"]).to eq("Choose a player or team")
+
+      fill_in "Search players and teams", with: "Brunson"
+      expect(asks["Search players and teams"]).to be_empty
+      find('button[aria-label="Choose Jalen Brunson"]').click
+      fill_in "Your message", with: ""
+      click_button "Save draft"
+      expect(asks["Your message"]).to be_present
+      expect(ace.shout_out_drafts).to be_empty
     end
 
     it "selects a visibly engaged player from the quick picks" do
@@ -114,10 +130,8 @@ RSpec.describe "Writing private shout-out drafts" do
       edit_draft
       fill_in "Your message", with: "\u00A0#{'👏' * 200}\u00A0"
       expect(page).to have_css(count, text: "200 characters")
-      expect(page).to have_button("Save draft", disabled: false)
       fill_in "Your message", with: "👏" * 201
       expect(page).to have_css(count, text: "201 characters")
-      expect(page).to have_button("Save draft", disabled: false)
     end
 
     it "saves an edit with the next lock version" do

@@ -3,10 +3,10 @@ const hazard = (x, y) => Math.floor((x + y) * 3) % 2 ? "warning" : "signboard"
 
 export function utility(build) {
   overhead(build)
-  build.within({ at: [-16, 0, -21.8] }, () => breakers(build))
-  build.within({ at: [-21, 0, -19] }, () => boiler(build))
+  build.within({ at: [-16, 0, -21.8] }, () => build.zone("breakers", () => breakers(build)))
+  build.within({ at: [-21, 0, -19] }, () => build.zone("boiler", () => boiler(build)))
   build.within({ at: [-14.4, 0, -16.3], turn: 54 }, () => mower(build))
-  build.within({ at: [-7.1, 0, -17.4], turn: 90 }, () => tools(build))
+  build.within({ at: [-7.1, 0, -17.4], turn: 90 }, () => build.zone("tools", () => tools(build)))
   for (const [x, z] of [[-22, -14], [-21, -14], [-22, -13], [-10, -20], [-9, -20]]) {
     barrel(build, x, z)
   }

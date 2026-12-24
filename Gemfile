@@ -26,7 +26,7 @@ gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "e
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
 else
-  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "d2193e3d8e7b5d85989895bb24ee794609e558fa"
+  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "0c4f9f0f67724d649065f70954584b7d513811ea"
 end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
@@ -118,7 +118,7 @@ gem "stripe"
 if ENV["SIGNAL_CHAIN_LINK_PATH"] && !ENV["SIGNAL_CHAIN_LINK_PATH"].empty?
   gem "signal_chain_link", path: ENV.fetch("SIGNAL_CHAIN_LINK_PATH")
 else
-  gem "signal_chain_link", git: "https://github.com/MICharisma/signal_chain_link.git", ref: "19a65c821bd1167eb7c73b046e48b0575a336dae"
+  gem "signal_chain_link", git: "https://github.com/MICharisma/signal_chain_link.git", ref: "bc5d36f65b0dbcf7e2b14902085049a48158c95c"
 end
 
 gem "prawn", "~> 2.5"

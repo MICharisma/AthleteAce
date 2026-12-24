@@ -196,4 +196,16 @@ RSpec.describe "Navigation" do
     OmniAuth.config.test_mode = previous_mode
     OmniAuth.config.mock_auth[:google_oauth2] = previous_auth
   end
+
+  it "carries a tapped name into the title of the page it opens, and back" do
+    team = create(:team, territory: "Chicago", mascot: "Bulls")
+    create(:team, territory: "Chicago", mascot: "Sky")
+    visit teams_path
+    within("main") { click_link team.name }
+    expect(page).to have_css("[data-carried]", count: 1)
+    expect(page).to have_css("h1[data-carried]", text: team.name)
+    evaluate_script "history.back()"
+    expect(page).to have_current_path(teams_path)
+    expect(page).to have_css("a[data-carried]", count: 1, text: team.name)
+  end
 end

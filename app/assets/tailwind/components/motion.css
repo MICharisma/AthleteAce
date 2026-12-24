@@ -13,10 +13,48 @@ body:has(#team-filters[busy], .index-results[busy], #round_setup[busy], .round-p
   pointer-events: none;
 }
 
+/* The logo comes to life over a page or a list that's slow to arrive. It is
+   hidden rather than absent until then, so it's already here when the network isn't. */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  margin: auto;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 22%;
+  background: url("loader.svg") center / contain;
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+  visibility: hidden;
+}
+html[aria-busy="true"]:not([data-turbo-preview]) body::after,
+body:has(#team-filters[busy], .index-results[busy], #round_setup[busy], .round-play-page turbo-frame[busy])::after {
+  visibility: visible;
+  animation: loader-in 240ms 450ms ease-out backwards;
+}
+@keyframes loader-in { from { opacity: 0; } }
+.turbo-progress-bar { background: var(--color-accent); }
+
+/* A required answer that was left out is a dashed slot, waiting to be filled. */
+:root { --missing: var(--color-bad); }
+:is(input, select, textarea):user-invalid:not([type="radio"], [type="checkbox"]), fieldset:has([type="radio"]:user-invalid) {
+  outline: 2px dashed var(--missing);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .navigation-container { view-transition-name: scoreboard; }
   ::view-transition-old(root) { animation: 150ms ease-in both ace-out; }
   ::view-transition-new(root) { animation: 320ms cubic-bezier(.2,.85,.22,1) both ace-in; }
+  /* Going back retraces the way here. */
+  html[data-turbo-visit-direction="back"]::view-transition-old(root) { animation: ace-in 150ms ease-out reverse both; }
+  html[data-turbo-visit-direction="back"]::view-transition-new(root) { animation: ace-out 320ms cubic-bezier(.78,0,.8,.15) reverse both; }
+  [data-carried] { view-transition-name: carried-name; }
+  ::view-transition-group(carried-name) { z-index: 1; animation-duration: 360ms; animation-timing-function: cubic-bezier(.2,.85,.22,1); }
+  ::view-transition-old(carried-name), ::view-transition-new(carried-name) { width: auto; height: 100%; }
+  form[aria-busy="true"] button:disabled { animation: submitting 700ms 300ms ease-in-out infinite alternate; }
   .navigation-container::after { animation: ace-loading 900ms ease-in-out infinite alternate; }
   .shell-search-dialog[open], .spectrum-picker-panel:not([hidden]), #team-filters:not(.hidden),
   .feed-filter-menu[open] .feed-filter-fields, .flash-alert, .flash-notice {
@@ -42,9 +80,11 @@ body:has(#team-filters[busy], .index-results[busy], #round_setup[busy], .round-p
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::after { background-image: url("/icon.svg"); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
+@keyframes submitting { to { opacity: .5; } }
 @keyframes ace-in {
   from { opacity: 0; transform: translateY(14px); clip-path: inset(0 8% 0 0); }
   to { opacity: 1; transform: translateY(0); clip-path: inset(0); }

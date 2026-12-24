@@ -17,6 +17,7 @@ body:has(.signal-chain-scene) {
   --scene-ink-2: var(--color-shell-ink-2);
   --scene-panel: var(--color-shell-3);
   --scene-label-font: var(--font-mono);
+  --scene-loader: url("loader.svg");
 
   .scene-heading {
     .scene-here { @apply text-floodlight; }

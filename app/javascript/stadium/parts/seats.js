@@ -111,10 +111,12 @@ function supporter(build, row, col, distance) {
     build.box("pipe", { from: [-0.37, height + 0.43, 0.12], size: [0.74, 0.15, 0.06], finest })
     for (const side of sides) build.line("cloth", [[side * 0.35, height + 0.51, 0.16], [side * 0.35, height + 0.22, 0.16]])
   } else if (distance < 3) drink(build, [0.27, 0.64, 0.19])
-  if (flagBearer(row, col)) {
-    build.line("rail", [[0.26, 0.64, 0.16], [0.26, 2.6, 0.16]])
-    build.surface("flag", { from: [0.26, 2, 0.16], across: [1.05, -0.12, 0], up: [0, 0.6, 0], bothSides: true, finest: 0.125 })
-  }
+  if (flagBearer(row, col)) col < 0 ? build.zone("flag", () => flag(build)) : flag(build)
+}
+
+function flag(build) {
+  build.line("rail", [[0.26, 0.64, 0.16], [0.26, 2.6, 0.16]])
+  build.surface("flag", { from: [0.26, 2, 0.16], across: [1.05, -0.12, 0], up: [0, 0.6, 0], bothSides: true, finest: 0.125 })
 }
 
 function drink(build, at) {

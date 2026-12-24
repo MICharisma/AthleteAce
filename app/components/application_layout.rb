@@ -54,7 +54,7 @@ class ApplicationLayout < ApplicationComponent
     @sides = shell_sides
     body(class: ("visitor-home" if @home), data: {
       side: side.to_s, controller: "theme motion", theme_preference_value: @theme,
-      action: "turbo:frame-render->motion#reveal turbo:before-stream-render@document->motion#highlight turbo:frame-missing->motion#redirect"
+      action: "turbo:frame-render->motion#reveal invalid->motion#point:capture turbo:click->motion#carry turbo:before-render@document->motion#receive turbo:before-stream-render@document->motion#highlight turbo:frame-missing->motion#redirect"
     }) { yield }
   end
 

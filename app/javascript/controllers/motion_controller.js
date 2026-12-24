@@ -39,6 +39,34 @@ export default class extends Controller {
     }
   }
 
+  // The name on a tapped link glides into the title of the page it opens, and
+  // back out again. Turbo photographs the old page before it hands over the new
+  // one, so the name is marked first and the title once it's known to match.
+  carry({ target: link }) {
+    this.release(document)
+    if (link.closest("main")) link.setAttribute("data-carried", "")
+  }
+
+  receive({ detail: { newBody } }) {
+    if (document.documentElement.dataset.turboVisitDirection === "back") return
+    this.release(newBody)
+    const title = newBody.querySelector("main h1"), name = document.querySelector("[data-carried]")
+    if (title && title.textContent.trim() === name?.textContent.trim()) title.setAttribute("data-carried", "")
+  }
+
+  release(page) {
+    page.querySelectorAll("[data-carried]").forEach(name => name.removeAttribute("data-carried"))
+  }
+
+  // Nudges each required answer that was left out.
+  point({ target: field }) {
+    if (this.reduced) return
+    const answer = field.type === "radio" ? field.closest("fieldset") : field
+    answer.animate?.([
+      { translate: "0" }, { translate: "-6px" }, { translate: "5px" }, { translate: "-3px" }, { translate: "0" }
+    ], { duration: 340, easing: "ease-out" })
+  }
+
   redirect(event) {
     const { response } = event.detail
     if (!response.redirected || new URL(response.url).origin !== location.origin) return

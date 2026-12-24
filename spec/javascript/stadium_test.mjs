@@ -39,16 +39,14 @@ test("the stands close into a ring with no jumps", () => {
   }
 })
 
-test("every exit leads to a place and lights a zone that some part builds", () => {
+test("every exit and link lights a zone that some part builds, and every exit leads to a place", () => {
   const built = new Structure({ materials: skins.ascii.names, aspect: 0.6,
     viewpoints: Object.values(stadium.places).map(({ stand }) => stand) })
   for (const { name, options, build } of stadium.parts) built.part(name, options, build)
 
-  for (const [place, { exits }] of Object.entries(stadium.places)) {
-    for (const [destination, zone] of Object.entries(exits)) {
-      assert.ok(stadium.places[destination], `${place} leads to unknown ${destination}`)
-      assert.ok(built.zones.has(zone), `${place} needs the zone ${zone}`)
-    }
+  for (const [place, { exits, links }] of Object.entries(stadium.places)) {
+    for (const destination of Object.keys(exits)) assert.ok(stadium.places[destination], `${place} leads to unknown ${destination}`)
+    for (const zone of [...Object.values(exits), ...Object.values(links)]) assert.ok(built.zones.has(zone), `${place} needs the zone ${zone}`)
   }
 })
 

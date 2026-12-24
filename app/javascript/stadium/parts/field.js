@@ -35,7 +35,8 @@ export function field(build) {
         bothSides: true, finest: 0.25
       })
     }
-    build.within({ at: [8 * side, 0, -39 * side], turn: side === 1 ? 0 : 180 }, dugout)
+    const bench = () => build.within({ at: [8 * side, 0, -39 * side], turn: side === 1 ? 0 : 180 }, dugout)
+    side === 1 ? build.zone("dugout", bench) : bench()
   }
   build.zone("pitch", () => {
     for (const radius of [9.15, 8.9, 0.6, 0.42]) chalk(arc(radius), { shade: 1.3 })

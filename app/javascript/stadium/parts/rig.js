@@ -9,7 +9,8 @@ export function rig(build) {
     }
     const lip = EDGE.x + ROOF.out[0]
     // Offset the boards to clear the booth mullions and the raised hand in Section 112.
-    build.within({ at: [side * (lip - 4), ROOF.height - 7, side > 0 ? 15 : 8], turn: side * 90 }, scoreboard)
+    const board = () => build.within({ at: [side * (lip - 4), ROOF.height - 7, side > 0 ? 15 : 8], turn: side * 90 }, scoreboard)
+    side > 0 ? build.zone("scoreboard", board) : board()
   }
   for (let i = 0; i < 32; i++) {
     if ([4, 8, 9, 10, 12, 20, 23, 24, 28].includes(i)) continue

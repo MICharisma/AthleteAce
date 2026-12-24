@@ -14,11 +14,11 @@ export function boxOffice(build) {
       build.line("paint", [[x - 0.88, 1, 0.04], [x - 0.88, 2.65, 0.04], [x + 0.88, 2.65, 0.04], [x + 0.88, 1, 0.04]])
     }
   })
-  windows.forEach((x, index) => ticketWindow(build, x, index + 1))
+  windows.forEach((x, index) => build.zone(`window_${index + 1}`, () => ticketWindow(build, x, index + 1)))
   for (const x of [-4, -2, 0, 2, 4]) queue(build, x)
   for (const x of [-8, -6.6, -5.2]) turnstile(build, x)
   for (const x of [-10, 7.9, 10.1]) poster(build, x)
-  ticket(build)
+  build.zone("ticket", () => ticket(build))
 }
 
 function ticketWindow(build, x, number) {

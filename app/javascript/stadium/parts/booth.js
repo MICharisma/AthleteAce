@@ -87,14 +87,8 @@ function desk(build) {
       build.box("seat", { from: [-0.34, 0.58, -0.32], size: [0.68, 0.72, 0.1] })
       build.line("rail", [[-0.32, 1.31, -0.26], [0.32, 1.31, -0.26]])
     })
-    build.box("steel", { from: [x - 0.06, 0.76, -0.8], size: [0.12, 0.22, 0.1] })
-    build.box({ back: "screen", rest: "steel" }, { from: [x - 0.55, 0.94, -0.85], size: [1.1, 0.64, 0.1] })
-    build.text("lettering", side > 0 ? "PROGRAM" : "PREVIEW", { at: [x, 1.35, -0.87], across: inward, size: 0.14, align: "center" })
-    for (let i = 0; i < 10; i++) {
-      const u = x - 0.45 + i * 0.1
-      build.line("lettering_accent", [[u, 1.01, -0.87], [u, 1.05 + build.random() * 0.23, -0.87]])
-    }
-    microphone(build, side)
+    build.zone(side > 0 ? "program" : "preview", () => monitor(build, x, side > 0 ? "PROGRAM" : "PREVIEW"))
+    side > 0 ? build.zone("microphone", () => microphone(build, side)) : microphone(build, side)
     build.within({ at: [x, 0.76, -1.4], turn: side * 12 }, () => {
       build.box("paper", { from: [-0.2, 0, -0.22], size: [0.4, 0.015, 0.44] })
       build.text("signboard", "LINEUP", { at: [0, 0.025, 0.12], across: inward, up: [0, 0, 1], align: "center", size: 0.08 })
@@ -103,6 +97,16 @@ function desk(build) {
     build.column("cloth", { at: [side * 1.01, 0.76, -1.46], radius: 0.07, top: 0.1, height: 0.22 })
     build.column("pipe", { at: [side * 1.01, 0.96, -1.46], radius: 0.105, height: 0.04 })
     headset(build, side * 2.28)
+  }
+}
+
+function monitor(build, x, title) {
+  build.box("steel", { from: [x - 0.06, 0.76, -0.8], size: [0.12, 0.22, 0.1] })
+  build.box({ back: "screen", rest: "steel" }, { from: [x - 0.55, 0.94, -0.85], size: [1.1, 0.64, 0.1] })
+  build.text("lettering", title, { at: [x, 1.35, -0.87], across: inward, size: 0.14, align: "center" })
+  for (let i = 0; i < 10; i++) {
+    const u = x - 0.45 + i * 0.1
+    build.line("lettering_accent", [[u, 1.01, -0.87], [u, 1.05 + build.random() * 0.23, -0.87]])
   }
 }
 

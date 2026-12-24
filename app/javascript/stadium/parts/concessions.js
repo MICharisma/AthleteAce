@@ -9,7 +9,7 @@ export function concessions(build) {
     build.sign("neon", "SNACK BAR", { at: [0, 2.99, 0.84], height: 0.8 })
     for (const side of [-1, 1]) awning(build, side)
   })
-  menu(build)
+  build.zone("menu", () => menu(build))
   kitchen(build)
   popcorn(build)
   grill(build)

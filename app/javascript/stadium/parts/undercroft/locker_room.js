@@ -1,3 +1,6 @@
+// The ace's own locker, and some of the team's.
+const zoneOf = { 5: "own_locker", 7: "lockers", 8: "lockers", 9: "lockers", 10: "lockers" }
+
 export function lockerRoom(build) {
   for (const [x, z, turn, start, count] of [[1, -21.9, 0, 1, 10], [-6.9, -17.4, -90, 11, 6], [7.9, -17.4, 90, 17, 6]]) {
     build.within({ at: [x, 0, z], turn }, () => bank(build, start, count))
@@ -6,7 +9,7 @@ export function lockerRoom(build) {
   for (const x of [-2.6, 4.6]) {
     build.within({ at: [x, 0, -16.3], turn: 90 }, () => bench(build))
   }
-  build.within({ at: [5.9, 0, -13.1], turn: 77 }, () => tactics(build))
+  build.within({ at: [5.9, 0, -13.1], turn: 77 }, () => build.zone("tactics", () => tactics(build)))
   build.within({ at: [-2.8, 0, -13] }, () => balls(build))
   crest(build)
   clock(build)
@@ -29,7 +32,9 @@ function bank(build, start, count) {
   for (let i = 0; i <= count; i++) {
     const x = i * 1.3 - width / 2
     build.box("wood", { from: [x - 0.055, 0, 0], size: [0.11, 2.95, 0.66], faces: ["front", "left", "right"], finest, shade: 1.5 })
-    if (i < count) build.within({ at: [x + 0.65, 0, 0] }, () => kit(build, start + i))
+    if (i === count) break
+    const number = start + i, hang = () => build.within({ at: [x + 0.65, 0, 0] }, () => kit(build, number))
+    zoneOf[number] ? build.zone(zoneOf[number], hang) : hang()
   }
 }
 
