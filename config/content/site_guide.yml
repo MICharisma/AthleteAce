@@ -20,6 +20,9 @@ hero:
     member_summary: Save Strength Training reps so missed players return, earn quests and achievements, keep Playbooks and Saved picks, and post reviewed Shout-Outs.
 beats:
 - key: preview_and_recall
+  onboarding_step: 1
+  category: First 30 seconds
+  kicker: Step 1 · Instant play
   title:
     variants:
       a: Catch yourself blanking on a jersey in ten seconds flat
@@ -28,7 +31,24 @@ beats:
     variants:
       a: Hit the preview button without making an account and watch how fast your memory stalls on a backup wing from your own conference. Sign in with Google, email, or Rizz to track attempts in Strength Training, where players you miss keep circling back until their names stop escaping you.
       b: The preview runs with zero account. Signed-in Aces unlock Strength Training, division guessing, quests, and achievements. Missed players return in later rounds instead of disappearing into a quiz history table.
+  try_it: Start with one cold preview question before you browse anything else.
+  artifact:
+    kind: recall_card
+    data:
+      prompt: Which team plays in this city and wears these colors?
+      question: 'Guard wearing #11 · Pacific Division'
+      choices:
+      - label: Portland
+        state: miss
+      - label: Sacramento
+        state: correct
+      - label: Phoenix
+        state: idle
+      streak_note: Missed players return after two rounds
 - key: filterable_catalog
+  onboarding_step: 2
+  category: Core loop
+  kicker: Step 2 · Filterable catalog
   title:
     variants:
       a: Follow every team tunnel straight to the players and buildings
@@ -37,7 +57,30 @@ beats:
     variants:
       a: Start anywhere you like and let the page narrow itself around you. Jump from Sports to Leagues to Conferences to Divisions to Teams to Players, or walk the geography side from Countries to States to Cities to Stadiums. Filtered routes dress up in the team's own color palette so a roster page feels like home turf.
       b: Filterable routes scope collections one level down, like /teams/123/players. Every catalog page links across both sports hierarchy and physical locations, tinted with each team's recorded palette.
+  try_it: Open any team page and jump straight to its players or stadium.
+  artifact:
+    kind: hierarchy_map
+    data:
+      tracks:
+      - name: Sports tree
+        nodes:
+        - Sports
+        - Leagues
+        - Conferences
+        - Divisions
+        - Teams
+        - Players
+      - name: Places tree
+        nodes:
+        - Countries
+        - States
+        - Cities
+        - Stadiums
+      route_sample: "/teams/123/players"
 - key: ace_identity
+  onboarding_step: 3
+  category: Core loop
+  kicker: Step 3 · Your handle
   title:
     variants:
       a: Pick a handle you will still stand behind in the playoffs
@@ -46,7 +89,21 @@ beats:
     variants:
       a: Every Ace picks a lowercase handle of 3 to 24 letters, numbers, or underscores, and it stays bolted down forever so nobody loses track of who wrote a wild preseason take. Your display name stretches to 60 characters and can change whenever your mood does. We skip photo uploads altogether and give you crisp initials in a color you choose.
       b: Handles allow 3 to 24 lowercase letters, numbers, or underscores and cannot change after selection. System names like admin and athleteace are reserved. Display names allow 60 characters, avatars use initials, and email stays private.
+  try_it: Visit Profile in your account menu to swap your display name or avatar color.
+  artifact:
+    kind: identity_badge
+    data:
+      initials: MK
+      display_name: Bench Mob Historian
+      handle: "@boxscore_mike"
+      rules:
+      - Handle locked at 3 to 24 chars
+      - Display name editable up to 60
+      - No photo uploads, email stays private
 - key: spectrums_playbooks
+  onboarding_step: 4
+  category: Deep cut
+  kicker: Step 4 · Nuanced takes
   title:
     variants:
       a: Ditch the lazy five-star verdict and build real Playbooks
@@ -55,7 +112,25 @@ beats:
     variants:
       a: Calling a player four stars tells nobody whether you trust them in overtime or just like their shoes. Configurable Spectrums let you place players along actual traits. Then stack your favorites into nested Playbooks at /playbooks and stash bookmarks under /saved for the next group-chat debate.
       b: Spectrums replace single flat scores with configurable rating scales. Playbooks at /playbooks organize nested tier lists. Engagements at /saved hold your bookmarked players, teams, and posts.
+  try_it: Build a Playbook sorting your division from contenders down to chaos agents.
+  artifact:
+    kind: spectrum_playbook
+    data:
+      spectrum_label: Clutch nerve versus regular-season polish
+      left_end: Quiet specialist
+      right_end: Last-shot magnet
+      marker_percent: 78
+      tiers:
+      - rank: S
+        label: Trust in Game 7
+      - rank: A
+        label: Fun in January
+      - rank: B
+        label: League Pass gamble
 - key: shout_outs_wallet
+  onboarding_step: 5
+  category: Money & rules
+  kicker: Step 5 · Shout-Outs & wallet
   title:
     variants:
       a: Buy a megaphone on the feed without losing your shirt to fees
@@ -64,7 +139,25 @@ beats:
     variants:
       a: Have a scorching-hot bench take you want people on the feed to spot? Load USD credit via Stripe from $0.50 up, and AthleteAce eats the card fee so $1.00 paid becomes a full $1.00 of credit. Bid as little as $0.01, pick a blast and boom card style, and send it to human review. Higher bids lift placement odds without promising the top slot.
       b: Shout-Outs live on /feed, /feed/leaders, and team or player pages. Stripe loads run from $0.50 to $999,999.99 with zero fee deduction from your balance. Bids start at $0.01 and sit reserved during review.
+  try_it: Check /feed/leaders before you pick a blast style or place a bid.
+  artifact:
+    kind: wallet_ticket
+    data:
+      paid: "$5.00"
+      fee_absorbed: "$0.45 eaten by AthleteAce"
+      credit: "$5.00 wallet balance"
+      min_bid: "$0.01"
+      styles:
+      - Plain
+      - Die-cut
+      - Label
+      - Balloon
+      - Starlit
+      - Hologram
 - key: returns_independence
+  onboarding_step: 6
+  category: Money & rules
+  kicker: Step 6 · Rules of the house
   title:
     variants:
       a: Declined takes refund your credit, and nobody owns our scoreboard
@@ -73,8 +166,20 @@ beats:
     variants:
       a: If a reviewer declines your Shout-Out or hides it later, 100% of that bid slides right back into your AthleteAce wallet, and boosts on that post return the same way. Wallet credit cannot move back to your card or another account. Also worth saying out loud, AthleteAce is an independent fan site, so a player entry never implies endorsement or sponsorship.
       b: Declined, hidden, or removed Shout-Outs return 100% of reserved bids and boosts to your wallet. Credit is USD-denominated, non-transferable, and non-withdrawable. Anyone depicted can request a correction, takedown, or opt-out by email.
+  try_it: Read /terms/payments or email a correction request from /contact.
+  artifact:
+    kind: refund_flow
+    data:
+      steps:
+      - label: Bid reserved
+        detail: Waiting in human review
+      - label: Approved
+        detail: Bid spent, post goes live
+      - label: Declined or removed
+        detail: 100% back to wallet credit
 faqs:
 - key: need_account
+  onboarding_step: 1
   category: First 30 seconds
   question:
     variants:
@@ -85,6 +190,7 @@ faqs:
       a: Yes, lurk away. The full sports catalog, the public feed, the leaders board, and the preview trivia question all work wide open. Sign in with Google, email, or Rizz only when you want saved progress, follows, Playbooks, or Shout-Outs.
       b: No. Browsing the catalog, reading /feed, and playing a preview question work signed out. An account saves Strength Training attempts, follows, Playbooks, and wallet credit.
 - key: what_practice
+  onboarding_step: 1
   category: Core loop
   question:
     variants:
@@ -95,6 +201,7 @@ faqs:
       a: AthleteAce drills athlete names, teams, and divisions through Strength Training and division guessing games. Miss somebody once and the game takes notes, bringing that player back until you can name them before the studio desk cuts to break.
       b: Practice athlete names, team links, and divisions. Strength Training tracks your attempts and resurfaces players you missed alongside quests and achievements.
 - key: permanent_handle
+  onboarding_step: 3
   category: Core loop
   question:
     variants:
@@ -105,6 +212,7 @@ faqs:
       a: Your handle stays bolted in place once you pick it so people can trust that the person celebrating today is the same fan who called it in preseason. You can change your 60-character display name and initials-avatar color whenever you want.
       b: Handles use 3 to 24 lowercase letters, numbers, or underscores and stay fixed to keep public attribution stable. Display names cap at 60 characters and can change freely. Photo uploads are not supported.
 - key: playbooks_saved
+  onboarding_step: 4
   category: Deep cut
   question:
     variants:
@@ -115,6 +223,7 @@ faqs:
       a: Lists got a locker-room upgrade and moved to /playbooks, with /lists redirecting automatically so old links still land. Playbooks hold nested rankings and tiers, while /saved is your personal pocket for players, teams, and posts you want back quickly.
       b: Playbooks at /playbooks are nested tier-style lists, and /lists redirects there. Saved at /saved keeps bookmarked records.
 - key: money_and_refunds
+  onboarding_step: 5
   category: Money & rules
   question:
     variants:
@@ -125,6 +234,7 @@ faqs:
       a: Nope, 100% of your bid returns straight to your AthleteAce wallet if a post is declined or removed later, including boosts. Card fees never shrink your load either. One catch to know upfront, wallet credit stays inside AthleteAce and does not cash back out to your card.
       b: Every $1.00 charged via Stripe adds $1.00 of wallet credit because AthleteAce absorbs card fees. Loads run from $0.50 to $999,999.99 and bids start at $0.01. Declined or removed bids and boosts return 100% to wallet credit. Credit cannot be withdrawn or transferred.
 - key: endorsements_takedowns
+  onboarding_step: 6
   category: Money & rules
   question:
     variants:

@@ -4,16 +4,27 @@ class SiteGuide < ApplicationComponent
   GUIDE = YAML.load_file(Rails.root.join("config/content/site_guide.yml")).deep_symbolize_keys.freeze
 
   def view_template
-    article(class: "site-guide") do
+    article(class: "site-guide", data: { controller: "guide", layout: "centered", action: "turbo:before-cache@document->guide#reset" }) do
+      label(class: "layout-picker", hidden: true, data: { guide_target: "picker" }) do
+        plain "Layout"
+        select(data: { guide_target: "mode", action: "guide#switch" }) do
+          option(value: "centered") { "Centered scroll" }
+          option(value: "spatial") { "Left/right rectangles" }
+          option(value: "onboarding") { "Onboarding fades" }
+          option(value: "random") { "Random fades" }
+        end
+      end
       introduction GUIDE.fetch(:hero)
       h2(class: "guide-label") { "How a visit goes" }
+      controls
       ol(class: "visit-list") do
-        GUIDE.fetch(:beats).each_with_index do |beat, index|
-          li do
-            span(aria: { hidden: true }) { (index + 1).to_s.rjust(2, "0") }
-            div do
-              h3 { wording beat, :title }
-              p { wording beat, :body }
+        GUIDE.fetch(:beats).each_slice(2).with_index do |pair, index|
+          pair.each { |beat| feature beat }
+          GUIDE.fetch(:faqs).slice(index * 2, 2).each do |faq|
+            li(class: "quick-answer", data: { guide_target: "card" }) do
+              p(class: "guide-label") { "Quick Q&A · #{faq.fetch(:category)}" }
+              h3 { wording faq, :question }
+              p { wording faq, :answer }
             end
           end
         end
@@ -23,6 +34,92 @@ class SiteGuide < ApplicationComponent
   end
 
   private
+
+  def controls
+    div(class: "tour-controls", hidden: true, data: { guide_target: "controls" }) do
+      div(class: "step-rail") do
+        6.times do |i|
+          button(type: "button", data: { guide_target: "step", action: "guide#jump" }) { "0#{i + 1}" }
+        end
+      end
+      progress(max: 6, value: 1, aria: { label: "Tour progress" }, data: { guide_target: "progress" })
+      div(class: "tour-actions") do
+        button(type: "button", class: "ordered", data: { action: "guide#previous" }) { "Prev" }
+        button(type: "button", data: { guide_target: "play", action: "guide#toggle" }) { "Pause" }
+        button(type: "button", data: { guide_target: "next", action: "guide#next" }) { "Next" }
+        button(type: "button", class: "ordered", data: { guide_target: "pace", action: "guide#pace" }) { "5s pace" }
+        button(type: "button", class: "shuffled", data: { action: "guide#shuffle" }) { "Reshuffle" }
+      end
+      label do
+        input(type: "checkbox", data: { guide_target: "still", action: "guide#changeMotion" })
+        span(data: { guide_target: "label" })
+      end
+      div(class: "discovery shuffled") do
+        span(data: { guide_target: "count" })
+        12.times { span(data: { guide_target: "pip" }) }
+      end
+    end
+  end
+
+  def feature(beat)
+    number = beat.fetch(:onboarding_step)
+    faq = GUIDE.fetch(:faqs).find { |item| item[:onboarding_step] == number } || GUIDE.fetch(:faqs)[number - 1]
+    li(class: "feature", data: { guide_target: "card feature" }) do
+      span(class: "step-number", aria: { hidden: true }) { "0#{number}" }
+      div(class: "feature-copy") do
+        p(class: "guide-label") { "#{beat.fetch(:kicker)} · #{beat.fetch(:category)}" }
+        h3 { wording beat, :title }
+        p { wording beat, :body }
+        p(class: "suggestion") { beat.fetch(:try_it) }
+      end
+      div(class: "example") do
+        example beat.dig(:artifact, :kind), beat.dig(:artifact, :data)
+      end
+      div(class: "paired") do
+        strong { wording faq, :question }
+        p { wording faq, :answer }
+      end
+    end
+  end
+
+  def row(label, value)
+    div(class: "sample-row") do
+      strong { label }
+      span { value }
+    end
+  end
+
+  def example(kind, data)
+    case kind
+    when "recall_card"
+      strong { data.fetch(:question) }
+      p { data.fetch(:prompt) }
+      data.fetch(:choices).each do |choice|
+        button(type: "button", data: { action: "guide#guess", correct: (choice[:state] == "correct").to_s }) { choice[:label] }
+      end
+      p(role: "status") { data.fetch(:streak_note) }
+    when "hierarchy_map"
+      data.fetch(:tracks).each { |track| row track[:name], track[:nodes].join(" → ") }
+      code { data[:route_sample] }
+    when "identity_badge"
+      row data[:initials], data[:display_name]
+      strong { data[:handle] }
+      data[:rules].each { |rule| p { rule } }
+    when "spectrum_playbook"
+      strong { data[:spectrum_label] }
+      progress(max: 100, value: data[:marker_percent], aria: { label: data[:spectrum_label] })
+      row data[:left_end], data[:right_end]
+      data[:tiers].each { |tier| row tier[:rank], tier[:label] }
+    when "wallet_ticket"
+      row "Stripe charge", data[:paid]
+      row "Card fee", data[:fee_absorbed]
+      row "Wallet credit", data[:credit]
+      row "Minimum bid", data[:min_bid]
+      p { data[:styles].join(" · ") }
+    when "refund_flow"
+      data[:steps].each { |step| row step[:label], step[:detail] }
+    end
+  end
 
   def introduction(hero)
     p(class: "guide-label") { hero.fetch(:kicker) }
