@@ -18,19 +18,6 @@ class PublicPage < ApplicationComponent
     end
   end
 
-  def questions
-    h1(class: "page-title") { t("public_pages.faq.heading") }
-    div(class: "play-panel") do
-      t("public_pages.faq.questions").each_value do |item|
-        section do
-          h2 { item.fetch(:question) }
-          p { item.fetch(:answer) }
-        end
-      end
-      yield
-    end
-  end
-
   def contact_information
     introduction t("public_pages.contact.heading"), t("public_pages.contact.description") do
       contact_email

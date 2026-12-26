@@ -1,0 +1,136 @@
+---
+site:
+  id: athlete_ace
+  cta_primary: Try one question
+  cta_secondary: Browse sports
+hero:
+  kicker: How AthleteAce works
+  headline:
+    variants:
+      a: Finally know who just scored before the replay cuts away
+      b: Remember more rosters, rank your takes, and yell politely
+  lead:
+    variants:
+      a: AthleteAce turns a giant sports catalog into quick memory reps, tiered Playbooks, and reviewed fan Shout-Outs. Poke around with zero sign-up pressure, then keep score once your brain starts cooperating.
+      b: Browse players, teams, leagues, and stadiums for free. Drill the names you blank on, rate athletes across Spectrums, stack Playbooks, and bid wallet credit on Shout-Outs.
+  access:
+    guest_label: Without an account
+    guest_summary: Browse every league, team, player, city, and stadium. Read the public feed and leaders board. Take a preview trivia question cold.
+    member_label: Signed in as an Ace
+    member_summary: Save Strength Training reps so missed players return, earn quests and achievements, keep Playbooks and Saved picks, and post reviewed Shout-Outs.
+beats:
+- key: preview_and_recall
+  title:
+    variants:
+      a: Catch yourself blanking on a jersey in ten seconds flat
+      b: Practice athlete names before the next broadcast
+  body:
+    variants:
+      a: Hit the preview button without making an account and watch how fast your memory stalls on a backup wing from your own conference. Sign in with Google, email, or Rizz to track attempts in Strength Training, where players you miss keep circling back until their names stop escaping you.
+      b: The preview runs with zero account. Signed-in Aces unlock Strength Training, division guessing, quests, and achievements. Missed players return in later rounds instead of disappearing into a quiz history table.
+- key: filterable_catalog
+  title:
+    variants:
+      a: Follow every team tunnel straight to the players and buildings
+      b: Two clean trees connect every athlete to a place
+  body:
+    variants:
+      a: Start anywhere you like and let the page narrow itself around you. Jump from Sports to Leagues to Conferences to Divisions to Teams to Players, or walk the geography side from Countries to States to Cities to Stadiums. Filtered routes dress up in the team's own color palette so a roster page feels like home turf.
+      b: Filterable routes scope collections one level down, like /teams/123/players. Every catalog page links across both sports hierarchy and physical locations, tinted with each team's recorded palette.
+- key: ace_identity
+  title:
+    variants:
+      a: Pick a handle you will still stand behind in the playoffs
+      b: Fixed handle, changeable display name, private email
+  body:
+    variants:
+      a: Every Ace picks a lowercase handle of 3 to 24 letters, numbers, or underscores, and it stays bolted down forever so nobody loses track of who wrote a wild preseason take. Your display name stretches to 60 characters and can change whenever your mood does. We skip photo uploads altogether and give you crisp initials in a color you choose.
+      b: Handles allow 3 to 24 lowercase letters, numbers, or underscores and cannot change after selection. System names like admin and athleteace are reserved. Display names allow 60 characters, avatars use initials, and email stays private.
+- key: spectrums_playbooks
+  title:
+    variants:
+      a: Ditch the lazy five-star verdict and build real Playbooks
+      b: Rate across Spectrums, sort into Playbooks, save the rest
+  body:
+    variants:
+      a: Calling a player four stars tells nobody whether you trust them in overtime or just like their shoes. Configurable Spectrums let you place players along actual traits. Then stack your favorites into nested Playbooks at /playbooks and stash bookmarks under /saved for the next group-chat debate.
+      b: Spectrums replace single flat scores with configurable rating scales. Playbooks at /playbooks organize nested tier lists. Engagements at /saved hold your bookmarked players, teams, and posts.
+- key: shout_outs_wallet
+  title:
+    variants:
+      a: Buy a megaphone on the feed without losing your shirt to fees
+      b: One dollar in, one dollar of credit, reviewed before posting
+  body:
+    variants:
+      a: Have a scorching-hot bench take you want people on the feed to spot? Load USD credit via Stripe from $0.50 up, and AthleteAce eats the card fee so $1.00 paid becomes a full $1.00 of credit. Bid as little as $0.01, pick a blast and boom card style, and send it to human review. Higher bids lift placement odds without promising the top slot.
+      b: Shout-Outs live on /feed, /feed/leaders, and team or player pages. Stripe loads run from $0.50 to $999,999.99 with zero fee deduction from your balance. Bids start at $0.01 and sit reserved during review.
+- key: returns_independence
+  title:
+    variants:
+      a: Declined takes refund your credit, and nobody owns our scoreboard
+      b: 100% wallet return on removals, strict fan independence
+  body:
+    variants:
+      a: If a reviewer declines your Shout-Out or hides it later, 100% of that bid slides right back into your AthleteAce wallet, and boosts on that post return the same way. Wallet credit cannot move back to your card or another account. Also worth saying out loud, AthleteAce is an independent fan site, so a player entry never implies endorsement or sponsorship.
+      b: Declined, hidden, or removed Shout-Outs return 100% of reserved bids and boosts to your wallet. Credit is USD-denominated, non-transferable, and non-withdrawable. Anyone depicted can request a correction, takedown, or opt-out by email.
+faqs:
+- key: need_account
+  category: First 30 seconds
+  question:
+    variants:
+      a: Can I lurk in peace before handing over an email?
+      b: Do I need an account to explore AthleteAce?
+  answer:
+    variants:
+      a: Yes, lurk away. The full sports catalog, the public feed, the leaders board, and the preview trivia question all work wide open. Sign in with Google, email, or Rizz only when you want saved progress, follows, Playbooks, or Shout-Outs.
+      b: No. Browsing the catalog, reading /feed, and playing a preview question work signed out. An account saves Strength Training attempts, follows, Playbooks, and wallet credit.
+- key: what_practice
+  category: Core loop
+  question:
+    variants:
+      a: How does the practice game decide who to ambush me with?
+      b: What can I actually practice here?
+  answer:
+    variants:
+      a: AthleteAce drills athlete names, teams, and divisions through Strength Training and division guessing games. Miss somebody once and the game takes notes, bringing that player back until you can name them before the studio desk cuts to break.
+      b: Practice athlete names, team links, and divisions. Strength Training tracks your attempts and resurfaces players you missed alongside quests and achievements.
+- key: permanent_handle
+  category: Core loop
+  question:
+    variants:
+      a: Can I change my handle after my team tanks in November?
+      b: Why is my handle locked while my display name is editable?
+  answer:
+    variants:
+      a: Your handle stays bolted in place once you pick it so people can trust that the person celebrating today is the same fan who called it in preseason. You can change your 60-character display name and initials-avatar color whenever you want.
+      b: Handles use 3 to 24 lowercase letters, numbers, or underscores and stay fixed to keep public attribution stable. Display names cap at 60 characters and can change freely. Photo uploads are not supported.
+- key: playbooks_saved
+  category: Deep cut
+  question:
+    variants:
+      a: Wait, where did my old lists go?
+      b: What is the difference between Playbooks and Saved?
+  answer:
+    variants:
+      a: Lists got a locker-room upgrade and moved to /playbooks, with /lists redirecting automatically so old links still land. Playbooks hold nested rankings and tiers, while /saved is your personal pocket for players, teams, and posts you want back quickly.
+      b: Playbooks at /playbooks are nested tier-style lists, and /lists redirects there. Saved at /saved keeps bookmarked records.
+- key: money_and_refunds
+  category: Money & rules
+  question:
+    variants:
+      a: If a moderator shoots down my Shout-Out, do you keep my money?
+      b: How do wallet credit, processing fees, and refunds work?
+  answer:
+    variants:
+      a: Nope, 100% of your bid returns straight to your AthleteAce wallet if a post is declined or removed later, including boosts. Card fees never shrink your load either. One catch to know upfront, wallet credit stays inside AthleteAce and does not cash back out to your card.
+      b: Every $1.00 charged via Stripe adds $1.00 of wallet credit because AthleteAce absorbs card fees. Loads run from $0.50 to $999,999.99 and bids start at $0.01. Declined or removed bids and boosts return 100% to wallet credit. Credit cannot be withdrawn or transferred.
+- key: endorsements_takedowns
+  category: Money & rules
+  question:
+    variants:
+      a: Are the players secretly running this feed, and what if you got a fact wrong?
+      b: Is AthleteAce endorsed by leagues, and how do takedowns work?
+  answer:
+    variants:
+      a: Definitely not. AthleteAce is an independent fan site, so seeing a team page or a paid Shout-Out never means the athlete or league signed off on it. Spot an error or want yourself removed? Email us from /contact with the links, and skip sending photo ID in the first note.
+      b: AthleteAce is independent with no league, team, or athlete endorsement. Anyone or an authorized representative can email /contact for corrections, takedowns, or opt-outs. Include the AthleteAce links and omit photo ID from your first email.
