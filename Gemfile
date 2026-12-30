@@ -1,6 +1,7 @@
 source "https://rubygems.org"
 
 gem "mcp", "~> 1.6"
+gem "terminalwire", "~> 2.0", require: "terminalwire/v2/rails"
 
 if ENV["ROLL_CALL_PATH"]
   gem "roll_call", path: ENV.fetch("ROLL_CALL_PATH")
@@ -76,7 +77,7 @@ gem 'devise', '~> 5.0'
 gem "omniauth-google-oauth2", "~> 1.2"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "ahoy_matey", "~> 5.5"
-gem "jwt", "~> 3.3"
+gem "jwt", "~> 2.7"
 gem "rails_pulse", "~> 0.5.0"
 
 group :development, :test do

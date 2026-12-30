@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   get ".well-known/oauth-protected-resource", to: "mcp/statements#resource"
   get ".well-known/oauth-protected-resource/mcp", to: "mcp/statements#resource"
   match "mcp", to: "mcp/statements#handle", via: [ :get, :post, :delete, :options ]
+  get "mcp/terminal/client.json", to: "terminal_sessions#client"
+  get "mcp/terminal/callback", to: "terminal_sessions#callback"
+  get "mcp/terminal", to: Terminalwire::V2::Rails.terminal(StatementsTerminal, verbose: false)
 
   draw :auth
   draw :rizz_auth
