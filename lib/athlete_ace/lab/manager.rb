@@ -15,7 +15,7 @@ module AthleteAce
       TEST_DB = "athlete_ace_test"
       TEMPLATE_DB = "athlete_ace_template_seed_base"
       LAB_DB_PREFIX = "athlete_ace_lab_"
-      PROFILES = %w[happy_path adversarial layout_stress ingest_lab].freeze
+      PROFILES = %w[browse happy_path adversarial layout_stress ingest_lab].freeze
 
       def initialize(root: Rails.root, io: $stdout)
         @root = Pathname.new(root)

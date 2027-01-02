@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 namespace :lab do
-  desc "Seed an Oaken scenario case (happy_path, adversarial, layout_stress) into the active dev database"
+  desc "Seed an Oaken scenario case (browse, happy_path, adversarial, layout_stress) into the active dev database"
   task :seed, [ :profile ] => :environment do |_task, args|
     abort "lab:seed only runs in RAILS_ENV=development" unless Rails.env.development?
 
     profile = args[:profile].to_s.strip
-    abort "Specify a profile: happy_path, adversarial, or layout_stress" unless %w[happy_path adversarial layout_stress].include?(profile)
+    abort "Specify a profile: browse, happy_path, adversarial, or layout_stress" unless %w[browse happy_path adversarial layout_stress].include?(profile)
 
     oaken_path = Rails.root.join("db/oaken").to_s
     Oaken.loader.lookup_paths.replace([ oaken_path ])

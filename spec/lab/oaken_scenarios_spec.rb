@@ -46,6 +46,38 @@ RSpec.describe "Local Lab Oaken Scenarios", :oaken do
     end
   end
 
+  describe "cases/browse" do
+    before do
+      division = create(:division)
+      4.times do
+        team = create(:team, league: division.conference.league)
+        create(:membership, team: team, division: division)
+        create_list(:player, 3, team: team)
+      end
+      load_oaken_scenario "cases/browse", seed: 66_004
+    end
+
+    it "fills the feed with live posts spread over the past week" do
+      expect(ShoutOut.live.count).to eq(48)
+      expect(ShoutOut.minimum(:published_at)).to be < 5.days.ago
+      expect(ShoutOut.maximum(:published_at)).to be > 1.day.ago
+    end
+
+    it "offers approved quests whose achievements can be practiced" do
+      expect(Quest.approved).to exist
+      expect(Quest.approved.flat_map(&:required_achievements)).to all(have_attributes(practice_scope: be_present))
+    end
+
+    it "gives the first fan a week of game history, goal progress, follows and a round to resume" do
+      fan = aces.fan_alpha
+      expect(fan.game_attempts.pluck(:created_at).map(&:to_date).uniq.size).to be >= 5
+      expect(fan.game_rounds.finished).to exist
+      expect(fan.game_rounds.unfinished.count).to eq(1)
+      expect(fan.goals.where(status: "completed")).to exist
+      expect(fan.follows.teams).to exist
+    end
+  end
+
   describe "cases/adversarial" do
     it "seeds hostile submissions, reports, escalations, overdue SLA items, and sanctions" do
       load_oaken_scenario "cases/adversarial", seed: 88_002

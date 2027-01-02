@@ -107,6 +107,8 @@ The local lab's Oaken cases (`db/oaken/cases`, served at athleteace.test by `bin
 - `spec/requests/lab_scenario_interfaces_spec.rb` snapshots pages per role against `happy_path`, `adversarial` and `layout_stress`, and checks that adversarial payloads render as text. When a page shows user-written text or moderation state, add it here.
 - `spec/system/lab_scenario_layout_spec.rb` runs `expect_pages_to_fit` against `layout_stress` text. When a page shows user-written text, add it here so it is checked on a phone against the long, unbroken and non-Latin cases.
 
+For clicking around the site by hand, use the `browse` profile: `bin/lab create browse`, then `bin/lab use browse`. It fills the feed, quests, goals, playbooks and a week of game history from the real catalog. Sign in as `lab.fan1@example.test`, who has the history; the lab password is in `db/oaken/base.rb`. It has no interface snapshots, so its copy can change freely.
+
 Keep the seed fixed in specs so snapshots stay stable. Use `bin/lab refresh <profile>` with a new seed when checking by hand.
 
 ## Inventories
