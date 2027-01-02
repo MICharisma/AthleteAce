@@ -10,9 +10,15 @@
   .contest-content .section-title, .details-title, .contestants-title { @apply text-xl font-semibold text-ink mb-4; }
   .contest-dates { @apply text-ink-3 mt-3; }
   .contest-details .contest-description { @apply leading-relaxed; }
-  .appearance-record { @apply border-t border-line py-4; }
-  .appearance-record h3 { @apply font-semibold; }
-  .appearance-record > p { @apply text-sm text-ink-3; }
+  .games-page { @apply grid grid-cols-1 gap-5 my-5; }
+  .game-seasons { @apply grid grid-cols-2 gap-3 mt-4 sm:grid-cols-3 lg:grid-cols-5; }
+  .game-season { @apply grid min-w-0 content-start rounded-tool border border-line bg-surface px-3 py-2; }
+  .game-season:hover { @apply bg-accent-tint; }
+  .contest-appearances .data-table td { overflow-wrap: normal; }
+  .older-seasons { @apply mt-4; }
+  .older-seasons summary { @apply cursor-pointer min-h-11 flex items-center text-sm font-semibold text-ink; }
+  .game-link { @apply font-semibold text-ink underline decoration-line-2 underline-offset-4; }
+  .game-link:hover { @apply decoration-accent-text; }
   .participants-list { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
   .participant-item { @apply rounded-card bg-surface-2 p-3; }
   .competition-context { margin-block: 1.5rem; overflow-wrap: anywhere; }

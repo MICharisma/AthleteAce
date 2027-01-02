@@ -5,11 +5,11 @@ module ContestsHelper
   
   def contests_index_page
     tag.div class: "contests-index-page" do
-      browse_header(@catalog_title || "Contests") +
+      browse_header("Contests") +
       tag.div(class: "contests-grid") do
         @contests.map { |contest| contest_item(contest) }.join.html_safe
       end +
-      browse_empty(@contests, @catalog_title || "Contests").to_s.html_safe +
+      browse_empty(@contests, "Contests").to_s.html_safe +
       (@pagy.series_nav if @pagy.pages > 1).to_s.html_safe
     end
   end
@@ -49,14 +49,14 @@ module ContestsHelper
   def contest_show_page(contest)
     tag.div class: "contest-show-page" do
       browse_header(contest_display_name(contest)) do
-        link_to(contest.kind == "game" ? "← Back to Games" : "← Back to Contests", contest.kind == "game" ? games_path : contests_path, class: "tool-button back-link")
+        link_to(contest.kind == "game" ? "← Back to Games" : "← Back to Contests", contest.kind == "game" ? games_path(season_id: contest.season_id) : contests_path, class: "tool-button back-link")
       end +
       tag.div(class: "contest-content") do
+        contest_appearances_section(contest) +
         contest_info_section(contest) +
         if contest.begin_date || contest.end_date
           contest_dates_section(contest)
         end.to_s.html_safe +
-        contest_appearances_section(contest) +
         contest_competition_section(contest) +
         if contest.comments.present?
           contest_comments_section(contest)
@@ -181,28 +181,11 @@ module ContestsHelper
   end
 
   def contest_appearances_section(contest)
-    appearances = contest.appearances.includes(:player, contestant: { campaign: :team })
-    return "".html_safe if appearances.empty?
+    return "".html_safe unless contest.kind == "game"
 
-    tag.section(class: "contest-info-section contest-appearances") do
-      tag.h2("Player appearances", class: "section-title") +
-      safe_join(appearances.map do |appearance|
-        tag.article(class: "appearance-record") do
-          tag.h3(link_to_name(appearance.player)) +
-          tag.p(appearance.contestant.campaign.name) +
-          tag.dl(class: "info-grid") do
-            facts = { "Jersey number" => appearance.jersey_number.presence || "Unknown",
-              "Starter" => appearance.starter.nil? ? "Unknown" : (appearance.starter ? "Yes" : "No") }
-            facts.merge!(appearance.statistics.transform_keys(&:humanize))
-            safe_join(facts.map do |label, value|
-              tag.div(class: "info-item") { tag.dt(label) + tag.dd(value.nil? ? "Unknown" : value.to_s) }
-            end)
-          end
-        end
-      end)
-    end
+    render Games::Appearances.new(contest.appearances.includes(player: :figure, contestant: { campaign: [ :team, :season ] }))
   end
-  
+
   def contest_comments_section(contest)
     tag.div class: "comments-section" do
       tag.h3("Comments", class: "comments-title") +

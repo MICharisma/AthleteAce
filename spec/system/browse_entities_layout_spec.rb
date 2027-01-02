@@ -23,9 +23,11 @@ RSpec.describe "Browse entity layout", type: :system do
     contract = Contract.create! organization: organization, player: player, details: { "source" => "b" * 250 }
     activation = Activation.create! player: player, campaign: campaign, contract: contract, details: { "note" => "c" * 250 }
     competition = Contest.create! name: "Pacific playoffs", context: league, season: season, kind: "playoffs", details: { "source" => "d" * 250 }
+    game = Game.create! name: "Harbor Classic", context: league, season: season, stadium: stadium, begin_date: Date.yesterday
+    Appearance.create! player: player, contestant: Contestant.create!(contest: game, campaign: campaign), statistics: { "points" => 20, "time_on_ice" => "20:50" }
     spectrum = create :spectrum, name: "Composure"
     achievement = create :achievement, name: "Read the defense", target: team
-    records = [ league.sport, league, conference, division, city.country, city.state, city, stadium, organization, affiliation, membership, season.year, season, campaign, contract, activation, competition, spectrum, achievement ]
+    records = [ league.sport, league, conference, division, city.country, city.state, city, stadium, organization, affiliation, membership, season.year, season, campaign, contract, activation, competition, game, spectrum, achievement ]
     [ 390, 1280 ].each do |width|
       viewport width
       records.each do |record|
@@ -40,7 +42,7 @@ RSpec.describe "Browse entity layout", type: :system do
           end
         end
       end
-      [ organizations_path, organization_affiliations_path, campaigns_path, memberships_path, contracts_path, activations_path, seasons_path, contests_path, spectrums_path, achievements_path ].each do |path|
+      [ organizations_path, organization_affiliations_path, campaigns_path, memberships_path, contracts_path, activations_path, seasons_path, contests_path, games_path, games_path(season_id: season.id), games_path(season_id: season.id, view: "players"), spectrums_path, achievements_path ].each do |path|
         visit path
         expect(page).to have_css("main h1", count: 1)
         expect_no_horizontal_overflow

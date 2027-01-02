@@ -1,8 +1,10 @@
 class GamesController < ApplicationController
   def index
-    @pagy, @contests = pagy(Game.order(begin_date: :desc, id: :desc), limit: 25)
-    @catalog_title = "Games"
-    render "contests/index"
+    @catalog = GameCatalog.new(**params.permit(:season_id, :team_id, :player_id).to_h.symbolize_keys)
+    return unless @catalog.filtered?
+
+    @view = params[:view] == "players" && !@catalog.player ? "players" : "games"
+    @pagy, @records = pagy(@catalog.public_send(@view), limit: 50)
   end
 
   def show

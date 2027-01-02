@@ -8,5 +8,6 @@ output_buffer << PlayerProfile.new(@player).render_in(self) do |profile|
   profile.shout_outs @shout_outs, @weekly_shout_out_count
   profile.related
   profile.seasons @seasons if @seasons.any?
+  profile.games @games_count if @games_count.positive?
   profile.contact
 end

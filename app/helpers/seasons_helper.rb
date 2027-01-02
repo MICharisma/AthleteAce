@@ -179,9 +179,27 @@ module SeasonsHelper
     ordered_campaigns = season.campaigns.includes(:team).sort_by(&:name)
 
     tag.section class: "season-link-banks" do
+      season_game_bank(season) +
       season_team_bank(ordered_campaigns) +
       season_campaign_bank(ordered_campaigns) +
       render_collection(season.contests.competitions, title: "Competitions", parent: season, link_to_collection: true)
+    end
+  end
+
+  def season_game_bank(season)
+    catalog = GameCatalog.new(season_id: season.id)
+    count = catalog.games.count
+    return "".html_safe if count.zero?
+
+    tag.div class: "season-link-bank season-games" do
+      tag.div(class: "season-link-bank-header") do
+        tag.h2("Games In This Season", class: "season-section-title") +
+        tag.p("#{pluralize(count, "game")} · Players recorded in #{catalog.recorded_games_count}", class: "season-link-bank-count")
+      end +
+      tag.div(class: "page-actions") do
+        link_to("Browse games", games_path(season_id: season.id), class: "tool-button") +
+        link_to("Players who appeared", games_path(season_id: season.id, view: "players"), class: "tool-button")
+      end
     end
   end
 

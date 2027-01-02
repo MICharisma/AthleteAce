@@ -103,6 +103,12 @@ class PlayerProfile < ProfilePage
     profile_section("seasons", "Seasons") { profile_chips seasons }
   end
 
+  def games(count)
+    profile_section "games", "Games" do
+      link_to "See #{pluralize(count, "recorded appearance")}", games_path(player_id: @player.id), class: "tool-link"
+    end
+  end
+
   def contact
     footer { link_to t("public_pages.contact.requests.link"), contact_path(anchor: "content-requests"), class: "tool-link" }
   end
