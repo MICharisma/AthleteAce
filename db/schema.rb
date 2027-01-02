@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_154434) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -734,6 +734,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_154434) do
     t.string "name_segments", default: [], null: false, array: true
     t.string "alternate_names", default: [], null: false, array: true
     t.uuid "primary_portrait_id"
+    t.jsonb "labeled_names", default: [], null: false
     t.index ["entity_code"], name: "index_figures_on_entity_code", unique: true
     t.index ["primary_portrait_id"], name: "index_figures_on_primary_portrait_id"
     t.index ["sort_name"], name: "index_figures_on_sort_name"
@@ -988,6 +989,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_154434) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "figure_id", null: false
+    t.jsonb "names", default: [], null: false
     t.index ["figure_id", "purpose"], name: "index_main_character_names_on_figure_id_and_purpose", unique: true
     t.index ["purpose", "main_character_entity_id"], name: "idx_on_purpose_main_character_entity_id_34df3de262"
     t.check_constraint "state::text = ANY (ARRAY['current'::character varying::text, 'invalidated'::character varying::text])", name: "main_character_names_state"

@@ -128,7 +128,7 @@ gem "aws-sdk-s3", require: false
 if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
   gem "main_character-client", path: ENV.fetch("MAIN_CHARACTER_CLIENT_PATH")
 else
-  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", ref: "6d10a752b9cf00f49a2fc870f79e8fc8a24e891f", glob: "clients/main_character-client/*.gemspec"
+  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", ref: "c383977dbe56310cd7e262c7a0292be05758f3d4", glob: "clients/main_character-client/*.gemspec"
 end
 
 gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"

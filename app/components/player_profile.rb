@@ -99,6 +99,19 @@ class PlayerProfile < ProfilePage
     end
   end
 
+  def names(names)
+    profile_section "names", "Names" do
+      dl(class: "profile-related") do
+        names.each do |label, texts|
+          div do
+            dt(class: "eyebrow") { t("players.name_labels.#{label}", count: texts.size) }
+            dd { texts.join(", ") }
+          end
+        end
+      end
+    end
+  end
+
   def seasons(seasons)
     profile_section("seasons", "Seasons") { profile_chips seasons }
   end

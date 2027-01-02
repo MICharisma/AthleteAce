@@ -3,8 +3,14 @@ class Figure < ApplicationRecord
   include AdoptsMainCharacterCode
 
   UNNAMED = "Unnamed athlete".freeze
+  # What a name in labeled_names is to the person, as MainCharacter labels it.
+  NAME_LABELS = %w[legal professional birth former nickname other_script].freeze
+  # The labels a profile lists beside the name it already shows.
+  LISTED_LABELS = %w[legal birth nickname other_script].freeze
   SEARCH_SQL = "unaccent(CONCAT_WS(' ', figures.name, figures.first_name, figures.last_name, " \
-    "array_to_string(figures.nicknames, ' '), array_to_string(figures.alternate_names, ' ')))".freeze
+    "array_to_string(figures.nicknames, ' '), array_to_string(figures.alternate_names, ' '), " \
+    "(SELECT string_agg(entry->>'text', ' ') FROM jsonb_array_elements(figures.labeled_names) AS entry " \
+    "WHERE entry->>'visibility' = 'public' OR NOT entry->'labels' @> '[\"former\"]')))".freeze
 
   has_many :players, dependent: :restrict_with_error, inverse_of: :figure
   has_many :asset_representations, as: :subject, dependent: :destroy
@@ -26,6 +32,7 @@ class Figure < ApplicationRecord
 
   validates :name, :short_name, :sort_name, :entity_code, presence: true
   validates :entity_code, uniqueness: true
+  validate :labeled_names_have_known_labels
 
   MAIN_CHARACTER_SEARCH_SQL = <<~SQL.squish.freeze
     (NOT EXISTS (SELECT 1 FROM main_character_names WHERE main_character_names.figure_id = figures.id AND main_character_names.purpose = 'referring')
@@ -58,11 +65,43 @@ class Figure < ApplicationRecord
     row.present? && row.label.nil?
   end
 
+  # The names a profile lists beside the one it shows, by label: from
+  # MainCharacter when it has sent them, else the figure's own. Former names
+  # and names kept private are left out.
+  def other_names
+    (projected_names || own_names).select { |label, text| LISTED_LABELS.include?(label) && text != display_name }
+      .uniq.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.sort_by { |label, _| LISTED_LABELS.index(label) }.to_h
+  end
+
   def main_character_name(purpose)
     main_character_names.find { it.purpose == purpose }
   end
 
   private
+
+  def projected_names
+    return unless MainCharacterNames.enabled?
+
+    main_character_name("referring")&.names&.flat_map do |name|
+      name["labels"].filter_map { |label| [label["label"], name["exact_text"]] if label["visibility"] == "public" }
+    end
+  end
+
+  def own_names
+    labeled = labeled_names.flat_map do |entry|
+      entry["labels"].filter_map do |label|
+        [label, entry["text"]] if entry["visibility"] == "public" || (entry["visibility"].nil? && %w[nickname other_script].include?(label))
+      end
+    end
+    labeled + nicknames.map { ["nickname", it] }
+  end
+
+  def labeled_names_have_known_labels
+    valid = labeled_names.is_a?(Array) && labeled_names.all? do |entry|
+      entry.is_a?(Hash) && entry["text"].present? && entry["labels"].is_a?(Array) && entry["labels"].any? && (entry["labels"] - NAME_LABELS).empty?
+    end
+    errors.add :labeled_names, "must each have text and labels from #{NAME_LABELS.to_sentence}" unless valid
+  end
 
   def primary_portrait_matches_figure
     errors.add :primary_portrait, "must belong to this Figure" if primary_portrait && primary_portrait.subject != self

@@ -62,6 +62,30 @@ namespace :seeds do
     puts({ games: games.size, changed: changed }.to_json)
   end
 
+  desc "Correct the names of already imported players whose seeds now label their names (DRY_RUN=1 only lists them; run after seeds:import)"
+  task correct_names: :environment do
+    require Rails.root.join("app/services/seeds/library_importer").to_s
+    paths, registry = library_paths
+    labeled = Seeds::LibraryImporter.new(registry: registry).read(paths).select { |record| record.type == "Player" && record.attributes.key?("labeled_names") }
+    figures = Figure.joins(:players).where(players: { entity_code: labeled.map(&:code) }).preload(:players).flat_map { |figure| figure.players.map { [ it.entity_code, figure ] } }.to_h
+    renamed = []
+    changed = 0
+    Figure.transaction do
+      labeled.each do |record|
+        figure = figures[record.code] or next
+        before = figure.name
+        figure.assign_attributes record.attributes.slice("first_name", "last_name", "labeled_names")
+        next unless figure.changed?
+        figure.valid?
+        renamed << "#{before} -> #{figure.name}" if figure.name != before
+        figure.save! unless ENV["DRY_RUN"] == "1"
+        changed += 1
+      end
+    end
+    puts renamed
+    puts({ labeled: labeled.size, found: figures.size, changed: changed, renamed: renamed.size, dry_run: ENV["DRY_RUN"] == "1" }.to_json)
+  end
+
   desc "Move team naming starts back where the library now begins them in an earlier season (run after seeds:import)"
   task apply_earlier_naming_starts: :environment do
     require Rails.root.join("app/services/seeds/library_importer").to_s

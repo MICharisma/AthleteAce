@@ -2,6 +2,24 @@
 
 module Seeds
   class CatalogContract
+    LABELED_NAMES = {
+      "type" => "array",
+      "items" => {
+        "type" => "object", "required" => %w[text labels], "additionalProperties" => false,
+        "properties" => {
+          "text" => { "type" => "string", "minLength" => 1 },
+          "labels" => { "type" => "array", "minItems" => 1, "uniqueItems" => true, "items" => { "type" => "string", "enum" => Figure::NAME_LABELS } },
+          "visibility" => { "type" => "string", "enum" => %w[public private] },
+          "citation" => { "type" => "object", "required" => %w[title], "additionalProperties" => false,
+                          "properties" => { "title" => { "type" => "string" }, "url" => { "type" => "string" } } },
+          "language" => { "type" => "string" }, "script" => { "type" => "string" },
+          "started_on" => { "type" => "string", "format" => "date" }, "ended_on" => { "type" => "string", "format" => "date" }
+        },
+        "if" => { "properties" => { "visibility" => { "const" => "public" } }, "required" => %w[visibility] },
+        "then" => { "required" => %w[citation] }
+      }
+    }.freeze
+
     def self.document
       entities = LibraryImporter::MODELS.sort.to_h do |name, model|
         polymorphic_columns = model.reflect_on_all_associations(:belongs_to).filter_map do |association|
@@ -12,6 +30,7 @@ module Seeds
           next if LibraryImporter::PROTECTED_ATTRIBUTES.include?(column.name) || column.name.end_with?("_id") || polymorphic_columns.include?(column.name)
           [column.name, column_schema(model, column)]
         end.to_h
+        attributes["labeled_names"] = LABELED_NAMES if attributes.key?("labeled_names")
         if model == Player
           attributes["photo_urls"] = { "anyOf" => [{"type" => "array", "items" => {"type" => "string"}}, {"type" => "null"}] }
           attributes = attributes.sort.to_h

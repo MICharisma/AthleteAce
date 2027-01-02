@@ -1,0 +1,9 @@
+en:
+  players:
+    name_labels:
+      legal: Full legal name
+      birth: Birth name
+      nickname:
+        one: Nickname
+        other: Nicknames
+      other_script: In other scripts

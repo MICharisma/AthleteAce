@@ -57,7 +57,7 @@ class MainCharacterNames
       record = rows.find_or_initialize_by figure_id: id
       record.update!(
         state: row["state"], main_character_entity_id: row["entity_id"], main_character_code: row["code"], display_name: row["display_name"],
-        sort_key: row["sort_key"], search_forms: row["search_forms"] || [], form_id: row["form_id"], rule_id: row["rule_id"],
+        sort_key: row["sort_key"], search_forms: row["search_forms"] || [], names: row["names"] || [], form_id: row["form_id"], rule_id: row["rule_id"],
         view_version: row["view_version"], fetched_at: row["fetched_at"]
       )
     end
@@ -113,7 +113,7 @@ class MainCharacterNames
       {
         "reference" => MainCharacterNames.reference(record.figure_id).transform_keys(&:to_s), "entity_id" => record.main_character_entity_id,
         "code" => record.main_character_code, "state" => record.state, "display_name" => record.display_name, "sort_key" => record.sort_key,
-        "search_forms" => record.search_forms, "form_id" => record.form_id, "rule_id" => record.rule_id,
+        "search_forms" => record.search_forms, "names" => record.names, "form_id" => record.form_id, "rule_id" => record.rule_id,
         "view_version" => record.view_version, "fetched_at" => record.fetched_at&.utc&.iso8601
       }
     end

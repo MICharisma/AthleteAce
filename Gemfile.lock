@@ -45,8 +45,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/main_character.git
-  revision: 6d10a752b9cf00f49a2fc870f79e8fc8a24e891f
-  ref: 6d10a752b9cf00f49a2fc870f79e8fc8a24e891f
+  revision: c383977dbe56310cd7e262c7a0292be05758f3d4
+  ref: c383977dbe56310cd7e262c7a0292be05758f3d4
   glob: clients/main_character-client/*.gemspec
   specs:
     main_character-client (0.1.0)

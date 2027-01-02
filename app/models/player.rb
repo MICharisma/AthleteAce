@@ -1,5 +1,5 @@
 class Player < ApplicationRecord
-  NAME_ATTRIBUTES = %w[first_name last_name nicknames].freeze
+  NAME_ATTRIBUTES = %w[first_name last_name nicknames labeled_names].freeze
 
   default_scope { preload :figure }
   belongs_to :figure, autosave: true, inverse_of: :players
@@ -78,7 +78,7 @@ class Player < ApplicationRecord
   delegate :name, :short_name, :sort_name, :name_segments, :alternate_names,
     *NAME_ATTRIBUTES, *NAME_ATTRIBUTES.map { "#{it}=" }, to: :identity
   alias_method :full_name, :name
-  delegate :display_name, :name_withheld?, to: :identity
+  delegate :display_name, :name_withheld?, :other_names, to: :identity
 
   def sport
     super || team&.sport
