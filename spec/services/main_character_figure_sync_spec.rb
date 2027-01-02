@@ -100,6 +100,55 @@ RSpec.describe MainCharacterFigureSync do
     expect(service.call(figure)).to have_attributes(state: "synced", main_character_version: 3)
   end
 
+  context "when MainCharacter refuses a figure this database has never synced" do
+    let(:person_code) { "MIC-ALA-#{figure.entity_code}" }
+    let(:conflict) { MainCharacter::Error.new("conflict").tap { it.status = 409 } }
+    let(:not_found) { MainCharacter::Error.new("not_found").tap { it.status = 404 } }
+
+    around do |example|
+      previous, ENV["MAIN_CHARACTER_SCOPE"] = ENV["MAIN_CHARACTER_SCOPE"], "athleteace.test"
+      example.run
+    ensure
+      ENV["MAIN_CHARACTER_SCOPE"] = previous
+    end
+
+    it "finds the person by the figure's own code, as after a database rebuild" do
+      expect(client).to receive(:import_athleteace_person).with(hash_including("person_code" => person_code, "expected_version" => nil), anything).ordered.and_raise(conflict)
+      expect(client).to receive(:resolve_binding).with(namespace: "athleteace.test:person", external_id: figure.id.to_s).ordered.and_raise(not_found)
+      expect(client).to receive(:resolve_binding).with(namespace: "athleteace.test:person", code: person_code).ordered.and_return("entity_id" => entity_id)
+      expect(client).to receive(:entity).with(entity_id).ordered.and_return("version" => 4)
+      expect(client).to receive(:import_athleteace_person).with(hash_including("person_code" => person_code, "expected_version" => 4), anything).ordered.and_return(placement.merge("version" => 5))
+
+      expect(service.call(figure)).to have_attributes(state: "synced", main_character_entity_id: entity_id, main_character_version: 5)
+      expect(figure.reload.entity_code).to eq(code)
+    end
+
+    it "finds the person by the figure's ID, as after a held review is decided and the figure has changed" do
+      expect(client).to receive(:import_athleteace_person).ordered.and_raise(conflict)
+      expect(client).to receive(:resolve_binding).with(namespace: "athleteace.test:person", external_id: figure.id.to_s).ordered.and_return("entity_id" => entity_id)
+      expect(client).to receive(:entity).with(entity_id).ordered.and_return("version" => 1)
+      expect(client).to receive(:import_athleteace_person).with(hash_including("expected_version" => 1), anything).ordered.and_return(placement)
+
+      expect(service.call(figure)).to have_attributes(state: "synced", main_character_entity_id: entity_id)
+    end
+
+    it "records the conflict when MainCharacter has neither the figure's ID nor its code" do
+      expect(client).to receive(:import_athleteace_person).once.and_raise(conflict)
+      expect(client).to receive(:resolve_binding).twice.and_raise(not_found)
+
+      expect(service.call(figure)).to have_attributes(state: "failed", main_character_entity_id: nil, last_error: "MainCharacter::Error: conflict")
+    end
+  end
+
+  it "keeps sending the figure's own code after it adopts MainCharacter's" do
+    own_code = "MIC-ALA-#{figure.entity_code}"
+    expect(client).to receive(:import_athleteace_person).with(hash_including("person_code" => own_code), anything).twice.and_return(placement)
+
+    service.call(figure)
+    figure.update! first_name: "Marcus"
+    service.call(figure)
+  end
+
   it "records an unavailable service without changing the figure's code" do
     original_code = figure.entity_code
     expect(client).to receive(:import_athleteace_person).and_raise(MainCharacter::Unavailable, "Offline")

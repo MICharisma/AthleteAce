@@ -9,6 +9,15 @@ module AdoptsMainCharacterCode
     entity_code.to_s.start_with?(MAIN_CHARACTER_PREFIX)
   end
 
+  # The record's own code, which it keeps as an alias once it adopts MainCharacter's.
+  # Seeds give a rebuilt record the same one.
+  def catalog_code
+    return entity_code unless main_character_code?
+
+    EntityCode.where(namespace: MAIN_CHARACTER_NAMESPACE, catalog: "ALA", record_type: self.class.polymorphic_name, record_id: id)
+      .where.not("code LIKE ?", "#{MAIN_CHARACTER_PREFIX}%").order(:created_at, :id).pick(:code)
+  end
+
   def adopt_main_character_code!(qualified_code)
     raise ArgumentError, "#{qualified_code.inspect} is not a MainCharacter code" unless qualified_code.to_s.start_with?(MAIN_CHARACTER_PREFIX)
     return false if entity_code == qualified_code

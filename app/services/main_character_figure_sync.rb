@@ -16,7 +16,7 @@ class MainCharacterFigureSync
     sync = figure.main_character_sync || figure.build_main_character_sync
     record = MainCharacter::AthleteAce::FigureRecord.new(figure)
     evidence = evidence_for(figure)
-    revision = Digest::SHA256.hexdigest(JSON.generate(record.to_h(source_revision: "", identity_evidence: evidence).sort.to_h))
+    revision = Digest::SHA256.hexdigest(JSON.generate(snapshot(figure, record, source_revision: "", identity_evidence: evidence).sort.to_h))
     return sync if sync.persisted? && sync.state == "synced" && sync.source_revision == revision
 
     attempt(sync, figure, record, evidence, revision)
@@ -34,15 +34,35 @@ class MainCharacterFigureSync
 
   def attempt(sync, figure, record, evidence, revision, retried: false)
     expected_version = sync.main_character_version if sync.main_character_entity_id
-    payload = record.to_h(source_revision: revision, identity_evidence: evidence, expected_version: expected_version)
+    payload = snapshot(figure, record, source_revision: revision, identity_evidence: evidence, expected_version: expected_version)
     result = client.import_athleteace_person(payload, idempotency_key: "figure-#{figure.id}-#{revision}")
     return hold_for_review(sync, result, revision) if result["status"] == "review_required"
 
     place(sync, figure, result, revision)
   rescue MainCharacter::Error => error
-    raise unless error.status == 409 && sync.main_character_entity_id && !retried
+    raise if error.status != 409 || retried
+    sync.main_character_entity_id ||= known_entity_id(figure, payload["person_code"]) || raise
     sync.main_character_version = client.entity(sync.main_character_entity_id).fetch("version")
     attempt(sync, figure, record, evidence, revision, retried: true)
+  end
+
+  # The figure's own code goes with its ID, so MainCharacter recognizes the
+  # figure after a database rebuild gives it a new ID.
+  def snapshot(figure, record, **options)
+    code = figure.catalog_code
+    record.to_h(**options).merge({ "person_code" => ("MIC-ALA-#{code}" if code) }.compact)
+  end
+
+  # The person MainCharacter already holds for this figure: by ID when a held
+  # review was decided since the last sync, by code when the ID is new.
+  def known_entity_id(figure, code)
+    resolve_person(external_id: figure.id.to_s) || (resolve_person(code: code) if code)
+  end
+
+  def resolve_person(**key)
+    client.resolve_binding(namespace: MainCharacterNames.namespace, **key).fetch("entity_id")
+  rescue MainCharacter::Error => error
+    raise unless error.status == 404
   end
 
   def hold_for_review(sync, result, revision)
