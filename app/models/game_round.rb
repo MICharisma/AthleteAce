@@ -4,7 +4,7 @@ class GameRound < ApplicationRecord
   GAMES = { "player_team_match" => "Team Match", "on_the_team" => "On the Team", "guess_the_division" => "Guess the Division",
     "connections" => "Connections", "name_ciphers" => "Name Ciphers", "multiple_choice" => "Multiple Choice", "phased_repetition" => "Phased Repetition",
     "image_recognition" => "Image Recognition", "guess_the_league" => "Guess the League", "guess_the_sport" => "Guess the Sport" }.freeze
-  LENGTHS = [ 10, 20, 30 ].freeze
+  LENGTHS = [ 5, 10, 15, 20, 25, 30 ].freeze
 
   belongs_to :ace
   has_many :game_attempts, dependent: :destroy

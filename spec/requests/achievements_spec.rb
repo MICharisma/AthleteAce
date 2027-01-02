@@ -56,7 +56,7 @@ RSpec.describe "/achievements", type: :request do
 
     session = doc.at_css(".quest-session.achievement-session")
     expect(session).to be_present
-    expect(session.css(".quest-session-length").map(&:text)).to eq(%w[10 20 30])
+    expect(session.css(".quest-session-length").map(&:text)).to eq(%w[5 10 15 20 25 30])
     expect(session.at_css('.quest-session-length[aria-pressed="true"]').text).to eq("10")
 
     practice = session.at_css('a[aria-label="Practice Celtics Roster Fluency"]')

@@ -103,7 +103,7 @@ RSpec.describe "Play home and quests", type: :request do
     doc = Nokogiri::HTML(response.body)
     expect(response.body).to include(goal_path(goal), "Continue Quest")
     session = doc.at_css(".quest-session")
-    expect(session.css(".quest-session-length").map(&:text)).to eq(%w[10 20 30])
+    expect(session.css(".quest-session-length").map(&:text)).to eq(%w[5 10 15 20 25 30])
     expect(session.at_css('.quest-session-length[aria-pressed="true"]').text).to eq("10")
     practice = doc.at_css('a[aria-label="Practice Learn this roster"]')
     expect(practice["href"]).to start_with(flash_cards_path)
