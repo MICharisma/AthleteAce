@@ -16,10 +16,33 @@ RSpec.describe "Labeled names", type: :model do
     expect(figure.other_names).to eq("legal" => [ "Ednel Javier Báez" ], "nickname" => [ "El Mago" ])
   end
 
-  it "finds a player by legal name, but not by an unpublished former one" do
-    figure
+  it "finds a player by published legal name, but not by private legal, birth, former, or explicitly private names" do
+    figure.update!(labeled_names: labeled_names + [
+      { "text" => "Private Legal Name", "labels" => [ "legal" ] },
+      { "text" => "Secret Nick", "labels" => [ "nickname" ], "visibility" => "private" }
+    ])
     expect(Figure.matching_name("Ednel Javier Baez")).to include(figure)
     expect(Figure.matching_name("Ednel Perez")).not_to include(figure)
+    expect(Figure.matching_name("Secret")).not_to include(figure)
+    expect(Figure.matching_name("Private Legal")).not_to include(figure)
+  end
+
+  it "does not match private search_forms or show other names when MainCharacter withholds the display name" do
+    figure
+    allow(MainCharacterNames).to receive(:enabled?).and_return(true)
+    MainCharacterName.create!(
+      figure: figure, purpose: "referring", display_name: "Javier Báez",
+      search_forms: [
+        { "exact_text" => "Ednel Javier Báez", "visibility" => "public" },
+        { "exact_text" => "Private Projection Name", "visibility" => "private" }
+      ],
+      names: [ { "exact_text" => "Ednel Javier Báez", "labels" => [ { "label" => "legal", "visibility" => "public" } ] } ]
+    )
+    expect(Figure.matching_name("Ednel Javier Baez")).to include(figure)
+    expect(Figure.matching_name("Private Projection")).not_to include(figure)
+
+    figure.main_character_names.find_by!(purpose: "referring").update!(display_name: nil)
+    expect(figure.reload.other_names).to eq({})
   end
 
   it "rejects labels MainCharacter doesn't know" do

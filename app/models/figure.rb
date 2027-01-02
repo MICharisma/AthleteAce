@@ -10,7 +10,8 @@ class Figure < ApplicationRecord
   SEARCH_SQL = "unaccent(CONCAT_WS(' ', figures.name, figures.first_name, figures.last_name, " \
     "array_to_string(figures.nicknames, ' '), array_to_string(figures.alternate_names, ' '), " \
     "(SELECT string_agg(entry->>'text', ' ') FROM jsonb_array_elements(figures.labeled_names) AS entry " \
-    "WHERE entry->>'visibility' = 'public' OR NOT entry->'labels' @> '[\"former\"]')))".freeze
+    "WHERE entry->>'visibility' = 'public' OR (entry->>'visibility' IS NULL AND " \
+    "EXISTS (SELECT 1 FROM jsonb_array_elements_text(entry->'labels') AS lbl WHERE lbl NOT IN ('legal', 'birth', 'former'))))))".freeze
 
   has_many :players, dependent: :restrict_with_error, inverse_of: :figure
   has_many :asset_representations, as: :subject, dependent: :destroy
@@ -41,7 +42,8 @@ class Figure < ApplicationRecord
       AND main_character_names.state = 'current' AND main_character_names.display_name IS NOT NULL
       AND (unaccent(main_character_names.display_name) ILIKE unaccent(:pattern)
         OR EXISTS (SELECT 1 FROM jsonb_array_elements(main_character_names.search_forms) AS form
-          WHERE unaccent(form->>'exact_text') ILIKE unaccent(:pattern))))
+          WHERE COALESCE(form->>'visibility', 'public') = 'public'
+            AND unaccent(form->>'exact_text') ILIKE unaccent(:pattern))))
   SQL
 
   scope :by_name, -> { order(:sort_name, :entity_code) }
@@ -69,6 +71,8 @@ class Figure < ApplicationRecord
   # MainCharacter when it has sent them, else the figure's own. Former names
   # and names kept private are left out.
   def other_names
+    return {} if name_withheld?
+
     (projected_names || own_names).select { |label, text| LISTED_LABELS.include?(label) && text != display_name }
       .uniq.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.sort_by { |label, _| LISTED_LABELS.index(label) }.to_h
   end
