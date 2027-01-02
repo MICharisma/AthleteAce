@@ -74,10 +74,13 @@ module ContestsHelper
   def contest_summary(contest)
     return unless contest.kind == "game"
 
-    safe_join [ contest.begin_date&.strftime("%A, %B %-d, %Y"), (link_to(venue_place(contest.stadium), stadium_path(contest.stadium)) if contest.stadium) ].compact, " · "
+    safe_join [ contest.begin_date&.strftime("%A, %B %-d, %Y"), (link_to(venue_place(contest.venue), stadium_path(contest.venue)) if contest.venue),
+      (venue_basis_note(contest) if contest.venue_basis == :home_venue || contest.away_from_home_venue?), link_to_name(contest.context).presence ].compact, " · "
   end
 
   def contest_competition_section(contest)
+    return "".html_safe if contest.kind == "game" && contest.competition_memberships.none?
+
     tag.section(class: "round-panel competition-context") do
       if contest.kind == "game"
         tag.h2("Competitions", class: "section-title") +
@@ -129,17 +132,21 @@ module ContestsHelper
     end
   end
 
+  # A game's venue and league are in its heading.
   def contest_info_section(contest)
+    game = contest.kind == "game"
+    return "".html_safe if game && contest.champion.blank? && contest.description.blank?
+
     tag.div class: "contest-info-section" do
       tag.h2("Contest Information", class: "section-title") +
       tag.div(class: "info-grid") do
-        if contest.venue
+        if contest.venue && !game
           tag.div(class: "info-item") do
             tag.dt("Venue") +
             tag.dd(link_to(venue_place(contest.venue), stadium_path(contest.venue)) + tag.p(venue_basis_note(contest), class: "round-caption"))
           end
         end.to_s.html_safe +
-        if contest.context.present?
+        if contest.context.present? && !game
           tag.div(class: "info-item") do
             tag.dt("Context") +
             tag.dd(link_to_name(contest.context))

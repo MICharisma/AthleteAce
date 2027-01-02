@@ -128,7 +128,13 @@ RSpec.describe "Games", type: :request do
     it "shows the day, date and stadium" do
       opener.update! stadium: create(:stadium, name: "Harbor Arena")
       get game_path(opener)
-      expect(document.at_css(".round-intro").text).to start_with("Tuesday, October 1, 2024 · Harbor Arena · ")
+      expect(document.at_css(".round-intro").text).to match(/\ATuesday, October 1, 2024 · Harbor Arena · .+ · Coastal Hockey League\z/)
+      expect(document.at_css(".round-intro a[href='#{league_path(league)}']")).to be_present
+    end
+
+    it "has no boxes below the line-ups when there is nothing more to say" do
+      get game_path(opener)
+      expect(document.css(".contest-info-section, .competition-context")).to be_empty
     end
 
     it "sorts each team by name or by age on the day of the game" do

@@ -14,15 +14,20 @@ class AssetRepresentation < ApplicationRecord
 
   def ingest_file!
     with_lock do
-      if file.attached?
+      if stored?
         verify_file!
         return :unchanged
       end
 
       download_file do |download|
         verify_download! download.path
-        file.attach ActiveStorage::Blob.create_and_upload!(io: download, filename: File.basename(canonical_path),
-          content_type: content_type, identify: false)
+        if file.attached?
+          file.blob.upload download, identify: false
+          file.blob.save!
+        else
+          file.attach ActiveStorage::Blob.create_and_upload!(io: download, filename: File.basename(canonical_path),
+            content_type: content_type, identify: false)
+        end
       end
     end
     :imported
@@ -40,6 +45,9 @@ class AssetRepresentation < ApplicationRecord
   end
 
   private
+
+  # A database copied from elsewhere can name files this storage never held.
+  def stored? = file.attached? && file.blob.service.exist?(file.key)
 
   def download_file
     require "net/http"

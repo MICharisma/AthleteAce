@@ -35,6 +35,13 @@ RSpec.describe AssetRepresentation do
     expect { expect(asset.ingest_file!).to eq :unchanged }.not_to change ActiveStorage::Blob, :count
   end
 
+  it "restores a file its storage has lost, under the same record" do
+    asset.ingest_file!
+    asset.file.blob.service.delete asset.file.key
+    expect { expect(asset.ingest_file!).to eq :imported }.not_to change ActiveStorage::Blob, :count
+    expect(asset.reload.file.download).to eq bytes
+  end
+
   it "rejects a checksum mismatch before storing a file" do
     asset.update! sha256: "b" * 64
     expect { asset.ingest_file! }.to raise_error described_class::IntegrityError, /checksum differs/
