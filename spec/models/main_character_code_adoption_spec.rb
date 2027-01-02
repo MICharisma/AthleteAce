@@ -24,6 +24,16 @@ RSpec.describe "Adopting MainCharacter figure codes" do
     expect { figure.adopt_main_character_code!("FIGURE-OTHER") }.to raise_error(ArgumentError)
   end
 
+  it "adopts a changed MainCharacter code and keeps the one it had resolving" do
+    figure = create(:player).figure
+    figure.adopt_main_character_code!("MIC-MAIN-SCHE_MARK_7KM3")
+    expect(figure.adopt_main_character_code!("MIC-MAIN-7KM3Q9X2")).to be(true)
+    expect(figure.reload.entity_code).to eq("MIC-MAIN-7KM3Q9X2")
+    expect(EntityCode.resolve(Figure, "SCHE_MARK_7KM3", catalog: "MAIN")).to eq(figure)
+    expect(EntityCode.resolve(Figure, "MIC-MAIN-SCHE_MARK_7KM3")).to eq(figure)
+    expect(EntityCode.resolve(Figure, "7KM3Q9X2", catalog: "MAIN")).to eq(figure)
+  end
+
   it "lets a rebuilt athletic profile reclaim a figure that adopted its MainCharacter code" do
     player = create :player, entity_code: "HKY-NHL-PLAYER-SCHEIFELE_MARK", first_name: "Mark", last_name: "Scheifele"
     figure = player.figure
