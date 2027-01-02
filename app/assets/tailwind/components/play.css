@@ -42,6 +42,8 @@
 .entity-avatar-large .entity-initials { @apply text-6xl; }
 .entity-portrait { @apply absolute inset-0 w-full h-full object-contain; }
 .entity-avatar:is([data-entity="team"], [data-entity="league"]) .entity-portrait { @apply p-1; }
+/* Most logos are drawn for light backgrounds, so dark mode gives them one. */
+.entity-avatar:is([data-entity="team"], [data-entity="league"]) .entity-portrait, .entity-chip :is(.entity-logo, .breadcrumb-logo) { background: light-dark(transparent, #ECEBE6); }
 .entity-avatar[data-entity="player"] .entity-portrait { @apply object-cover object-top; }
 .flash-notice, .flash-alert { @apply p-4 mb-4 border rounded-tool text-sm font-semibold; }
 .flash-notice { @apply bg-ok-tint text-ok-ink border-ok; }
