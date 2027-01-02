@@ -4,7 +4,7 @@ require "tmpdir"
 RSpec.describe "MLB game seeds", :seed_library do
   it "imports opening games with everyone who played, and replays without changes" do
     Dir.mktmpdir do |directory|
-      path = Seeds::BatchClosure.write(Seeds::BatchClosure.new.rows("mlb_games/2026"), File.join(directory, "mlb.json"))
+      path = Seeds::BatchClosure.write(Seeds::BatchClosure.new.rows("mlb_games/2026/03.yaml"), File.join(directory, "mlb.json"))
       expect(Seeds::LibraryImporter.new.call([ path ])[:conflicts]).to be_empty
       replay = Seeds::LibraryImporter.new.call([ path ])
       expect([ replay[:created], replay[:conflicts] ]).to eq([ [], [] ])
