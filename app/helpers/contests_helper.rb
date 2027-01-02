@@ -61,10 +61,10 @@ module ContestsHelper
         if contest.comments.present?
           contest_comments_section(contest)
         end.to_s.html_safe +
-        if contest.details.present?
+        if contest.details.present? && contest.kind != "game"
           contest_details_section(contest)
         end.to_s.html_safe +
-        if contest.contestants.any?
+        if contest.contestants.any? && !(two_sided_game?(contest) || contest.appearances.exists?)
           contest_contestants_section(contest)
         end.to_s.html_safe
       end
@@ -186,11 +186,16 @@ module ContestsHelper
     end
   end
 
+  # Results with statistics, such as a race's, read better as a table.
+  def two_sided_game?(contest)
+    contest.kind == "game" && contest.contestants.size == 2 && contest.appearances.where.not(statistics: {}).none?
+  end
+
   def contest_appearances_section(contest)
     return "".html_safe unless contest.kind == "game"
 
-    if contest.contestants.size == 2 && contest.appearances.exists? && contest.appearances.where.not(statistics: {}).none?
-      render Games::Lineups.new(contest, sort: params[:sort])
+    if two_sided_game?(contest)
+      render Games::Lineups.new(contest, sort: params[:sort], team_id: params[:team])
     else
       render Games::Appearances.new(contest.appearances.includes(player: :figure, contestant: { campaign: [ :team, :season ] }))
     end

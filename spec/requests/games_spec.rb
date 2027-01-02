@@ -142,12 +142,43 @@ RSpec.describe "Games", type: :request do
       end
     end
 
+    it "groups each team by position, offense first, when positions are recorded" do
+      sport = league.sport
+      offense, defense = %w[Offense Defense].map { Position.create!(name: it, abbreviation: it.first(3).upcase, sport: sport) }
+      { reyes => [ "Quarterback", "QB", offense ], substitute => [ "Safety", "S", defense ] }.each do |player, (name, abbreviation, group)|
+        player.appearances.sole.position_assignments.create! position: Position.create!(name: name, abbreviation: abbreviation, parent: group, sport: sport)
+      end
+
+      get game_path(opener, sort: "position")
+      expect(lineups).to eq([ [ "Oakland Herons", "Offense", "Jordan Reyes QB · Starter", "Defense", "Sam Abbott S" ], [ "Monterey Gulls", "Position not recorded", "Alex Moreno Starter" ] ])
+    end
+
+    it "switches the team a phone shows and keeps the sort" do
+      get game_path(opener, sort: "oldest")
+      expect(document.at_css(".lineup-chosen h2").text).to eq("Oakland Herons")
+      get document.at_css(".lineup-teams a:not([aria-current])")["href"]
+      expect(document.at_css(".lineup-chosen h2").text).to eq("Monterey Gulls")
+      expect(document.at_css(".lineup-sorts [aria-current]").text).to eq("Oldest")
+    end
+
+    it "leaves out the list of teams and the source record" do
+      opener.update! details: { "provider" => "espn" }
+      get game_path(opener)
+      expect(document.css(".contestants-section, .details-section")).to be_empty
+    end
+
     it "sorts by last name when nobody's start is recorded" do
       Appearance.update_all starter: nil
       get game_path(opener, sort: "starters")
       expect(document.css(".lineup-sorts a").map(&:text)).to eq([ "Last name", "First name", "Youngest", "Oldest" ])
       expect(lineups.first.drop(1)).to eq([ "Sam Abbott", "Jordan Reyes" ])
     end
+  end
+
+  it "doesn't call either team the host at a neutral site" do
+    game("Abroad", "2024-10-01", away: herons, home: gulls).update! details: { "neutral_site" => true }
+    get games_path(season_id: season.id)
+    expect(rows.first).to include("Oakland Herons vs Monterey Gulls")
   end
 
   it "returns not found for an unknown season" do

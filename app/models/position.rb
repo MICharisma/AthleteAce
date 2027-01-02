@@ -11,8 +11,20 @@ class Position < ApplicationRecord
   validates :kind, inclusion: { in: KINDS }
   validate :parent_in_same_sport
 
+  # The order a line-up reads in, offense before defense.
+  LINEUP_ORDER = %w[QB RB FB WR TE OL OT G PG SG F SF PF C DE DT LB DB CB S PK P LS].freeze
+
   def to_s
     name
+  end
+
+  # The broadest position this one belongs to, such as Offense for a quarterback.
+  def group
+    parent ? parent.group : self
+  end
+
+  def lineup_order
+    LINEUP_ORDER.index(abbreviation) || LINEUP_ORDER.size
   end
 
   def self.ransackable_attributes(auth_object = nil)

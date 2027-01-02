@@ -35,7 +35,11 @@
 
 /* Outside the layer, so these sizes win over the shared avatar and tab styles. */
 .lineup-sorts { @apply flex-wrap mb-5; }
+.lineup-teams { @apply flex mb-5 lg:hidden; }
+.lineup-teams a { @apply flex-1 justify-center; }
 .lineups { @apply grid grid-cols-1 items-start gap-5 lg:grid-cols-2; }
+/* Small screens show one team at a time. */
+.lineup:not(.lineup-chosen) { @apply max-lg:hidden; }
 .lineup {
   @apply min-w-0 rounded-card border border-line bg-surface p-5;
   .lineup-team { @apply flex items-center gap-4; }

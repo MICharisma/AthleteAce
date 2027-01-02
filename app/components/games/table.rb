@@ -31,6 +31,6 @@ class Games::Table < ApplicationComponent
 
     sides = [ game.away_entry, game.home_entry ].compact
     names = (sides.size == 2 ? sides : game.contestants).map { it.campaign.name }
-    plain names.join(sides.size == 2 ? " at " : " vs ").presence || "Not recorded"
+    plain names.join(sides.size == 2 && !game.neutral_site? ? " at " : " vs ").presence || "Not recorded"
   end
 end

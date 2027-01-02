@@ -3,29 +3,39 @@ class Games::Lineups < ApplicationComponent
 
   PORTRAITS = { captures: { shot: { image_attachment: :blob } }, figure: [ :main_character_names, { primary_portrait: { file_attachment: :blob } } ] }.freeze
 
-  def initialize(contest, sort: nil)
+  def initialize(contest, sort: nil, team_id: nil)
     @contest = contest
-    @sides = contest.contestants.includes(campaign: [ :season, { team: HasLogos::DISPLAY_LOGOS } ], appearances: { player: PORTRAITS })
+    @sides = contest.contestants.includes(campaign: [ :season, { team: HasLogos::DISPLAY_LOGOS } ], appearances: [ { positions: { parent: :parent } }, { player: PORTRAITS } ])
       .sort_by { [ { "away" => 0, "home" => 1 }.fetch(it.side, 2), it.campaign.name ] }
     @sort = sorts.include?(sort) ? sort : sorts.first
+    @chosen = @sides.find { it.campaign.team_id == team_id } || @sides.first
   end
 
   def view_template
     section(class: "contest-appearances") do
-      nav(class: "history-tabs lineup-sorts", aria: { label: t("games.lineups.sort_label") }) do
-        sorts.each do |sort|
-          link_to t("games.lineups.sorts.#{sort}"), game_path(@contest, sort: (sort unless sort == sorts.first)),
-            aria: { current: ("page" if sort == @sort) }, data: { turbo_action: "replace" }
+      if appearances.any?
+        nav(class: "history-tabs lineup-sorts", aria: { label: t("games.lineups.sort_label") }) do
+          sorts.each { |sort| tab t("games.lineups.sorts.#{sort}"), current: sort == @sort, sort: sort }
+        end
+        nav(class: "history-tabs lineup-teams", aria: { label: t("games.lineups.team_label") }) do
+          @sides.each { |entry| tab entry.campaign.team.mascot, current: entry == @chosen, side: entry }
         end
       end
       div(class: "lineups") { @sides.each { side it } }
+      p(class: "related-empty") { t("games.lineups.empty") } if appearances.empty?
     end
   end
 
   private
 
+  # Each choice keeps the other one, and the plain address shows the defaults.
+  def tab(label, current:, sort: @sort, side: @chosen)
+    link_to label, game_path(@contest, sort: (sort unless sort == sorts.first), team: (side.campaign.team_id unless side == @sides.first)),
+      aria: { current: ("page" if current) }, data: { turbo_action: "replace" }
+  end
+
   def side(entry)
-    section(class: "lineup") do
+    section(class: [ "lineup", ("lineup-chosen" if entry == @chosen || appearances.empty?) ]) do
       header(class: "lineup-team") do
         entity_avatar entry.campaign.team
         div do
@@ -33,20 +43,23 @@ class Games::Lineups < ApplicationComponent
           p(class: "round-caption") { t("games.lineups.players", count: entry.appearances.size) }
         end
       end
-      if @sort == "starters"
+      case @sort
+      when "starters"
         starters, others = ordered(entry).partition(&:starter)
-        group "starters", starters
-        group "others", others
+        group t("games.lineups.starters"), starters
+        group t("games.lineups.others"), others
+      when "position"
+        ordered(entry).group_by { position(it)&.group }.each { |position, appearances| group position&.name || t("games.lineups.no_position"), appearances }
       else
         players ordered(entry)
       end
     end
   end
 
-  def group(name, appearances)
+  def group(heading, appearances)
     return if appearances.empty?
 
-    h3(class: "eyebrow") { t("games.lineups.#{name}") }
+    h3(class: "eyebrow") { heading }
     players appearances
   end
 
@@ -67,12 +80,14 @@ class Games::Lineups < ApplicationComponent
 
   def notes(appearance)
     age = age_of(appearance.player) if %w[youngest oldest].include?(@sort)
-    [ (t("games.lineups.starter") if appearance.starter && @sort != "starters"), (t("games.lineups.age", age: age) if age) ].compact.join(" · ")
+    [ position(appearance)&.abbreviation, (t("games.lineups.starter") if appearance.starter && @sort != "starters"), (t("games.lineups.age", age: age) if age) ].compact.join(" · ")
   end
 
-  # Ages need a birthdate for somebody, and starters need a side that says who started.
+  def position(appearance) = appearance.positions.first
+
+  # Offer only the sorts this game has the facts for.
   def sorts
-    @sorts ||= [ *("starters" if appearances.any?(&:starter)), "last_name", "first_name", *(%w[youngest oldest] if @contest.begin_date && appearances.any? { it.player.birthdate }) ]
+    @sorts ||= [ *("starters" if appearances.any?(&:starter)), *("position" if appearances.any? { position(it) }), "last_name", "first_name", *(%w[youngest oldest] if @contest.begin_date && appearances.any? { it.player.birthdate }) ]
   end
 
   def appearances = @sides.flat_map(&:appearances)
@@ -80,6 +95,11 @@ class Games::Lineups < ApplicationComponent
   def ordered(entry)
     case @sort
     when "first_name" then by_name(entry.appearances, :display_name)
+    when "position"
+      by_name(entry.appearances, :sort_name).sort_by.with_index do |appearance, index|
+        position = position(appearance)
+        [ position&.lineup_order || Float::INFINITY, position&.abbreviation.to_s, appearance.starter ? 0 : 1, index ]
+      end
     when "youngest", "oldest"
       known, unknown = by_name(entry.appearances, :sort_name).partition { it.player.birthdate }
       dated = known.sort_by.with_index { |appearance, index| [ appearance.player.birthdate.jd * (@sort == "youngest" ? -1 : 1), index ] }

@@ -2,8 +2,11 @@ en:
   games:
     lineups:
       sort_label: Sort players
+      team_label: Choose a team
+      empty: No players are recorded for this game yet.
       sorts:
         starters: Starters first
+        position: Position
         last_name: Last name
         first_name: First name
         youngest: Youngest
@@ -11,6 +14,7 @@ en:
       starters: Starters
       others: Also played
       starter: Starter
+      no_position: Position not recorded
       age: "Age %{age}"
       players:
         zero: No players recorded
