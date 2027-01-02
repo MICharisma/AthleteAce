@@ -11,7 +11,7 @@ class Games::Table < ApplicationComponent
       @games.each do |game|
         tr do
           cell("Game") { link_to contest_display_name(game), game_path(game), class: "game-link" }
-          cell("Date") { game.begin_date&.strftime("%b %-d, %Y") || "Not recorded" }
+          cell("Date") { game.begin_date&.strftime("%a, %b %-d, %Y") || "Not recorded" }
           cell("Teams") { teams game }
           cell("Venue") { game.stadium ? link_to(game.stadium.name, stadium_path(game.stadium)) : plain("Not recorded") }
           cell("Players") { @player_counts[game.id]&.to_s || "None recorded" }

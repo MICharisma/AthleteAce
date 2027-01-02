@@ -48,13 +48,13 @@ module ContestsHelper
   
   def contest_show_page(contest)
     tag.div class: "contest-show-page" do
-      browse_header(contest_display_name(contest)) do
+      browse_header(contest_display_name(contest), intro: contest_summary(contest)) do
         link_to(contest.kind == "game" ? "← Back to Games" : "← Back to Contests", contest.kind == "game" ? games_path(season_id: contest.season_id) : contests_path, class: "tool-button back-link")
       end +
       tag.div(class: "contest-content") do
         contest_appearances_section(contest) +
         contest_info_section(contest) +
-        if contest.begin_date || contest.end_date
+        if contest.kind != "game" && (contest.begin_date || contest.end_date)
           contest_dates_section(contest)
         end.to_s.html_safe +
         contest_competition_section(contest) +
@@ -71,6 +71,12 @@ module ContestsHelper
     end
   end
   
+  def contest_summary(contest)
+    return unless contest.kind == "game"
+
+    safe_join [ contest.begin_date&.strftime("%A, %B %-d, %Y"), (link_to(venue_place(contest.stadium), stadium_path(contest.stadium)) if contest.stadium) ].compact, " · "
+  end
+
   def contest_competition_section(contest)
     tag.section(class: "round-panel competition-context") do
       if contest.kind == "game"
@@ -183,7 +189,11 @@ module ContestsHelper
   def contest_appearances_section(contest)
     return "".html_safe unless contest.kind == "game"
 
-    render Games::Appearances.new(contest.appearances.includes(player: :figure, contestant: { campaign: [ :team, :season ] }))
+    if contest.contestants.size == 2 && contest.appearances.exists? && contest.appearances.where.not(statistics: {}).none?
+      render Games::Lineups.new(contest, sort: params[:sort])
+    else
+      render Games::Appearances.new(contest.appearances.includes(player: :figure, contestant: { campaign: [ :team, :season ] }))
+    end
   end
 
   def contest_comments_section(contest)

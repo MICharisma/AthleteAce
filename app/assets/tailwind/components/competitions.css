@@ -32,3 +32,25 @@
   .contest-show-page .standings-table th, .contest-show-page .standings-table td { padding: .5rem; text-align: left; border-bottom: 1px solid var(--color-line); }
   .contest-show-page .details-json { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+/* Outside the layer, so these sizes win over the shared avatar and tab styles. */
+.lineup-sorts { @apply flex-wrap mb-5; }
+.lineups { @apply grid grid-cols-1 items-start gap-5 lg:grid-cols-2; }
+.lineup {
+  @apply min-w-0 rounded-card border border-line bg-surface p-5;
+  .lineup-team { @apply flex items-center gap-4; }
+  .section-title { @apply mb-0; }
+  .eyebrow { @apply mt-5; }
+}
+.lineup-players {
+  @apply mt-2;
+  li + li { @apply border-t border-line; }
+}
+.lineup-player {
+  @apply flex items-center gap-3 py-2 text-ink;
+  &:hover .lineup-name { @apply underline underline-offset-4; }
+  .entity-avatar { @apply w-11 h-11; }
+  .entity-initials { @apply text-base; }
+  .lineup-name { @apply min-w-0 flex-1 font-semibold; overflow-wrap: anywhere; }
+  .round-caption { @apply shrink-0; }
+}

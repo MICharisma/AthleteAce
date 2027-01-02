@@ -1,0 +1,18 @@
+en:
+  games:
+    lineups:
+      sort_label: Sort players
+      sorts:
+        starters: Starters first
+        last_name: Last name
+        first_name: First name
+        youngest: Youngest
+        oldest: Oldest
+      starters: Starters
+      others: Also played
+      starter: Starter
+      age: "Age %{age}"
+      players:
+        zero: No players recorded
+        one: 1 player
+        other: "%{count} players"

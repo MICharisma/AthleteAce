@@ -51,7 +51,7 @@ RSpec.describe "Games", type: :request do
 
     get games_path(season_id: season.id)
     expect(rows.size).to eq(2)
-    expect(rows.first).to include("Opener", "Oct 1, 2024", "Oakland Herons at Monterey Gulls", "1")
+    expect(rows.first).to include("Opener", "Tue, Oct 1, 2024", "Oakland Herons at Monterey Gulls", "1")
     expect(rows.last).to include("Later", "None recorded")
     expect(document.at_css(".round-intro").text).to eq("2 games · Players recorded in 1")
 
@@ -107,13 +107,47 @@ RSpec.describe "Games", type: :request do
     expect(document.at_css(".contest-appearances").text).to include("Additional cars: Laps 4, Car number 20")
   end
 
-  it "lists a team's starters before its substitutes" do
-    opener = game("Opener", "2024-10-01", away: herons, home: gulls)
-    substitute = create(:player, team: herons, first_name: "Sam", last_name: "Abbott")
-    appear substitute, opener, herons, starter: false
-    appear reyes, opener, herons, starter: true
-    get game_path(opener)
-    expect(rows).to eq([ "Jordan ReyesOakland HeronsYes", "Sam AbbottOakland HeronsNo" ])
+  describe "a game between two teams" do
+    let(:opener) { game("Opener", "2024-10-01", away: herons, home: gulls) }
+    let(:substitute) { create(:player, team: herons, first_name: "Sam", last_name: "Abbott", birthdate: "2000-10-02") }
+
+    before do
+      reyes.update! birthdate: "1998-10-01"
+      appear substitute, opener, herons, starter: false
+      appear reyes, opener, herons, starter: true
+      appear create(:player, team: gulls, first_name: "Alex", last_name: "Moreno"), opener, gulls, starter: true
+    end
+
+    def lineups = document.css(".lineup").map { |side| side.css("h2, h3, .lineup-player").map { it.css(".lineup-name, .round-caption").map(&:text).join(" ").presence || it.text } }
+
+    it "lists the visitors first, with each team's starters before its substitutes" do
+      get game_path(opener)
+      expect(lineups).to eq([ [ "Oakland Herons", "Starters", "Jordan Reyes", "Also played", "Sam Abbott" ], [ "Monterey Gulls", "Starters", "Alex Moreno" ] ])
+    end
+
+    it "shows the day, date and stadium" do
+      opener.update! stadium: create(:stadium, name: "Harbor Arena")
+      get game_path(opener)
+      expect(document.at_css(".round-intro").text).to start_with("Tuesday, October 1, 2024 · Harbor Arena · ")
+    end
+
+    it "sorts each team by name or by age on the day of the game" do
+      {
+        "last_name" => [ "Sam Abbott", "Jordan Reyes Starter" ], "first_name" => [ "Jordan Reyes Starter", "Sam Abbott" ],
+        "youngest" => [ "Sam Abbott Age 23", "Jordan Reyes Starter · Age 26" ], "oldest" => [ "Jordan Reyes Starter · Age 26", "Sam Abbott Age 23" ]
+      }.each do |sort, players|
+        get game_path(opener, sort: sort)
+        expect(lineups.first.drop(1)).to eq(players), sort
+        expect(document.css(".lineup-sorts [aria-current]").map { it["href"] }).to eq([ game_path(opener, sort: sort) ])
+      end
+    end
+
+    it "sorts by last name when nobody's start is recorded" do
+      Appearance.update_all starter: nil
+      get game_path(opener, sort: "starters")
+      expect(document.css(".lineup-sorts a").map(&:text)).to eq([ "Last name", "First name", "Youngest", "Oldest" ])
+      expect(lineups.first.drop(1)).to eq([ "Sam Abbott", "Jordan Reyes" ])
+    end
   end
 
   it "returns not found for an unknown season" do

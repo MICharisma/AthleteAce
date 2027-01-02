@@ -25,10 +25,10 @@ module InterfaceHelper
     end
   end
 
-  def browse_header(title, eyebrow: "Browse", avatar: nil, &block)
+  def browse_header(title, eyebrow: "Browse", avatar: nil, intro: nil, &block)
     tag.header class: "browse-header" do
       heading = tag.div do
-        tag.p(eyebrow, class: "eyebrow") + tag.h1(title, class: "page-title")
+        safe_join [ tag.p(eyebrow, class: "eyebrow"), tag.h1(title, class: "page-title"), (tag.p(intro, class: "round-intro") if intro.present?) ]
       end
       heading = tag.div(avatar + heading, class: "record-identity") if avatar
       heading + tag.div(class: "page-actions", &block)
@@ -72,7 +72,7 @@ module InterfaceHelper
     tag.span(icon, data: { entity_image_target: "fallback" }) + entity_image(image_url, logo_class)
   end
 
-  def entity_avatar record, size: :small
+  def entity_avatar record, size: :small, lazy: false
     if record.is_a?(Quest) || record.is_a?(Achievement)
       icon_size = size == :large ? 56 : 28
       return tag.span(class: "entity-avatar entity-avatar-#{size}", data: { entity: record.model_name.singular }) do
@@ -86,13 +86,14 @@ module InterfaceHelper
       entity: record.model_name.singular, controller: "entity-image"
     } do
       fallback = tag.span initials, class: "entity-initials", data: { entity_image_target: "fallback" }
-      image = entity_image(image_url, "entity-portrait") if image_url.present?
+      image = entity_image(image_url, "entity-portrait", lazy: lazy) if image_url.present?
       safe_join [fallback, image]
     end
   end
 
-  def entity_image(image_url, class_name)
-    tag.img src: image_url, alt: "", class: "#{class_name} hidden",
+  # Browsers never fetch a lazy image that is hidden, so a lazy one covers its fallback while it loads.
+  def entity_image(image_url, class_name, lazy: false)
+    tag.img src: image_url, alt: "", class: [ class_name, ("hidden" unless lazy) ], loading: ("lazy" if lazy),
       data: { entity_image_target: "image", action: "load->entity-image#loaded error->entity-image#failed" }
   end
 
