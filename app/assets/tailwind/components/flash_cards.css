@@ -1,8 +1,8 @@
 .flash-card { @apply min-h-56; }
 .flash-card[hidden], .flash-card-finish[hidden] { display: none; }
 .flash-card-sentence { @apply font-display text-3xl sm:text-4xl font-bold leading-tight text-ink; overflow-wrap: anywhere; }
-.flash-card-player { @apply underline decoration-2 underline-offset-4 decoration-line-2; }
-.flash-card-player:hover { @apply decoration-accent-text; }
+.flash-card-player { @apply no-underline; }
+.flash-card-player:hover { @apply text-accent-text; }
 .flash-card-given, .flash-card-family {
   display: inline-block;
   transform-origin: center bottom;
