@@ -28,14 +28,15 @@ RSpec.describe "Saved rounds" do
     click_button "Start round"
   end
 
-  it "shows the answer, then advances on its own after 1.5 seconds" do
+  it "shows the answer, then advances on its own after 1.2 seconds" do
     start_league_round
     answer 0
     expect(page).to have_css(".round-feedback", text: /Correct/i)
     expect(page).to have_css(".round-game-progress", text: "1 / 2")
-    travel 2.seconds
+    travel 1.1.seconds
+    expect(page).to have_css(".round-game-progress", text: "1 / 2")
+    travel 0.1.seconds
     expect(page).to have_css(".round-game-progress", text: "2 / 2")
-    expect(page).to have_no_button("Next")
   end
 
   it "stops the advance timer while a round is paused" do
@@ -73,7 +74,6 @@ RSpec.describe "Saved rounds" do
     snapshot = round.questions
     answer 0, correct: false
     expect(page).to have_css(".round-choice-wrong", count: 1)
-    expect(page).to have_css(".round-miss-count", text: "Missed 1×")
     refresh
     expect(page).to have_css(".round-feedback", text: /Not quite/i)
     expect(round.game_attempts.count).to eq(1)
@@ -118,9 +118,9 @@ RSpec.describe "Saved rounds" do
     click_button "Start round"
     expect(page).to have_content(/Which team plays in this division\?/i)
     answer 0
-    click_button "Next"
+    travel 2.seconds
     answer 1
-    click_button "Round summary"
+    travel 2.seconds
     expect(page).to have_css("h1", text: /Round complete/i)
     expect(page).to have_content("2 / 2")
     expect(page).to have_no_button("Drill misses")
@@ -158,7 +158,6 @@ RSpec.describe "Saved rounds" do
 
     it "marks the wrong team and reveals the right one" do
       find(".round-choice[value='#{rival.id}']").click
-      expect(page).to have_css(".round-miss-count", text: "Missed 1×")
       expect(page).to have_css(".round-choice-correct", count: 1)
       expect(page).to have_css(".round-choice-wrong", count: 1)
     end

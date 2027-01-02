@@ -24,7 +24,6 @@ class GameRoundsController < ApplicationController
     return redirect_to summary_game_round_path(@round) if @round.completed?
 
     @attempt = @round.current_attempt
-    @miss_count = @round.miss_count_for(@attempt)
     @stats = @round.stats
     @subject = (@round.question.fetch("subject_type") == "Player" ? Player : Team).find_by id: @round.question.fetch("subject_id")
   end

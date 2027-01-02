@@ -28,7 +28,7 @@ RSpec.describe "Continuing quest practice from a round" do
     click_link "Continue achievement: #{achievement.name}"
     click_button "Start round"
     find(".round-choice[value='#{ace.game_rounds.last.question.fetch('target_id')}']").click
-    click_button "Round summary"
+    travel 2.seconds
   end
 
   it "shows achievement progress on the summary and continues with the remaining names" do

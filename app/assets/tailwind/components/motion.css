@@ -72,11 +72,11 @@ body:has(#team-filters[busy], .index-results[busy], #round_setup[busy], .round-p
     translate: 0 2px;
     transition-duration: 60ms;
   }
-  .history-tabs a[aria-current="page"], .round-choice-correct, .round-feedback-correct {
+  .history-tabs a[aria-current="page"], .round-choice-correct {
     animation: ace-score 420ms cubic-bezier(.2,.85,.22,1);
   }
   .round-choice-wrong { animation: ace-miss 330ms ease-out; }
-  .round-feedback-wrong, #play_preview [role="status"] { animation: ace-drop 340ms ease-out; }
+  #play_preview [role="status"] { animation: ace-drop 340ms ease-out; }
 }
 
 @media (prefers-reduced-motion: reduce) {

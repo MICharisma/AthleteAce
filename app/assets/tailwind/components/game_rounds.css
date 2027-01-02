@@ -77,7 +77,7 @@
 .round-jersey .ace-icon { @apply w-20 h-20 sm:w-28 sm:h-28; }
 .round-jersey.hidden { display: none; }
 .round-athlete-photo { @apply absolute inset-0 w-full h-full object-cover object-top; }
-.round-subject .page-title:focus, .round-feedback:focus { outline: none; }
+.round-subject .page-title:focus { outline: none; }
 .round-choices { @apply grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4; }
 .round-boolean-choices { @apply grid-cols-2 sm:grid-cols-2 max-w-xl; }
 .round-boolean-choices .round-choice { @apply items-center min-h-24; }
@@ -99,12 +99,6 @@
 .round-choice-muted { @apply opacity-50 shadow-none; }
 .round-skip { @apply mt-5; }
 .round-skip:disabled { @apply hidden; }
-.round-feedback { @apply rounded-card border p-5 mt-6 text-sm; }
-.round-feedback-correct { @apply bg-ok-tint border-ok text-ok-ink; }
-.round-feedback-wrong { @apply bg-bad-tint border-bad text-bad-ink; }
-.round-miss-count { @apply font-semibold mb-2; }
-.round-feedback .profile-section-title { color: inherit; }
-.round-next { @apply w-full mt-5; }
 .round-play-footer { @apply flex flex-wrap items-center gap-4 mt-6; }
 .round-play-footer .round-caption { @apply sm:ml-auto; }
 .round-paused { @apply text-center py-12; }
@@ -179,5 +173,4 @@ details.roll-modes summary { @apply cursor-pointer font-semibold mt-5 py-2; }
 
 .round-play-page:has(.roll-prompt) {
   .round-game-bar { scroll-margin-top: 5rem; }
-  .round-next { scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 }

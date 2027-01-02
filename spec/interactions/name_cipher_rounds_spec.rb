@@ -24,13 +24,13 @@ RSpec.describe "Name Cipher rounds" do
   def finish_round_missing_the_first
     start_round
     click_button "I don’t know — show me"
-    click_button "Next"
+    travel 2.seconds
     1.upto(round.length - 1) do |position|
       question = round.questions.fetch(position)
       key = question.fetch("choices").index { |choice| choice.fetch("id") == question.fetch("target_id") } + 1
       find(".round-cipher-name").send_keys key.to_s
       expect(page).to have_css(".round-feedback", text: /Correct/i)
-      click_button(position == round.length - 1 ? "Round summary" : "Next")
+      travel 2.seconds
     end
   end
 

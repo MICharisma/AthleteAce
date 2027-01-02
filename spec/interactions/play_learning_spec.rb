@@ -43,9 +43,9 @@ RSpec.describe "Play learning" do
       visit new_game_round_path(game_type: "multiple_choice", league_id: team.league_id)
       click_button "Start round"
       answer 0
-      click_button "Next"
+      travel 2.seconds
       answer 1
-      click_button "Round summary"
+      travel 2.seconds
       expect(page).to have_content("2 / 2")
       expect(page).to have_content("Names newly known")
       visit quest_path(quest)
@@ -67,7 +67,7 @@ RSpec.describe "Play learning" do
     expect(page).to have_content(/Jalen Brunson/i)
     find(".round-choice[value='#{team.id}']").click
     expect(page).to have_css(".round-feedback", text: /Correct/i)
-    click_button "Round summary"
+    travel 2.seconds
     expect(page).to have_content("1 / 1")
     visit strength_game_attempts_path(game_type: "phased_repetition")
     expect(page).to have_css(".history-attempt", count: 1)

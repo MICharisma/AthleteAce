@@ -65,7 +65,7 @@ RSpec.describe "Team learning games" do
         answer_first_by_key
         find(".round-feedback").send_keys :enter
         click_button "I don’t know — show me"
-        click_button "Round summary"
+        travel 2.seconds
         expect(page).to have_content("1 / 2")
         expect(page).to have_css(".round-result", count: 2)
         click_button "Drill misses"

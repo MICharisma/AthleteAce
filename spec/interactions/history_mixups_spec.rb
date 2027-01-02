@@ -43,9 +43,9 @@ RSpec.describe "Practice player mix-ups" do
 
   it "keeps the pair when playing the drill again" do
     drill_with_images
-    2.times do |position|
-      find(".round-choice[value='#{saved.reload.question.fetch('target_id')}']").click
-      click_button(position.zero? ? "Next" : "Round summary")
+    saved.questions.each do |question|
+      find(".round-choice[value='#{question.fetch('target_id')}']").click
+      travel 2.seconds
     end
     expect(page).to have_content("2 / 2")
     click_link "Play again"

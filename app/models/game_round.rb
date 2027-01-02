@@ -17,19 +17,6 @@ class GameRound < ApplicationRecord
   validate { errors.add(:questions, "must match the round length") unless questions.size == length }
   before_create :record_starting_quest_progress
 
-  def miss_count_for(attempt)
-    return 0 unless attempt && attempt.game_round_id == id && !attempt.correct?
-
-    history = ace.game_attempts.where(practice_key: attempt.practice_key, subject_entity_type: attempt.subject_entity_type,
-      subject_entity_id: attempt.subject_entity_id, target_entity_type: attempt.target_entity_type,
-      target_entity_id: attempt.target_entity_id)
-      .where("created_at < :at OR (created_at = :at AND id <= :id)", at: attempt.created_at, id: attempt.id)
-    last_correct = history.correct.newest_first.pick(:created_at, :id)
-    scope = history.missed
-    scope = scope.where("created_at > :at OR (created_at = :at AND id > :id)", at: last_correct[0], id: last_correct[1]) if last_correct
-    scope.count
-  end
-
   def quest_learning_entries(as_of: finished_at || Time.current)
     player_ids = questions.filter_map { |question| question["subject_id"] if question["subject_type"] == "Player" }.uniq
     return [] if player_ids.empty?

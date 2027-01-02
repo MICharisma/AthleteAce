@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
+const ADVANCE_DELAY = 1200
+
 export default class extends Controller {
   static targets = ["choice", "next", "heading", "feedback"]
-  static values = { autoAdvance: Boolean }
 
   connect() {
     this.busy = false
@@ -17,11 +18,8 @@ export default class extends Controller {
   feedbackTargetConnected(element) { element.focus({ preventScroll: true }) }
 
   nextTargetConnected(element) {
-    if (this.element.querySelector(".roll-prompt")) element.scrollIntoView?.({ block: "nearest" })
-    if (!this.autoAdvanceValue) return
-
     const elapsed = this.selectedAt === undefined ? 0 : performance.now() - this.selectedAt
-    this.advanceTimer = setTimeout(() => element.click(), Math.max(0, 1500 - elapsed))
+    this.advanceTimer = setTimeout(() => element.click(), Math.max(0, ADVANCE_DELAY - elapsed))
   }
 
   nextTargetDisconnected() { clearTimeout(this.advanceTimer) }
@@ -43,7 +41,7 @@ export default class extends Controller {
         event.preventDefault()
         choice.click()
       }
-    } else if (event.key === "Enter" && this.hasNextTarget && !this.autoAdvanceValue) {
+    } else if (event.key === "Enter" && this.hasNextTarget) {
       event.preventDefault()
       this.nextTarget.click()
     }

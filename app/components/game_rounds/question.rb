@@ -13,13 +13,12 @@ class GameRounds::Question < ApplicationComponent
   def initialize(round, stats)
     @round = round
     @stats = stats
-    @auto_advance = %w[player_team_match on_the_team].include?(round.game_type)
   end
 
   def view_template
     @mode = round_question_mode(@round)
     data = {
-      controller: "round", round_auto_advance_value: @auto_advance,
+      controller: "round",
       action: "keydown->round#key turbo:submit-start->round#submitting turbo:submit-end->round#submitted"
     }
     div(class: "round-page round-play-page") do
@@ -74,20 +73,14 @@ class GameRounds::Question < ApplicationComponent
     render GameRounds::Choices.new(@round, attempt, mode: @mode, spatial: roll_call?)
   end
 
-  def feedback(attempt, miss_count)
-    section(class: "round-feedback #{attempt.correct? ? 'round-feedback-correct' : 'round-feedback-wrong'}", role: "status", tabindex: -1, data: { round_target: "feedback" }) do
-      h2(class: "profile-section-title") { "#{attempt.correct? ? 'Correct' : 'Not quite'} — #{@round.question.fetch('target_name')}" }
-      if attempt.correct?
-        p { "Streak #{@stats[:streak]} this round." }
-      else
-        p(class: "round-miss-count") { "Missed #{miss_count}× on this matchup · Saved to this round’s misses." }
-        p { "You can drill it after the round." }
-      end
+  def feedback(attempt)
+    p(class: "round-feedback sr-only", role: "status", tabindex: -1, data: { round_target: "feedback" }) do
+      "#{attempt.correct? ? 'Correct' : 'Not quite'} — #{@round.question.fetch('target_name')}"
     end
     last = @round.position == @round.length - 1
-    button_to last ? "Round summary" : "Next", advance_game_round_path(@round),
-      params: { position: @round.position }, class: "game-button round-next", data: { round_target: "next" },
-      form: { hidden: @auto_advance, data: { turbo_frame: last ? "_top" : dom_id(@round) } }
+    button_to "Next", advance_game_round_path(@round),
+      params: { position: @round.position }, data: { round_target: "next" },
+      form: { hidden: true, data: { turbo_frame: last ? "_top" : dom_id(@round) } }
   end
 
   def controls
@@ -95,7 +88,7 @@ class GameRounds::Question < ApplicationComponent
       button_to "Pause round", pause_game_round_path(@round), class: "tool-button"
       link_to "New round", new_game_round_path, class: "tool-link", data: { turbo_frame: "_top" }
       whitespace
-      span(class: "round-caption") { @auto_advance ? "Keys 1–6 to answer · Advances automatically after 1.5 seconds" : "Keys 1–6 to answer · Enter for next" }
+      span(class: "round-caption") { "Keys 1–6 to answer · Enter to skip ahead" }
     end
   end
 

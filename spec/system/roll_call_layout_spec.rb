@@ -29,15 +29,10 @@ RSpec.describe "Roll Call layout", type: :system do
     expect(all(".round-choice")[1]).to match_css(":focus")
     find(".round-choice:focus").send_keys :enter
     expect(page).to have_css(".round-feedback")
-    next_bottom = page.evaluate_script("document.querySelector('.round-next').getBoundingClientRect().bottom")
-    nav_top = page.evaluate_script("document.querySelector('#side-navigation').getBoundingClientRect().top")
-    expect(next_bottom).to be <= nav_top
     expect_no_horizontal_overflow
     3.times do
-      click_button "Next"
       click_button "I don’t know — show me"
     end
-    click_button "Round summary"
     expect(page).to have_css("h1", text: /Round complete/i)
     expect_no_horizontal_overflow
   end

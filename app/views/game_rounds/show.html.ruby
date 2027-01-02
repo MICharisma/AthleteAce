@@ -10,7 +10,7 @@ output_buffer << GameRounds::Question.new(@round, @stats).render_in(self) do |ga
   else
     game.prompt @subject
     game.choices @attempt
-    game.feedback @attempt, @miss_count if @attempt
+    game.feedback @attempt if @attempt
     game.controls
   end
 end

@@ -30,9 +30,9 @@ RSpec.describe "Quick practice for followed players" do
     it "keeps both players when playing again" do
       visit strength_path
       within("main") { click_button "Quick round" }
-      round.questions.each_with_index do |question, position|
+      round.questions.each do |question|
         find(".round-choice[value='#{question.fetch('target_id')}']").click
-        click_button(position == 1 ? "Round summary" : "Next")
+        travel 2.seconds
       end
       expect(page).to have_css(".round-final-score", text: "2 / 2")
       click_link "Play again"

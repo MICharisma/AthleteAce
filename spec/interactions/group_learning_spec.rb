@@ -39,7 +39,7 @@ RSpec.describe "Group progress and remaining practice" do
     click_link "Practice remaining 1"
     click_button "Start round"
     find(".round-choice[value='#{josh.id}']").click
-    click_button "Round summary"
+    travel 2.seconds
     click_link "Play again"
     expect(page).to have_button("Start round", disabled: true)
     expect(page).to have_content("Choose All members")
