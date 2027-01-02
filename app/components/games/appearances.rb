@@ -3,7 +3,7 @@ class Games::Appearances < ApplicationComponent
 
   def initialize(appearances)
     @appearances = appearances.sort_by do |appearance|
-      [ appearance.statistics["finish_position"] || Float::INFINITY, appearance.contestant.campaign.name, appearance.player.sort_name.to_s ]
+      [ appearance.statistics["finish_position"] || Float::INFINITY, appearance.contestant.campaign.name, appearance.starter ? 0 : 1, appearance.player.sort_name.to_s ]
     end
   end
 
@@ -22,7 +22,7 @@ class Games::Appearances < ApplicationComponent
   private
 
   def table
-    render Admin::DataTable.new("Player", "Team", "Jersey number", *("Starter" if starters_known?), *statistics.map { LABELS.fetch(it, it.humanize) }, scope: "col") do
+    render Admin::DataTable.new("Player", "Team", *("Jersey number" if numbers_known?), *("Starter" if starters_known?), *statistics.map { LABELS.fetch(it, it.humanize) }, scope: "col") do
       @appearances.each do |appearance|
         tr do
           td do
@@ -30,12 +30,16 @@ class Games::Appearances < ApplicationComponent
             extra_statistics appearance
           end
           td { link_to appearance.contestant.campaign.name, team_path(appearance.contestant.campaign.team) }
-          td { appearance.jersey_number.presence || "Unknown" }
+          td { appearance.jersey_number.presence || "Unknown" } if numbers_known?
           td { { true => "Yes", false => "No" }.fetch(appearance.starter, "Unknown") } if starters_known?
           statistics.each { |key| td { appearance.statistics[key]&.to_s || "—" } }
         end
       end
     end
+  end
+
+  def numbers_known?
+    @appearances.any? { it.jersey_number.present? }
   end
 
   def starters_known?

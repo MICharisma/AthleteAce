@@ -102,9 +102,18 @@ RSpec.describe "Games", type: :request do
     appear rival, race, gulls, statistics: { "laps" => 10, "position_text" => "R", "finish_position" => 12, "additional_cars" => [ { "car_number" => "20", "laps" => 4 } ] }
     appear reyes, race, herons, statistics: { "laps" => 70, "position_text" => "1", "finish_position" => 1 }
     get game_path(race)
-    expect(document.css(".contest-appearances th").map(&:text)).to eq([ "Player", "Team", "Jersey number", "Result", "Laps" ])
+    expect(document.css(".contest-appearances th").map(&:text)).to eq([ "Player", "Team", "Result", "Laps" ])
     expect(document.css(".contest-appearances tbody tr td:first-child a").map(&:text)).to eq([ "Jordan Reyes", "Sam Abbott" ])
     expect(document.at_css(".contest-appearances").text).to include("Additional cars: Laps 4, Car number 20")
+  end
+
+  it "lists a team's starters before its substitutes" do
+    opener = game("Opener", "2024-10-01", away: herons, home: gulls)
+    substitute = create(:player, team: herons, first_name: "Sam", last_name: "Abbott")
+    appear substitute, opener, herons, starter: false
+    appear reyes, opener, herons, starter: true
+    get game_path(opener)
+    expect(rows).to eq([ "Jordan ReyesOakland HeronsYes", "Sam AbbottOakland HeronsNo" ])
   end
 
   it "returns not found for an unknown season" do
