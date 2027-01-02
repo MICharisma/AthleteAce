@@ -7,6 +7,7 @@ class Browse::Listing < ApplicationComponent
   register_output_helper :quiz_link
   register_output_helper :display_name_with_lazy_logo
   register_output_helper :logo_bank_for
+  register_output_helper :entity_avatar
   register_output_helper :league_sort_links
   register_output_helper :division_sort_links
 
@@ -59,6 +60,16 @@ class Browse::Listing < ApplicationComponent
 
   def flag(record)
     display_name_with_lazy_logo record, logo_attribute: :flag_url
+  end
+
+  def team_logos(teams)
+    return if teams.empty?
+
+    ul(class: "team-logos") do
+      teams.sort_by(&:name).each do |team|
+        li { link_to(team, title: team.name, aria: { label: team.name }) { entity_avatar team, size: :tiny, lazy: true } }
+      end
+    end
   end
 
   def team_quiz(record)

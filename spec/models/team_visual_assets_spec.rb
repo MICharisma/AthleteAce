@@ -41,6 +41,19 @@ RSpec.describe "Team visual assets" do
     images&.each { |asset| asset.file.purge }
   end
 
+  it "shows the primary logo when a team has several current ones" do
+    images = %w[fleur primary].map do |role|
+      logo = Logo.create! owner: team, name: role.titleize, role: role, ongoing: true, entity_code: "MARK-#{role.upcase}"
+      asset = AssetRepresentation.create! subject: logo, file_format: "png", view: "default", canonical_path: "media/#{role}.png",
+        entity_code: "MARK-#{role.upcase}-PNG", content_type: "image/png", byte_size: 1, sha256: "a" * 64
+      asset.file.attach io: StringIO.new("x"), filename: "#{role}.png", content_type: "image/png", identify: false
+      asset
+    end
+    expect(team.reload.display_logo_image.blob).to eq images.last.file.blob
+  ensure
+    images&.each { |asset| asset.file.purge }
+  end
+
   it "allows concurrent logos and distinguishes unknown dates from ongoing use" do
     primary = Logo.create!(owner: team, name: "Blue Note", role: "primary", start_date: "2025-06-20", ongoing: true, source: source)
     alternate = Logo.create!(owner: team, name: "Fleur", role: "alternate", start_date: "2025-06-20", ongoing: true, source: source)

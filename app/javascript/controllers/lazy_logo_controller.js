@@ -55,29 +55,16 @@ export default class extends Controller {
     if (this.logoLoaded) return
     this.logoLoaded = true
 
-    const cacheKey = `logo-${this.entityTypeValue}-${this.entityIdValue}`
-    let imageUrl = localStorage.getItem(cacheKey)
-
-    if (!imageUrl && this.hasUrlValue && this.urlValue) {
-      imageUrl = this.urlValue
-    }
-
-    if (imageUrl) {
+    if (this.urlValue) {
       const img = document.createElement("img")
-      img.src = imageUrl
+      img.src = this.urlValue
       const altText = (this.hasNameTarget && this.nameTarget.textContent.trim())
         ? `${this.nameTarget.textContent.trim()} logo`
         : `${this.entityTypeValue} ${this.entityIdValue} logo`
       img.alt = altText
       img.classList.add("h-full", "w-full", "object-contain")
 
-      img.onload = () => {
-        localStorage.setItem(cacheKey, imageUrl)
-      }
-
-      img.onerror = () => {
-        localStorage.removeItem(cacheKey)
-      }
+      img.onerror = () => img.remove()
 
       this.imageTarget.innerHTML = ''
       this.imageTarget.appendChild(img)

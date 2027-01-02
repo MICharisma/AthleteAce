@@ -3,6 +3,11 @@
 }
 .index-record:hover { @apply border-line-2; }
 .index-record .association-links { @apply flex flex-wrap gap-2; }
+.index-record .lazy-logo-container { @apply flex items-center gap-3; }
+.index-record .logo-placeholder { @apply shrink-0 w-14 h-12; }
+.index-record .logo-placeholder:empty { @apply hidden; }
+.index-record .logo-placeholder img { @apply p-1 rounded-tool; }
+.index-record .team-logos { @apply col-span-full flex flex-wrap gap-2; }
 .association-links .association-to-collection[data-entity] { color: var(--entity-color); }
 .record-info, .record-content, .record-actions { @apply col-span-1 min-w-0; }
 .record-name { @apply text-lg font-semibold text-ink; }

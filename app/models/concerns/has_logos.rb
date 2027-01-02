@@ -12,7 +12,8 @@ module HasLogos
   end
 
   def display_logo_image
-    primary_logo&.image || current_logos.filter_map(&:image).min_by { |image| image.content_type == "image/svg+xml" ? 1 : 0 }
+    primary_logo&.image || current_logos.select(&:image)
+      .min_by { |logo| [ logo.image.content_type == "image/svg+xml" ? 1 : 0, logo.role == "primary" ? 0 : 1 ] }&.image
   end
 
   private
